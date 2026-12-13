@@ -1,12 +1,22 @@
-# 页面源码与单文件发布
+# 页面源码与本地资源
 
 - `app.html`：可读的页面外壳和原有应用逻辑。保留存储、导出导入、Word 和同步逻辑。
 - `ai.js`：第 5 批 AI 页面及客户端交互。
 - `ai.css`：AI 页样式。
 - `chat.js`、`chat.css`：独立聊天页、回复内卡片、来源跳转和本机草稿。
-- `../index.html`：生成并提交的单文件页面。浏览器不请求本目录中的 JS/CSS；静态构建也不上传这些源码。
+- `today.js`、`today.css`：今天首页和单场景清单。构建后和 `../index.html` 同级的 `../today.js`、`../today.css` 一起提交。原页面逻辑仍然内联。浏览器不请求本目录中的源码。
 
 修改源码后运行 `npm ci`（首次），然后 `npm run build:page`。打包只缩短局部变量名并去掉空白，不做逻辑优化；发布文件上限为 380,000 字节。构建统一换行符并报告原始 / gzip 大小。Cloudflare 部署仍用 `node build.mjs` 复制已生成的页面，不依赖线上安装包。
+
+## 今天首页开发版
+
+无片段入口、应用标题和新安装的启动地址使用 `#home`。保留旧的 `#today`（预测）、`#log`（回顾）和原来的快捷方式。已有桌面图标如果仍保存 `#review`，会继续打开复盘。离开本页后才检查需要提醒的超长计时。
+
+第一次修改时，`journalWrite` 将场景模板和本次核对状态写进 `meta['checklist:v1']`。打开首页不写默认数据。未结束的检查不按日期清空。出发前切换场景只保留同名物品的状态和临时项。出发后锁定当前场景，离开时重新勾选。结束后保留模板和最近场景。导入按原规则跳过已有文档。跨设备同步沿用文档时间戳合并，同一份清单没有逐项冲突合并。
+
+运行 `npm run test:ui`、`npm run test:worker`，然后依次运行 `npm run build:page`、`npm run build`。页面大小限制仅针对 index.html。打包白名单与离线预缓存同时包含新增的两个资源。开发缓存有独立后缀，正式版本号未变。
+
+浏览器验收使用本地 Playwright 和 Chrome。设置 `PLAYWRIGHT_PATH`、`CHROME_PATH` 和截图目录 `QA_OUTPUT`，运行 `node tools/check-today.cjs` 和 `node tools/check-timeline.cjs`。测试仅使用合成数据，拦截浏览器请求并从本地文件响应。前者读取 dist，后者读取根目录构建产物。
 
 ## 本批交付约定
 

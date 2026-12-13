@@ -219,7 +219,7 @@ async function run() {
     await snap('memo');
     await tap('memoMenu');
     await tap('memoPin');
-    await p.locator('.memo-head a').click();
+    await p.locator('.memo-head a[href="#memo"]').click();
     await p.locator('.memo-item small').waitFor();
     assert.match(await p.locator('.memo-item').first().innerText(), /周五的灵感/);
     await snap('pinned');
@@ -236,13 +236,13 @@ async function run() {
     }).first().waitFor();
     await tap('memoNew');
     await editor.fill('离开时保存\n尚未到一秒');
-    await p.locator('.memo-head a').click();
+    await p.locator('.memo-head a[href="#memo"]').click();
     await p.getByText('离开时保存', {
       exact: true
     }).waitFor();
     await tap('memoNew');
     await editor.waitFor();
-    await p.locator('.memo-head a').click();
+    await p.locator('.memo-head a[href="#memo"]').click();
     await go('#tl');
     await tap('tlCategories');
     await tap('tlCategoryEdit');

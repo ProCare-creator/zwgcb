@@ -1,9 +1,9 @@
 {
   "name": "自我观察本",
   "short_name": "自我观察本",
-  "description": "每天的预测、随手记、复盘和自我假设清单，离线可用。",
+  "description": "出门前核对物品，记录预测、随手记与复盘，离线可用。",
   "lang": "zh-CN",
-  "start_url": "./#review",
+  "start_url": "./#home",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f1e9",

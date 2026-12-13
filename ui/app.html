@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本</title>
-<meta name="description" content="每天的预测、随手记、复盘和自我假设清单，离线可用。">
+<meta name="description" content="出门前核对物品，记录预测、随手记与复盘，离线可用。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -681,15 +681,16 @@ to{transform:translateY(0);opacity:1}}
 /* AI_CSS_END */
 .journal-no-ai [data-act="copy"],.journal-no-ai [data-act="copyEvent"],.journal-no-ai [data-act="summaryCopy"]{display:none!important}
 </style>
+<link rel="stylesheet" href="today.css">
 </head>
 <body>
 <div id="app">
   <header class="top">
-    <a class="brand" href="#review" aria-label="自我观察本 · 回到复盘"><span class="brand-mark" aria-hidden="true">观</span><span>自我观察本<small>A LITTLE CLOSER TO YOURSELF</small></span></a>
-    <div class="top-tools"><a class="sync" id="sync" href="#settings" aria-label="同步状态，打开设置">连接中</a><a class="icon-button" href="#settings" aria-label="打开设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/><circle cx="12" cy="12" r="3"/></svg></a></div>
+    <a class="brand" href="#home" aria-label="自我观察本 · 回到今天"><span class="brand-mark" aria-hidden="true">观</span><span>自我观察本<small>A LITTLE CLOSER TO YOURSELF</small></span></a>
+    <div class="top-tools"><a class="home-link" href="#home" aria-label="回到今天">今天</a><a class="sync" id="sync" href="#settings" aria-label="同步状态，打开设置">连接中</a><a class="icon-button" href="#settings" aria-label="打开设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/><circle cx="12" cy="12" r="3"/></svg></a></div>
   </header>
   <div id="workspace">
-    <header id="ai-shell" hidden><div class="ai-topbar"><button type="button" data-act="aiBack">‹ 返回复盘</button><h1 id="ai-title">和 Claude 聊一聊</h1></div></header>
+    <header id="ai-shell" hidden><div class="ai-topbar"><button type="button" data-act="aiBack">‹ 返回复盘</button><h1 id="ai-title">和 Claude 聊一聊</h1><a class="home-link" href="#home" aria-label="回到今天">今天</a></div></header>
     <section id="day-shell" aria-label="选择记录日期" hidden>
       <div class="datebar">
         <button type="button" class="dnav" data-act="selDay" data-v="-1" aria-label="前一天">‹</button>
@@ -705,7 +706,7 @@ to{transform:translateY(0);opacity:1}}
       <div id="week-notes"></div>
     </aside>
     <section id="more-shell" aria-label="回顾月历" hidden><div class="review-heading"><h1>回顾</h1><div class="review-month-nav"><button type="button" class="dnav" data-act="calMonth" data-v="-1" data-mode="more" aria-label="上个月">‹</button><span id="review-month"></span><button type="button" class="dnav" id="review-month-next" data-act="calMonth" data-v="1" data-mode="more" aria-label="下个月">›</button></div></div><div id="memo-entry"></div><div class="review-layout"><section class="card" id="calendar-frame"><div id="month-scroller" aria-label="左右滑动切换月份"></div><div id="calendar-legend-wrap"></div></section><aside id="desktop-summary" aria-label="当天摘要"><p class="summary-placeholder" id="summary-placeholder">点选月历中的一天，<br>看看那时留下了什么。</p></aside></div></section>
-    <section id="writing-shell" aria-label="写作工具" hidden><div class="writing-bar"><button type="button" data-act="cancel" aria-label="先放下，保留草稿">‹ 先放下</button><span id="writing-title"></span><span id="writing-status" role="status" aria-live="polite"></span></div><nav id="writing-steps" aria-label="标准复盘章节" hidden><button type="button" data-act="writingStep" data-v="A">A 事实</button><button type="button" data-act="writingStep" data-v="B">B 对照</button><button type="button" data-act="writingStep" data-v="C">C 深挖</button><button type="button" data-act="writingStep" data-v="D">D 假设</button><button type="button" data-act="writingStep" data-v="E">E 明天</button></nav></section>
+    <section id="writing-shell" aria-label="写作工具" hidden><div class="writing-bar"><button type="button" data-act="cancel" aria-label="先放下，保留草稿">‹ 先放下</button><span id="writing-title"></span><span id="writing-status" role="status" aria-live="polite"></span><a class="home-link" href="#home" aria-label="回到今天">今天</a></div><nav id="writing-steps" aria-label="标准复盘章节" hidden><button type="button" data-act="writingStep" data-v="A">A 事实</button><button type="button" data-act="writingStep" data-v="B">B 对照</button><button type="button" data-act="writingStep" data-v="C">C 深挖</button><button type="button" data-act="writingStep" data-v="D">D 假设</button><button type="button" data-act="writingStep" data-v="E">E 明天</button></nav></section>
     <main tabindex="-1" id="view"></main>
   </div>
 </div>
@@ -730,6 +731,7 @@ to{transform:translateY(0);opacity:1}}
 <dialog id="day-actions" aria-labelledby="day-actions-title"><div class="row"><h2 id="day-actions-title">当天记录</h2><button type="button" class="icon-button" data-act="dayActionsClose" aria-label="关闭操作面板">×</button></div><button type="button" class="btn ghost" data-act="summaryWord">保存为 Word</button><button type="button" class="btn ghost" data-act="summaryCopy">复制给 Claude</button></dialog>
 <div id="view-status" class="sr-status" role="status" aria-live="polite" aria-atomic="true"></div>
 
+<script src="today.js"></script>
 <script>
 (async () => {
 'use strict';
@@ -789,7 +791,7 @@ let S = { days:{}, hyps:{}, weeks:{}, events:{}, archives:{}, meta:{} };
 const COLS = ['days','hyps','weeks','events','archives','meta'];
 let mode = 'init';           // init | cloud | local
 let ready = false, slow = false, migrated = false;
-let route = 'review';
+let route = 'home';
 let sel = dayKey();          // the day the 预测 / 随手记 / 复盘 pages show
 let form = null;             // {type, key, data, dirty}
 let ui = { open:new Set(), disclosureSeen:new Set(), skipOpen:false, logOpen:null, hypOpen:null, hypNew:false, copy:null, fresh:null, weekKey:null, arcDel:null, cal:false, calMonth:null, moreMonth:null, moreDay:null, syncEdit:false, syncErr:null, syncOff:false, syncChecking:false };
@@ -1012,6 +1014,11 @@ async function useLocal(){
   if (mode === 'cloud') return;
   mode = 'local';
   const l = lsRead();
+  try {
+    journalUnreadable = l === null ? localStorage.getItem(LS_KEY) !== null :
+      typeof l !== 'object' || Array.isArray(l) ||
+      COLS.some(c => c in l && (!l[c] || typeof l[c] !== 'object' || Array.isArray(l[c])));
+  } catch { journalUnreadable = true; }
   if (l){ const n = {}; COLS.forEach(c => { n[c] = (l[c] && typeof l[c] === 'object') ? l[c] : {}; }); S = n; }
   if(accountHost)await convertChatDrafts();
   ready = true; refresh(); migrateHyps();
@@ -2550,7 +2557,7 @@ function render(force=false){
   if (!form && route === 'week'){ const k = ui.weekKey || weekStart(dayKey()); const w = S.weeks[k]; form = { type:'week', key:k, data:drafts['week:' + k] ? clone(drafts['week:' + k]) : (w ? clone(w) : { dir:'', said:['','',''], did:['','',''], was:'', saw:'' }), dirty:false }; }
   let html;
   if (form){ html = ({ morning:fMorning, evening:fEvening, min:fMin, capture:fCapture, week:fWeek, event:fEvent, import:fImport })[form.type](); }
-  else { const V = { tl:vTimeline,memo:vMemo,pred:vPred, review:vReview, hyps:vHyps, more:vMore, settings:vSettings, ai:vAI, chat:vChat }; html = (V[route] || vPred)(); }
+  else { const V = { home:vHome,tl:vTimeline,memo:vMemo,pred:vPred, review:vReview, hyps:vHyps, more:vMore, settings:vSettings, ai:vAI, chat:vChat }; html = (V[route] || vPred)(); }
   const context = { route, type:form ? form.type : '', form, date:route === 'more' ? (moreLocation().day || ui.moreDay || ui.moreMonth) : sel };
   const samePage = renderedView && renderedView.route === context.route && renderedView.type === context.type;
   view.dataset.view = form ? form.type : route;
@@ -2559,13 +2566,13 @@ function render(force=false){
   view.innerHTML = html;
   updateReviewShell();
   prepareWriting();
-  aiPrepareShell();aiHydrate();chatHydrate();chatRevealTarget();document.body.classList.toggle('memo-writing',!!$('#memo-text'));memoSize();tlPromptTimer();
+  aiPrepareShell();aiHydrate();chatHydrate();chatRevealTarget();document.body.classList.toggle('memo-writing',!!$('#memo-text'));memoSize();if(route!=='home')tlPromptTimer();
   sizeCaptureInput();
   const excerpt=$('#review-excerpt'),toggle=$('.excerpt-toggle');if(excerpt&&toggle&&!excerpt.classList.contains('expanded'))toggle.hidden=excerpt.scrollHeight<=excerpt.clientHeight+1;
   if (samePage){
     if (renderedView.form === form && renderedView.date === context.date) previous.inputs.forEach(saved => {
       const el = findControl(view, saved.identity);
-      if (el && el.id !== 'copyArea' && !el.id.startsWith('ai-') && !el.id.startsWith('chat-') && !el.id.startsWith('memo-') && !el.hasAttribute('data-chat-hyps')){ el.value = saved.value; if (typeof saved.checked === 'boolean') el.checked = saved.checked; }
+      if (el && el.id !== 'pack-place' && el.id !== 'copyArea' && !el.id.startsWith('ai-') && !el.id.startsWith('chat-') && !el.id.startsWith('memo-') && !el.hasAttribute('data-chat-hyps')){ el.value = saved.value; if (typeof saved.checked === 'boolean') el.checked = saved.checked; }
     });
     const active = findControl(view, previous.focus);
     if (active && !active.disabled && active.getClientRects().length){
@@ -2845,6 +2852,30 @@ function buildDocx(docXml){
 /* ACCOUNT_UI */
 /* AI_UI_START */
 /* AI_UI_END */
+
+// The optional document is created on the first user action, never by visiting home.
+const checklistKey = 'checklist:v1';
+// Pages rewrites the entire journal on each save. Don't let a background tab
+// overwrite newer notes, or replace an unreadable legacy journal with defaults.
+let journalChangedElsewhere = false, journalUnreadable = false;
+window.addEventListener('storage', e => {
+  if (e.key === LS_KEY + accountSuffix || e.key === null) journalChangedElsewhere = true;
+});
+function writeChecklist(value){
+  if (mode === 'local') {
+    if (journalChangedElsewhere) throw Error('另一个页面更新了记录，请刷新后再勾选。');
+    if (journalUnreadable) throw Error('原记录暂时无法读取，已暂停保存。');
+  }
+  return journalWrite([['meta', checklistKey, value]]);
+}
+const checklist = window.createChecklist?.({
+  read: () => S.meta[checklistKey],
+  write: writeChecklist,
+  esc, toast, openJournalDialog, jClose, md, wdOf, ymd
+});
+function vHome(){
+  return checklist ? checklist.view() : '<section class="card">清单资源未加载，请联网刷新一次。<a href="#review">去复盘</a></section>';
+}
 
 /* ---------- actions ---------- */
 // When a 随手记 is added to an earlier day, use the time the person picked on that day.
@@ -3260,7 +3291,7 @@ document.addEventListener('toggle', e => {
 }, true);
 document.addEventListener('click', e => {
   const tab = e.target.closest('.tabs a');
-  if (tab && tab.getAttribute('href') === (location.hash || '#review')){ e.preventDefault(); onHash(); return; }
+  if (tab && tab.getAttribute('href') === (location.hash || '#home')){ e.preventDefault(); onHash(); return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
   const journalAction=TL_ACTIONS[el.dataset.act]||MEMO_ACTIONS[el.dataset.act]||PLAN_ACTIONS[el.dataset.act];
   if(journalAction){
@@ -3282,8 +3313,9 @@ document.addEventListener('input', e => {
   if (el.dataset.live === 'hyp'){ const w = $('#w-hyp'); if (w) w.textContent = hypWarn((form.data.D.sit || '') + (form.data.D.rea || '')); }
 });
 const ROUTE_ALIAS = { today:'pred', log:'more' };   // links and icons saved from older versions
-function resolveRoute(hash){ const r = (hash || '#review').slice(1).split('?')[0], a = ROUTE_ALIAS[r] || r; return ['tl','memo','pred','capture','review','hyps','more','week','settings','ai','chat'].includes(a) && (!['ai','chat'].includes(a) || AI_ON) ? a : 'review'; }
+function resolveRoute(hash){ const r = (hash || '#home').slice(1).split('?')[0], a = ROUTE_ALIAS[r] || r; return ['home','tl','memo','pred','capture','review','hyps','more','week','settings','ai','chat'].includes(a) && (!['ai','chat'].includes(a) || AI_ON) ? a : 'review'; }
 function onHash(){
+  if(route==='home')checklist?.leave();
   if(route==='memo'){memoFlush().catch(e=>toast(e.message));memoState.doc=null;}if(journalDialog().open)jClose();
   ai.hypRequest?.ctl.abort();
   if(ai.request){ai.request.stopped=true;ai.request.ctl.abort();}
@@ -3296,6 +3328,7 @@ if(!AI_ON&&location.hash.startsWith('#chat'))history.replaceState(null,'','#revi
   const panel = moreLocation(), returning = route === 'more' && !panel.section && panel.day && ui.moreReturn && ui.moreReturn.day === panel.day;
   if (panel.day){ ui.moreDay = panel.day; ui.moreMonth = returning ? ui.moreReturn.month : panel.day.slice(0, 7); }
   if (form && form.dirty){ drafts[form.type + ':' + form.key] = form.data; saveDrafts(); }
+  if (route === 'home') sel = dayKey();
   form = null; ui.hypOpen = null; ui.hypNew = false; ui.copy = null; ui.arcDel = null;
   render(true);
   if (returning){

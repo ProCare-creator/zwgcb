@@ -56,7 +56,7 @@ function vMemo() {
     memoState.menu = false;
   }
   const d = memoState.doc;
-  return '<section class="memo-editor"><header class="memo-head"><a href="#memo">‹ 备忘录</a><span class="fine" id="memo-status">' + esc(memoState.error || (memoState.dirty ? '正在编辑' : d.text ? '已保存' : '')) + '</span>' + journalButton('memoMenu', '⋯', 'aria-label="备忘菜单"') + '</header>' + (memoState.menu ? '<div class="row memo-menu">' + journalButton('memoPin', d.pinned ? '取消置顶' : '置顶') + journalButton('memoDelete', '删除') + '</div>' : '') + '<textarea id="memo-text" aria-label="备忘正文" placeholder="第一行写标题">' + esc(d.text) + '</textarea></section>';
+  return '<section class="memo-editor"><header class="memo-head"><a href="#memo">‹ 备忘录</a><a class="home-link" href="#home" aria-label="回到今天">今天</a><span class="fine" id="memo-status">' + esc(memoState.error || (memoState.dirty ? '正在编辑' : d.text ? '已保存' : '')) + '</span>' + journalButton('memoMenu', '⋯', 'aria-label="备忘菜单"') + '</header>' + (memoState.menu ? '<div class="row memo-menu">' + journalButton('memoPin', d.pinned ? '取消置顶' : '置顶') + journalButton('memoDelete', '删除') + '</div>' : '') + '<textarea id="memo-text" aria-label="备忘正文" placeholder="第一行写标题">' + esc(d.text) + '</textarea></section>';
 }
 
 function memoSize() {

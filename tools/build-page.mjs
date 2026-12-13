@@ -13,7 +13,7 @@ const storage=await fs.readFile(new URL('ui/storage.js',root),'utf8');
 html=html.replace('/* LOCAL_DOCUMENT_STORE */',()=>storage);
 const js=(await fs.readFile(new URL('ui/ai.js',root),'utf8'))+'\n'+(await fs.readFile(new URL('ui/chat.js',root),'utf8')),css=(await fs.readFile(new URL('ui/timeline.css',root),'utf8'))+'\n'+(await fs.readFile(new URL('ui/ai.css',root),'utf8'))+'\n'+(await fs.readFile(new URL('ui/chat.css',root),'utf8'));
 html=html.replace('/* AI_CSS_START */',()=>'/* AI_CSS_START */\n'+css).replace('/* AI_UI_START */',()=>'/* AI_UI_START */\n'+js);
-for(const match of [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]){
+for(const match of [...html.matchAll(/<script(?![^>]*\bsrc\s*=)(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]){
  const result=await minify(match[1],{
   compress:false,
   mangle:{reserved:['render','refresh','A','S','ai','chat']},
@@ -23,5 +23,12 @@ for(const match of [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g
 }
 html=html.replace(/\r\n/g,'\n'); // Keep byte counts and artifacts identical across checkouts.
 if(Buffer.byteLength(html)>380000)throw Error('index.html exceeds the 380 KB limit: '+Buffer.byteLength(html));
-await fs.writeFile(new URL('index.html',root),html);
-console.log('Built single-file page: '+Buffer.byteLength(html)+' bytes; gzip: '+gzipSync(html).length+' bytes');
+// Keep the original page budget and minifier settings. Only the new feature is external.
+const today = await fs.readFile(new URL('ui/today.js',root),'utf8');
+const script = (await minify(today,{compress:false,format:{max_line_len:180}})).code + '\n';
+const style = (await fs.readFile(new URL('ui/today.css',root),'utf8')).replace(/\r\n/g,'\n');
+for (const [name,source] of [['today.js',script],['today.css',style],['index.html',html]]) {
+ await fs.writeFile(new URL(name,root),source);
+}
+console.log('Local checklist assets: '+Buffer.byteLength(script)+' JS + '+Buffer.byteLength(style)+' CSS bytes');
+console.log('Built index.html: '+Buffer.byteLength(html)+' bytes; gzip: '+gzipSync(html).length+' bytes');

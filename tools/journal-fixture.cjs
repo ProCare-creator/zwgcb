@@ -14,7 +14,7 @@ async function serveFixture(context, {base=origin, root=path.resolve(__dirname,'
     }
     if (!url.pathname.startsWith(expected.pathname)) return request.abort();
     const name = url.pathname.slice(expected.pathname.length).replace(/^\//,'') || 'index.html';
-    if (!/^(index\.html|manifest\.webmanifest|icons\/[\w.-]+\.(?:png|svg|ico)|sw\.js)$/.test(name)) return request.abort();
+    if (!/^(index\.html|today\.(?:js|css)|manifest\.webmanifest|icons\/[\w.-]+\.(?:png|svg|ico)|sw\.js)$/.test(name)) return request.abort();
     return request.fulfill({path:path.join(root,name)});
   });
 }
