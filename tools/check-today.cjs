@@ -70,14 +70,15 @@ async function outing(b) {
   await p.reload();await ready(p);
   assert.match(await p.locator('.pack-stage').innerText(),/离开时核对/);
   assert.equal(await checked(p),0);
-  assert.equal(await p.locator('.pack-check').count(),3);
+  assert.equal(await p.locator('.pack-check').count(),4);
+  assert.equal(await p.locator('.pack-tag').count(),1);
   assert.ok((await p.locator('.pack-list').innerText()).includes('雨伞'));
   assert.doesNotMatch(await p.locator('.pack-list').innerText(),/充电器/);
   await shot(p,'04-leave');
   await tap(p,'#pack-item-0');await p.reload();await ready(p);
   assert.equal(await checked(p),1);
-  await tap(p,'#pack-item-1');await tap(p,'#pack-item-2');
-  await tap(p,'.pack-confirm');
+  await tap(p,'#pack-item-1');await tap(p,'#pack-item-2');await tap(p,'#pack-item-3');
+  await tap(p,'.pack-finish');await tap(p,'#pack-form [type=submit]');
   await p.reload();await ready(p);
   assert.equal(await checked(p),0);
   assert.match(await p.locator('.pack-list').innerText(),/充电器/);
@@ -85,18 +86,23 @@ async function outing(b) {
   const doc=await storage(p);
   assert.deepEqual(doc.days,sample.days); assert.deepEqual(doc.events,sample.events);
   assert.deepEqual(doc.meta.timer,sample.meta.timer);
-  await p.locator('#pack-place').selectOption('1');await p.reload();await ready(p);
-  assert.equal(await p.locator('#pack-place').inputValue(),'1');
+  await p.locator('#pack-place').selectOption({label:'实验室'});await p.reload();await ready(p);
+  assert.equal(await p.locator('#pack-place option:checked').textContent(),'实验室');
   await tap(p,'.pack-edit');
+  await tap(p,'.pack-places');
+  await p.locator('.pack-detail').filter({hasText:'实验室'}).tap();
   await p.locator('[name=place]').fill('实训室');
-  await p.locator('[name=lines]').fill('钥匙\n校园卡\n仪器说明书');
+  await tap(p,'#pack-form [type=submit]');await tap(p,'.pack-back');
+  await p.locator('.pack-detail').filter({hasText:'实验记录本'}).tap();
+  await p.locator('[name=label]').fill('仪器说明书');
+  await tap(p,'#pack-form [type=submit]');
   await tap(p,'#pack-form [type=submit]');
   await p.reload();await ready(p);
   assert.equal(await p.locator('.pack-place span').innerText(),'实训室');
-  assert.equal(await p.locator('#pack-item-2').innerText(),'仪器说明书');
-  await p.locator('#pack-place').selectOption('2');
+  assert.equal(await p.locator('#pack-item-3').innerText(),'仪器说明书');
+  await p.locator('#pack-place').selectOption({label:'教室'});
   assert.match(await p.locator('.pack-list').innerText(),/课本/);
-  await p.locator('#pack-place').selectOption('0');
+  await p.locator('#pack-place').selectOption({label:'图书馆'});
   assert.match(await p.locator('.pack-list').innerText(),/校园卡/);
   await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw Error('quota');};});
   await tap(p,'#pack-item-1');
@@ -106,7 +112,8 @@ async function outing(b) {
   await tap(other,'#pack-item-0');
   await tap(p,'#pack-item-2');
   await p.waitForFunction(()=>document.querySelector('#toast').textContent.includes('另一个页面'));
-  assert.deepEqual((await storage(p)).meta['checklist:v1'].checked,['摸到钥匙和校园卡']);
+  const updated=(await storage(p)).meta['checklist:v1'];
+  assert.deepEqual(updated.checked,[updated.fixed[0].id]);
   await other.close();
   await p.evaluate(key=>localStorage.setItem(key,'{broken'),LS);
   await p.reload();await ready(p);
@@ -157,6 +164,25 @@ async function routes(b){
   await c.close();console.log('PASS routes, drafts, background, themes, 320/360/390/1280, long text');
 }
 
+async function secondStop(p) {
+  await tap(p,'.pack-add');
+  await p.fill('[name=item]','随行雨伞');await tap(p,'#pack-form [type=submit]');
+  await p.waitForSelector('#pack-item-3');
+  for (const n of [1,2,3]) {
+    await tap(p,'#pack-item-'+n);
+    await p.waitForSelector('#pack-item-'+n+'[aria-checked=true]');
+  }
+  await tap(p,'.pack-confirm');await p.waitForSelector('.pack-trip');
+  await p.locator('.pack-handoff').first().tap();await tap(p,'.pack-give');
+  await p.waitForSelector('.pack-given');
+  for (const n of [0,1,2,3]) {
+    await tap(p,'#pack-item-'+n);
+    await p.waitForSelector('#pack-item-'+n+'[aria-checked=true]');
+  }
+  await tap(p,'.pack-confirm');await tap(p,'#pack-form [type=submit]');
+  await p.waitForSelector('.pack-needs');await tap(p,'#pack-item-0');
+  await p.waitForSelector('.pack-trip .is-checked');
+}
 async function accounts(b){
   let id='synthetic-a';
   const user=()=>({id,role:'admin',username:id,nickname:'演示'});
@@ -167,18 +193,26 @@ async function accounts(b){
   for(const page of ['chat','ai']){
     await p.goto(origin+'/#'+page);await ready(p,page);await tap(p,'.home-link:visible');await ready(p);
   }
+  await secondStop(p);
   id='synthetic-b';await p.reload();await ready(p);assert.equal(await checked(p),0);
+  assert.equal(await p.locator('.pack-trip').count(),0);
+  assert.doesNotMatch(await p.locator('.pack').innerText(),/随行雨伞/);
   id='synthetic-a';await p.reload();await ready(p);assert.equal(await checked(p),1);
   await p.goto(origin+'/#settings');await ready(p,'settings');
   const pending=p.waitForEvent('download');await tap(p,'[data-act=export]');
   const bytes=fs.readFileSync(await (await pending).path());
-  assert.equal(JSON.parse(bytes).meta['checklist:v1'].checked.length,1);
+  const exported=JSON.parse(bytes).meta['checklist:v1'];
+  assert.equal(exported.checked.length,1);assert.equal(exported.trip.stop,2);
+  assert.equal(exported.trip.bag[0].status,'given');
   await c.close();
   const fresh=await context(b,origin,{},user);
   const q=await fresh.newPage();await q.goto(origin+'/#settings');await ready(q,'settings');
   await q.locator('#importFile').setInputFiles({name:'roundtrip.json',mimeType:'application/json',buffer:bytes});
   await q.waitForFunction(()=>document.querySelector('#toast').textContent.startsWith('导入了'));
   await q.goto(origin);await ready(q);assert.equal(await checked(q),1);
+  assert.match(await q.locator('.pack-stage').innerText(),/第 2 站/);
+  assert.match(await q.locator('.pack-list').innerText(),/随行雨伞/);
+  assert.doesNotMatch(await q.locator('.pack-list').innerText(),/校园卡/);
   await fresh.close();console.log('PASS account isolation (mock sessions), IndexedDB, export + import');
 }
 
@@ -199,6 +233,14 @@ async function offline(b){
   await tap(second,'#pack-item-1');await second.reload();await ready(second);
   assert.equal(await checked(second),2);
   await shot(second,'05-offline');
+  await tap(second,'#pack-item-1');
+  await secondStop(second);await second.close();
+  const third=await c.newPage();assert.ok((await third.goto(start)).fromServiceWorker());
+  await ready(third);assert.equal(await checked(third),1);
+  assert.match(await third.locator('.pack-stage').innerText(),/第 2 站/);
+  assert.match(await third.locator('.pack-list').innerText(),/随行雨伞/);
+  assert.doesNotMatch(await third.locator('.pack-list').innerText(),/校园卡/);
+  await shot(third,'06-offline-transfer');
   await c.close();console.log('PASS manifest start URL, active service worker, cache, offline reopen + reload');
 }
 

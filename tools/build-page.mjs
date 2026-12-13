@@ -24,7 +24,7 @@ for(const match of [...html.matchAll(/<script(?![^>]*\bsrc\s*=)(?:\s[^>]*)?>([\s
 html=html.replace(/\r\n/g,'\n'); // Keep byte counts and artifacts identical across checkouts.
 if(Buffer.byteLength(html)>380000)throw Error('index.html exceeds the 380 KB limit: '+Buffer.byteLength(html));
 // Keep the original page budget and minifier settings. Only the new feature is external.
-const today = await fs.readFile(new URL('ui/today.js',root),'utf8');
+const today = (await Promise.all(['checklist.js','today.js'].map(file=>fs.readFile(new URL('ui/'+file,root),'utf8')))).join('\n');
 const script = (await minify(today,{compress:false,format:{max_line_len:180}})).code + '\n';
 const style = (await fs.readFile(new URL('ui/today.css',root),'utf8')).replace(/\r\n/g,'\n');
 for (const [name,source] of [['today.js',script],['today.css',style],['index.html',html]]) {

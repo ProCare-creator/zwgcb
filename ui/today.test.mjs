@@ -4,62 +4,232 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const source = name => readFileSync(new URL(name,import.meta.url),'utf8');
-const factory = vm.runInNewContext(source('today.js')+';checklistModel');
-const {current,items,pending,update} = factory(()=>undefined);
+const factory = vm.runInNewContext(source('checklist.js')+';checklistModel');
+const model=factory(()=>undefined);
+const {current,items,pending,update,addRow,manage,changePlace,rename,missing,copy}=model;
+const reload=s=>factory(()=>JSON.parse(JSON.stringify(s))).current();
+const markAll=s=>pending(s).reduce((draft,x)=>update(draft,'check',x.id),s);
+const names=s=>Array.from(items(s),x=>x.name);
+const named=(s,name)=>items(s).find(x=>x.name===name).id;
+const literal=x=>JSON.parse(JSON.stringify(x));
+const legacy=()=>({
+  scene:0, places:[{name:'图书馆',items:['钥匙','水杯','书']},{name:'教室',items:['书']}],
+  extra:['雨伞'],checked:['钥匙'],skipped:['水杯'],leaving:false,_t:37
+});
 
 test('opening an old journal needs no write or day; all three scenes start unchecked',()=>{
-  const s = current();
+  const s=current();
   assert.equal(s.places.length,3);
   assert.equal(s.places[0].name,'图书馆');
   assert.equal(items(s).length,3);
   assert.deepEqual(pending(s),items(s));
-  assert.equal(update(s,'confirm'),s);
-  assert.equal(update(s,'place',99),s);
+  assert.equal(update(s,'depart'),s);
+  assert.equal(update(s,'place','unknown'),s);
   assert.throws(()=>factory(()=>({unexpected:true})).current(),/原记录已保留/);
 });
 
-test('tap again to undo, skip for one outing, and retain a partial check across reload',()=>{
+test('v1 partial packing and leaving resume with original marks, names, and timestamp',()=>{
+  const raw=legacy(), original=copy(raw);
+  const s=factory(()=>raw).current();
+  assert.deepEqual(raw,literal(original));
+  assert.equal(s._t,37);
+  assert.deepEqual(names(s),['钥匙','水杯','书','雨伞']);
+  assert.deepEqual(Array.from(pending(s),x=>x.name),['书','雨伞']);
+  assert.deepEqual(literal(reload(s)),literal(s));
+  const t=reload({...raw,leaving:true,checked:['雨伞']});
+  assert.deepEqual(names(t),['钥匙','书','雨伞']);
+  assert.deepEqual(Array.from(pending(t),x=>x.name),['钥匙','书']);
+  const u=update(markAll(t),'finish');
+  assert.deepEqual(names(u),['钥匙','水杯','书']);
+  assert.ok(!JSON.stringify(u).includes('雨伞'));
+});
+
+test('tap to undo, skip for one outing, and retain a partial check across reload',()=>{
   const s=current(), [key,pc]=items(s);
-  let a=update(s,'check',key);
+  let a=update(s,'check',key.id);
   assert.equal(s.checked.length,0);
-  assert.deepEqual(update(a,'check',key),s);
-  a=update(a,'skip',pc);
-  const restored=factory(()=>JSON.parse(JSON.stringify(a))).current();
+  assert.deepEqual(update(a,'check',key.id),s);
+  a=update(a,'skip',pc.id);
+  const restored=reload(a);
   assert.equal(pending(restored).length,1);
-  assert.equal(update(restored,'confirm'),restored);
-  assert.equal(pending(update(a,'skip',pc)).length,2);
-  assert.equal(update(a,'check',pc).skipped.length,0);
+  assert.equal(update(restored,'depart'),restored);
+  assert.equal(pending(update(a,'skip',pc.id)).length,2);
+  assert.equal(update(a,'check',pc.id).skipped.length,0);
 });
 
-test('a new leaving check starts blank, excludes skipped items and clears extras only at the end',()=>{
+test('transfer keeps actual belongings, never skipped, given, or old actions; finish clears extras',()=>{
   let s=current();
-  const skip=items(s)[1];
-  s=update(s,'skip',skip);
-  s=update(s,'add',' 雨伞 ');
-  assert.throws(()=>update(s,'add','雨伞'),/已经在/);
-  for (const x of pending(s)) s=update(s,'check',x);
-  s=update(s,'confirm');
-  assert.ok(s.leaving);
+  const lab=s.places[1].id;
+  const cup=addRow(s,s.scene,'水杯');
+  s=update(s,'skip',cup.id);
+  for (const label of [' 雨伞 ','材料']) s=update(s,'add',label);
+  assert.throws(()=>update(s,'add','雨 伞'),/已经在/);
+  s=update(markAll(s),'depart');
+  const paper=named(s,'材料');
   assert.equal(s.checked.length,0);
-  assert.ok(items(s).includes('雨伞'));
-  assert.ok(!items(s).includes(skip));
-  assert.equal(update(s,'place',1),s);
-  assert.equal(update(s,'confirm'),s);
-  for(const x of pending(s)) s=update(s,'check',x);
-  assert.deepEqual(update(s,'confirm'),current());
+  assert.equal(update(s,'place',lab),s);
+  assert.equal(update(s,'next',lab),s);
+  assert.equal(update(s,'finish'),s);
+  assert.equal(update(s,'depart'),s);
+  assert.equal(update(s,'skip',paper),s);
+  assert.ok(!names(s).includes('水杯'));
+  assert.equal(s.trip.bag.length,5);
+  assert.deepEqual(names(s).slice(-1),['看一眼插座和桌面']);
+  s=update(s,'give',paper);
+  assert.ok(!names(s).includes('材料'));
+  s=update(reload(markAll(s)),'next',lab);
+  assert.equal(s.trip.stop,2);
+  assert.equal(s.checked.length,0);
+  assert.deepEqual(names(s),['摸到钥匙和校园卡','电脑装进包里','充电器和线都带上','雨伞','检查工位和插座']);
+  assert.deepEqual(Array.from(missing(s),x=>x.name),['实验记录本']);
+  const back=update(s,'restore',paper);
+  assert.ok(pending(back).some(x=>x.name==='材料'));
+  s=update(markAll(s),'finish');
+  assert.equal(s.trip,null);
+  assert.equal(s.scene,lab);
+  assert.equal(s.checked.length+s.skipped.length+s.extra.length,0);
+  assert.doesNotMatch(JSON.stringify(s),/雨伞|材料/);
+  assert.ok(names(update(s,'place',s.places[0].id)).includes('水杯'));
 });
 
-test('only unchanged items keep their marks across a scene or template edit',()=>{
+test('new, handed-off and returned items can be undone, including across reload',()=>{
+  let s=update(markAll(current()),'depart');
+  s=update(s,'add','借的书');
+  const id=named(s,'借的书');
+  assert.ok(pending(s).some(x=>x.id===id));
+  const a=update(s,'check',id);
+  for (const op of ['return','give']) {
+    const gone=reload(update(a,op,id));
+    assert.ok(!names(gone).includes('借的书'));
+    assert.throws(()=>update(gone,'add','借的书'),/撤销/);
+    const restored=update(gone,'restore',id);
+    assert.ok(restored.checked.includes(id));
+    assert.deepEqual(literal(restored.trip),literal(a.trip));
+  }
+  s=update(a,'undoAdd',id);
+  assert.ok(!names(s).includes('借的书'));
+  s=update(markAll(s),'next',s.places[1].id);
+  const book=missing(s)[0];
+  s=update(s,'add',book.name);
+  assert.equal(missing(s).length,0);
+  assert.ok(pending(s).some(x=>x.id===book.id));
+  assert.equal(missing(update(s,'undoAdd',book.id)).length,1);
+});
+
+test('same ID across fixed, extra, and multiple scenes; rename keeps identity and resets only changed marks',()=>{
   let s=current();
-  for(const x of items(s))s=update(s,'check',x);
-  const key=items(s)[0];
-  s=update(s,'place',2);
-  assert.deepEqual([...s.checked],[key]);
-  const edited=update(s,'edit',{name:'自习室',text:key+'\n讲义\n 讲义 '});
-  assert.equal(edited.places[0].name,'图书馆');
-  assert.deepEqual([...pending(edited)],['讲义']);
-  assert.throws(()=>update(edited,'edit',{name:'图书馆',text:'讲义'}));
-  assert.throws(()=>update(edited,'edit',{name:'自习室',text:'  '}));
+  const [key,pc]=items(s);
+  const lab=s.places[1].id;
+  addRow(s,'fixed',pc.name);
+  addRow(s,'extra',pc.name);
+  assert.equal(items(s).length,3);
+  s=update(markAll(s),'place',lab);
+  assert.equal(s.checked.length,3);
+  const draft=copy(s);
+  rename(draft,pc.id,'电脑');
+  manage(draft,lab,pc.id,'pause');
+  const edited=update(s,'edit',draft);
+  assert.equal(named(edited,'电脑'),pc.id);
+  assert.ok(edited.checked.includes(key.id));
+  assert.ok(!edited.checked.includes(pc.id));
+  assert.equal(named(s,pc.name),pc.id);
+  assert.throws(()=>changePlace(draft,lab,'图书馆'));
+  assert.throws(()=>rename(draft,pc.id,key.name));
+});
+
+test('changing a template while away never changes the active name, marks, bag, or station actions',()=>{
+  let s=update(markAll(current()),'depart');
+  s=update(s,'check',items(s)[1].id);
+  const draft=copy(s);
+  changePlace(draft,s.scene,'阅览室');
+  rename(draft,items(s)[1].id,'工作电脑');
+  manage(draft,s.scene,items(s)[2].id,'remove');
+  addRow(draft,s.scene,'看窗台','leave');
+  let edited=update(s,'edit',draft);
+  assert.deepEqual(edited.trip,s.trip);
+  assert.deepEqual(edited.checked,s.checked);
+  assert.deepEqual(names(edited),names(s));
+  const next=update(markAll(edited),'next',s.places[1].id);
+  assert.deepEqual(Array.from(missing(next),x=>x.name),['实验记录本']);
+  const rebuilt=update(markAll(edited),'finish');
+  assert.ok(names(rebuilt).includes('工作电脑'));
+  assert.ok(names(update(markAll(rebuilt),'depart')).includes('看窗台'));
+});
+
+test('one-off action, sorting, disable, restore, delete, and custom places',()=>{
+  const s=current(), scope=s.scene;
+  const id=addRow(s,scope,'检查窗户','before').id;
+  manage(s,scope,id,'up'); manage(s,scope,id,'up'); manage(s,scope,id,'up');
+  assert.equal(items(s)[1].id,id);
+  manage(s,scope,id,'pause');
+  assert.ok(!names(s).includes('检查窗户'));
+  manage(s,scope,id,'pause');
+  assert.ok(names(s).includes('检查窗户'));
+  assert.equal(update(s,'skip',id),s);
+  assert.ok(!names(update(markAll(s),'depart')).includes('检查窗户'));
+  manage(s,scope,id,'remove');
+  assert.ok(!s.catalog.some(x=>x.id===id));
+  const dorm=changePlace(s,null,'宿舍');
+  manage(s,'places',dorm,'up');
+  assert.equal(s.places[2].id,dorm);
+  manage(s,'places',dorm,'pause');
+  assert.equal(update(s,'place',dorm),s);
+  manage(s,'places',dorm,'pause');
+  const trip=update(markAll(s),'depart');
+  assert.throws(()=>manage(trip,'places',scope,'remove'));
+  assert.equal(update(markAll(trip),'next',dorm).trip.name,'宿舍');
+  for (const p of s.places.slice(1)) manage(s,'places',p.id,'remove');
+  assert.throws(()=>manage(s,'places',scope,'pause'));
+});
+
+test('corrupt or unknown checklist revisions are never treated as empty',()=>{
+  const s=current();
+  for (const v of [{...s,schema:99},{...s,catalog:[]},{...s,trip:{stop:2}},{...legacy(),checked:123}])
+    assert.throws(()=>reload(v),/原记录已保留/);
+});
+
+
+test('the stock v1 lab bundle maps to the same two IDs as the library, custom bundles stay intact',()=>{
+  const key='摸到钥匙和校园卡', bundle='电脑和充电器';
+  const old={...legacy(),places:[
+    {name:'图书馆',items:[key,'电脑装进包里','充电器和线都带上']},
+    {name:'实验室',items:[key,bundle,'实验记录本']},
+    {name:'自选',items:[bundle]}],extra:[],checked:[],skipped:[]};
+  const s=reload(old);
+  const next=update(markAll(update(markAll(s),'depart')),'next',s.places[1].id);
+  assert.deepEqual(Array.from(missing(next),x=>x.name),['实验记录本']);
+  const active=reload({...old,scene:1,checked:[bundle],leaving:true});
+  assert.deepEqual(Array.from(pending(active),x=>x.name),[key,'实验记录本']);
+  const skipped=reload({...old,scene:1,skipped:[bundle],leaving:true});
+  assert.deepEqual(names(skipped),[key,'实验记录本']);
+  assert.deepEqual(names(reload({...old,scene:2})),[bundle]);
+});
+
+test('editing a temporary reference cannot rename a permanent template; changing its type is local',()=>{
+  let s=update(current(),'add','实验记录本');
+  const original=named(s,'实验记录本');
+  const draft=copy(s);
+  model.editRow(draft,'extra',original,'临时资料','thing');
+  s=update(s,'edit',draft);
+  assert.equal(model.item(s,original).name,'实验记录本');
+  model.editRow(s,'extra',named(s,'临时资料'),'回头看椅背','leave');
+  assert.ok(!names(s).includes('回头看椅背'));
+  const t=update(markAll(s),'depart');
+  assert.ok(names(t).includes('回头看椅背'));
+  assert.ok(!names(update(markAll(t),'next',s.places[1].id)).includes('回头看椅背'));
+});
+
+test('getting back a previously returned requirement restores it once and needs a fresh check',()=>{
+  let s=update(markAll(current()),'depart');
+  const pc=items(s)[1];
+  s=update(markAll(s),'return',pc.id);
+  s=update(s,'next',s.places[1].id);
+  assert.ok(missing(s).some(x=>x.id===pc.id));
+  s=update(s,'acquire',pc.id);
+  assert.equal(items(s).filter(x=>x.id===pc.id).length,1);
+  assert.ok(pending(s).some(x=>x.id===pc.id));
+  assert.equal(update(s,'acquire',pc.id),s);
+  assert.ok(!missing(s).some(x=>x.id===pc.id));
 });
 
 test('ordinary launch and manifest use home while explicit routes and shortcuts retain their meaning',()=>{

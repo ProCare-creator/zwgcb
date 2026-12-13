@@ -1,6 +1,6 @@
 // Keep the release version separate from this development shell revision.
 const VERSION = 'v6.15.0';
-const CACHE = 'zwgcb-' + VERSION + '-today-1';
+const CACHE = 'zwgcb-' + VERSION + '-today-2';
 const ASSETS = ['./', './index.html', './today.css', './today.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   // cache:'reload' skips the browser's own HTTP cache, so a new version never caches old files

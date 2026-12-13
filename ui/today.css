@@ -97,7 +97,6 @@
 .pack .pack-confirm:active {filter:brightness(.9); background:var(--accent)}
 #pack-form .btn {min-width:112px}
 #pack-form .pack-cancel {min-width:64px}
-#pack-form textarea {width:100%; line-height:1.85; min-height:9rem}
 #pack-error:empty {display:none}
 @media(max-width:345px) {
   .pack {--gutter:13px}
@@ -118,4 +117,58 @@
   .pack .pack-check:hover .pack-box {border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
   .pack .pack-skip:hover,.pack .pack-edit:hover,.pack .pack-add:hover {text-decoration:underline}
   .pack .pack-confirm:hover {filter:brightness(1.08)}
+}
+
+/* The current stop is always visible. Only a deliberate transfer changes it. */
+.pack-trip .pack-stage {margin-top:9px}
+.pack-trip .pack-check {min-height:56px; padding-block:9px; gap:10px}
+.pack .pack-handoff,.pack-tag {font-size:.78rem; color:var(--ink-3); flex:none}
+.pack .pack-handoff {padding-left:6px}
+.pack-tag {letter-spacing:.05em; background:var(--accent-soft); color:var(--accent); padding:2px 8px; border-radius:5px}
+.pack-trip footer {margin-top:14px}
+.pack .pack-finish {width:100%; margin:5px 0 -9px; font-size:.9rem; color:var(--ink-2)}
+.pack-needs {margin:14px 0 4px; padding:10px 12px 0; border-radius:var(--r-md); background:var(--pen-soft); color:var(--pen); font-size:.86rem}
+.pack-needs b {font-size:.82rem}
+.pack-needs div,.pack-given div {display:flex; align-items:center; justify-content:space-between; gap:8px; overflow-wrap:anywhere}
+.pack-needs button,.pack-given button {font-size:.85rem; flex:none; min-width:48px; text-decoration:underline; text-underline-offset:4px}
+.pack-needs button {color:inherit}
+.pack-given {font-size:.84rem; color:var(--ink-2); margin-top:4px}
+.pack-given summary {cursor:pointer; padding-block:12px}
+.pack-given div {padding-left:1em}
+#pack-form {line-height:1.55; overflow-wrap:anywhere}
+#pack-form .fine {margin:10px 0; font-size:.84rem; color:var(--ink-2)}
+#pack-form svg {width:17px; height:17px; flex:none}
+#pack-form select,#pack-form input {background:var(--field); color:var(--ink); line-height:1.5; font-family:inherit; font-size:16px; font-weight:400; border:1px solid var(--line-strong); border-radius:var(--r-md); padding:10px; min-height:44px; margin-top:5px}
+#pack-form button:not(.btn) {display:inline-flex; align-items:center; justify-content:center; border:0; padding:0 6px; min-height:44px; gap:5px; background:none; font-size:.92rem; color:var(--accent); border-radius:6px; touch-action:manipulation}
+#pack-form button:disabled {opacity:.3; cursor:default}
+#pack-form button:not(.btn):active {background:var(--accent-soft)}
+#pack-form .pack-buttons,.pack-picker,.pack-ops,.pack-tabs,.pack-entry {display:flex; align-items:center; gap:8px}
+#pack-form .pack-buttons {margin-top:14px; gap:12px}
+#pack-form .pack-buttons .btn {justify-content:center}
+#pack-form .pack-choice {display:grid; gap:8px}
+#pack-form .pack-choice button {border:1px solid var(--line); background:var(--field); font-size:1rem; font-weight:600}
+.pack-picker {margin-top:8px}
+#pack-form .pack-picker select {flex:1; margin-top:0}
+#pack-form .pack-picker button {flex:none}
+.pack-tabs {gap:4px; background:var(--field); padding:3px; border-radius:9px; border:1px solid var(--line)}
+#pack-form .pack-scope {flex:1; color:var(--ink-2); font-size:.88rem; padding:0}
+#pack-form .pack-scope[aria-pressed="true"] {background:var(--accent-soft); font-weight:650; color:var(--accent)}
+.pack-entry {gap:0; border-top:1px solid var(--line)}
+.pack-entry:last-child {border-bottom:1px solid var(--line)}
+#pack-form .pack-entry button {min-width:42px}
+#pack-form .pack-entry .pack-detail {justify-content:start; text-align:left; padding:9px 4px 9px 0; line-height:1.5; color:var(--ink); font-size:1rem; min-width:0; flex:1}
+#pack-form .pack-detail small {display:block; color:var(--ink-3); font-size:.76rem}
+#pack-form .off .pack-detail {color:var(--ink-3); text-decoration:line-through}
+#pack-form .pack-remove {color:var(--pen); margin-left:auto}
+#pack-form .pack-new {margin-top:4px; padding-left:0}
+#pack-form .pack-ops {border-block:1px solid var(--line)}
+#pack-error {color:var(--pen); font-size:.9rem}
+@media(max-width:345px) {
+  .pack-trip .pack-check {gap:8px; font-size:.94rem}
+  .pack .pack-handoff {font-size:.74rem}
+  .pack-trip .pack-confirm {font-size:.9rem; padding:8px 6px}
+}
+@media(hover:hover) {
+  .pack .pack-handoff:hover,.pack .pack-finish:hover {text-decoration:underline}
+  #pack-form button:not(.btn):hover:not(:disabled) {background:var(--accent-soft)}
 }
