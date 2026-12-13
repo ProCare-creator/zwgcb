@@ -4,6 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {randomBytes,createHash} from 'node:crypto';
 import {createHandler} from './worker.mjs';
+import {syncLimits} from './sync-limits.mjs';
 const enc=n=>randomBytes(n).toString('base64url');
 test('second migration preserves existing users and gives their original credentials 600000 iterations',t=>{
  const db=new DatabaseSync(':memory:');t.after(()=>db.close());
@@ -119,13 +120,40 @@ test('sync CAS, per-account sequences, partial conflicts, history, deletion, quo
  assert.equal(next.next,null);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM history WHERE user_id=?').get(id).n,4);assert.equal(next.history.length,4);assert.ok(next.history.some(h=>h.body===other.body));
 });
 test('sync rejects invalid origin, missing cookies and oversize docs before writing; limiter separate from AI',async t=>{
- const {env,api,uc}=await users(t,true),d={k:enc(32),baseVer:null,body:randomBytes(1900001).toString('base64'),deleted:false,mtime:1};
+ const {env,api,uc}=await users(t,true),d={k:enc(32),baseVer:null,body:randomBytes(syncLimits.docBytes+1).toString('base64'),deleted:false,mtime:1};
  assert.equal((await api('sync/push',{docs:[d]},uc)).body.error.code,'doc_too_large');
- assert.equal((await api('sync/push',{docs:Array(101).fill(null)},uc)).status,400);
+ assert.equal((await api('sync/push',{docs:Array(syncLimits.maxDocs+1).fill(null)},uc)).status,400);
  assert.equal((await api('sync/push',{docs:[]},uc,{origin:'https://other.example'})).status,403);
  assert.equal((await api('sync/backup')).status,401);
  env.AI_RATE_LIMITER.limit=async()=>({success:false});assert.equal((await api('sync/pull',undefined,uc)).status,200);
  env.SYNC_RATE_LIMITER.limit=async()=>({success:false});assert.equal((await api('sync/pull',undefined,uc)).status,429);
+});
+
+test('exact sync byte limits, one byte over, and pagination use the same ciphertext budget',async t=>{
+ const {api,uc}=await users(t,true);
+ const make=size=>({k:enc(32),baseVer:null,body:randomBytes(size).toString('base64'),deleted:false,mtime:1});
+ const push=docs=>api('sync/push',{docs},uc);
+ const {docBytes,batchBytes}=syncLimits;
+ assert.ok(batchBytes>=docBytes);
+ const first=make(docBytes);
+ const rest=batchBytes-docBytes;
+ const count=Math.ceil(rest/docBytes);
+ const docs=[first];
+ for(let i=0;i<count;i++)docs.push(make(Math.floor(rest/count)+Number(i<rest%count)));
+ const rejected=await push([...docs.slice(0,-1),make(Buffer.from(docs.at(-1).body,'base64').length+1)]);
+ assert.equal(rejected.status,413);
+ assert.equal((await api('sync/pull',undefined,uc)).body.stats.seq,0);
+ assert.equal((await push(docs)).body.written.length,docs.length);
+ const extra=make(30);
+ assert.equal((await push([extra])).status,200);
+ const page=(await api('sync/pull',undefined,uc)).body;
+ assert.equal(page.docs.length,docs.length);
+ assert.equal(page.docs[0].body,first.body);
+ assert.equal(page.more,true);
+ assert.deepEqual((await api('sync/pull?since='+page.next,undefined,uc)).body.docs.map(r=>r.k),[extra.k]);
+ const backup=(await api('sync/backup',undefined,uc)).body;
+ assert.equal(backup.docs.length,docs.length);
+ assert.equal((await api('sync/backup?cursor='+encodeURIComponent(backup.next),undefined,uc)).body.docs[0].k,extra.k);
 });
 
 test('history migration counts existing ciphertext and releases bytes when old versions expire',async t=>{

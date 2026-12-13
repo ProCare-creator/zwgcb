@@ -439,7 +439,7 @@ async function vaultCycle() {
   for (let attempt = 0; attempt <= 3; attempt++) {
     let part;
     do {
-      part = await vaultRequest('pull?since=' + state.seq + '&limit=200');
+      part = await vaultRequest('pull?since=' + state.seq + '&limit=' + syncLimits.pageRows);
       vault.stats = part.stats;
       await vaultMerge(part, state, local);
     } while (part.more);

@@ -268,11 +268,11 @@ export async function syncAPI(req, env, readBody) {
         result = await backup(db, uid, url.searchParams.get('cursor'));
       } else {
         const totals = await stats(db, uid);
-        const since = Number(url.searchParams.get('since') || 0), limit = Number(url.searchParams.get('limit') || 200);
-        if (!Number.isSafeInteger(since) || since < 0 || !Number.isInteger(limit) || limit < 1 || limit > 200) {
+        const since = Number(url.searchParams.get('since') || 0), limit = Number(url.searchParams.get('limit') || pageRows);
+        if (!Number.isSafeInteger(since) || since < 0 || !Number.isInteger(limit) || limit < 1 || limit > pageRows) {
           return error(400, 'invalid');
         }
-        const {docs,next,more}=await page(db, uid, since, Math.min(limit,pageRows));
+        const {docs,next,more}=await page(db, uid, since, limit);
         result = pageResponse('docs',docs,{next,more,stats:totals});
       }
     }

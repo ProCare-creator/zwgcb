@@ -605,6 +605,19 @@ async function run() {
   assert.ok((await exp(fresh)).meta['memo:delta']);
   await shot(fresh, '#vault-card', '05-capacity');
   metrics.cloud = sql.prepare('SELECT sync_count AS docs,sync_bytes AS ciphertextBytes FROM users WHERE id=?').get(benchId);
+  at('multi-page encrypted backup of the capacity account');
+  let backupPages = 0;
+  fresh.on('response', r => {
+    if (new URL(r.url()).pathname === '/api/sync/backup' && r.ok()) backupPages++;
+  });
+  const largeDownload = fresh.waitForEvent('download',{timeout:180000});
+  await fresh.locator('[data-vault=backup]').click();
+  const largeBackup = JSON.parse(fs.readFileSync(await (await largeDownload).path()));
+  assert.equal(largeBackup.docs.length, metrics.cloud.docs);
+  assert.equal(new Set(largeBackup.docs.map(row=>row.k)).size, metrics.cloud.docs);
+  assert.equal(largeBackup.docs.reduce((sum,row)=>sum+Buffer.byteLength(row.body,'base64'),0),metrics.cloud.ciphertextBytes);
+  assert.ok(backupPages>1);
+  metrics.backupPages = backupPages;
   at('one oversized record leaves other records syncable on repeated attempts');
   const {syncLimits}=await import('../worker/sync-limits.mjs');
   const largeId='chat:oversize';

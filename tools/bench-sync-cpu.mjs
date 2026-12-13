@@ -64,15 +64,16 @@ async function stages(size) {
   });
 }
 
-function fixture(count, size) {
-  const bytes = Buffer.alloc(size, 165);
-  const blob = Array.from(bytes); // D1 SELECT returns a BLOB as an array of byte values
-  const body = bytes.toString('base64');
-  const rows = Array.from({length:count}, (_, i) => ({
-    k: String(i).padStart(43, '0'), ver:1, seq:i+1, size, body:blob, deleted:0, mtime:1, updated_at:1
-  }));
+function fixture(count, size, remainder=0) {
+  const rows = Array.from({length:count}, (_, i) => {
+    const length = size + Number(i < remainder);
+    return {
+      k:String(i).padStart(43, '0'), ver:1, seq:i+1, size:length,
+      body:Array.from(Buffer.alloc(length,165)), deleted:0, mtime:1, updated_at:1
+    };
+  });
   const meta = rows.map(({seq, size}) => ({seq, size}));
-  const stats = {seq:count, count, bytes:count*size, quota:52428800, history_rev:0};
+  const stats = {seq:count, count, bytes:count*size+remainder, quota:52428800, history_rev:0};
   const VAULT = {
     prepare(sql) {
       if (sql.includes('FROM sessions')) return sessionVault.prepare(sql);
@@ -91,7 +92,9 @@ function fixture(count, size) {
     },
     batch: async ops => ops.map((op,i) => ({results:[{k:op.values[0], ver:1, seq:i+1}]}))
   };
-  const input = Buffer.from(JSON.stringify({docs:rows.map(({k}) => ({k, baseVer:null, mtime:1, deleted:false, body}))}));
+  const input = Buffer.from(JSON.stringify({docs:rows.map(({k,body}) => ({
+    k, baseVer:null, mtime:1, deleted:false, body:Buffer.from(body).toString('base64')
+  }))}));
   const env = {VAULT, ALLOWED_ORIGIN:origin, SYNC_RATE_LIMITER:{limit:async () => ({success:true})}};
   return {rows, input, env};
 }
@@ -130,14 +133,18 @@ async function measure(route, fixture) {
   return [samples[2], samples.at(-1)].map(n=>n.toFixed(2)).join(' / ');
 }
 
+const fullBatch = count => [count, Math.floor(syncLimits.batchBytes/count),syncLimits.batchBytes%count];
 const cases = args.bytes ? [[Number(args.count||1),Number(args.bytes)]] :
-  args.sweep ? [[1,65536],[1,131072],[1,262144],[1,524288],[100,1310]] :
+  args.sweep ? [[1,65536],[1,131072],[1,262144],[1,524288],[1,syncLimits.docBytes],[100,1310]]
+    .filter(([count,size])=>args.worker || (size<=syncLimits.docBytes && count*size<=syncLimits.batchBytes)) :
   args.worker ? [[100,3000],[100,29850],[1,1900000],[100,28000]] :
-  [[1,syncLimits.docBytes],[syncLimits.maxDocs,Math.floor(syncLimits.batchBytes/syncLimits.maxDocs)]];
+  [[1,syncLimits.docBytes], fullBatch(Math.ceil(syncLimits.batchBytes/syncLimits.docBytes)),
+    fullBatch(syncLimits.maxDocs),fullBatch(syncLimits.pageRows)];
 console.log(process.version, cpus()[0].model, 'CPU ms: median / slowest block average');
 if(args.stages){await stages(Number(args.bytes??1900000));process.exit(0);}
-for(const [count,size] of cases) {
-  const f=fixture(count,size);
-  const routes=args.routes?.split(',') ?? (count===100 && size===29850 ? ['push','backup'] : ['push','pull','backup']);
-  for(const route of routes) console.log(count,size,route,await measure(route,f));
+for(const [count,size,remainder=0] of cases) {
+  const f=fixture(count,size,remainder);
+  const routes=args.routes?.split(',') ?? (count>syncLimits.maxDocs ? ['pull','backup'] :
+    count===100 && size===29850 ? ['push','backup'] : ['push','pull','backup']);
+  for(const route of routes) console.log(count,'rows',count*size+remainder,'bytes',route,await measure(route,f));
 }

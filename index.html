@@ -1728,7 +1728,7 @@ authKey:b.authKey,kdf_salt:g,kdf_iter:v,wrapped_keys:await m.wrap(b.kek,w)})}Si(
 if(t.target.id==="ac-ack")D('#account-card [data-account="ack"]').disabled=!t.target.checked});document.addEventListener("click",async t=>{
 const e=t.target.closest?.("[data-account]");if(!e||wi.busy)return;wi.busy=true;e.disabled=true;const a=D("#ac-note");if(a)a.textContent="处理中…";try{await Ai(e.dataset.account,e)
 ;if(a?.isConnected)a.textContent=""}catch(t){if(a?.isConnected)a.textContent=t.name==="TypeError"?"连接失败，请检查网络后重试。":t.message}finally{wi.busy=false;e.disabled=false}});const qi={
-docBytes:19e5,batchBytes:28e5,maxDocs:100,pageRows:200};const _i={oversized:new Map,enabled:false,keys:null,job:null,timer:null,message:"",last:0,stats:null,initialized:false}
+docBytes:229376,batchBytes:983040,maxDocs:100,pageRows:200};const _i={oversized:new Map,enabled:false,keys:null,job:null,timer:null,message:"",last:0,stats:null,initialized:false}
 ;const Ii=new TextEncoder;function Mi(t){return new Promise((e,a)=>{t.onsuccess=()=>e(t.result);t.onerror=()=>a(t.error)})}function Ti(t){return new Promise((e,a)=>{t.oncomplete=e
 ;t.onabort=()=>a(t.error||Error("本机写入失败。"))})}const Ni=(t,e=ft.db)=>Mi(e.transaction("control").objectStore("control").get(t));async function Li(t,e){
 const a=ft.db.transaction("control","readwrite"),n=Ti(a),s=a.objectStore("control");if(e===undefined){s.delete(t)}else{s.put(e,t)}await n}const Ri=(t,e)=>t+"/"+e
@@ -1781,16 +1781,16 @@ const a=ft.db.transaction("control").objectStore("control");const n=e?IDBKeyRang
 ;const s=Gi(n);if(i.length&&r+s>qi.batchBytes)break;e=a;o.add(n.k);i.push(n);r+=s}if(!i.length)continue;const c=await zi("push",i);const l=new Set(c.conflicts.map(t=>t.k))
 ;const d=ft.db.transaction("control","readwrite"),u=Ti(d);for(const t of i){if(!l.has(t.k))d.objectStore("control").delete(["vaultArchive",t.k,t.variant])}await u
 ;if(l.size)return false}}async function ao(){if(!_i.enabled||!_i.keys||!ft.db){return}const t=await Ni("vaultState")||{seq:0,index:{}};let e=await Wi(t.index);_i.oversized.clear()
-;for(let a=0;a<=3;a++){let a;do{a=await zi("pull?since="+t.seq+"&limit=200");_i.stats=a.stats;await Zi(a,t,e)}while(a.more);if(!await eo(t))continue;e=await Wi(t.index);const n=[]
-;for(const[a,s]of e){if(!Vi(s,t.index[a])&&!(s.deleted&&!t.index[a])){n.push(await Yi(s,t.index[a]?.ver??null))}}let s=false;await Qi(n,async a=>{const n=await zi("push",a)
-;s||=n.conflicts.length>0;_i.stats=n.stats||_i.stats;for(const{k:a,ver:s,seq:i}of n.written){if(i===t.seq+1){t.seq=i}const n=e.get(a);t.index[a]={col:n.col,id:n.id,stamp:n.stamp,
-deleted:n.deleted,sig:n.sig,ver:s}}await Li("vaultState",t)},e);if(!s){_i.last=Date.now();await Li("vaultLast",{at:_i.last,stats:_i.stats});return}}throw Error("其他设备仍在修改，稍后将继续同步。")
-}function no(){const t=D("#vault-card");if(t){t.outerHTML=oo()}}async function so(){clearTimeout(_i.timer);if(!_i.enabled||!n||!_i.initialized){return}if(_i.job){_i.again=true
-;return _i.job}_i.job=Promise.resolve().then(async()=>{try{if(!navigator.onLine){throw Error("未联网，本机修改已保留。")}_i.message="正在同步…";no();const t=async()=>{
-if(await Ni("vaultEnabled")===false){_i.enabled=false;_i.keys=null;return}await ao()};if(navigator.locks){await navigator.locks.request("vault-sync:"+n.id,t)}else{await t()}
-_i.message="同步完成。"}catch(t){if(t.retryAfter){io(t.retryAfter*1e3)}_i.message=t.name==="OperationError"?"记录解密失败，请重新登录。":t.message||"同步失败。"}finally{_i.job=null;no();if(_i.again){
-_i.again=false;io(3e3)}}});return _i.job}function io(t=3e3){if(!_i.initialized||!_i.enabled){return}clearTimeout(_i.timer);_i.timer=setTimeout(so,t)}function oo(){if(!n){return""}
-const t=(t,e)=>'<button class="btn ghost sm" data-vault="'+t+'">'+e+"</button>";const e=_i.stats?kt(_i.stats.bytes):"—"
+;for(let a=0;a<=3;a++){let a;do{a=await zi("pull?since="+t.seq+"&limit="+qi.pageRows);_i.stats=a.stats;await Zi(a,t,e)}while(a.more);if(!await eo(t))continue;e=await Wi(t.index)
+;const n=[];for(const[a,s]of e){if(!Vi(s,t.index[a])&&!(s.deleted&&!t.index[a])){n.push(await Yi(s,t.index[a]?.ver??null))}}let s=false;await Qi(n,async a=>{
+const n=await zi("push",a);s||=n.conflicts.length>0;_i.stats=n.stats||_i.stats;for(const{k:a,ver:s,seq:i}of n.written){if(i===t.seq+1){t.seq=i}const n=e.get(a);t.index[a]={
+col:n.col,id:n.id,stamp:n.stamp,deleted:n.deleted,sig:n.sig,ver:s}}await Li("vaultState",t)},e);if(!s){_i.last=Date.now();await Li("vaultLast",{at:_i.last,stats:_i.stats});return}}
+throw Error("其他设备仍在修改，稍后将继续同步。")}function no(){const t=D("#vault-card");if(t){t.outerHTML=oo()}}async function so(){clearTimeout(_i.timer);if(!_i.enabled||!n||!_i.initialized){
+return}if(_i.job){_i.again=true;return _i.job}_i.job=Promise.resolve().then(async()=>{try{if(!navigator.onLine){throw Error("未联网，本机修改已保留。")}_i.message="正在同步…";no()
+;const t=async()=>{if(await Ni("vaultEnabled")===false){_i.enabled=false;_i.keys=null;return}await ao()};if(navigator.locks){await navigator.locks.request("vault-sync:"+n.id,t)
+}else{await t()}_i.message="同步完成。"}catch(t){if(t.retryAfter){io(t.retryAfter*1e3)}_i.message=t.name==="OperationError"?"记录解密失败，请重新登录。":t.message||"同步失败。"}finally{_i.job=null;no()
+;if(_i.again){_i.again=false;io(3e3)}}});return _i.job}function io(t=3e3){if(!_i.initialized||!_i.enabled){return}clearTimeout(_i.timer);_i.timer=setTimeout(so,t)}function oo(){
+if(!n){return""}const t=(t,e)=>'<button class="btn ghost sm" data-vault="'+t+'">'+e+"</button>";const e=_i.stats?kt(_i.stats.bytes):"—"
 ;const a=_i.enabled?"<p>上次同步："+(_i.last?O(new Date(_i.last).toLocaleString()):"尚未完成")+"</p><p>云端 "+(_i.stats?.count??"—")+" 条 · 含历史共 "+e+'</p><div class="row">'+t("sync","立即同步")+t("backup","下载加密备份")+Ei("password","修改密码")+t("stop","在这台设备停止同步")+"</div>":"<p>开启后，记录在这台设备上加密，登录同一账号即可在其他设备恢复。</p>"+(_i.unlock?'<label>当前密码<input id="vault-password" type="password" autocomplete="current-password"></label>'+t("unlock","确认开启"):t("enable","开启云端存储"))
 ;const s=_i.oversized.size?"<details><summary>"+_i.oversized.size+" 条记录太大，只保存在这台设备上</summary><ul>"+Array.from(_i.oversized.values(),t=>"<li>"+O(t.col)+" · "+O(t.label)+"</li>").join("")+"</ul></details>":""
 ;return'<section class="card" id="vault-card"><h2>云端存储</h2>'+a+s+'<p role="status" class="fine">'+O(_i.message)+"</p></section>"}async function ro(){if(!ft.db){return}if(!n){
