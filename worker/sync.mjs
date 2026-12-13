@@ -174,7 +174,7 @@ async function push(req, db, uid, readBody) {
   return response({written, stats:totals, conflicts});
 }
 
-const stats = (db, uid) => db.prepare('SELECT seq,sync_count AS count,sync_bytes AS bytes,quota_bytes AS quota FROM users WHERE id=?').bind(uid).first();
+const stats = (db, uid) => db.prepare('SELECT seq,sync_count AS count,sync_bytes AS bytes,history_bytes,quota_bytes AS quota FROM users WHERE id=?').bind(uid).first();
 
 // Escape metadata normally. Only the generated ASCII base64 bypasses JSON escaping.
 function pageResponse(field, rows, meta) {

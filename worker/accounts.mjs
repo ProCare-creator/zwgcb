@@ -82,7 +82,7 @@ export async function accounts(req,e,readBody){
  if(!path.startsWith('admin/'))fail(404,'not_found');if(s.user.role!=='admin')fail(403,'forbidden');
  if(path==='admin/overview'){
   const haveDocs=await stmt(e,"SELECT 1 FROM sqlite_schema WHERE type='table' AND name='docs'").first();
-  const usage=haveDocs?'sync_count AS doc_count,sync_bytes AS used_bytes':'0 AS doc_count,0 AS used_bytes';
+  const usage=haveDocs?'sync_count AS doc_count,sync_bytes AS used_bytes,history_bytes':'0 AS doc_count,0 AS used_bytes,0 AS history_bytes';
   const totals='SELECT id,username,nickname,role,disabled,quota_bytes,created_at,last_seen,'+usage+' FROM users ORDER BY created_at';
  const [users,invites]=await e.VAULT.batch([stmt(e,totals),stmt(e,'SELECT id,expires_at,used_by,revoked FROM invites ORDER BY created_at DESC')]);
  return reply({users:users.results,invites:invites.results,db_bytes:users.meta.size_after});

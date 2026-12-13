@@ -120,6 +120,7 @@ async function run() {
     p.on('response', r => {
       if (r.status() >= 400 && new URL(r.url()).pathname.startsWith('/api/sync/')) {
         console.log('sync response', stage, r.status());
+        if (r.status()===429) (metrics.rateLimitedStages ??= []).push(stage);
       }
     });
     p.on('pageerror', e => {
@@ -239,6 +240,8 @@ async function run() {
       }
     },
     meta: {
+      counters: {hypSeq:42},
+      tlcatsUpdated: {_t:1},
       'memo:hello': memo('hello', '云端验收样例'),
       'chat:fixture': {
         id: 'fixture',
@@ -259,12 +262,29 @@ async function run() {
   at('claim and first-device verification');
   await register(a, 'reader', password, invitation);
   await a.locator('#vault-claim').waitFor();
+  assert.match(await a.locator('#vault-claim').innerText(),/这台设备上有 3 条记录/);
   await shot(a, '#vault-claim', '01-claim');
+  // The first response models a transient write conflict. Retry must pull again first.
+  let conflictKey, pulledAgain=false, retried=false;
+  a.on('request',req=>{
+    if (conflictKey && new URL(req.url()).pathname==='/api/sync/pull') pulledAgain=true;
+  });
+  await a.route('**/api/sync/push',async route=>{
+    const docs=route.request().postDataJSON().docs;
+    if (!conflictKey) {
+      conflictKey=docs[0].k;
+      return route.fulfill({status:200,json:{written:[],conflicts:docs.map(doc=>({k:doc.k,ver:1}))}});
+    }
+    retried=pulledAgain && docs.some(doc=>doc.k===conflictKey);
+    await route.continue();
+  });
   await a.locator('#claim-yes').click();
   await a.locator('#vault-claim').waitFor({
     state: 'hidden'
   });
   await sync(a);
+  assert.ok(retried);
+  await a.unroute('**/api/sync/push');
   await shot(a, '#vault-card', '02-synced');
   await login(b, 'reader', password);
   await sync(b);
@@ -272,6 +292,7 @@ async function run() {
   assert.equal(data.meta['memo:hello'].text, '云端验收样例');
   assert.equal(data.days['2026-11-20'].tl.length, 1);
   assert.equal(data.meta['chat:fixture'].id, 'fixture');
+  assert.equal(data.meta.counters.hypSeq,42);
   assert.ok(await a.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('zwgcb-drafts-v1:') && localStorage.getItem(k).includes('只在本机的草稿'))));
   const uid = (await call(a, 'auth/me')).json.user.id;
   const ownerId = (await call(owner, 'auth/me')).json.user.id;
@@ -348,28 +369,7 @@ async function run() {
   await sync(b);
   assert.ok(!Object.hasOwn((await exp(b)).meta, 'memo:a'), 'equal-time deletion must win on both devices');
   assert.ok(!Object.hasOwn((await exp(a)).meta, 'memo:a'));
-  at('quota, owner scope, ciphertext, backup');
-  await call(owner, 'admin/user', {
-    id: uid,
-    action: 'quota',
-    bytes: 1
-  });
-  await imp(a, {
-    days: {},
-    meta: {
-      'memo:quota': memo('quota', '配额满仍能本机记录')
-    }
-  });
-  await a.locator('[data-vault=sync]').click();
-  await status(a, '云端空间已满');
-  await shot(a, '#vault-card', '03-quota');
-  assert.ok((await exp(a)).meta['memo:quota']);
-  await call(owner, 'admin/user', {
-    id: uid,
-    action: 'quota',
-    bytes: 52428800
-  });
-  await sync(a);
+  at('owner scope, ciphertext, backup');
   const isolated = (await call(a, 'sync/pull?since=0&user_id=' + ownerId)).json.docs;
   assert.ok(isolated.length > 0);
   assert.equal((await call(owner, 'sync/pull?since=0&user_id=' + uid)).json.docs.length, 0);
@@ -414,13 +414,38 @@ async function run() {
   }).waitFor();
   const readerStats = (await call(owner, 'admin/overview')).json.users.find(u => u.id === uid);
   assert.equal(readerStats.doc_count, rows.length);
-  const retainedBytes = [...backup.docs, ...backup.history].reduce((sum, row) => sum + row.size, 0);
-  assert.equal(readerStats.used_bytes, retainedBytes);
-  const readerCard = owner.locator('#account-card article').filter({hasText: 'reader'});
-  await readerCard.getByText(new RegExp(readerStats.doc_count + ' 条 · ' + retainedBytes + ' B')).waitFor();
+  const totalBytes=rows=>rows.reduce((sum,row)=>sum+row.size,0);
+  assert.equal(readerStats.used_bytes,totalBytes(backup.docs));
+  assert.equal(readerStats.history_bytes,totalBytes(backup.history));
+  const readerCard = owner.locator('#account-card article').filter({hasText:'reader'});
+  await readerCard.getByText(/当前 .*历史 /).waitFor();
+  metrics.currentBytes=readerStats.used_bytes;
+  metrics.historyBytes=readerStats.history_bytes;
   await readerCard.scrollIntoViewIfNeeded();
   await owner.screenshot({path: path.join(out, '04-admin.png'), animations: 'disabled'});
   assert.ok(!(await owner.locator('#account-card').innerText()).includes('虚构'));
+  at('current quota below usage, then restore');
+  await call(owner, 'admin/user', {
+    id: uid,
+    action: 'quota',
+    bytes: 1
+  });
+  await imp(a, {
+    days: {},
+    meta: {
+      'memo:quota': memo('quota', '配额满仍能本机记录')
+    }
+  });
+  await a.locator('[data-vault=sync]').click();
+  await status(a, '云端空间已满');
+  await shot(a, '#vault-card', '03-quota');
+  assert.ok((await exp(a)).meta['memo:quota']);
+  await call(owner, 'admin/user', {
+    id: uid,
+    action: 'quota',
+    bytes: 52428800
+  });
+  await sync(a);
   at('password rotation and paused device');
   await act(a, 'password').click();
   await fill(a, 'old', password);
@@ -618,6 +643,17 @@ async function run() {
   assert.equal(largeBackup.docs.reduce((sum,row)=>sum+Buffer.byteLength(row.body,'base64'),0),metrics.cloud.ciphertextBytes);
   assert.ok(backupPages>1);
   metrics.backupPages = backupPages;
+  // Measure the same action away from the burst of first-device transfers.
+  at('waiting for a fresh rate-limit window');
+  await new Promise(resolve=>setTimeout(resolve,61000));
+  at('single change in a fresh window');
+  const singleStart=performance.now();
+  await imp(bench,{days:{},meta:{'memo:single':memo('single','独立增量样本')}});
+  await sync(bench);
+  await sync(fresh);
+  metrics.singleChangeSeconds=+((performance.now()-singleStart)/1000).toFixed(2);
+  assert.ok(!metrics.rateLimitedStages?.includes(stage));
+  assert.equal((await exp(fresh)).meta['memo:single'].text,'独立增量样本');
   at('one oversized record leaves other records syncable on repeated attempts');
   const {syncLimits}=await import('../worker/sync-limits.mjs');
   const largeId='chat:oversize';

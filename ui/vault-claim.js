@@ -224,12 +224,14 @@ async function claimPrompt() {
     if (!source.rows.length && !Object.keys(source.drafts).length) {
       return;
     }
-    const dates = source.rows.map(r => r.value.date || r.value.created?.slice?.(0, 10) || r.id).filter(validDate).sort();
+    const visible = source.rows.filter(({col,id}) =>
+      col !== 'meta' || id.startsWith('chat:') || id.startsWith('memo:'));
+    const dates = visible.map(r => r.value.date || r.value.created?.slice?.(0, 10) || r.id).filter(validDate).sort();
     const dialog = document.createElement('dialog');
     dialog.id = 'vault-claim';
     dialog.setAttribute('aria-label', '认领本机记录');
     document.body.append(dialog);
-    dialog.innerHTML = '<h2>认领本机记录</h2><p>这台设备上有 ' + source.rows.length + ' 条记录' + (dates.length ? '（最早 ' + esc(md(dates[0])) + '，最晚 ' + esc(md(dates.at(-1))) + '）' : '') + '，归到「' + esc(accountUser.username) + '」名下吗？</p><button class="btn" id="claim-yes">归到我的账号</button> <button class="btn ghost" id="claim-no">暂不</button><p role="status"></p>';
+    dialog.innerHTML = '<h2>认领本机记录</h2><p>这台设备上有 ' + visible.length + ' 条记录' + (dates.length ? '（最早 ' + esc(md(dates[0])) + '，最晚 ' + esc(md(dates.at(-1))) + '）' : '') + '，归到「' + esc(accountUser.username) + '」名下吗？</p><button class="btn" id="claim-yes">归到我的账号</button> <button class="btn ghost" id="claim-no">暂不</button><p role="status"></p>';
     dialog.addEventListener('cancel', () => sessionStorage.setItem('claimLater:' + accountUser.id, '1'));
     dialog.addEventListener('close', () => dialog.remove());
     dialog.querySelector('#claim-no').onclick = () => {

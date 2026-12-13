@@ -551,8 +551,8 @@ function vaultCard() {
     return '';
   }
   const button = (a, label) => '<button class="btn ghost sm" data-vault="' + a + '">' + label + '</button>';
-  const used = vault.stats ? storageSize(vault.stats.bytes) : '—';
-  const content = vault.enabled ? '<p>上次同步：' + (vault.last ? esc(new Date(vault.last).toLocaleString()) : '尚未完成') + '</p><p>云端 ' + (vault.stats?.count ?? '—') + ' 条 · 含历史共 ' + used + '</p><div class="row">' + button('sync', '立即同步') + button('backup', '下载加密备份') + acctButton('password', '修改密码') + button('stop', '在这台设备停止同步') + '</div>' : '<p>开启后，记录在这台设备上加密，登录同一账号即可在其他设备恢复。</p>' + (vault.unlock ? '<label>当前密码<input id="vault-password" type="password" autocomplete="current-password"></label>' + button('unlock', '确认开启') : button('enable', '开启云端存储'));
+  const used = vault.stats?.history_bytes == null ? '—' : storageSize(vault.stats.bytes) + ' · 历史 ' + storageSize(vault.stats.history_bytes);
+  const content = vault.enabled ? '<p>上次同步：' + (vault.last ? esc(new Date(vault.last).toLocaleString()) : '尚未完成') + '</p><p>云端 ' + (vault.stats?.count ?? '—') + ' 条 · 当前 ' + used + '</p><div class="row">' + button('sync', '立即同步') + button('backup', '下载加密备份') + acctButton('password', '修改密码') + button('stop', '在这台设备停止同步') + '</div>' : '<p>开启后，记录在这台设备上加密，登录同一账号即可在其他设备恢复。</p>' + (vault.unlock ? '<label>当前密码<input id="vault-password" type="password" autocomplete="current-password"></label>' + button('unlock', '确认开启') : button('enable', '开启云端存储'));
   const large=vault.oversized.size?'<details><summary>'+vault.oversized.size+' 条记录太大，只保存在这台设备上</summary><ul>'+
     Array.from(vault.oversized.values(),r=>'<li>'+esc(r.col)+' · '+esc(r.label)+'</li>').join('')+'</ul></details>':'';
   return '<section class="card" id="vault-card"><h2>云端存储</h2>' + content + large + '<p role="status" class="fine">' + esc(vault.message) + '</p></section>';

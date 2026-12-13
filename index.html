@@ -1692,7 +1692,7 @@ const t=wi.overview,e=t=>new Date(t).toLocaleDateString("zh-CN")
 ;if(wi.invite)s+="<p>仅本次显示：<code>"+O(wi.invite)+"</code> "+Ei("copy","复制")+"</p>"
 ;for(const a of t.invites)s+="<p>"+e(a.expires_at)+" 到期 · "+(a.used_by?"已被 "+O(a.used_by)+" 使用":a.revoked?"已撤销":a.expires_at<=Date.now()?"已过期":"未使用 "+Ei("revoke","撤销",'data-id="'+O(a.id)+'"'))+"</p>"
 ;s+="<h3>用户</h3>";for(const a of t.users){const t='data-id="'+O(a.id)+'"'
-;s+='<article class="card"><b>'+O(a.username)+"</b> "+O(a.nickname)+" · "+(a.disabled?"已停用":a.role==="admin"?"管理员":"已启用")+'<p class="fine">注册 '+e(a.created_at)+" · 最近使用 "+e(a.last_seen)+"<br>云端 "+a.doc_count+" 条 · "+a.used_bytes+" B，配额 "+a.quota_bytes/1048576+" MiB</p>"+Ei("quota","改配额",t)+(a.role==="admin"?"":Ei(a.disabled?"enable":"disable",a.disabled?"启用":"停用",t)+Ei("delete","删除账号",t))+"</article>"
+;s+='<article class="card"><b>'+O(a.username)+"</b> "+O(a.nickname)+" · "+(a.disabled?"已停用":a.role==="admin"?"管理员":"已启用")+'<p class="fine">注册 '+e(a.created_at)+" · 最近使用 "+e(a.last_seen)+"<br>云端 "+a.doc_count+" 条 · 当前 "+kt(a.used_bytes)+" · 历史 "+kt(a.history_bytes)+"<br>当前与历史各有配额 "+a.quota_bytes/1048576+" MiB</p>"+Ei("quota","改配额",t)+(a.role==="admin"?"":Ei(a.disabled?"enable":"disable",a.disabled?"启用":"停用",t)+Ei("delete","删除账号",t))+"</article>"
 }}else{if(e==="register")s+='<p class="warn">同步用的密码和恢复码都丢失，云端记录就无法解开。请妥善保管恢复码。</p>'+Di("invite","邀请码","password",'autocomplete="off"')
 ;if(e!=="password")s+=Di("user","用户名（3–20 位小写字母、数字或下划线）","text",'autocomplete="username" maxlength="20" autocapitalize="none"');if(e==="register")s+=Di("nick","昵称（可选，最多 12 字）")
 ;if(e==="recover")s+=Di("code","恢复码","password",'autocomplete="off"');if(e==="password")s+=Di("old","当前密码","password",'autocomplete="current-password"')
@@ -1790,8 +1790,9 @@ return}if(_i.job){_i.again=true;return _i.job}_i.job=Promise.resolve().then(asyn
 ;const t=async()=>{if(await Ni("vaultEnabled")===false){_i.enabled=false;_i.keys=null;return}await ao()};if(navigator.locks){await navigator.locks.request("vault-sync:"+n.id,t)
 }else{await t()}_i.message="同步完成。"}catch(t){if(t.retryAfter){io(t.retryAfter*1e3)}_i.message=t.name==="OperationError"?"记录解密失败，请重新登录。":t.message||"同步失败。"}finally{_i.job=null;no()
 ;if(_i.again){_i.again=false;io(3e3)}}});return _i.job}function io(t=3e3){if(!_i.initialized||!_i.enabled){return}clearTimeout(_i.timer);_i.timer=setTimeout(so,t)}function oo(){
-if(!n){return""}const t=(t,e)=>'<button class="btn ghost sm" data-vault="'+t+'">'+e+"</button>";const e=_i.stats?kt(_i.stats.bytes):"—"
-;const a=_i.enabled?"<p>上次同步："+(_i.last?O(new Date(_i.last).toLocaleString()):"尚未完成")+"</p><p>云端 "+(_i.stats?.count??"—")+" 条 · 含历史共 "+e+'</p><div class="row">'+t("sync","立即同步")+t("backup","下载加密备份")+Ei("password","修改密码")+t("stop","在这台设备停止同步")+"</div>":"<p>开启后，记录在这台设备上加密，登录同一账号即可在其他设备恢复。</p>"+(_i.unlock?'<label>当前密码<input id="vault-password" type="password" autocomplete="current-password"></label>'+t("unlock","确认开启"):t("enable","开启云端存储"))
+if(!n){return""}const t=(t,e)=>'<button class="btn ghost sm" data-vault="'+t+'">'+e+"</button>"
+;const e=_i.stats?.history_bytes==null?"—":kt(_i.stats.bytes)+" · 历史 "+kt(_i.stats.history_bytes)
+;const a=_i.enabled?"<p>上次同步："+(_i.last?O(new Date(_i.last).toLocaleString()):"尚未完成")+"</p><p>云端 "+(_i.stats?.count??"—")+" 条 · 当前 "+e+'</p><div class="row">'+t("sync","立即同步")+t("backup","下载加密备份")+Ei("password","修改密码")+t("stop","在这台设备停止同步")+"</div>":"<p>开启后，记录在这台设备上加密，登录同一账号即可在其他设备恢复。</p>"+(_i.unlock?'<label>当前密码<input id="vault-password" type="password" autocomplete="current-password"></label>'+t("unlock","确认开启"):t("enable","开启云端存储"))
 ;const s=_i.oversized.size?"<details><summary>"+_i.oversized.size+" 条记录太大，只保存在这台设备上</summary><ul>"+Array.from(_i.oversized.values(),t=>"<li>"+O(t.col)+" · "+O(t.label)+"</li>").join("")+"</ul></details>":""
 ;return'<section class="card" id="vault-card"><h2>云端存储</h2>'+a+s+'<p role="status" class="fine">'+O(_i.message)+"</p></section>"}async function ro(){if(!ft.db){return}if(!n){
 await mo().catch(()=>{});return}_i.keys=await Ni("accountKeys");_i.enabled=!!_i.keys&&await Ni("vaultEnabled")!==false;const t=await Ni("vaultLast");_i.last=t?.at||0
@@ -1829,13 +1830,14 @@ if(Object.hasOwn(t[a]||{},n)&&await Bi(t[a][n])===s){delete t[a][n]}}u=JSON.stri
 a.removeItem(x)}else if(u!==l){a.setItem(x,u)}}const m=JSON.parse(a.getItem(E)||"{}");for(const t of c){if(JSON.stringify(m[t])===JSON.stringify(r[t])){delete m[t]}}
 a.setItem(E,JSON.stringify(m));await fo(t,e.uid,{uid:e.uid,claimedBy:e.uid,completed:true,cleaned:true},true);if(!n&&o.length){location.reload()}})}finally{t.close()}}
 async function yo(){await mo();if(sessionStorage.getItem("claimLater:"+n.id)){return}const t=await lo();try{const e=await Ni("anonymousClaim",t);if(e&&(e.completed||e.uid!==n.id)){
-return}const a=await po(t);if(!a.rows.length&&!Object.keys(a.drafts).length){return}const s=a.rows.map(t=>t.value.date||t.value.created?.slice?.(0,10)||t.id).filter(W).sort()
-;const i=document.createElement("dialog");i.id="vault-claim";i.setAttribute("aria-label","认领本机记录");document.body.append(i)
-;i.innerHTML="<h2>认领本机记录</h2><p>这台设备上有 "+a.rows.length+" 条记录"+(s.length?"（最早 "+O(N(s[0]))+"，最晚 "+O(N(s.at(-1)))+"）":"")+"，归到「"+O(n.username)+'」名下吗？</p><button class="btn" id="claim-yes">归到我的账号</button> <button class="btn ghost" id="claim-no">暂不</button><p role="status"></p>'
-;i.addEventListener("cancel",()=>sessionStorage.setItem("claimLater:"+n.id,"1"));i.addEventListener("close",()=>i.remove());i.querySelector("#claim-no").onclick=()=>{
-sessionStorage.setItem("claimLater:"+n.id,"1");i.close()};i.querySelector("#claim-yes").onclick=async()=>{const t=[...i.querySelectorAll("button")];t.forEach(t=>t.disabled=true)
+return}const a=await po(t);if(!a.rows.length&&!Object.keys(a.drafts).length){return}const s=a.rows.filter(({col:t,id:e})=>t!=="meta"||e.startsWith("chat:")||e.startsWith("memo:"))
+;const i=s.map(t=>t.value.date||t.value.created?.slice?.(0,10)||t.id).filter(W).sort();const o=document.createElement("dialog");o.id="vault-claim"
+;o.setAttribute("aria-label","认领本机记录");document.body.append(o)
+;o.innerHTML="<h2>认领本机记录</h2><p>这台设备上有 "+s.length+" 条记录"+(i.length?"（最早 "+O(N(i[0]))+"，最晚 "+O(N(i.at(-1)))+"）":"")+"，归到「"+O(n.username)+'」名下吗？</p><button class="btn" id="claim-yes">归到我的账号</button> <button class="btn ghost" id="claim-no">暂不</button><p role="status"></p>'
+;o.addEventListener("cancel",()=>sessionStorage.setItem("claimLater:"+n.id,"1"));o.addEventListener("close",()=>o.remove());o.querySelector("#claim-no").onclick=()=>{
+sessionStorage.setItem("claimLater:"+n.id,"1");o.close()};o.querySelector("#claim-yes").onclick=async()=>{const t=[...o.querySelectorAll("button")];t.forEach(t=>t.disabled=true)
 ;try{await uo(async()=>{const t=await lo();try{const e=async()=>ho(t,await po(t));if(navigator.locks){await navigator.locks.request("vault-sync:"+n.id,e)}else{await e()}}finally{
-t.close()}});i.close();Q("本机记录已核对并归入账号。");io(0)}catch(e){i.querySelector("[role=status]").textContent=e.message||"认领中断，可重试。";t.forEach(t=>t.disabled=false)}};i.showModal()}finally{
+t.close()}});o.close();Q("本机记录已核对并归入账号。");io(0)}catch(e){o.querySelector("[role=status]").textContent=e.message||"认领中断，可重试。";t.forEach(t=>t.disabled=false)}};o.showModal()}finally{
 t.close()}}function vo(t){if(t==="24:00"){return 1440}if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)){return NaN}return Number(t.slice(0,2))*60+Number(t.slice(3))}
 const go=t=>j(Math.floor(t/60))+":"+j(t%60);const bo=t=>t>=60?Math.floor(t/60)+" 小时"+(t%60?" "+t%60+" 分":""):t+" 分";function wo(t,e){const a=new Date(t.startISO),n=new Date(e),s=[]
 ;if(!Number.isFinite(+a)||!Number.isFinite(+n)||n<=a){return s}let i=a;while(i<n){const e=new Date(i);e.setHours(24,0,0,0)
