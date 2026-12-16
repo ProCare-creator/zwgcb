@@ -14,7 +14,7 @@ if(i||e&&r?.id!==s()?.id)throw Error("本机账号已变化，请刷新后继续
 emotion:"最可能让我情绪起伏的",specific:"具体预测"};const y={morning:"当天写",late:"当天写",eve:"前晚出题",chat:"聊天加入"};const v={hit:"对",miss:"落空",half:"一半"}
 ;const g=["焦虑","烦躁","委屈","失落","羞愧","愤怒","紧张","无力","不耐烦","兴奋","被认可","平静"];const w=["胸闷","肩颈紧","心跳快","胃里发紧","脸发热","坐不住","想逃开","没力气","呼吸浅","放松"];const b=["预测落空","不像自己","拖延","冲突","纠结","高光"]
 ;const k=["太累","忘了","不想面对","没时间","其他"];const x=["充实","好好","努力","认真","尽量","高效","顺利","不错","加油","开心","积极","争取","适当","多一点","少一点","状态好"];const I=["情绪最强的一刻","最不像自己的一刻","最有劲的一刻","别的时刻"]
-;const E="review-archive/v1";const O=true;const D="v7.1.0";const j="stream20-data-v1",C="stream20-drafts-v1";const q=e=>document.querySelector(e)
+;const E="review-archive/v1";const O=true;const D="v7.1.1";const j="stream20-data-v1",C="stream20-drafts-v1";const q=e=>document.querySelector(e)
 ;const M=e=>String(e==null?"":e).replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]));const T=e=>String(e).padStart(2,"0")
 ;const N=e=>e.getFullYear()+"-"+T(e.getMonth()+1)+"-"+T(e.getDate());const _=e=>{const t=e.split("-").map(Number);return new Date(t[0],t[1]-1,t[2])}
 ;const L=(e=new Date)=>e.getHours()<4?R(N(e),-1):N(e);const R=(e,t)=>{const n=_(e);n.setDate(n.getDate()+t);return N(n)};const H=e=>{const t=_(e);t.setDate(t.getDate()-(t.getDay()+6)%7);return N(t)}

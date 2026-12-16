@@ -39,11 +39,19 @@ insert(script[0],'<script src="journal.js"></script>');
 insert('<script src="surface.js"></script>','<script src="surface.js"></script>\n<script defer src="environment.js"></script>');
 // Keep the transition guard inline so it works after an interrupted 6.15 update.
 insert('<script src="today.js"></script>','<script>'+await read('tools/sw-bridge.js')+'</script>\n<script src="today.js"></script>');
+// Seven tiny stills are part of the shell. No additional request or decoder
+// is needed for a missing season when offline or on a slow first visit.
+const posters={};
+for(const k of ['spring','morning','day','dusk','night','autumn','winter']){
+ const data=await fs.readFile(new URL('river/posters/'+k+'.webp',root));
+ if(data.length>5000)throw Error('Oversized preview: '+k);
+ posters[k]=data.toString('base64');
+}
 const files={
  'today.js':await compact(await join(['checklist.js','today.js'])),
  'today.css':css.replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n'),
  'journal.js':await compact(script[1]),
- 'environment.js':await compact((await Promise.all(streams.map(m=>read(m[1])))).join('\n;\n'))
+ 'environment.js':'window.StreamPreviews='+JSON.stringify(posters)+';\n'+await compact((await Promise.all(streams.map(m=>read(m[1])))).join('\n;\n'))
 };
 const shell={};
 for(const [name,text] of Object.entries(files))await fs.writeFile(new URL(name,root),text);

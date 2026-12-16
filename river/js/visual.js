@@ -97,6 +97,22 @@
       const key=ids.join('-'), version=this.version;
       const alive=()=>this.busy===run&&version===this.version && this.target?.ids.join('-')===key;
       const start=performance.now();
+      const id=ids[mix<.5?0:ids.length-1];
+      const preview=async()=>{
+        if(!g.StreamPreviews?.[id]||!alive()||run.done)return;
+        // Never downgrade a full-resolution photo for a light-only tick.
+        if(this.photo&&this.status?.ids.includes(id)&&!this.status.failed)return;
+        const node=new Image();
+        node.alt='';node.draggable=false;node.className='river-poster';
+        node.src='data:image/webp;base64,'+g.StreamPreviews[id];
+        try{await node.decode()}catch{return}
+        if(!alive()||run.done)return;
+        this.show(node);
+        this.status={mode:'backup',failed:false,tag,ids:[id],paths:[],mix,ms:performance.now()-start};
+        this.onChange(this.status);
+        this.motion.set(this.options,true);
+      };
+      const timer=setTimeout(preview,this.photo?700:100);
       this.cache.retain(ids);
       if(key!==this.light.key)this.light.clear();
       try{
@@ -110,9 +126,13 @@
           if(spare)usable.push(spare);
         }
         if(!usable.length){
-          // Keep a last known photograph when a new season is unavailable offline.
+          clearTimeout(timer);
+          await preview();
+          if(!alive())return;
           if(!this.photo)this.root.dataset.ready='false';
-          mode='missing';
+          if(this.photo?.classList.contains('river-poster')){
+            actual=[{id,src:this.cache.index[id].src}];mode='backup';
+          }else mode='missing';
         }else if(usable.length===2 && !usable.some(p=>p.backup)){
           try{
             const {width,height}=g.StreamVisualIndex;
@@ -134,11 +154,13 @@
           mode=actual[0].backup?'backup':failed?'nearest':'static';
           this.show(actual[0].image);
         }
+        run.done=true;
         const ms=performance.now()-start;
         this.status={mode,failed,tag,ids:actual.map(p=>p.id),paths:actual.map(p=>p.src),mix,ms};
         this.onChange(this.status);
         if(alive()&&this.target===request)this.motion.set(this.options,true);
       }finally{
+        clearTimeout(timer);run.done=true;
         if(this.busy===run){
           this.busy=null;
           if(this.target&&this.target!==request)this.flush();

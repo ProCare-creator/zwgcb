@@ -52,6 +52,9 @@
       v.setAttribute('aria-hidden','true');v.preload='none';
       const listen=(name,fn)=>v.addEventListener(name,fn,{signal:this.life.signal});
       listen('error',()=>{if(this.id&&v.error)this.fail()});
+      // A transfer can take longer than the stall limit on mobile. Keep
+      // the photograph up while the decoder continues to receive bytes.
+      listen('progress',()=>{if(this.canRun()&&this.timeout)this.watch()});
       listen('waiting',()=>{if(this.canRun()&&!v.paused)this.watch()});
       listen('playing',()=>{if(!this.canRun())v.pause();else this.reveal()});
       listen('pause',()=>{
@@ -89,7 +92,7 @@
     canRun(){return !!this.id&&this.shown&&!document.hidden&&!this.sleeping}
     clear(){
       this.generation++;
-      clearTimeout(this.timeout);
+      clearTimeout(this.timeout);this.timeout=null;
       if(!this.id)return;
       const v=this.video;
       this.id=null;
@@ -100,7 +103,7 @@
       this.failed=this.id;this.clear();this.fade();this.report('error');
     }
     watch(){
-      clearTimeout(this.timeout);
+      clearTimeout(this.timeout);this.timeout=null;
       this.timeout=setTimeout(()=>{if(this.canRun())this.fail()},20000);
     }
     reveal(){
@@ -109,7 +112,7 @@
       const ready=()=>{
         if(this.awaiting===n)this.awaiting=null;
         if(n!==this.generation||!this.canRun()||v.paused||v.readyState<2)return;
-        clearTimeout(this.timeout);
+        clearTimeout(this.timeout);this.timeout=null;
         v.style.opacity=String(exposure(this.scene));
         this.report('playing');this.fade();
       };
@@ -127,7 +130,7 @@
       }).catch(e=>{
         if(n!==this.generation||!this.canRun())return;
         if(e.name!=='NotAllowedError'&&e.name!=='AbortError'){this.fail();return}
-        clearTimeout(this.timeout);this.hide();this.fade();this.report('blocked');
+        clearTimeout(this.timeout);this.timeout=null;this.hide();this.fade();this.report('blocked');
       });
     }
     policy(){
@@ -159,7 +162,7 @@
         if(reason){this.fade();this.report(reason);return}
       }
       if(this.sleeping||!this.shown||document.hidden){
-        this.generation++;clearTimeout(this.timeout);
+        this.generation++;clearTimeout(this.timeout);this.timeout=null;
         if(this.id){this.video.autoplay=false;this.video.pause()}
         this.report('paused');return;
       }
