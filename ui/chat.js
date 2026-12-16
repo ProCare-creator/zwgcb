@@ -3,23 +3,23 @@ const chat={doc:null,input:'',attachment:null,request:null,error:'',thoughts:new
 const chatDateLabel=k=>String(k??'').slice(5).replace('-','/');
 const chatDocs=()=>Object.entries(S.meta).filter(([k,v])=>k.startsWith('chat:')&&v&&typeof v.id==='string'&&Array.isArray(v.messages)).map(([,v])=>v).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
 function chatNewDoc(){const now=new Date().toISOString();return {id:newId(),title:'新对话',created:now,updated:now,messages:[],cards:{}};}
-// Persist the authoritative part of a legacy draft before dropping its full copy.
-async function convertChatDrafts(){
+// Legacy full-document drafts are folded into the source store during migration.
+// Keep draft-only conversations reachable even after a new device has no URL history.
+function chatListRows(){
+ const docs=chatDocs(),saved=new Set(docs.map(d=>d.id));
  for(const [key,d] of Object.entries(drafts)){
-  if(!key.startsWith('chat:')||!d?.doc)continue;
-  const old=d.doc,saved=S.meta[key];
-  try{
-   if(!saved||old.updated>=saved.updated)await chatPut('meta',key,old);
-   const rest={input:d.input||'',attachment:d.attachment||null};
-   if(rest.input||rest.attachment)drafts[key]=rest;else delete drafts[key];
-   if(!saveDrafts())drafts[key]=d;
-  }catch{ /* Keep the original recoverable until the store accepts it. */ }
+  if(!key.startsWith('chat:')||saved.has(key.slice(5))||(!d.input&&!d.attachment))continue;
+  docs.unshift({id:key.slice(5),title:d.input?.trim()||'已选择的材料',messages:[],localDraft:true});
  }
+ return docs;
 }
+// A ten-second undo is valid only in the tab that created the change.
+const chatUndoable=new WeakSet();
+const chatCanUndo=s=>!!s&&chatUndoable.has(s)&&Number.isFinite(s.undoUntil)&&Date.now()<=s.undoUntil;
 function chatLoad(){
  const id=new URLSearchParams(location.hash.split('?')[1]||'').get('id');if(chat.doc&&(!id||chat.doc.id===id))return chat.doc;
  const saved=id&&S.meta['chat:'+id],draft=id&&drafts['chat:'+id];
- chat.doc=clone(draft?.doc&&(!saved||draft.doc.updated>=saved.updated)?draft.doc:saved)||chatNewDoc();chat.doc.cards||={};
+ chat.doc=clone(saved)||chatNewDoc();chat.doc.cards||={};
  if(!saved&&draft&&id)chat.doc.id=id;
  const i=draft?.index,reply=draft?.reply;
  if(reply?.role==='assistant'&&Number.isInteger(i)&&i>=0&&i===chat.doc.messages.length&&chat.doc.messages[i-1]?.at===draft.userAt)chat.doc.messages.push(clone(reply));
@@ -33,24 +33,26 @@ function chatDraft(doc=chat.doc,flush=false){
  if(r&&!r.preparing){
   const reply=doc.messages[r.index];if(reply?.content){d.index=r.index;d.userAt=doc.messages[r.index-1]?.at;d.reply=clone(reply);if(!r.finishedAt)d.reply.partial=true;}
  }
- if(d.input||d.attachment||d.reply||d.doc)drafts[key]=d;else delete drafts[key];
+ if(d.input||d.attachment||d.reply)drafts[key]=d;else delete drafts[key];
  saveDrafts();if(active&&route==='chat'&&!new URLSearchParams(location.hash.split('?')[1]||'').has('id'))history.replaceState(null,'','#chat?id='+encodeURIComponent(doc.id));
-}
-async function chatPut(col,id,value){const previous=S[col][id];try{await put(col,id,value);if(mode==='local'&&JSON.stringify(lsRead()?.[col]?.[id])!==JSON.stringify(S[col][id]))throw Error('local-save');}catch(e){if(previous)S[col][id]=previous;else delete S[col][id];throw e;}}
-async function chatRemove(col,id){
- const old=S[col][id],mark=mode==='local'?readDel()[col+'/'+id]:null;
- try{await remove(col,id);if(mode==='local'){const saved=lsRead();if(!saved||saved[col]?.[id])throw Error('local-remove');}}
- catch(e){if(old)S[col][id]=old;if(mode==='local'){const del=readDel();if(mark===undefined)delete del[col+'/'+id];else del[col+'/'+id]=mark;writeDel(del);}throw e;}
 }
 function chatSave(doc){
  for(const c of Object.values(doc.cards||{}))if(c.type==='plan'&&c.replaced&&Date.now()>c.undoUntil)delete c.replaced;
- doc.updated=new Date().toISOString();const snapshot=clone(doc),id=doc.id;
- const p=(chat.queues.get(id)||Promise.resolve()).catch(()=>{}).then(()=>chatPut('meta','chat:'+id,snapshot));chat.queues.set(id,p);
- return p.then(()=>{const k='chat:'+id,d=drafts[k];if(!d)return;
-  if(d.doc&&d.doc.updated<=snapshot.updated)delete d.doc;
+ doc.updated=new Date().toISOString();const snapshot=clone(doc),id=doc.id,k='chat:'+id;
+ const p=(chat.queues.get(id)||Promise.resolve()).catch(()=>{}).then(()=>journalWrite([['meta',k,snapshot]]));
+ chat.queues.set(id,p);
+ return p.then(()=>{
+  const d=drafts[k];if(!d)return;
   if(d.reply&&JSON.stringify(snapshot.messages[d.index])===JSON.stringify(d.reply)){delete d.reply;delete d.index;delete d.userAt;}
-  if(!d.input&&!d.attachment&&!d.reply&&!d.doc)delete drafts[k];saveDrafts();
- });
+  if(!d.input&&!d.attachment&&!d.reply)delete drafts[k];saveDrafts();
+ }).finally(()=>{if(chat.queues.get(id)===p)chat.queues.delete(id);});
+}
+// Card state and its effect are one transaction. Never publish an optimistic link to a failed write.
+async function chatSaveCard(doc,key,state,writes,check=[]){
+ const next=clone(doc);next.cards[key]=state;next.updated=new Date().toISOString();
+ await journalWrite([...writes,['meta','chat:'+doc.id,next]],check);
+ doc.cards[key]=state;doc.updated=next.updated;
+ if(state.status==='added'&&!state.existing)chatUndoable.add(state);
 }
 // Parse complete standalone lines. Incomplete streaming tags remain buffered;
 // malformed, oversized and unclosed final tags are rendered verbatim as text.
@@ -103,7 +105,7 @@ function chatCardHTML(card,key,live=false){
  if(state?.status==='added'){
   const text=state.type==='pred'?(state.existing?'已有 ':'已加到 ')+chatDateLabel(state.ref.date)+' 的预测':(state.existing?'已有 H':'已加入 H')+state.ref.no;
   body+='<button class="linkbtn" type="button" data-act="chatCardJump"'+attrs+'>'+esc(text)+' ›</button>';
-  if(state.undoUntil>Date.now())body+='<button class="linkbtn" type="button" data-act="chatUndo"'+attrs+(busy?' disabled':'')+'>撤销</button>';
+  if(chatCanUndo(state))body+='<button class="linkbtn" type="button" data-act="chatUndo"'+attrs+(busy?' disabled':'')+'>撤销</button>';
  }else if(duplicate&&edit===undefined){body+='<button class="linkbtn" type="button" data-act="chatExisting"'+attrs+'>'+ esc(card.type==='hyp'?'已有 H'+duplicate.no:'已有 '+chatDateLabel(card.date)+' 的预测')+' ›</button>';}
  else if(card.type==='ev'&&!target)body+='<span class="fine">找不到 H'+esc(card.no)+'</span>';
  else body+='<div class="row"><button type="button" class="btn sm" data-act="chatAdd"'+attrs+(busy||live||chat.request?' disabled':'')+'>'+(busy?'正在加入…':'加入')+'</button><button type="button" class="linkbtn" data-act="chatEdit"'+attrs+(busy||live||chat.request?' disabled':'')+'>改一下</button></div>';
@@ -180,27 +182,61 @@ async function chatSend(text=chat.input,retry=false){
  }
 }
 async function chatAddCard(key){
- const doc=chat.doc,card=chatCardAt(key),lock=doc.id+':'+key;if(!card||chat.request||chat.busy.has(lock)||doc.cards[key]?.status==='added'||!needReady())return;
- const edited=chat.edits.get(lock);if(edited!==undefined)card.text=edited.trim();if(!card.text||[...card.text].length>300){toast('请保留 1–300 字的文字。');return;}
- const duplicate=chatDuplicate(card);if(duplicate){doc.cards[key]={status:'added',type:card.type,text:card.text,existing:true,ref:card.type==='hyp'?{id:duplicate.id,no:duplicate.no}:{id:duplicate.id,date:card.date}};chat.edits.delete(lock);try{await chatSave(doc);}catch{chatDraft(doc);}render(true);return;}
- chat.busy.add(lock);render(true);let ref;
+ const doc=chat.doc,card=chatCardAt(key),lock=doc.id+':'+key;
+ if(!AI_ON||!card||card.type==='plan'||chat.request||chat.busy.has(lock)||doc.cards[key]?.status==='added'||!needReady())return;
+ const edited=chat.edits.get(lock);if(edited!==undefined)card.text=edited.trim();
+ if(!card.text||[...card.text].length>300){toast('请保留 1–300 字的文字。');return;}
+ const duplicate=chatDuplicate(card),writes=[],check=[];chat.busy.add(lock);render(true);let ref;
  try{
   const now=new Date().toISOString(),today=dayKey();
-  if(card.type==='hyp'){const h=makeHyp({text:card.text,src:{type:'chat',chatId:doc.id,date:today}});ref={id:h.id,no:h.no};await chatPut('hyps',h.id,h);}
-  else if(card.type==='pred'){const day=clone(getDay(card.date)),p={id:newId(),kind:'specific',text:card.text,hid:null,at:now,src:'chat',chatId:doc.id,result:'',actual:''};day.preds.push(p);ref={id:p.id,date:card.date};await chatPut('days',day.date,day);}
-  else{const original=Object.values(S.hyps).find(h=>h.no===+card.no);if(!original){toast('找不到 H'+card.no);return;}const h=clone(original),id='chat:'+doc.id+':'+key;ref={id,hypId:h.id,no:h.no};if(!(h.ev||[]).some(e=>e.id===id)){h.ev=(h.ev||[]).concat({id,date:today,kind:card.kind,note:card.text,str:'weak',src:'chat:'+doc.id});h.updated=now;await chatPut('hyps',h.id,h);}}
-  doc.cards[key]={status:'added',type:card.type,text:card.text,ref,undoUntil:Date.now()+10000};chat.edits.delete(lock);await chatSave(doc);
-  setTimeout(()=>{if(chat.doc===doc&&route==='chat')render(true);},10100);
+  if(duplicate){
+   ref=card.type==='hyp'?{id:duplicate.id,no:duplicate.no}:{id:duplicate.id,date:card.date};
+   check.push(card.type==='hyp'?['hyps',ref.id,duplicate]:['days',ref.date,S.days[ref.date]]);
+  }else if(card.type==='hyp'){
+   const h=makeHyp({text:card.text,src:{type:'chat',chatId:doc.id,date:today}});
+   ref={id:h.id,no:h.no};writes.push(['hyps',h.id,h],['meta','counters',{...S.meta.counters,hypSeq:h.no}]);
+  }else if(card.type==='pred'){
+   const day=getDay(card.date),p={id:newId(),kind:'specific',text:card.text,hid:null,at:now,src:'chat',chatId:doc.id,result:'',actual:''};
+   (day.preds||=[]).push(p);ref={id:p.id,date:card.date};writes.push(['days',day.date,day]);
+  }else{
+   const original=Object.values(S.hyps).find(h=>h.no===+card.no);
+   if(!original){toast('找不到 H'+card.no);return;}
+   const h=clone(original),id='chat:'+doc.id+':'+key;ref={id,hypId:h.id,no:h.no};
+   if(!(h.ev||[]).some(e=>e.id===id)){
+    h.ev=(h.ev||[]).concat({id,date:today,kind:card.kind,note:card.text,str:'weak',src:'chat:'+doc.id});
+    h.updated=now;writes.push(['hyps',h.id,h]);
+   }
+  }
+  const state={status:'added',type:card.type,text:card.text,ref,...(duplicate?{existing:true}:{undoUntil:Date.now()+10000})};
+  await chatSaveCard(doc,key,state,writes,check);chat.edits.delete(lock);chat.error='';
+  if(!duplicate)setTimeout(()=>{if(chat.doc===doc&&route==='chat')render(true);},10100);
  }catch{chat.error='没有保存成功，请保留页面后重试。';chatDraft(doc);}finally{chat.busy.delete(lock);render(true);}
 }
 async function chatUndoCard(key){
- const doc=chat.doc,state=doc.cards[key],lock=doc.id+':'+key;if(!state||state.status!=='added'||state.existing||!Number.isFinite(state.undoUntil)||Date.now()>state.undoUntil||chat.busy.has(lock))return;chat.busy.add(lock);
+ const doc=chat.doc,state=doc.cards[key],lock=doc.id+':'+key;
+ if(!AI_ON||state?.status!=='added'||state.type==='plan'||state.existing||!chatCanUndo(state)||chat.busy.has(lock))return;
+ chat.busy.add(lock);
  try{
-  const ref=state.ref;
-  if(state.type==='hyp'){if(S.hyps[ref.id]?.src?.chatId===doc.id)await chatRemove('hyps',ref.id);}
-  else if(state.type==='pred'){const day=clone(getDay(ref.date));day.preds=day.preds.filter(p=>p.id!==ref.id);await chatPut('days',day.date,day);}
-  else{const h=clone(S.hyps[ref.hypId]);if(h){h.ev=(h.ev||[]).filter(e=>e.id!==ref.id);await chatPut('hyps',h.id,h);}}
-  state.status='undone';delete state.undoUntil;await chatSave(doc);
+  const ref=state.ref,writes=[];
+  if(state.type==='hyp'){
+   const h=S.hyps[ref.id];
+   if(h?.src?.chatId===doc.id){
+    if(h.text!==state.text||h.history?.length||h.ev?.length||h.status!=='test'){toast('这条假设已有后续记录，请在假设页核对。');return;}
+    writes.push(['hyps',ref.id,undefined]);
+   }
+  }else if(state.type==='pred'){
+   const day=getDay(ref.date),item=day.preds?.find(p=>p.id===ref.id);
+   if(item?.chatId===doc.id){
+    if(item.text!==state.text||item.result||item.actual){toast('这条预测已有后续记录，请在预测页核对。');return;}
+    day.preds=day.preds.filter(p=>p.id!==ref.id);writes.push(['days',day.date,day]);
+   }
+  }else{
+   const h=clone(S.hyps[ref.hypId]);
+   if(h){h.ev=(h.ev||[]).filter(e=>e.id!==ref.id);writes.push(['hyps',h.id,h]);}
+  }
+  const next={...state,status:'undone'};delete next.undoUntil;
+  await chatSaveCard(doc,key,next,writes);chat.error='';
+  if(state.type==='hyp'&&writes.length&&typeof notifySourceChange==='function')notifySourceChange({type:'hyp',id:ref.id});
  }catch{chat.error='撤销没存成功，请保留页面重试。';chatDraft(doc);}finally{chat.busy.delete(lock);render(true);}
 }
 function chatGoto(type,ref){if(type==='pred'){if(!validDate(ref?.date))return;sel=ref.date;chat.target={type,id:ref.id};location.hash='#pred?date='+ref.date;}else{ui.hypFilter='all';chat.target={type:'hyp',id:ref.hypId||ref.id};location.hash='#hyps';}}
@@ -211,8 +247,8 @@ function chatSourceLabel(type,item){if(!AI_ON)return '';
  return '<button type="button" class="linkbtn fine chat-source" data-act="chatSource" data-chat="'+esc(id)+'" data-msg="'+(key?Number(key.split(':')[0]):0)+'">来自 '+esc(chatDateLabel(date))+' 的聊天</button>';
 }
 function chatStats(){const bytes=x=>new TextEncoder().encode(JSON.stringify(x)).length,docs=chatDocs(),size=bytes(docs),total=bytes(S),per=docs.length?size/docs.length:8192;return {count:docs.length,size,total,days:Math.max(0,Math.floor((3*1024*1024-total)/(2*per)))};}
-function chatSettings(){if(!AI_ON)return '';const s=chatStats();return '<section class="card" id="settings-chat"><h2 class="stage">Claude 聊天</h2><p>聊天记录共 '+s.count+' 次、约 '+(s.size/1024).toFixed(1)+' KB</p>'+(mode==='idb'?'':'<p class="fine">全部记录约 '+(s.total/1024).toFixed(1)+' KB。按每天 2 次、'+(s.count?'当前对话平均大小':'每次约 8 KB 的假设')+'估算，约 '+s.days+' 天达到 3 MB。</p>'+(s.total>3*1024*1024?'<p class="ai-error">总数据已超过 3 MB，请导出备份并清理不再需要的聊天；本机存储和云端同步都有容量上限。</p>':''))+'<label class="chat-toggle"><input type="checkbox" data-chat-hyps'+(uiPrefs.chatHyps!==false?' checked':'')+'>让 Claude 看到我的假设清单</label><p class="fine">只带编号和文字，不含证据。</p></section>';}
-function chatListHTML(){const q=chat.search.trim().toLowerCase(),docs=chatDocs().filter(d=>!q||(d.title+' '+d.messages.map(m=>m.content).join(' ')).toLowerCase().includes(q));return docs.map(d=>'<article class="chat-list-item"><button type="button" data-act="chatOpen" data-id="'+esc(d.id)+'"><b>'+esc(d.title)+'</b><small>'+esc(chatDateLabel(ymd(new Date(d.updated))))+' · '+d.messages.filter(m=>m.role==='assistant').length+' 轮 · 已加入 '+Object.values(d.cards||{}).filter(c=>c.status==='added'&&!c.existing).length+' 张卡片</small></button><div class="row"><button type="button" class="linkbtn" data-act="chatRename" data-id="'+esc(d.id)+'">改名</button><button type="button" class="linkbtn" data-act="chatDelete" data-id="'+esc(d.id)+'">删除</button></div></article>').join('')||'<p class="fine">'+(q?'没有找到相关对话。':'还没有保存的对话。')+'</p>';}
+function chatSettings(){if(!AI_ON)return '';const s=chatStats();return '<section class="card" id="settings-chat"><h2 class="stage">Claude 聊天</h2><p>聊天记录共 '+s.count+' 次、约 '+(s.size/1024).toFixed(1)+' KB</p>'+(mode==='idb'?'':'<p class="fine">全部记录约 '+(s.total/1024).toFixed(1)+' KB。按每天 2 次、'+(s.count?'当前对话平均大小':'每次约 8 KB 的假设')+'估算，约 '+s.days+' 天达到 3 MB。</p>'+(s.total>3*1024*1024?'<p class="ai-error">总数据已超过 3 MB，请导出备份并清理不再需要的聊天；本机备用存储的空间有限。</p>':''))+'<label class="chat-toggle"><input type="checkbox" data-chat-hyps'+(uiPrefs.chatHyps!==false?' checked':'')+'>让 Claude 看到我的假设清单</label><p class="fine">只带编号和文字，不含证据。</p></section>';}
+function chatListHTML(){const q=chat.search.trim().toLowerCase(),docs=chatListRows().filter(d=>!q||(d.title+' '+d.messages.map(m=>m.content).join(' ')).toLowerCase().includes(q));return docs.map(d=>'<article class="chat-list-item"><button type="button" data-act="chatOpen" data-id="'+esc(d.id)+'"><b>'+esc(d.title)+'</b><small>'+(d.localDraft?'未发送草稿':esc(chatDateLabel(ymd(new Date(d.updated)))))+' · '+d.messages.filter(m=>m.role==='assistant').length+' 轮 · 已加入 '+Object.values(d.cards||{}).filter(c=>c.status==='added'&&!c.existing).length+' 张卡片</small></button><div class="row">'+(d.localDraft?'':'<button type="button" class="linkbtn" data-act="chatRename" data-id="'+esc(d.id)+'">改名</button>')+'<button type="button" class="linkbtn" data-act="chatDelete" data-id="'+esc(d.id)+'">删除</button></div></article>').join('')||'<p class="fine">'+(q?'没有找到相关对话。':'还没有保存的对话。')+'</p>';}
 function chatShowList(){const d=$('#chat-list');d.innerHTML='<header class="row"><h2>对话列表</h2><button type="button" class="icon-button" data-act="chatListClose" aria-label="关闭对话列表">×</button></header><label class="sr-only" for="chat-search">搜索标题和内容</label><input id="chat-search" type="search" placeholder="搜索标题和内容" value="'+esc(chat.search)+'"><div id="chat-list-items">'+chatListHTML()+'</div>';d.showModal();}
 function chatOptions(){const d=$('#chat-dialog');d.innerHTML='<h2>记录与聊天设置</h2><p class="fine">默认不发送当天记录。选中的材料会附在下一条消息上，之后在这段对话里继续发送。</p><label for="chat-date">带上某一天的记录</label><input id="chat-date" type="date" value="'+dayKey()+'"><button type="button" class="btn" data-act="chatChooseDate">选择材料</button><label class="chat-toggle"><input type="checkbox" data-chat-hyps'+(uiPrefs.chatHyps!==false?' checked':'')+'>让 Claude 看到我的假设清单</label><p class="fine">只发送编号和文字，不含证据。</p><button type="button" class="linkbtn" data-act="chatDialogClose">关闭</button>';d.showModal();}
 function chatRename(id=chat.doc?.id){const doc=id===chat.doc?.id?chat.doc:S.meta['chat:'+id];if(!doc)return;$('#chat-list').close();const d=$('#chat-dialog');d.innerHTML='<h2>给对话改个名字</h2><label for="chat-name">对话标题</label><input id="chat-name" maxlength="80" value="'+esc(doc.title)+'"><button type="button" class="btn" data-act="chatRenameSave" data-id="'+esc(doc.id)+'">保存</button><button type="button" class="linkbtn" data-act="chatDialogClose">取消</button>';d.showModal();}
@@ -229,7 +265,18 @@ const CHAT_ACTIONS={
  chatList:chatShowList,chatListClose(){const d=$('#chat-list');d.classList.add('closing');setTimeout(()=>{d.close();d.classList.remove('closing');},200);},chatOpen(el){$('#chat-list').close();location.hash='#chat?id='+encodeURIComponent(el.dataset.id);},
  chatRename(el){chatRename(el.dataset.id||chat.doc.id);},async chatRenameSave(el){const title=$('#chat-name').value.trim();if(!title)return;const doc=el.dataset.id===chat.doc?.id?chat.doc:clone(S.meta['chat:'+el.dataset.id]);if(!doc)return;doc.title=title;try{if(doc.messages.length)await chatSave(doc);$('#chat-dialog').close();render(true);}catch{toast('改名没有保存成功。');}},
  chatDelete(el){const d=$('#chat-dialog');$('#chat-list').close();d.innerHTML='<h2>删除这次对话？</h2><p>已加入的假设、预测和证据会保留。</p><button type="button" class="btn" data-act="chatDeleteConfirm" data-id="'+esc(el.dataset.id)+'">删除对话</button><button type="button" class="linkbtn" data-act="chatDialogClose">取消</button>';d.showModal();},
- async chatDeleteConfirm(el){if(chat.request?.doc.id===el.dataset.id){toast('请先停止生成。');return;}try{await chatRemove('meta','chat:'+el.dataset.id);delete drafts['chat:'+el.dataset.id];saveDrafts();if(chat.doc?.id===el.dataset.id)chat.doc=null;$('#chat-dialog').close();history.replaceState(null,'','#chat');render(true);}catch{toast('删除没存成功。');}},
+ async chatDeleteConfirm(el){
+  const id=el.dataset.id,key='chat:'+id;
+  if(!AI_ON||!needReady())return;
+  if(chat.request?.doc.id===id||chat.queues.has(id)||[...chat.busy].some(lock=>lock.startsWith(id+':'))){toast('请等当前对话保存后再删除。');return;}
+  try{
+   await journalWrite([['meta',key,undefined]],[],[[LS_DRAFT,key]]);
+   delete drafts[key];saveDrafts();
+   for(const map of [chat.edits,chat.thoughts])for(const name of map.keys())if(name.startsWith(id+':'))map.delete(name);
+   if(chat.doc?.id===id){chat.doc=null;chat.input='';chat.attachment=null;}
+   $('#chat-dialog').close();history.replaceState(null,'','#chat');render(true);
+  }catch{toast('删除没存成功。');}
+ },
  chatOptions,chatDialogClose(){$('#chat-dialog').close();},chatChooseDate(){const date=$('#chat-date').value;if(!validDate(date))return;$('#chat-dialog').close();aiShowConsent('chat',{date});},chatDetach(){chat.attachment=null;chatDraft();render(true);},
  chatEdit(el){const key=el.dataset.key;if(chat.busy.has(chat.doc.id+':'+key))return;chat.edits.set(chat.doc.id+':'+key,chatCardAt(key).text);render(true);},chatAdd(el){chatAddCard(el.dataset.key);},chatUndo(el){chatUndoCard(el.dataset.key);},
  chatCardJump(el){const state=chat.doc.cards[el.dataset.key];if(state)chatGoto(state.type,state.ref);},chatExisting(el){const card=chatCardAt(el.dataset.key),item=chatDuplicate(card);if(item)chatGoto(card.type,card.type==='pred'?{id:item.id,date:card.date}:{id:item.id});},

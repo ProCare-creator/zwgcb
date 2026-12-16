@@ -137,6 +137,7 @@ test('memo flush stores the optional fields, skips blank drafts and can undo a d
     document: new EventTarget,
     window: new EventTarget,
     clearTimeout: clearTimeout,
+    updatePendingLock:()=>{},
     structuredClone: structuredClone,
     clone: structuredClone,
     $: () => null,
@@ -179,6 +180,6 @@ test('live timer contributes only today’s elapsed unoccupied minutes to catego
 });
 test('overrun retains actual duration but caps both displayed rate and credited total per plan',()=>{
  const p={id:'p',cat:'s',start:'09:00',end:'11:00'},s=core.tlSummary({plan:[p,{id:'q',cat:'x',start:'15:00',end:'17:00'}],tl:[{cat:'s',planId:'p',start:'09:00',end:'12:00'}]});
- const fmt=vm.runInContext(source('timeline.js').split('function tlPlanLine')[1].split('function tlMaterials')[0].replace(/^/,'(function tlPlanLine')+')',box);
+ const fmt=vm.runInContext(source('timeline.js').split('function tlPlanState')[1].split('function tlMaterials')[0].replace(/^/,'function tlPlanState')+';tlPlanLine',box);
  box.S={meta:{}};assert.match(fmt(p,s),/3 小时（100%，超出 1 小时）/);assert.equal(s.completed,120);
 });

@@ -1,0 +1,143 @@
+#river-engine *{box-sizing:border-box}
+#river-engine{display:contents;color-scheme:dark;--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);--left:env(safe-area-inset-left,0px);--right:env(safe-area-inset-right,0px);--serif:'Songti SC','STSong','Source Han Serif SC','Noto Serif CJK SC',SimSun,serif}
+#river-shell,#river-sheet{margin:0;background:#172219;color:#fffdf4;font:14px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft Yahei',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#river-engine button,#river-engine input{font:inherit;color:inherit}
+#river-engine button{appearance:none;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#river-engine button:focus-visible,#river-engine input:focus-visible,#river-engine summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#river-engine button:disabled,#river-engine input:disabled{cursor:default}
+#river-engine [hidden]{display:none!important}
+#river-shell,#river-land,#river-photo,#river-hud{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#river-shell{position:fixed;isolation:isolate;user-select:none;-webkit-user-select:none}
+#river-land{cursor:default;outline-offset:-4px}
+#river-photo{pointer-events:none}
+#river-photo>*{display:block;width:100%;height:100%;object-fit:cover;object-position:40% 50%}
+#river-hud{pointer-events:none;transition:opacity .42s ease,visibility 0s}
+#river-shell.river-quiet #river-hud,#river-shell.river-covered #river-hud{opacity:0;visibility:hidden;transition:opacity .32s ease,visibility 0s .32s}
+#river-clock{position:absolute;top:calc(var(--top) + clamp(38px,8.4vh,104px));left:calc(var(--left) + clamp(23px,7.8vw,85px));width:clamp(126px,35vw,151px);isolation:isolate}
+#river-clock:before{content:"";position:absolute;inset:-42% -29%;background:radial-gradient(ellipse closest-side,rgba(8,14,10,.31),rgba(8,14,10,.19) 60%,transparent);z-index:-1}
+#river-digits{display:block;width:100%;filter:drop-shadow(0 1px 3px #101a14b3) drop-shadow(0 0 1px #10140c80)}
+#river-date{display:flex;align-items:center;justify-content:center;margin-top:13px;font-family:var(--serif);font-size:clamp(13px,3.55vw,15px);letter-spacing:.1em;line-height:1.25;font-weight:500;white-space:nowrap;text-shadow:0 1px 3px #070f08,0 0 7px #081209de,0 0 1px #10160a}
+#river-date i{border-radius:50%;width:2px;height:2px;box-shadow:0 0 4px #0e150a;margin:0 .65em 0 .55em;background:currentColor}
+#river-shell[data-season="winter"] #river-clock:before,#river-shell[data-season="summer"] #river-clock:before{opacity:1;background:radial-gradient(ellipse closest-side,rgba(5,13,12,.43),rgba(6,13,12,.26) 58%,transparent)}
+#river-shell[data-phase="night"][data-season="summer"] #river-clock,#river-shell[data-phase="deep"][data-season="summer"] #river-clock{color:#e6e9e3}
+#river-shell[data-phase="night"][data-season="summer"] #river-clock:before,#river-shell[data-phase="deep"][data-season="summer"] #river-clock:before{opacity:.32}
+#river-actions{position:absolute;right:calc(var(--right) + clamp(20px,6.5vw,72px));bottom:calc(var(--bottom) + clamp(28px,5.8vh,64px));display:flex;gap:13px;pointer-events:auto}
+#river-engine .river-orb{position:relative;display:grid;place-items:center;border-radius:50%;width:46px;height:46px;background:rgba(21,31,24,.34);backdrop-filter:blur(9px) saturate(.82);-webkit-backdrop-filter:blur(9px) saturate(.82);box-shadow:inset 0 0 0 1px #fafcf345,inset 0 1px 0 #ffffff30,0 2px 9px #03140e24;transition:transform .25s,background .35s}
+#river-engine .river-orb:active{transform:scale(.93)}
+#river-engine .river-orb svg,#river-engine .river-icon svg,#river-engine .river-row svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#river-engine .river-orb svg{filter:drop-shadow(0 1px 2px #131b15b8)}
+#river-sound[aria-pressed="true"]{background:rgba(234,242,229,.32)}
+#river-sound[aria-pressed="true"] .river-muted,#river-sound[aria-pressed="false"] .river-sounding{display:none}
+#river-note{position:absolute;bottom:calc(var(--bottom) + 105px);right:calc(var(--right) + clamp(20px,6.5vw,72px));max-width:min(290px,84%);border-radius:6px;background:#15261ece;padding:7px 12px;line-height:1.6;font-size:13px}
+#river-note:empty{display:none}
+@media(min-aspect-ratio:3/4){
+#river-photo>*{object-position:40% 48%}
+#river-clock{left:calc(var(--left) + 5.7vw);width:clamp(144px,13vw,204px)}
+#river-date{font-size:clamp(14px,1.12vw,19px);letter-spacing:.14em;margin-top:15px}
+#river-actions{right:calc(var(--right) + 4.7vw);bottom:calc(var(--bottom) + 6.4vh)}
+}
+/* 水帘上缘位于 y≈396。16:10 与 16:9 保留瀑口，超宽屏改为优先水潭与白水。 */
+@media(min-aspect-ratio:7/5){#river-photo>*{object-position:40% 38%}}
+@media(min-aspect-ratio:19/10){#river-photo>*{object-position:40% 48%}}
+@media(max-height:530px){
+#river-clock{top:calc(var(--top) + 8vh);width:118px}
+#river-date{font-size:12px;margin-top:10px}
+#river-engine .river-orb{width:44px;height:44px}
+}
+@media (hover:hover){#river-engine .river-orb:hover{background:rgba(24,39,29,.52)}#river-sheet button:not(:disabled):hover{color:#356d58;text-decoration:underline;text-underline-offset:4px}}
+#river-sheet{color-scheme:light;position:fixed;inset:0 0 0 auto;margin:auto calc(var(--right) + 3vw) auto auto;padding:0;width:min(374px,94vw);max-width:none;max-height:none;background:#f2f3ecc9;color:#223f34;border:0;border-radius:15px;box-shadow:0 10px 65px #0d1a1745;overflow:hidden;--rule:1px solid #28473927;--dim:#58695f;--accent:#355f4b}
+#river-sheet::backdrop{background:transparent}
+#river-engine .river-inside{display:flex;flex-direction:column;max-height:calc(94vh - var(--top) - var(--bottom));max-height:calc(94dvh - var(--top) - var(--bottom));background:#f2f3ecf5}
+#river-sheet[open]{animation:river-enter .24s ease-out}
+@keyframes river-enter{from{opacity:0;transform:translateY(9px)}}
+#river-head{display:flex;align-items:center;min-height:60px;border-bottom:var(--rule);padding:0 10px 0 22px;flex-shrink:0}
+#river-caption,#river-engine h3{font-weight:500;margin:0}
+#river-caption{font:600 18px var(--serif);letter-spacing:.1em}
+#river-engine h3{font-size:15px;letter-spacing:.06em}
+#river-engine .river-icon{width:44px;height:44px;display:grid;place-items:center}
+#river-close,#river-audio-state{margin-left:auto}
+#river-back{margin-left:-12px}
+#river-scroll{padding:0 22px 16px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#253d3328 transparent}
+#river-engine section{padding:12px 0;border-bottom:var(--rule)}
+#river-engine section:last-child{border:none;padding-bottom:0}
+#river-engine .river-line,#river-engine .river-row,#river-engine .river-channel{display:flex;align-items:center;gap:10px;min-height:40px;width:100%;text-align:left}
+#river-engine .river-row{justify-content:space-between;min-height:44px}
+#river-engine .river-row span,#river-engine .river-line span,#river-engine p,#river-info div{font-size:12px;color:var(--dim)}
+#river-engine .river-row svg{width:17px}
+#river-power{display:flex;align-items:center;width:42px;height:42px;position:relative}
+#river-power:before,#river-power span{content:"";position:absolute;border-radius:99px;transition:.2s}
+#river-power:before{background:#87968b;width:42px;height:24px}
+#river-power span{width:18px;height:18px;left:3px;background:#fcfcf7;box-shadow:0 1px 3px #122d2140}
+#river-power[aria-checked=true]:before{background:var(--accent)}
+#river-power[aria-checked=true] span{transform:translateX(18px)}
+#river-engine .river-channel button{display:flex;align-items:center;gap:8px;width:73px;min-height:40px;font-size:13px}
+#river-engine .river-channel button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.6}
+#river-engine .river-channel button[aria-pressed=false] .river-strike{display:none}
+#river-engine .river-channel button[aria-pressed=true]{color:#7e8178}
+#river-engine .river-channel button[aria-pressed=true] .river-wave{display:none}
+#river-engine .river-channel output{min-width:37px;color:var(--dim);font-variant-numeric:tabular-nums;text-align:right;font-size:12px}
+#river-engine .river-channel.river-unavailable{opacity:.58}
+#river-engine input[type=range]{-webkit-appearance:none;appearance:none;min-width:0;width:100%;flex:1;height:38px;margin:0;cursor:pointer;border:0;background:linear-gradient(to right,var(--accent) var(--value),#c9d0c6 var(--value)) center / 100% 2px no-repeat}
+#river-engine input[type=range]::-webkit-slider-thumb{appearance:none;background:#416550;border:2px solid #f5f6f0;box-shadow:0 0 0 1px #39594750;width:15px;height:15px;border-radius:50%}
+#river-engine input[type=range]::-moz-range-thumb{background:#416550;border:2px solid #f5f6f0;width:12px;height:12px;border-radius:50%}
+#river-defaults,#river-restore,#river-replay{color:#40634e;font-size:13px;min-height:36px;margin-left:auto;display:block;text-decoration:underline;text-decoration-color:#3d604e55;text-underline-offset:4px}
+#river-engine .river-choices{display:grid;grid-template-columns:repeat(4,1fr);padding:3px;background:#e3e8df;border-radius:7px;margin:8px 0}
+#river-engine .river-choices button{border-radius:5px;font-size:14px;min-height:39px}
+#river-engine .river-choices small{display:block;font-size:10px;line-height:1.3;font-variant-numeric:tabular-nums}
+#river-periods button{min-height:47px}
+#river-engine .river-choices button[aria-pressed=true]{background:#fffef8;box-shadow:0 1px 4px #1f392817;color:#284f3e;font-weight:600}
+#river-engine input[type=time],#river-engine input[type=date]{padding:0;border:0;background:none;min-height:36px;font-size:16px;font-variant-numeric:tabular-nums}
+#river-sim-date{font-size:14px;width:136px}
+#river-moment{width:112px}
+#river-timebar{gap:6px}
+#river-engine summary{cursor:pointer;line-height:42px;font-size:13px;color:var(--dim)}
+#river-balance summary{font-size:14px;color:inherit}
+#river-info div,#river-info p,#river-material{line-height:1.8;overflow-wrap:anywhere;white-space:pre-line;margin:5px 0}
+#river-info a{color:inherit}
+@media(max-width:640px) and (orientation:portrait){
+#river-sheet{inset:auto 0 0;margin:0 auto;width:min(100%,430px);border-radius:18px 18px 0 0}
+#river-engine .river-inside{max-height:72vh;max-height:72dvh;padding-bottom:var(--bottom)}
+#river-sheet.river-preview .river-inside{max-height:49vh;max-height:49dvh}
+#river-head{min-height:51px}
+#river-scroll{padding:0 19px 14px}
+#river-engine section{padding:8px 0}
+#river-sim{padding-top:3px}
+#river-sim .river-line{min-height:35px}
+#river-sim .river-choices{margin:4px 0}
+}
+@media(max-height:530px){
+#river-sheet{width:min(45vw,355px);margin-right:calc(var(--right) + 2vw)}
+#river-head{min-height:43px}
+#river-scroll{padding:0 14px 10px}
+#river-sim-date{width:124px;font-size:13px}
+#river-engine .river-line,#river-engine .river-channel{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){#river-engine *,#river-engine *:before,#river-engine *:after{animation:none!important;transition:none!important}}
+
+/* 只有自然状态接管触摸和键盘。设置面板属于独立的顶层对话框。 */
+#river-shell{z-index:0;pointer-events:none}
+#river-shell[data-mode=other]{visibility:hidden}
+#river-shell[data-mode=nature]{pointer-events:auto}
+#river-shell:not([data-mode=nature]) #river-hud{opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s .22s}
+#river-shell:not([data-mode=nature]) #river-actions{pointer-events:none}
+#river-photo img,#river-photo canvas{max-height:none;max-width:none}
+#river-sheet:not([open]){display:none}
+#river-engine #river-moment,#river-engine #river-sim-date{display:block;border-radius:0}
+#river-sheet input[type=range]{padding:0;min-height:0}
+#river-sheet button:disabled{opacity:.78}
+#river-sheet :is(button,h2,h3){font-family:inherit}
+#river-sheet #river-caption{font-family:var(--serif)}
+/* 夜景不亮起整张白色设置面板。只在夜景占主要权重时切换。 */
+#river-sheet.river-dim{color-scheme:dark;color:#e1e7dd;background:#192722;--rule:1px solid #b8d0be33;--dim:#b3c3ba;--accent:#95b59f}
+#river-sheet.river-dim .river-inside{background:#1c2924}
+#river-sheet.river-dim .river-choices{background:#13201b}
+#river-sheet.river-dim .river-choices [aria-pressed=true]{background:#364b42;color:#f0f2e7}
+#river-sheet.river-dim :is(#river-replay,#river-defaults,#river-restore){color:#c8dcc7;text-decoration-color:#b2cbb977}
+#river-sheet.river-dim .river-channel button[aria-pressed=true]{color:#a5b6a9}
+#river-sheet.river-dim #river-power:not([aria-checked=true]):before{background:#50625b}
+#river-sheet.river-dim #river-power[aria-checked=true]:before{background:#63866e}
+#river-sheet.river-dim input[type=range]{background:linear-gradient(to right,var(--accent) var(--value),#46584f var(--value)) center / 100% 2px no-repeat}
+#river-sheet.river-dim input[type=range]::-webkit-slider-thumb{background:#cadbce;border-color:#3b5949}
+#river-sheet.river-dim input[type=range]::-moz-range-thumb{background:#cadbce;border-color:#3b5949}
+@media(hover:hover){#river-sheet.river-dim button:not(:disabled):hover{color:#deefda}}
+@media(prefers-reduced-motion:reduce){#river-shell:not([data-mode=nature]) #river-hud{transition:none}}

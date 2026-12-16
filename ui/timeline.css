@@ -36,3 +36,10 @@ body.memo-writing .memo-editor{min-height:80dvh;padding-bottom:calc(64px + env(s
 .memo-editor header{position:sticky;top:0;background:var(--paper);z-index:1;padding-block:8px}
 #memo-text{display:block;width:100%;resize:none;overflow:hidden;border:0;background:transparent;padding:14px 2px;font:inherit;line-height:1.8}
 .plan-table>div{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}.plan-table time{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.tl-state{font-size:12px;color:var(--ink-2);line-height:1.3;padding:2px}
+.tl-shift{display:block;text-align:left;border:1px solid var(--line);padding:10px;background:none;color:var(--ink);font:inherit;min-height:44px;width:100%;margin-bottom:8px}
+.tl-shift,#tl-now p,#tl-summary p{overflow-wrap:anywhere}
+.tl-block.plan{flex-wrap:nowrap;align-items:flex-start}
+.tl-block.plan .tl-state,.tl-block.plan .tl-inline{flex:none;white-space:nowrap}
+.tl-block.plan .tl-row-main{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex:1}

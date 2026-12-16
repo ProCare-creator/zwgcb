@@ -13,110 +13,224 @@ const tlClock = n => pad(Math.floor(n / 60)) + ':' + pad(n % 60);
 
 const tlDuration = n => n >= 60 ? Math.floor(n / 60) + ' 小时' + (n % 60 ? ' ' + n % 60 + ' 分' : '') : n + ' 分';
 
-function tlSplit(timer, finish) {
-  const start = new Date(timer.startISO), end = new Date(finish), parts = [];
-  if (!Number.isFinite(+start) || !Number.isFinite(+end) || end <= start) {
-    return parts;
+// Automatic intervals have exact, half-open timestamps. Civil labels remain
+// compatible with the minute editor. Legacy rows are never assigned invented ISO endpoints.
+const tlZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
+const tlFormatters=new Map();
+function tlLocal(ms,zone){
+  if(!zone){const d=new Date(ms);return {date:ymd(d),clock:hm(d)};}
+  let f=tlFormatters.get(zone);
+  if(!f){
+    f=new Intl.DateTimeFormat('en-CA',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+    tlFormatters.set(zone,f);
   }
-  let cursor = start;
-  while (cursor < end) {
-    const midnight = new Date(cursor);
-    midnight.setHours(24, 0, 0, 0);
-    const stop = new Date(Math.min(+midnight, +end)), left = hm(cursor), right = +stop === +midnight ? '24:00' : hm(stop);
-    if (right > left) {
-      parts.push({
-        date: ymd(cursor),
-        row: {
-          id: newId(),
-          start: left,
-          end: right,
-          cat: timer.cat,
-          label: timer.label || '',
-          src: 'timer',
-          ...timer.planId ? {
-            planId: timer.planId
-          } : {}
-        }
-      });
-    }
-    cursor = stop;
+  const v=Object.fromEntries(f.formatToParts(ms).map(p=>[p.type,p.value]));
+  return {date:v.year+'-'+v.month+'-'+v.day,clock:v.hour+':'+v.minute};
+}
+function tlNextDay(ms,date,zone){
+  if(!zone||zone===tlZone()){
+    const d=new Date(ms);d.setHours(24,0,0,0);return +d;
+  }
+  // Timezone changed after start. Find the next local midnight in the original
+  // zone without assuming a 24 hour day or a fixed offset.
+  let lo=ms,hi=ms+36*3600000;
+  while(hi-lo>1){
+    const middle=Math.floor((lo+hi)/2);
+    if(tlLocal(middle,zone).date===date)lo=middle;
+    else hi=middle;
+  }
+  return hi;
+}
+const tlPrecise=r=>Number.isFinite(Date.parse(r.startISO))&&Number.isFinite(Date.parse(r.endISO));
+function tlRowMs(r){
+  if(tlPrecise(r))return Math.max(0,Date.parse(r.endISO)-Date.parse(r.startISO));
+  if(Number.isFinite(r.ms))return Math.max(0,r.ms);
+  const n=tlMinute(r.end)-tlMinute(r.start);
+  return Number.isFinite(n)?Math.max(0,n)*60000:0;
+}
+function tlSpent(ms){
+  if(ms<=0)return '0 分钟';
+  if(ms<1000)return '不足 1 秒';
+  const seconds=Math.floor(ms/1000),pieces=[];
+  const h=Math.floor(seconds/3600),m=Math.floor(seconds/60)%60,s=seconds%60;
+  if(h)pieces.push(h+' 小时');
+  if(m)pieces.push(m+' 分钟');
+  if(s)pieces.push(s+' 秒');
+  return pieces.join(' ');
+}
+function tlSplit(timer,finish,live=false){
+  let cursor=Date.parse(timer.startISO);
+  const end=+new Date(finish),parts=[],zone=timer.zone||tlZone();
+  if(!Number.isFinite(cursor)||!Number.isFinite(end)||end<=cursor)return parts;
+  while(cursor<end){
+    const {date,clock:start}=tlLocal(cursor,zone);
+    const midnight=tlNextDay(cursor,date,zone);
+    if(!(midnight>cursor))throw Error('无法确认计时日期，原计时已保留。请核对设备时间。');
+    const stop=Math.min(midnight,end);
+    const row={
+      ...(live?{live:true}:{id:newId()}),start,end:stop===midnight?'24:00':tlLocal(stop,zone).clock,
+      startISO:new Date(cursor).toISOString(),endISO:new Date(stop).toISOString(),ms:stop-cursor,zone,
+      cat:timer.cat,label:timer.label||'',src:'timer',
+      ...timer.actionStep?{actionStep:timer.actionStep}:{},
+      ...timer.planId?{planId:timer.planDates?.[date]||timer.planId}:{},
+      ...timer.taskId?{taskId:timer.taskId}:{}
+    };
+    parts.push({date,row});
+    cursor=stop;
   }
   return parts;
 }
-
+const tlShortRow=r=>tlRowMs(r)<60000 && (r.start===r.end||!r.end);
 const tlOverlap = (a, b) => a.start < b.end && b.start < a.end;
-
-function tlInsert(rows, row, crop = false) {
-  const rest = rows.filter(x => x.id !== row.id), conflicts = rest.filter(x => tlOverlap(x, row));
-  if (conflicts.length && !crop) {
-    return {
-      conflicts: conflicts
-    };
+function tlWallStart(r){
+  return tlMinute(r.start)*60000+(tlPrecise(r)?Date.parse(r.startISO)%60000:r.offsetMs||0);
+}
+function tlWallEnd(r){
+  if(!r.end||r.precision==='cut')return tlWallStart(r)+tlRowMs(r);
+  return tlMinute(r.end)*60000+(tlPrecise(r)?Date.parse(r.endISO)%60000:0);
+}
+function tlPiece(r,from,to,id){
+  const offset=from-tlWallStart(r),ms=to-from;
+  const start=tlClock(Math.floor(from/60000)),end=tlClock(Math.floor(to/60000));
+  if(tlPrecise(r)){
+    const a=Date.parse(r.startISO)+offset;
+    return {...r,id,start,end,startISO:new Date(a).toISOString(),endISO:new Date(a+ms).toISOString(),ms};
   }
-  const result = [ row ];
-  for (const x of rest) {
-    if (!tlOverlap(x, row)) {
-      result.push(x);
+  // A cut can intersect a legacy minute at a known second boundary. Preserve
+  // the surviving portion without claiming to know the original UTC timestamps.
+  const out={...r,id,start,end};
+  if(from%60000||to%60000||Number.isFinite(r.ms))Object.assign(out,{ms,offsetMs:from%60000,precision:'cut'});
+  return out;
+}
+function tlInsert(rows,row,crop=false){
+  const conflicts=[],result=[row];
+  for(const x of rows){
+    if(x.id===row.id)continue;
+    let a=tlWallStart(x),b=tlWallEnd(x),c=tlWallStart(row),d=tlWallEnd(row);
+    if(tlPrecise(x)&&tlPrecise(row)){
+      // Repeated local labels in autumn can be disjoint instants.
+      c=a+Date.parse(row.startISO)-Date.parse(x.startISO);
+      d=c+tlRowMs(row);b=a+tlRowMs(x);
+    }
+    const transition=tlWallEnd(x)-a!==tlRowMs(x)||tlWallEnd(row)-tlWallStart(row)!==tlRowMs(row);
+    if(transition&&!(tlPrecise(x)&&tlPrecise(row))){
+      // An unlabeled local time can have two possible origins at a DST fold.
+      const lo=Math.min(a,b),hi=Math.max(a,b),start=Math.min(c,d),end=Math.max(c,d);
+      if(lo<end&&start<hi)throw Error('调钟时段与手动记录重叠，请先核对实际时段，原记录已保留。');
+    }
+    if(!(a<d&&c<b)){result.push(x);continue;}
+    if(!crop){conflicts.push(x);continue;}
+    if(transition&&tlPrecise(x)&&tlPrecise(row)){
+      const part=(l,r,id)=>{
+        const start=Date.parse(x.startISO)+l-a,end=Date.parse(x.startISO)+r-a;
+        return {...x,id,startISO:new Date(start).toISOString(),endISO:new Date(end).toISOString(),ms:end-start,
+          start:l===a?x.start:tlLocal(start,x.zone).clock,end:r===b?x.end:tlLocal(end,x.zone).clock};
+      };
+      if(a<c)result.push(part(a,c,x.id));
+      if(b>d)result.push(part(d,b,a<c?newId():x.id));
       continue;
     }
-    if (x.start < row.start) {
-      result.push({
-        ...x,
-        end: row.start
-      });
-    }
-    if (x.end > row.end) {
-      result.push({
-        ...x,
-        id: x.start < row.start ? newId() : x.id,
-        start: row.end
-      });
-    }
+    if(a<c)result.push(tlPiece(x,a,c,x.id));
+    if(b>d)result.push(tlPiece(x,d,b,a<c?newId():x.id));
   }
-  return {
-    rows: result.sort((a, b) => a.start.localeCompare(b.start))
-  };
+  if(conflicts.length)return {conflicts};
+  return {rows:result.sort((a,b)=>a.start.localeCompare(b.start))};
 }
 
-// Project the timer onto the selected civil day without writing a partial row.
-function tlLiveSlice(timer,date,now) {
-  if (!timer || !date) return null;
-  const start=new Date(timer.startISO);
-  if (!(start<=now) || date<ymd(start) || date>ymd(now)) return null;
-  return {...timer,start:date===ymd(start)?hm(start):'00:00',end:date===ymd(now)?hm(now):'24:00',live:true};
+function tlLiveSlice(timer,date,now){
+  if(!timer||!date)return null;
+  return tlSplit(timer,now,true).find(v=>v.date===date)?.row||null;
 }
-function tlSummary(day,horizon=1440,live=null,otherDays={}) {
-  const actual=day.tl||[], plans=day.plan||[], categories=new Map(), occupied=new Set();
-  const minutes=new Map(plans.map(p=>[p.id,new Set()]));
-  const activePlans=new Set();
-  function count(row, local, date='') {
-    const start=tlMinute(row.start), end=tlMinute(row.end);
-    for(let m=start;m<end;m++) {
-      if(local) {
-        if(occupied.has(m))continue;
-        occupied.add(m);
-        categories.set(row.cat,(categories.get(row.cat)||0)+1);
+// Sum in milliseconds before formatting. Explicit links can credit a plan
+// across dates. An overlap may only be credited once to the daily total.
+function tlSummary(day,horizon=1440,live=null,otherDays={},time=null){
+  const plans=day.plan||[],categories=new Map(),activePlans=new Set(),byPlan=new Map();
+  const matched=new Map(plans.map(p=>[p.id,[]]));
+  const used=[],credited=[];
+  const date=day.date||time?.date||(live?.startISO?tlLocal(Date.parse(live.startISO),live.zone||tlZone()).date:'');
+  const horizonMs=time?.elapsed??horizon*60000;
+  const first=time?.midnight??(date?+new Date(date+'T00:00:00'):0);
+  const free=([a,b],taken)=>{
+    const parts=[];
+    for(const [start,end] of taken){
+      if(end<=a)continue;
+      if(start>=b)break;
+      if(start>a)parts.push([a,start]);
+      a=Math.max(a,end);
+    }
+    if(b>a)parts.push([a,b]);
+    return parts;
+  };
+  const size=raw=>raw.reduce((total,[a,b])=>total+b-a,0);
+  const insert=(taken,parts)=>{
+    if(!parts.length)return;
+    taken.push(...parts);taken.sort((a,b)=>a[0]-b[0]);
+  };
+  const count=(r,local,key)=>{
+    const ms=tlRowMs(r);if(!ms)return;
+    const exact=tlPrecise(r),wall=tlWallStart(r);
+    const start=exact?Date.parse(r.startISO):Number.isFinite(wall)?(key?+new Date(key+'T'+r.start)+(r.offsetMs||0):wall):NaN;
+    const finish=start+ms;
+    if(!Number.isFinite(start))return;
+    const pieces=local?free([start,finish],used):[[start,finish]];
+    if(local){
+      insert(used,pieces);
+      categories.set(r.cat,(categories.get(r.cat)||0)+size(pieces));
+    }
+    for(const p of plans){
+      if(p.taskId&&r.taskId&&p.taskId!==r.taskId)continue;
+      const direct=r.planId===p.id;
+      if(!direct&&(!local||r.taskId||r.planId||r.cat!==p.cat))continue;
+      let chunks=pieces;
+      if(!direct){
+        const left=start+tlMinute(p.start)*60000-wall,right=start+tlMinute(p.end)*60000-wall;
+        chunks=pieces.map(([a,b])=>[Math.max(a,left),Math.min(b,right)]).filter(([a,b])=>a<b);
       }
-      for(const p of plans){
-        if(row.planId!==p.id && !(local && row.cat===p.cat && m>=tlMinute(p.start) && m<tlMinute(p.end))) continue;
-        minutes.get(p.id).add(date+':'+m);
-        if(row.live)activePlans.add(p.id);
-      }
+      if(r.live&&chunks.length)activePlans.add(p.id);
+      const list=matched.get(p.id);
+      for(const item of chunks)insert(list,free(item,list));
+    }
+  };
+  // Old short observations have no exact endpoints. Treat them as durations
+  // only, so a second observation in the same minute cannot hide the first.
+  const legacyPlan=new Map();
+  let legacyMs=0,legacyCredit=0;
+  function legacy(r,local){
+    const ms=tlRowMs(r);
+    if(local){
+      categories.set(r.cat,(categories.get(r.cat)||0)+ms);
+      if(tlMinute(r.start)<=horizon)legacyMs+=ms;
+    }
+    if(matched.has(r.planId))legacyPlan.set(r.planId,(legacyPlan.get(r.planId)||0)+ms);
+  }
+  for(const r of [...day.tl||[],...day.tlShort||[]]){
+    if(!r.end&&!tlPrecise(r))legacy(r,true);
+    else count(r,true,date);
+  }
+  if(live)count(live,true,date);
+  if(plans.length)for(const [k,rows] of Object.entries(otherDays)){
+    for(const r of rows)if(matched.has(r.planId)){
+      if(!r.end&&!tlPrecise(r))legacy(r,false);
+      else count(r,false,k);
     }
   }
-  for(const r of actual) count(r,true);
-  if(live){if(!categories.has(live.cat))categories.set(live.cat,0);count(live,true);}
-  if(plans.length)for(const [date,rows] of Object.entries(otherDays))for(const r of rows)if(minutes.has(r.planId))count(r,false,date);
-  const credited=new Set(),byPlan=new Map();
-  // Count each minute once. An overlapping plan can still use otherwise uncredited minutes.
+  for(const [cat,ms] of categories)categories.set(cat,ms/60000);
   for(const p of plans){
-    const matched=minutes.get(p.id);
-    byPlan.set(p.id,matched.size);
-    let budget=tlMinute(p.end)-tlMinute(p.start);
-    for(const m of matched){if(budget<=0)break;if(!credited.has(m)){credited.add(m);budget--;}}
+    const segments=matched.get(p.id);
+    byPlan.set(p.id,(size(segments)+(legacyPlan.get(p.id)||0))/60000);
+    let left=(tlMinute(p.end)-tlMinute(p.start))*60000;
+    for(const part of segments){
+      if(!left)break;
+      for(const [a,b] of free(part,credited)){
+        const n=Math.min(left,b-a);
+        if(!n)break;
+        insert(credited,[[a,a+n]]);left-=n;
+      }
+    }
+    legacyCredit+=Math.min(left,legacyPlan.get(p.id)||0);
   }
-  return {categories,byPlan,activePlans,completed:credited.size,
-    unrecorded:Math.max(0,horizon-[...occupied].filter(m=>m<horizon).length),
+  return {categories,byPlan,activePlans,completed:(size(credited)+legacyCredit)/60000,
+    unrecorded:Math.max(0,size(free([first,first+horizonMs],used))-legacyMs)/60000,
     planned:plans.reduce((n,p)=>n+tlMinute(p.end)-tlMinute(p.start),0)};
 }
 

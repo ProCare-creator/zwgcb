@@ -8,7 +8,7 @@ function chatPlanHTML(card, key, live) {
     h += '<div class="plan-table">' + rows.map(r => '<div><time>' + r.start + '–' + r.end + '</time><span>' + esc(r.name + ' ' + r.label) + '</span></div>').join('') + '</div>';
   }
   if (added) {
-    h += '<a class="linkbtn" href="#tl?date=' + esc(card.date) + '">已加到 ' + esc(chatDateLabel(card.date)) + ' 的计划 ›</a>' + (state.undoUntil > Date.now() ? journalButton('planUndo', '撤销', attrs, 'linkbtn') : '');
+    h += '<a class="linkbtn" href="#tl?date=' + esc(card.date) + '">已加到 ' + esc(chatDateLabel(card.date)) + ' 的计划 ›</a>' + (chatCanUndo(state) ? journalButton('planUndo', '撤销', attrs, 'linkbtn') : '');
   } else {
     h += '<div class="row">' + journalButton('planAdd', '加入时间计划', attrs + (busy ? ' disabled' : ''), 'btn sm') + journalButton('chatEdit', '改一下', attrs + (busy ? ' disabled' : ''), 'linkbtn') + '</div>';
   }
@@ -17,7 +17,7 @@ function chatPlanHTML(card, key, live) {
 
 async function chatPlanAdd(key, choice) {
   const doc = chat.doc, card = chatCardAt(key), lock = doc.id + ':' + key;
-  if (!card || card.type !== 'plan' || doc.cards[key]?.status === 'added' || chat.request || chat.busy.has(lock)) {
+  if (!AI_ON || !needReady() || !card || card.type !== 'plan' || doc.cards[key]?.status === 'added' || chat.request || chat.busy.has(lock)) {
     return;
   }
   const text = chat.edits.get(lock) ?? card.text, rows = tlParsePlan(text);
@@ -55,24 +55,13 @@ async function chatPlanAdd(key, choice) {
       }
     }));
     day.plan = (choice === 'replace' ? [] : prev).concat(items);
-    const next = clone(doc);
-    next.updated = (new Date).toISOString();
-    next.cards[key] = {
-      status: 'added',
-      type: 'plan',
-      text: text,
-      ref: {
-        date: card.date,
-        ids: items.map(x => x.id)
-      },
-      undoUntil: Date.now() + 10000,
-      ...choice === 'replace' ? {
-        replaced: prev
-      } : {}
+    const state = {
+      status:'added', type:'plan', text,
+      ref:{date:card.date,ids:items.map(x=>x.id)},
+      undoUntil:Date.now()+10000,
+      ...(choice==='replace'?{replaced:prev}:{})
     };
-    await journalWrite([ [ 'days', card.date, day ], [ 'meta', 'chat:' + doc.id, next ], ...extra ]);
-    doc.cards[key] = next.cards[key];
-    doc.updated = next.updated;
+    await chatSaveCard(doc,key,state,[['days',card.date,day],...extra],[['meta','tlcats',S.meta.tlcats]]);
     chat.edits.delete(lock);
     setTimeout(() => {
       if (route === 'chat') {
@@ -88,7 +77,7 @@ async function chatPlanAdd(key, choice) {
 
 async function chatPlanUndo(key) {
   const doc = chat.doc, s = doc.cards[key], lock = doc.id + ':' + key;
-  if (s?.status !== 'added' || s.undoUntil < Date.now() || chat.busy.has(lock)) {
+  if (!AI_ON || s?.type !== 'plan' || s.status !== 'added' || !chatCanUndo(s) || chat.busy.has(lock)) {
     return;
   }
   chat.busy.add(lock);
@@ -96,16 +85,7 @@ async function chatPlanUndo(key) {
     const day = getDay(s.ref.date), others = (day.plan || []).filter(p => !s.ref.ids.includes(p.id));
     const old = s.replaced || [];
     day.plan = old.filter(p => !others.some(x => x.id === p.id)).concat(others);
-    const next = clone(doc);
-    next.cards[key] = {
-      type: 'plan',
-      text: s.text,
-      status: 'undone'
-    };
-    next.updated = (new Date).toISOString();
-    await journalWrite([ [ 'days', s.ref.date, day ], [ 'meta', 'chat:' + doc.id, next ] ]);
-    doc.cards[key] = next.cards[key];
-    doc.updated = next.updated;
+    await chatSaveCard(doc,key,{type:'plan',text:s.text,status:'undone'},[['days',s.ref.date,day]]);
   } finally {
     chat.busy.delete(lock);
     render(true);

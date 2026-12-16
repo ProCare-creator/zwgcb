@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import vm from 'node:vm';
 
 const source=readFileSync(new URL('./ai.js',import.meta.url),'utf8');
@@ -8,7 +8,8 @@ const date='2026-11-13';
 const ctx={selection:{review:true},materials:{review:'虚构记录：今天写了十分钟。',preds:[],caps:[],hyps:[]}};
 function setup(fetcher=async()=>{throw Error('unexpected request');},wake){
  const document=new EventTarget();document.visibilityState='visible';
- const box={accountHost:true,accountUser:{role:'admin'},document,window:new EventTarget(),navigator:{onLine:true,wakeLock:wake},location:{origin:'http://localhost',hostname:'localhost'},localStorage:{getItem:()=>null},$:()=>({addEventListener(){}}),newId:()=> 'test-id',drafts:{},uiPrefs:{},saveDrafts:()=>true,clone:structuredClone,fetch:fetcher,AbortController,AbortSignal,TextEncoder,TextDecoder,performance,setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,route:'ai',mode:'test',hm:()=> '12:00',S:{days:{[date]:{date}}},getDay:()=>box.S.days[date],put:async()=>{}};
+ const box={accountHost:true,accountUser:{role:'admin'},document,window:new EventTarget(),navigator:{onLine:true,wakeLock:wake},location:{origin:'http://localhost',hostname:'localhost'},localStorage:{getItem:()=>null},$:()=>({addEventListener(){}}),newId:()=> 'test-id',drafts:{},uiPrefs:{},saveDrafts:()=>true,clone:structuredClone,fetch:fetcher,AbortController,AbortSignal,TextEncoder,TextDecoder,performance,setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,route:'ai',mode:'test',hm:()=> '12:00',S:{days:{[date]:{date}},meta:{}},getDay:()=>structuredClone(box.S.days[date]),LS_DRAFT:'stream20-drafts-v1',
+ journalWrite:async rows=>{for(const [col,id,value] of rows)box.S[col][id]=structuredClone(value);}};
  vm.createContext(box);vm.runInContext(source+`;aiRender=()=>{};aiPaint=()=>{};globalThis.api={ai,aiSession,aiRun,aiStreamEvent,aiNewDiagnostic,aiKeepAwake,aiSaveDraft,aiRunHyps,aiHypAdd,aiHypEdit,aiHypCards};`,box);
  box.api.ai.date=date;return box;
 }
@@ -79,19 +80,22 @@ test('empty, 401 and malformed extraction responses do not create records',async
 });
 test('explicit confirmation uses makeHyp, saves source, and double-click does not duplicate',async()=>{
  const box=setup();box.S.hyps={};let number=1,puts=0;
- box.needReady=()=>true;box.claimNo=()=>++number;box.dayKey=()=>date;
- const app=readFileSync(new URL('./app.html',import.meta.url),'utf8');vm.runInContext(app.slice(app.indexOf('function makeHyp('),app.indexOf('function pushHistory(')),box);
- box.put=async(col,id,value)=>{puts++;await new Promise(setImmediate);box.S[col][id]=value;};
+ box.needReady=()=>true;box.nextNo=()=>number+1;box.dayKey=()=>date;
+ const appPath=new URL('./app.html',import.meta.url);
+ const app=readFileSync(existsSync(appPath)?appPath:new URL('../../zwgcb/ui/app.html',import.meta.url),'utf8');vm.runInContext(app.slice(app.indexOf('function makeHyp('),app.indexOf('function pushHistory(')),box);
+ const commit=box.journalWrite;
+ box.journalWrite=async rows=>{puts++;await new Promise(setImmediate);await commit(rows);number=box.S.meta.counters.hypSeq;};
  const row={...hypFixture},state={chat:structuredClone(hypContext.chat),hyps:[row]};box.api.ai.hypResults.set(date+'|chat-1',state);
  const el={dataset:{chat:'chat-1',index:'0'}};box.api.aiHypEdit(el);assert.equal(puts,0);assert.equal(number,1);row.edit='在先做三分钟时，可能会开始。';
  await Promise.all([box.api.aiHypAdd(el),box.api.aiHypAdd(el)]);
- assert.equal(number,2);assert.equal(puts,2);assert.equal(Object.keys(box.S.hyps).length,1);const saved=box.S.hyps['test-id'];assert.equal(saved.no,2);assert.equal(saved.status,'test');assert.equal(saved.ev.length,0);assert.equal(saved.text,row.edit||row.text);assert.equal(saved.src.chatId,'chat-1');assert.equal(row.added.no,2);
+ assert.equal(number,2);assert.equal(puts,1);assert.equal(Object.keys(box.S.hyps).length,1);const saved=box.S.hyps['test-id'];assert.equal(saved.no,2);assert.equal(saved.status,'test');assert.equal(saved.ev.length,0);assert.equal(saved.text,row.edit||row.text);assert.equal(saved.src.chatId,'chat-1');assert.equal(row.added.no,2);
  assert.equal(box.S.days[date].ai.explores[0].id,'chat-1');assert.ok(!JSON.stringify(box.S).includes('"why"'));
 });
 test('failed source save cannot create a hypothesis; retry retains one source',async()=>{
  const box=setup();box.S.hyps={};box.needReady=()=>true;let failed=true,created=0;
- box.makeHyp=o=>{created++;return {id:'h1',no:1,...o};};box.put=async(col,id,value)=>{box.S[col][id]=value;if(failed)throw Error('save failed');};
+ box.makeHyp=o=>{created++;return {id:'h1',no:1,...o};};const commit=box.journalWrite;
+ box.journalWrite=async rows=>{if(failed)throw Error('save failed');await commit(rows);};
  const row={...hypFixture,edit:hypFixture.text},state={chat:structuredClone(hypContext.chat),hyps:[row]};box.api.ai.hypResults.set(date+'|chat-1',state);const el={dataset:{chat:'chat-1',index:'0'}};
- await box.api.aiHypAdd(el);assert.equal(created,0);assert.equal(row.added,undefined);assert.ok(row.error);
- failed=false;await box.api.aiHypAdd(el);assert.equal(created,1);assert.equal(box.S.days[date].ai.explores.length,1);assert.equal(row.added.no,1);
+ await box.api.aiHypAdd(el);assert.equal(created,1);assert.equal(box.S.days[date].ai,undefined);assert.deepEqual(box.S.hyps,{});assert.deepEqual(box.S.meta,{});assert.equal(row.added,undefined);assert.ok(row.error);
+ failed=false;await box.api.aiHypAdd(el);assert.equal(created,2);assert.equal(box.S.days[date].ai.explores.length,1);assert.equal(row.added.no,1);
 });

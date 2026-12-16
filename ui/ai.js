@@ -42,10 +42,11 @@ function aiSaveDraft(s){
  drafts['ai-explore:'+s.date]={id:s.roundId,messages:clone(s.messages).concat(live?[{role:'assistant',content:live}]:[]),input:s.input,materials:clone(s.materials),selection:clone(s.selection),contextSummary:s.contextSummary,model:s.roundModel};
  const ok=saveDrafts();if(!ok)s.exploreNotice='草稿未存成功，请先保留页面。';return ok;
 }
-function aiHasRecords(k){const d=S.days[k]||{};return !!(d.tl?.length||d.plan?.length||d.evening||(d.preds||[]).length||(d.caps||[]).length||eventsOn(k).length||archivesOn(k).length||d.ai);}
+function aiHasRecords(k){const d=S.days[k]||{};return !!(d.tl?.length||d.tlShort?.length||d.plan?.length||d.evening||(d.preds||[]).length||(d.caps||[]).length||eventsOn(k).length||archivesOn(k).length||d.ai||drafts['ai-explore:'+k]);}
 function aiEntry(k){
  if(!AI_ON||!aiHasRecords(k))return '';const saved=(S.days[k]||{}).ai||{},count=(saved.explores||[]).length,status=(saved.summary?'已总结':'还没总结')+(count?' · 探索 '+count+' 次':'');
- return '<button type="button" class="ai-entry" data-act="aiOpen" data-key="'+k+'"'+(!navigator.onLine?' disabled':'')+'><span>和 Claude 聊一聊</span><small>'+(!navigator.onLine?'需要联网':!saved.summary&&!count?'还没聊过':status)+'</small><span aria-hidden="true">›</span></button>';
+ const draft=drafts['ai-explore:'+k];
+ return '<button type="button" class="ai-entry" data-act="aiOpen" data-key="'+k+'"><span>和 Claude 聊一聊</span><small>'+(draft?'继续探索草稿':!navigator.onLine?'离线阅读':!saved.summary&&!count?'还没聊过':status)+'</small><span aria-hidden="true">›</span></button>';
 }
 function aiTextSlot(id,text,cls=''){ai.texts.set(id,String(text||''));return '<div class="ai-prose '+cls+'" id="'+id+'"></div>';}
 function aiSummaryBlock(k){if(!AI_ON)return '';const saved=(S.days[k]||{}).ai&&S.days[k].ai.summary;if(!saved||!saved.text)return '';return '<button type="button" class="ai-summary-link" data-act="aiOpen" data-key="'+k+'" aria-label="阅读 AI 总结"><span class="ai-eyebrow">Claude 的总结'+(saved.stopped?' · 已停止':'')+'</span>'+aiTextSlot('ai-card-summary',saved.text,'ai-six-lines')+'<span class="ai-summary-foot">读完整总结 <span aria-hidden="true">›</span></span></button>';}
@@ -136,7 +137,7 @@ function aiPrepare(mode){
  if(s.consent!==aiSignature(s,ctx)){aiShowConsent(mode);return;}
  aiRun(mode,s,ctx);
 }
-async function aiStoreDay(day){await put('days',day.date,day);if(mode==='local'&&JSON.stringify(lsRead()?.days?.[day.date]?.ai)!==JSON.stringify(day.ai))throw Error('local-save');}
+async function aiStoreDay(day,consume=[]){await journalWrite([['days',day.date,day]],[],consume);}
 async function aiPersistSummary(s,text,model,stopped,stopReason){const day=getDay(s.date);day.ai=Object.assign({},day.ai,{summary:{text,at:new Date().toISOString(),model:model||ai.models?.summary||'',stopped,...(stopReason?{stopReason}:{})}});await aiStoreDay(day);}
 // Thinking summaries stay in memory, separate from drafts, records and model input.
 function aiStreamEvent(r,d,event){
@@ -209,10 +210,12 @@ async function aiRun(mode,s,ctx){
 async function aiSaveExplore(){
  const s=aiSession();if(ai.request)return false;if(!s.messages.some(m=>m.role==='assistant')){s.exploreError='还没有可保存的回复。';aiRender();return false;}
  const day=getDay(s.date),old=day.ai||{};day.ai=Object.assign({},old,{explores:[...(old.explores||[]).filter(x=>x.id!==s.roundId),{id:s.roundId,at:new Date().toISOString(),model:s.roundModel,messages:s.messages.map(m=>({role:m.role,content:m.content,...(m.stopReason?{stopReason:m.stopReason}:{})}))}]});
- try{await aiStoreDay(day);}catch{s.exploreError='这次探索没存成功，请先保留草稿。';aiRender();return false;}
- const unsent=s.input;delete drafts['ai-explore:'+s.date];saveDrafts();aiResetRound(s);if(unsent){s.input=unsent;aiSaveDraft(s);}toast('这次探索已收进当天记录。');aiRender();return true;
+ // Retain the previous draft until a separately typed follow-up is safely handed off.
+ const consume=s.input?[]:[[LS_DRAFT,'ai-explore:'+s.date]];
+ try{await aiStoreDay(day,consume);}catch{s.exploreError='这次探索没存成功，请先保留草稿。';aiRender();return false;}
+ const unsent=s.input;aiResetRound(s,unsent);toast('这次探索已收进当天记录。');aiRender();return true;
 }
-function aiResetRound(s){Object.assign(s,{messages:[],input:'',materials:null,selection:null,contextSummary:'',roundId:newId(),roundModel:'',retry:null,tokens:0,exploreError:'',exploreNotice:''});delete drafts['ai-explore:'+s.date];saveDrafts();}
+function aiResetRound(s,input=''){Object.assign(s,{messages:[],input,materials:null,selection:null,contextSummary:'',roundId:newId(),roundModel:'',retry:null,tokens:0,exploreError:'',exploreNotice:'',consent:null});aiSaveDraft(s);}
 function aiDialogClose(){const d=$('#ai-confirm');if(d.open)d.close();ai.confirm=null;}
 function aiNewRound(){
  const s=aiSession();if(ai.request)return;if(!s.messages.length&&!s.input){aiResetRound(s);aiRender();return;}
@@ -220,7 +223,7 @@ function aiNewRound(){
 }
 const AI_ACTIONS={
  aiHypExtract(el){aiHypConsent(el.dataset.chat);},aiHypEdit(el){aiHypEdit(el);},aiHypCancel(el){const row=aiHypRow(el);if(row&&!row.saving){delete row.edit;aiRender();}},aiHypAdd(el){aiHypAdd(el);},aiHypJump(el){ui.hypFilter='all';ai.jumpHyp=el.dataset.id;if(location.hash==='#hyps')aiRender();else location.hash='#hyps';},aiHypSource(el){const src=S.hyps[el.dataset.id]?.src;if(src?.type==='ai'){const hash='#ai?day='+src.date+'&chat='+encodeURIComponent(src.chatId);if(location.hash===hash){ai.sourceHash=null;aiRender();}else location.hash=hash;}},
- aiOpen(el){aiEnter(el.dataset.key);},aiBack(){if(ai.request){ai.request.stopped=true;ai.request.ctl.abort();}sel=ai.date;location.hash='#review';},
+ aiOpen(el){const k=el.dataset.key;aiEnter(k,el.classList.contains('ai-entry')&&drafts['ai-explore:'+k]?'explore':'summary');},aiBack(){if(ai.request){ai.request.stopped=true;ai.request.ctl.abort();}sel=ai.date;location.hash='#review';},
  aiTab(el){aiSession().tab=el.dataset.v;aiRender();},aiToExplore(){aiSession().tab='explore';aiRender();},
  aiGenerate(){aiPrepare('summary');},aiSend(){aiPrepare('explore');},aiStop(){if(ai.request){ai.request.stopped=true;ai.request.ctl.abort();}},
  aiStarter(el){aiSession().input=el.querySelector('span').textContent;aiSession().tab='explore';aiSaveDraft(aiSession());aiRender();$('#ai-question')?.focus();},
@@ -266,7 +269,7 @@ function aiHypConsentDialog(chat){
  $('#ai-material-preview').textContent=JSON.stringify(payload,null,2);dialog.showModal();
 }
 async function aiRunHyps(c){
- if(ai.hypRequest||ai.request)return;const key=c.chat.date+'|'+c.chat.id,old=ai.hypResults.get(key),state={chat:c.chat,busy:true,hyps:old?.hyps};
+ if(!AI_ON||ai.hypRequest||ai.request)return;const key=c.chat.date+'|'+c.chat.id,old=ai.hypResults.get(key),state={chat:c.chat,busy:true,hyps:old?.hyps};
  const payload=JSON.stringify(c.payload);if(new TextEncoder().encode(payload).length>65536){toast('对话或假设库太长了，这次没有发送。');return;}
  ai.hypResults.set(key,state);const r={ctl:new AbortController()},d=aiNewDiagnostic('/api/hyps'),start=performance.now();ai.hypRequest=r;
  const timer=setTimeout(()=>r.ctl.abort(),330000),release=aiKeepAwake(r);aiRender();
@@ -281,17 +284,18 @@ async function aiRunHyps(c){
 function aiHypRow(el){return ai.hypResults.get(aiHypKey(el.dataset.chat))?.hyps?.[Number(el.dataset.index)];}
 function aiHypEdit(el){const row=aiHypRow(el);if(!row||row.added||row.saving)return;row.edit=row.text;row.error='';aiRender();}
 async function aiHypAdd(el){
- const state=ai.hypResults.get(aiHypKey(el.dataset.chat)),row=aiHypRow(el);if(!state||!row||row.added||row.saving||row.edit===undefined||!needReady())return;
+ const state=ai.hypResults.get(aiHypKey(el.dataset.chat)),row=aiHypRow(el);if(!AI_ON||!state||!row||row.added||row.saving||row.edit===undefined||!needReady())return;
  const text=row.edit.trim();if(!text||text.length>300){row.error='请写下 1–300 字的假设。';aiRender();return;}row.saving=true;row.error='';aiRender();
  try{
-  const chat=state.chat,day=clone(getDay(chat.date)),old=day.ai||{};
-  if(state.sourcePending||!(old.explores||[]).some(x=>x.id===chat.id)){
-   state.sourcePending=true;
-   day.ai={...old,explores:[...(old.explores||[]).filter(x=>x.id!==chat.id),{id:chat.id,at:new Date().toISOString(),model:chat.model||'',messages:chat.messages.map(m=>({role:m.role,content:m.content}))}]};await aiStoreDay(day);state.sourcePending=false;
+  const chat=state.chat,day=getDay(chat.date),old=day.ai||{},writes=[];
+  if(!(old.explores||[]).some(x=>x.id===chat.id)){
+   day.ai={...old,explores:[...(old.explores||[]),{id:chat.id,at:new Date().toISOString(),model:chat.model||'',messages:chat.messages.map(m=>({role:m.role,content:m.content,...(m.stopReason?{stopReason:m.stopReason}:{})}))}]};
+   writes.push(['days',chat.date,day]);
   }
-  const h=row.pendingHyp||(row.pendingHyp=makeHyp({text,src:{type:'ai',date:chat.date,chatId:chat.id}}));h.text=text;
-  await put('hyps',h.id,h);if(mode==='local'&&lsRead()?.hyps?.[h.id]?.text!==text)throw Error('local-save');
-  row.text=text;row.added={id:h.id,no:h.no};delete row.edit;delete row.pendingHyp;
+  const h=makeHyp({text,src:{type:'ai',date:chat.date,chatId:chat.id}});
+  // The source, number and hypothesis must either all exist or all remain uncommitted.
+  await journalWrite([...writes,['hyps',h.id,h],['meta','counters',{...S.meta.counters,hypSeq:h.no}]], [['days',chat.date,S.days[chat.date]]]);
+  row.text=text;row.added={id:h.id,no:h.no};delete row.edit;
  }catch{row.error='没有保存成功，请保留页面并重试。';}finally{row.saving=false;aiRender();}
 }
 function aiHypSourceLabel(h){if(!AI_ON)return '';const src=h.src;return src?.type==='ai'&&validDate(src.date)&&typeof src.chatId==='string'?'<button type="button" class="linkbtn fine" data-act="aiHypSource" data-id="'+esc(h.id)+'">来自 '+src.date.slice(5).replace('-','/')+' 的对话</button>':'';}

@@ -1,34 +1,63 @@
 import fs from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
 import {minify} from 'terser';
 const root=new URL('../',import.meta.url);
-let html=await fs.readFile(new URL('ui/app.html',root),'utf8');
-for(const [tag,files] of [['/* ACCOUNT_BOOT */',['account-boot.js']],['/* ACCOUNT_UI */',['account-crypto.js','accounts.js']]]){
- const chunks=await Promise.all(files.map(f=>fs.readFile(new URL('ui/'+f,root),'utf8')));html=html.replace(tag,()=>chunks.join('\n'));
+const read=async name=>(await fs.readFile(new URL(name,root),'utf8')).replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
+const ui=name=>read('ui/'+name);
+const join=async files=>(await Promise.all(files.map(ui))).join('\n');
+const checksum=buf=>createHash('sha256').update(buf).digest('hex');
+const compact=async source=>(await minify(source,{compress:false,mangle:{reserved:['render','refresh','A','S','ai','chat']},format:{max_line_len:200}})).code+'\n';
+let html=await ui('app.html');
+const insert=(token,body)=>{
+ if(html.split(token).length!==2)throw Error('Invalid slot '+token);
+ html=html.replace(token,()=>body);
+};
+insert('/* ACCOUNT_BOOT */',await ui('account-boot.js'));
+insert('/* ACCOUNT_UI */',await join(['account-crypto.js','accounts.js']));
+insert('/* LOCAL_DOCUMENT_STORE */',await join(['storage.js','records-model.js','vault-codec.js','vault.js','sync.js']));
+insert('/* JOURNAL_COMPONENTS */',await join(['timeline-core.js','timeline.js','memo.js','plan-time.js','resume-time.js','action-state.js','chat-plan.js']));
+insert('/* AI_UI_START */',await join(['ai.js','chat.js']));
+insert('/* PLANNER */',(await ui('reschedule.js'))+'\n'+await ui('plans.js'));
+insert('/* RESTART */',await ui('restart.js'));
+insert('/* DESIGN_MODULE */',await join(['design.js','trip-history.js','review.js']));
+insert('/* AI_CSS_START */',await join(['timeline.css','ai.css','chat.css']));
+insert('/* STAGE16_CSS */',await join(['plans.css','restart.css']));
+insert('/* DESIGN_STYLE */',await join(['vault.css','review.css','trip-history.css','design.css','release.css']));
+const mount=await read('river/mount.html');
+const streams=[...mount.matchAll(/<script defer src="(river\/js\/[a-z-]+\.js)"><\/script>/g)];
+if(streams.length!==10)throw Error('River scripts missing');
+insert('<!-- STREAM_MOUNT -->',mount.slice(0,streams[0].index));
+const styles=[...html.slice(0,html.indexOf("</head>")).matchAll(/<style>([\s\S]*?)<\/style>/g)];
+if(styles.length!==2)throw Error('Expected two stylesheet sections');
+const css=[styles[0][1],await join(['today.css','outing.css']),await read('river/stream.css'),await read('surface.css'),styles[1][1]].join('\n');
+html=html.replace(/<link rel="stylesheet"[^>]+>/g,'');
+insert(styles[0][0],'<link rel="stylesheet" href="today.css">');
+insert(styles[1][0],'');
+const script=html.match(/<script>([\s\S]*?)<\/script>/);
+insert(script[0],'<script src="journal.js"></script>');
+insert('<script src="surface.js"></script>','<script src="surface.js"></script>\n<script defer src="environment.js"></script>');
+const files={
+ 'today.js':await compact(await join(['checklist.js','today.js'])),
+ 'today.css':css.replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n'),
+ 'journal.js':await compact(script[1]),
+ 'environment.js':await compact((await Promise.all(streams.map(m=>read(m[1])))).join('\n;\n'))
+};
+const shell={};
+for(const [name,text] of Object.entries(files))await fs.writeFile(new URL(name,root),text);
+for(const [name,text] of Object.entries({...files,'surface.js':await read('surface.js')})){
+ const hash=checksum(text);
+ const ref=name+'?v='+hash.slice(0,16);
+ insert('"'+name+'"','"'+ref+'" integrity="sha256-'+Buffer.from(hash,'hex').toString('base64')+'"');
+ shell[ref]=hash;
+ console.log(name,Buffer.byteLength(text),'bytes',gzipSync(text).length,'gzip');
 }
-const journalFiles=['timeline-core.js','timeline.js','memo.js','chat-plan.js'];
-const journal=(await Promise.all(journalFiles.map(f=>fs.readFile(new URL('ui/'+f,root),'utf8')))).join('\n');
-html=html.replace('/* AI_UI_START */',()=>journal+'\n/* AI_UI_START */');
-const storage=await fs.readFile(new URL('ui/storage.js',root),'utf8');
-html=html.replace('/* LOCAL_DOCUMENT_STORE */',()=>storage);
-const js=(await fs.readFile(new URL('ui/ai.js',root),'utf8'))+'\n'+(await fs.readFile(new URL('ui/chat.js',root),'utf8')),css=(await fs.readFile(new URL('ui/timeline.css',root),'utf8'))+'\n'+(await fs.readFile(new URL('ui/ai.css',root),'utf8'))+'\n'+(await fs.readFile(new URL('ui/chat.css',root),'utf8'));
-html=html.replace('/* AI_CSS_START */',()=>'/* AI_CSS_START */\n'+css).replace('/* AI_UI_START */',()=>'/* AI_UI_START */\n'+js);
-for(const match of [...html.matchAll(/<script(?![^>]*\bsrc\s*=)(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]){
- const result=await minify(match[1],{
-  compress:false,
-  mangle:{reserved:['render','refresh','A','S','ai','chat']},
-  format:{comments:/BOOT_APP/,max_line_len:180}
- });
- html=html.replace(match[0],()=>'<script>\n'+result.code+'\n</script>');
-}
-html=html.replace(/\r\n/g,'\n'); // Keep byte counts and artifacts identical across checkouts.
-if(Buffer.byteLength(html)>380000)throw Error('index.html exceeds the 380 KB limit: '+Buffer.byteLength(html));
-// Keep the original page budget and minifier settings. Only the new feature is external.
-const today = (await Promise.all(['checklist.js','today.js'].map(file=>fs.readFile(new URL('ui/'+file,root),'utf8')))).join('\n');
-const script = (await minify(today,{compress:false,format:{max_line_len:180}})).code + '\n';
-const style = (await fs.readFile(new URL('ui/today.css',root),'utf8')).replace(/\r\n/g,'\n');
-for (const [name,source] of [['today.js',script],['today.css',style],['index.html',html]]) {
- await fs.writeFile(new URL(name,root),source);
-}
-console.log('Local checklist assets: '+Buffer.byteLength(script)+' JS + '+Buffer.byteLength(style)+' CSS bytes');
-console.log('Built index.html: '+Buffer.byteLength(html)+' bytes; gzip: '+gzipSync(html).length+' bytes');
+if(Buffer.byteLength(html)>380000)throw Error('Page exceeds 380 KB');
+await fs.writeFile(new URL('index.html',root),html);
+shell['']=checksum(html);
+for(const f of ['manifest.webmanifest','fonts/title.woff','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'])
+ shell[f]=checksum(await fs.readFile(new URL(f,root)));
+const version=html.match(/name="application-version" content="(v[\d.]+)"/)[1];
+const sw=(await read('tools/sw-template.js')).replace('/* RELEASE */','const VERSION='+JSON.stringify(version)+',SHELL='+JSON.stringify(shell,null,1)+';');
+await fs.writeFile(new URL('sw.js',root),sw);
+console.log(version,'index',Buffer.byteLength(html),'bytes',gzipSync(html).length,'gzip',shell['']);

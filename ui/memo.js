@@ -89,8 +89,8 @@ async function memoFlush() {
       memoState.dirty = true;
       memoState.error = '保存失败，请重试';
     }
-    throw Error('备忘保存失败。');
-  }
+    throw Error('备忘保存失败。请保留页面。');
+  }finally{updatePendingLock()}
 }
 
 async function memoDelete() {
@@ -100,7 +100,7 @@ async function memoDelete() {
   if (S.meta[memoKey(doc.id)]) {
     await journalWrite([ [ 'meta', memoKey(doc.id) ] ]);
   }
-  memoState.doc = null;
+  updatePendingLock();memoState.doc = null;
   location.hash = '#memo';
   if (doc.text.trim()) {
     offerJournalUndo('已删除备忘', () => journalWrite([ [ 'meta', memoKey(doc.id), doc ] ]));
@@ -134,7 +134,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'memo-text') {
     memoState.doc.text = e.target.value;
     memoState.doc.updated = (new Date).toISOString();
-    memoState.dirty = true;
+    memoState.dirty = true;updatePendingLock();
     memoState.error = '';
     memoSize();
     $('#memo-status').textContent = '正在编辑';

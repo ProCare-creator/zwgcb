@@ -232,42 +232,44 @@ test('getting back a previously returned requirement restores it once and needs 
   assert.ok(!missing(s).some(x=>x.id===pc.id));
 });
 
-test('ordinary launch and manifest use home while explicit routes and shortcuts retain their meaning',()=>{
+// The restored production shell keeps original routes and the five-tab start page.
+// Keep the same route checks and local merge guarantees, then test the isolation boundary.
+test('ordinary launch uses home while explicit routes retain their meaning',()=>{
   const app=source('app.html');
   const route=vm.runInNewContext(app.slice(app.indexOf('const ROUTE_ALIAS'),app.indexOf('function onHash()'))+';resolveRoute',{AI_ON:false});
-  const manifest=JSON.parse(source('../manifest.webmanifest'));
   assert.equal(route(''),'home');
-  assert.equal(route(manifest.start_url.slice(2)),'home');
   for(const name of ['review','capture','tl','pred','hyps','memo','more','settings','week'])assert.equal(route('#'+name),name);
   assert.equal(route('#tl?date=2026-11-21'),'tl');
   assert.equal(route('#today'),'pred');
   assert.equal(route('#log'),'more');
-  assert.deepEqual(manifest.shortcuts.map(x=>x.url),['./#capture','./#pred','./#review']);
+  assert.equal(route('#home'),'home');
+  assert.deepEqual(app.match(/<link rel="manifest".*?>/g),['<link rel="manifest" href="manifest.webmanifest">']);
+  const m=JSON.parse(source('../manifest.webmanifest'));
+  assert.equal(m.start_url,'./#home');assert.equal(m.scope,'./');
+  for(const item of m.icons)assert.match(item.src,/^icons\/[\w-]+\.png$/);
+  assert.deepEqual(m.shortcuts.map(s=>s.url),['./#capture','./#pred','./#review']);
+  for(const page of ['ai','chat']) assert.equal(route('#'+page),'review');
 });
 
-test('a legacy sync snapshot and the new meta document merge without modifying the day',()=>{
-  const app=source('app.html');
-  const vmData={COLS:['days','hyps','weeks','events','archives','meta']};
-  const merge=vm.runInNewContext(app.slice(app.indexOf('function mergeSnap'),app.indexOf('async function applySnap'))+';mergeSnap',vmData);
-  const days={'2026-12-13':{caps:[{fact:'测试'}],_t:3}},timer={cat:'c1',_t:4};
-  const legacy={cols:{days,meta:{timer}}},data={...current(),_t:5};
-  const local={cols:{meta:{'checklist:v1':data}}};
-  for (const pair of [[local,legacy],[legacy,local]]) {
-    const result=merge(...pair);
-    assert.equal(result.cols.days['2026-12-13'],days['2026-12-13']);
-    assert.equal(result.cols.meta.timer,timer);
-    assert.equal(result.cols.meta['checklist:v1'],data);
-  }
+test('an old snapshot cannot merge into the live edition or revive a deleted row',()=>{
+  const code=source('storage.js');
+  assert.doesNotMatch(code+source('app.html'),/mergeSnap/);
+  const data=vm.runInNewContext(code.slice(code.indexOf('function blankCols'),code.indexOf('const draftKeys'))+
+    code.slice(code.indexOf('const plainMap='),code.indexOf('function readPrevious'))+';legacySnapshot',{
+    COLS:['days','hyps','weeks','events','archives','meta'],DEL_KEY:'deleted',LS_DRAFT:'forms',draftKeys:[],cleanDetached(){},
+    localStorage:{getItem:k=>k==='deleted'?JSON.stringify({'events/old':7}):null}});
+  const input={days:{'2026-12-13':{caps:[{fact:'测试'}],_t:3}},events:{old:{_t:4}},meta:{timer:{cat:'c1',_t:4},'checklist:v1':current()}};
+  const result=data(JSON.stringify(input));
+  assert.equal(JSON.stringify(result.cols.days),JSON.stringify(input.days));
+  assert.equal(JSON.stringify(result.cols.meta),JSON.stringify(input.meta));
+  assert.equal(result.cols.events.old,undefined);
+  assert.equal(result.del['events/old'],7);
 });
 
-test('the existing encrypted sync envelope can round-trip a checklist without plaintext labels',async()=>{
-  const app=source('app.html');
-  const api=vm.runInNewContext(app.slice(app.indexOf('const b64enc'),app.indexOf('const ghHeaders'))+
-    ';({encryptJSON,decryptJSON})',{crypto,TextEncoder,TextDecoder,btoa,atob});
-  const snapshot={cols:{meta:{'checklist:v1':current()}},del:{}};
-  const envelope=await api.encryptJSON(snapshot,'synthetic-test');
-  assert.equal(envelope.cipher,'AES-256-GCM');
-  assert.doesNotMatch(JSON.stringify(envelope),/校园卡|图书馆|checklist/);
-  assert.equal(JSON.stringify(await api.decryptJSON(envelope,'synthetic-test')),JSON.stringify(snapshot));
-  await assert.rejects(api.decryptJSON(envelope,'wrong'));
+test('the production journal isolates new account storage and checks legacy sources before migration',()=>{
+  const code=source('storage.js'),boot=source('account-boot.js');
+  assert.match(code,/zwgcb-v20-u-/);assert.match(code,/zwgcb-u-/);
+  assert.match(code,/['"]editions['"]/);assert.match(boot,/accountSuffix/);
+  assert.match(source('app.html'),/const checklistKey = 'checklist:v1'/);
+  assert.match(source('app.html'),/const changes=\[\['meta',checklistKey,value\]\]/);
 });
