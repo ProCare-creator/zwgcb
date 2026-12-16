@@ -9,6 +9,7 @@
 - `node tools/check-release-accounts.cjs` 用内存数据库和原 Worker 检查登录升级、管理权限、注册、恢复和隔离。
 - `node tools/check-chat-release.cjs` 使用模拟响应验证 AI 权限、聊天、提炼假设、草稿与恢复。
 - `node tools/check-release-upgrade.cjs` 模拟安装中断、旧缓存重开、保留输入、升级、断网和 Word 导出。
+- `node tools/check-release-cold.cjs` 连续两次断网重开旧版，并在联网升级后核对最新修改。FAULT_ASSET 可选 journal.js 或 sw.js，TEST_BEACON=1 时模拟边缘服务追加脚本。
 - `node tools/check-release-mobile.cjs` 检查七种视口、触控、环境与离线重开。显式传入 `--public` 时才在正式站进行未登录验证。
 
 ## 首次打开与回退

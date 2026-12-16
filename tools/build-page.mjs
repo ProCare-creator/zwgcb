@@ -37,6 +37,8 @@ insert(styles[1][0],'');
 const script=html.match(/<script>([\s\S]*?)<\/script>/);
 insert(script[0],'<script src="journal.js"></script>');
 insert('<script src="surface.js"></script>','<script src="surface.js"></script>\n<script defer src="environment.js"></script>');
+// Keep the transition guard inline so it works after an interrupted 6.15 update.
+insert('<script src="today.js"></script>','<script>'+await read('tools/sw-bridge.js')+'</script>\n<script src="today.js"></script>');
 const files={
  'today.js':await compact(await join(['checklist.js','today.js'])),
  'today.css':css.replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n'),

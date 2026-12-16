@@ -39,6 +39,10 @@ async function server(){
    if(app.fail===file){res.writeHead(503).end();return}
    if(!type||!name.startsWith(app.dir+path.sep)||!fs.existsSync(name)){res.writeHead(404).end();return}
    res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});
+   if(file==='index.html'&&app.edge){
+     const html=fs.readFileSync(name,'utf8').replace('</body>',app.edge+'</body>');
+     res.end(html);return;
+   }
    res.end(fs.readFileSync(name));
   }catch(e){app.bad.push(e.name);res.writeHead(500).end()}
  });

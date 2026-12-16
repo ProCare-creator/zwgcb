@@ -1,6 +1,6 @@
 'use strict';
 /* RELEASE */
-const CACHE='zwgcb-shell-'+VERSION+'-'+SHELL[''].slice(0,16);
+const CACHE='zwgcb-shell-'+VERSION+'-'+SHELL[''].slice(0,16)+'-r2';
 const MEDIA='zwgcb-river-media-1';
 const base=new URL(self.registration.scope);
 const url=k=>new URL(k,base).href;
@@ -9,8 +9,17 @@ const key=u=>u.origin===base.origin&&u.pathname.startsWith(base.pathname)?u.path
 const sha=async response=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await response.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
 async function fresh(k){
  const r=await fetch(url(k),{cache:'reload',credentials:'omit',redirect:'error'});
- if(!r.ok||await sha(r.clone())!==SHELL[k])throw Error('Incomplete release '+k);
- return r;
+ if(r.ok&&await sha(r.clone())===SHELL[k])return r;
+ // Edge analytics may append a beacon to the document. Only cache the original
+ // document if the entire reconstructed response passes the release digest.
+ if(k===''&&r.status===200&&r.headers.get('content-type')?.startsWith('text/html')){
+   const html=(await r.text()).replace(/<script\b[^>]*\bsrc=["']https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js[^"']*["'][^>]*><\/script>\r?\n?(?=<\/body>)/i,'');
+   const headers=new Headers(r.headers);
+   for(const h of ['content-length','content-encoding','etag','content-md5','digest'])headers.delete(h);
+   const original=new Response(html,{headers});
+   if(await sha(original.clone())===SHELL[k])return original;
+ }
+ throw Error('Incomplete release '+k);
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
