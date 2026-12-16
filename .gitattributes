@@ -1,0 +1,11 @@
+*.js text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.mjs text eol=lf
+*.webmanifest text eol=lf
+*.woff binary
+*.jpg binary
+*.webp binary
+*.png binary
+*.cjs text eol=lf
+*.json text eol=lf

@@ -1,27 +1,8 @@
 // Local-only, synthetic journal. Run after build:page with PLAYWRIGHT_PATH and CHROME_PATH.
-const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-
-const {chromium: chromium} = require(process.env.PLAYWRIGHT_PATH || 'playwright');
-
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+const {chromium} = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const {serveFixture, origin} = require('./journal-fixture.cjs');
 const out = process.env.QA_OUTPUT || require('node:os').tmpdir();
-
-const pageHTML = fs.readFileSync(path.join(__dirname, '../index.html'));
-
-const server = http.createServer((req, res) => {
-  if (req.url.startsWith('/api/auth/me')) {
-    res.setHeader('Content-Type', 'application/json');
-    return res.end(JSON.stringify({
-      user: {
-        id: 'demo',
-        role: 'admin',
-        username: 'demo',
-        nickname: '演示'
-      }
-    }));
-  }
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end(pageHTML);
-});
 
 const date = '2026-11-20', tomorrow = '2026-11-21', at = date + 'T10:45:00+08:00';
 
@@ -106,11 +87,9 @@ async function run() {
   fs.mkdirSync(out, {
     recursive: true
   });
-  await new Promise(r => server.listen(0, '127.0.0.1', r));
   browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH
   });
-  const origin = 'http://127.0.0.1:' + server.address().port;
   for (const width of [ 360, 390 ]) {
     const context = await browser.newContext({
       viewport: {
@@ -122,6 +101,7 @@ async function run() {
       serviceWorkers: 'block',
       reducedMotion: 'reduce'
     });
+    await serveFixture(context);
     const p = await context.newPage(), errors = [];
     p.on('pageerror', e => {
       errors.push(e.message);
@@ -239,7 +219,7 @@ async function run() {
     await snap('memo');
     await tap('memoMenu');
     await tap('memoPin');
-    await p.locator('.memo-head a').click();
+    await p.locator('.memo-head a[href="#memo"]').click();
     await p.locator('.memo-item small').waitFor();
     assert.match(await p.locator('.memo-item').first().innerText(), /周五的灵感/);
     await snap('pinned');
@@ -256,13 +236,13 @@ async function run() {
     }).first().waitFor();
     await tap('memoNew');
     await editor.fill('离开时保存\n尚未到一秒');
-    await p.locator('.memo-head a').click();
+    await p.locator('.memo-head a[href="#memo"]').click();
     await p.getByText('离开时保存', {
       exact: true
     }).waitFor();
     await tap('memoNew');
     await editor.waitFor();
-    await p.locator('.memo-head a').click();
+    await p.locator('.memo-head a[href="#memo"]').click();
     await go('#tl');
     await tap('tlCategories');
     await tap('tlCategoryEdit');
@@ -318,7 +298,11 @@ async function run() {
     await context.close();
     const fresh = await browser.newContext({
       serviceWorkers: 'block'
-    }), q = await fresh.newPage();
+    });
+    await serveFixture(fresh);
+    const q = await fresh.newPage();
+    // Use the source clock, or an old running timer will open a modal over export.
+    await q.clock.setFixedTime(new Date('2026-11-21T07:00:00+08:00'));
     await q.goto(origin + '/#settings');
     await q.locator('#importFile').setInputFiles({
       name: 'roundtrip.json',
@@ -345,5 +329,5 @@ run().catch(e => {
   process.exitCode = 1;
 }).finally(async () => {
   await (browser?.close());
-  server.close();
+
 });

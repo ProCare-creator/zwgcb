@@ -1,0 +1,15 @@
+/* Keep all five primary targets in place, independent of the account role. */
+#navList a[hidden],#navList[hidden]{display:none!important}
+#navList{max-height:calc(80dvh - env(safe-area-inset-bottom,0px));overflow-y:auto}
+body.has-chat nav.tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}
+#account-card input,#settings-data .btn{max-width:100%;min-width:0}
+#account-card .row,#settings-data .row{flex-wrap:wrap}
+#account-card dialog{max-height:calc(var(--writing-vh,95dvh) - 24px);overflow:auto}
+#view[data-view="settings"]{overflow-wrap:anywhere}
+#view[data-view="settings"] input,.vault input{scroll-margin-block:28px 96px}
+#view[data-view="settings"] summary{padding:12px 0}
+#account-card button{min-height:42px}
+#upgrade-note{position:fixed;z-index:1000;inset:auto 12px calc(76px + env(safe-area-inset-bottom,0px));margin:auto;max-width:430px;background:var(--card);color:var(--ink);padding:14px;border:1px solid var(--line);box-shadow:var(--sh-card);border-radius:14px}
+#upgrade-note button{min-height:40px;margin-left:8px}
+body.keyboard-open #upgrade-note{display:none}
+body.keyboard-open #view:is([data-view="settings"],[data-view="records"]){padding-bottom:calc(var(--writing-inset,0px) + 105px)}

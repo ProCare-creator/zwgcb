@@ -1,0 +1,72 @@
+<div id="river-engine">
+<div id="river-shell" data-mode="today" inert aria-hidden="true">
+  <button type="button" id="river-land" aria-label="隐藏界面"><span id="river-photo" aria-hidden="true"></span></button>
+  <div id="river-hud">
+    <time id="river-clock"><svg id="river-digits" role="img" viewBox="0 0 243 72" fill="currentColor" fill-rule="evenodd"></svg><span id="river-date"></span></time>
+    <div id="river-actions" role="group" aria-label="环境控制">
+      <button type="button" class="river-orb" id="river-sound" aria-label="开启声音" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9.1h3.5l5.2-4.4v14.6l-5.2-4.4H3z"/>
+          <path class="river-muted" d="m16 9.7 4.6 4.6m0-4.6L16 14.3"/>
+          <path class="river-sounding" d="M15.4 8.4a5.1 5.1 0 0 1 0 7.2M18.3 5.6a9 9 0 0 1 0 12.8"/>
+        </svg>
+      </button>
+      <button type="button" class="river-orb" id="river-settings" aria-label="环境设置" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5H12m4.6 0h3.9m-17 9h3.9m4.6 0h8.5"/><circle cx="14.3" cy="7.5" r="2.3"/><circle cx="9.7" cy="16.5" r="2.3"/></svg>
+      </button>
+    </div>
+    <div id="river-note" role="status"></div>
+  </div>
+</div>
+<dialog id="river-sheet" aria-label="环境设置">
+  <div class="river-inside">
+    <div id="river-head">
+      <button type="button" id="river-back" class="river-icon" aria-label="返回设置"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <h2 id="river-caption">环境设置</h2>
+      <button type="button" id="river-close" class="river-icon" aria-label="关闭" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <div id="river-scroll">
+      <section id="river-sim" hidden>
+        <div class="river-line"><label for="river-sim-date">日期</label><input type="date" id="river-sim-date" min="1900-01-01" max="2200-12-31"><button type="button" id="river-restore">回到此刻</button></div>
+        <div class="river-choices" id="river-seasons" aria-label="季节"></div>
+        <div class="river-choices" id="river-periods" aria-label="时段"></div>
+        <div class="river-line" id="river-timebar">
+          <input type="time" id="river-moment" aria-label="模拟时刻" step="60">
+          <input type="range" id="river-minute" aria-label="调整时间" min="0" max="1439" step="1">
+        </div>
+        <div class="river-line"><span id="river-when"></span><button type="button" id="river-replay">演示一天</button></div>
+        <p id="river-material"></p>
+      </section>
+      <section id="river-mix">
+        <div class="river-line"><h3>自然声音</h3><span id="river-audio-state"></span><button type="button" id="river-power" role="switch" aria-checked="false" aria-label="环境声音"><span></span></button></div>
+        <div id="river-levels"></div>
+        <details id="river-balance">
+          <summary>分声部音量</summary>
+          <div id="river-stems"></div>
+          <button type="button" id="river-defaults">重置音量</button>
+        </details>
+      </section>
+      <section id="river-more">
+        <button type="button" class="river-row" id="river-hide">隐藏全部界面<span>轻触画面恢复</span></button>
+        <button type="button" class="river-row" id="river-fullscreen" hidden>全屏显示</button>
+        <button type="button" class="river-row" id="river-debug">环境调试<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        <details id="river-info">
+          <summary>当前素材与署名</summary>
+          <div id="river-actual"></div>
+          <p>鸟声节选自 Diana Tudor 的 <a href="https://commons.wikimedia.org/wiki/File:Common_Blackbird_song_%28Turdus_merula%29.ogg" rel="noreferrer" target="_blank" >Common Blackbird song (Turdus merula)</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">CC BY 4.0</a> 使用，已剪辑、变速、滤波、混音和转码。</p>
+        </details>
+      </section>
+    </div>
+  </div>
+</dialog>
+</div>
+<script defer src="river/js/visual-index.js"></script>
+<script defer src="river/js/audio-index.js"></script>
+<script defer src="river/js/scenes.js"></script>
+<script defer src="river/js/time.js"></script>
+<script defer src="river/js/preferences.js"></script>
+<script defer src="river/js/clock-face.js"></script>
+<script defer src="river/js/light.js"></script>
+<script defer src="river/js/visual.js"></script>
+<script defer src="river/js/audio.js"></script>
+<script defer src="river/js/main.js"></script>

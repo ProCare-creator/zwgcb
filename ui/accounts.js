@@ -1,10 +1,18 @@
 const acct={view:'',overview:null,note:'',pending:null,invite:null,busy:false};
 async function acctApi(path,body){
+ checkAccount();
  const r=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',cache:'no-store',headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
  const j=await r.json();if(!r.ok){const c=j.error?.code;throw Error(c==='locked'?'尝试过多，请在 '+Math.ceil(j.error.retryAfter/60)+' 分钟后重试。':({invalid_credentials:'用户名、凭证或邀请码不正确，或账号已停用。',invalid_reset:'重置已过期，请重新输入恢复码。',no_session:'登录已过期，请刷新后重新登录。',forbidden:'此账号没有权限。',protected_admin:'不能对管理员执行此操作。',invalid:'请检查输入的格式。',accounts_unavailable:'账号服务暂不可用；仍可在本机记录。'})[c]||'请求失败，请稍后重试。');}return j;
 }
-function acctDbKeys(id,keys){
- return new Promise((resolve,reject)=>{const q=indexedDB.open('zwgcb-u-'+id,1);q.onupgradeneeded=()=>{q.result.createObjectStore('control');q.result.createObjectStore('docs');};q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,t=db.transaction('control','readwrite');t.objectStore('control').put(keys,'accountKeys');t.oncomplete=()=>{db.close();resolve();};t.onabort=()=>{db.close();reject(t.error);};};});
+async function acctDbKeys(id,keys){
+ const db=await openJournal({id});
+ try{
+   await new Promise((resolve,reject)=>{
+     const t=db.transaction('control','readwrite',{durability:'strict'});
+     t.oncomplete=resolve;t.onabort=()=>reject(t.error);
+     t.objectStore('control').put(keys,'accountKeys');
+   });
+ }finally{db.close()}
 }
 function acctReset(){acct.note='';acct.view='';acct.invite=null;acct.overview=null;acct.pending=null;}
 function acctButton(a,label,attr=''){return '<button class="btn ghost sm" type="button" data-account="'+a+'" '+attr+'>'+label+'</button>';}
@@ -14,10 +22,10 @@ function accountCard(){
  const v=acct.view,n=accountUser;
  let h=n?'<p>当前账号：<b>'+esc(n.username)+'</b> '+esc(n.nickname||'')+'</p>':'<p>用邀请码注册，也可以不登录，继续只存本机。</p>';
  if(n){try{const raw=localStorage.getItem('zwgcb-kdf-ms');if(raw!==null&&/^\d+$/.test(raw))h+='<p id="ac-kdf-time" class="fine">这台设备计算一次密码用时 '+(Number(raw)/1000).toFixed(2)+' 秒</p>';}catch{}}
- if(!n)h+='<p class="fine">云端同步开放后，记录会在这台设备上加密，再存到 zwgcb.cn。管理员能看到用户名、注册时间、最近使用时间和占用空间，看不到记录内容。当前版本只提供账号，记录还未上传。</p>';
+ h+='<p class="fine">账号与访客各有独立的本机记录。登录不会转移访客记录，账号服务也不会自动上传记录。请用「我的记录」备份。</p>';
  if(!v)h+=n?acctButton('password','修改密码')+acctButton('logout','退出登录')+(n.role==='admin'?acctButton('manage','管理账号和邀请码'):''):acctButton('login','登录')+acctButton('register','用邀请码注册')+acctButton('recover','忘记密码');
  else if(v==='receipt'){h+='<p>注册成功。这台设备计算一次密码用时 '+(acct.pending.p.ms/1000).toFixed(2)+' 秒。请抄下七组恢复码，离开后不会再显示。如果密码和恢复码都丢了，云端记录无法解开。</p><code id="ac-receipt">'+esc(acct.pending.code)+'</code><label><input type="checkbox" id="ac-ack">我已抄下恢复码</label>'+acctButton('ack','继续登录','disabled');}
- else if(v==='logout')h+='<p>退出后，此账号的数据不会出现在其他账号中。</p>'+acctButton('keep','保留这台设备上的记录')+acctButton('clear','同时清除这台设备上的记录');
+ else if(v==='logout')h+='<p>保留记录退出后，同一浏览器重新登录仍可使用。本机有记录、保留副本或草稿时不能清除。</p>'+acctButton('keep','保留这台设备上的记录')+acctButton('clear','同时清除这台设备上的记录');
  else if(v==='manage'&&n?.role==='admin'&&acct.overview){
   const o=acct.overview,fmt=x=>new Date(x).toLocaleDateString('zh-CN');
   h+='<h3>数据库总量</h3><p class="'+(o.db_bytes>400e6?'warn':'fine')+'">'+(o.db_bytes/1e6).toFixed(2)+' / 500 MB</p><h3>邀请码</h3>'+acctButton('issue','生成邀请码');
@@ -40,11 +48,12 @@ function accountCard(){
 function acctPaint(){const el=$('#account-card');if(el)el.outerHTML=accountCard();if(acct.view==='receipt'){
  const panel=$('#account-card'),d=document.createElement('dialog');d.setAttribute('aria-label','抄下恢复码');d.append(...panel.childNodes);d.addEventListener('cancel',e=>e.preventDefault());panel.append(d);d.showModal();}}
 async function acctEnter(username,p){
+ if(ready)await stableSnapshot();
  const j=await acctApi('auth/login',{username,authKey:p.authKey});
- try{const raw=await accountCrypto.unwrap(p.kek,j.wrapped_keys);try{await acctDbKeys(j.user.id,await accountCrypto.keys(raw));}finally{raw.fill(0);}}
+ try{if(!validAccount(j.user)||j.user.username!==username)throw Error('账号返回异常');const raw=await accountCrypto.unwrap(p.kek,j.wrapped_keys);try{await acctDbKeys(j.user.id,await accountCrypto.keys(raw));}finally{raw.fill(0);}checkAccount();nativeStore.setItem(activeKey,JSON.stringify(j.user));}
  catch{await acctApi('auth/logout',{});throw Error('无法在这台设备上保存钥匙，未完成登录。');}
  try{nativeStore.setItem('zwgcb-kdf-ms:'+j.user.id,String(p.ms));}catch{}
- nativeStore.setItem(activeKey,JSON.stringify(j.user));location.replace('#settings');location.reload();
+ location.replace('#settings');location.reload();
 }
 async function acctAction(a,el){
  const val=k=>$('#ac-'+k)?.value||'',user=val('user').trim(),pass=val('pass'),v=acct.view,C=accountCrypto;
@@ -61,22 +70,36 @@ async function acctAction(a,el){
   acct.overview=await acctApi('admin/overview');acct.view='manage';acctPaint();return;
  }
  if(a==='keep'||a==='clear'){
+  if(!accountUser)throw Error('请刷新后重试。');
+  const current=ready?await stableSnapshot():null;
   async function clearDevice(){
-   if(!ready||!disk.db||!navigator.locks||form?.dirty)throw Error('无法确认记录已保存，请选择保留记录退出。');
-   const deny=()=>{throw Error('有未上传的记录或草稿，请先同步。当前可选择保留记录退出。');};
-   if(COLS.some(c=>Object.keys(S[c]).length)||Object.keys(drafts).length||Object.keys(readDel()).length)deny();
+   if(!ready||!disk.db||!navigator.locks||form?.dirty||!releaseLease)throw Error('无法确认记录已保存，请选择保留记录退出。');
+   const deny=()=>{throw Error('有未上传的记录、保留副本或草稿，请选择保留记录退出。');};
+   const checkEmpty=({m,snap})=>{
+     if(m.previous||Object.keys(m.list).length!==1||Object.keys(snap.del).length||
+       Object.values(snap.drafts).some(x=>x&&Object.keys(x).length)||
+       COLS.some(c=>Object.keys(snap.cols[c]).length)||legacyStrings().some(x=>x!==null))deny();
+   };
+   checkEmpty(current);
    releaseLease();await leaseHeld;
    try{await navigator.locks.request(deviceLease,{ifAvailable:true},async lock=>{
     if(!lock)throw Error('请关闭此账号的其他标签页，再清除本机记录。');
-    const count=await new Promise((ok,no)=>{const q=disk.db.transaction('docs').objectStore('docs').count();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});
-    if(count||Object.keys(JSON.parse(localStorage.getItem(LS_DRAFT)||'{}')).length||Object.keys(readDel()).length)deny();
-    await acctApi('auth/logout',{});disk.db.close();await new Promise((ok,no)=>{const q=indexedDB.deleteDatabase('zwgcb-u-'+accountUser.id);q.onsuccess=ok;q.onerror=no;});
-    for(const k of Object.keys(nativeStore))if(k.endsWith(accountSuffix))nativeStore.removeItem(k);
-    nativeStore.removeItem(activeKey);location.reload();
+    checkEmpty(await stableSnapshot());
+    await atomic(['docs','editions','control'],false,async(t,ctl,m)=>{
+      guard(m,current.m);
+      if(await requestValue(t.objectStore('docs').count())||await requestValue(t.objectStore('editions').count()))deny();
+    });
+    ready=false;
+    try{await acctApi('auth/logout',{});}catch(e){ready=true;throw e}
+    checkAccount();disk.db.close();
+    try{
+      await new Promise((ok,no)=>{const q=indexedDB.deleteDatabase(journalName());q.onsuccess=ok;q.onerror=()=>no(q.error);});
+      for(const k of [PRIMARY_KEY,DEL_KEY,LS_KEY,...draftKeys,'stream20-ui','stream20-vault-log','stream20-switch','stream20-source-change','zwgcb-kdf-ms'])nativeStore.removeItem(scopedKey(k));
+    }finally{if(cachedAccount()?.id===accountUser.id)nativeStore.removeItem(activeKey);location.reload();}
    });}catch(e){await shareDevice();throw e;}
   }
   if(a==='clear')return clearDevice();
-  await acctApi('auth/logout',{});nativeStore.removeItem(activeKey);
+  await acctApi('auth/logout',{});if(cachedAccount()?.id===accountUser.id)nativeStore.removeItem(activeKey);
 
   location.reload();return;
  }

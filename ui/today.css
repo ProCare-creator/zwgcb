@@ -1,0 +1,174 @@
+/* The journal's standard and distraction-free headers share the same way home. */
+.home-link {
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  min-width:44px; min-height:44px; font-size:14px; font-weight:600;
+  color:var(--accent); text-decoration:none;
+}
+.home-link:hover {text-decoration:underline}
+#app[data-route="home"] .top .home-link {display:none}
+.writing-bar {grid-template-columns:auto minmax(0,1fr) auto auto}
+.chat-top {grid-template-columns:auto auto minmax(0,1fr) auto; gap:6px; padding-inline:8px}
+@media(max-width:380px) {
+  .writing-bar {gap:3px}
+  #writing-status {max-width:7em}
+  #app:not([data-route="home"]) .top .brand {gap:4px; letter-spacing:0}
+  #app:not([data-route="home"]) .top .sync {max-width:74px}
+  .memo-editor .memo-head {gap:4px}
+}
+@media(max-width:340px) {
+  #app:not([data-route="home"]) .top .brand-mark {display:none}
+  .writing-bar {grid-template-columns:auto 1fr auto}
+  #writing-title {display:none}
+}
+
+#view[data-view="home"] {max-width:580px}
+.pack {--gutter:clamp(16px,5vw,30px); line-height:1.55}
+.pack h1,.pack h2 {font-family:var(--f-display); margin:0; font-weight:700; line-height:1.3; letter-spacing:.045em}
+.pack h1 {font-size:1.5rem}
+.pack h2 {font-size:1.32rem}
+.pack svg {display:block; width:18px; height:18px; flex:none}
+.pack button,#pack-form .pack-cancel {
+  appearance:none; border:0; padding:0; background:none; border-radius:6px;
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  gap:5px; line-height:1.55; color:var(--accent); touch-action:manipulation;
+}
+.pack button:active,.pack-place:active {background:var(--accent-soft)}
+.pack-date,.pack-sheet header,.pack-sheet footer,.pack-stage,.pack-row,.pack-place {
+  display:flex; align-items:center; gap:10px;
+}
+.pack-date {margin:7px 1px 14px; min-height:44px}
+.pack-date time {font-size:.84rem; color:var(--ink-2); font-variant-numeric:tabular-nums}
+.pack .pack-edit {margin-left:auto; font-size:.84rem; color:var(--ink-2)}
+.pack-edit svg {width:15px; height:15px}
+.pack-sheet {
+  background:var(--card); border-radius:var(--r-lg); border:1px solid var(--line);
+  box-shadow:0 3px 0 -1px var(--field),0 4px 0 -1px var(--line),var(--sh-card);
+  padding:18px var(--gutter) 20px; position:relative;
+}
+.pack-sheet header {justify-content:space-between; gap:6px}
+.pack-sheet h2 {position:relative; padding-left:17px}
+.pack-sheet h2::before {
+  content:""; position:absolute; left:0; top:50%; transform:translateY(-50%);
+  width:9px; height:20px; background:var(--accent); clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);
+}
+.pack-place {
+  position:relative; min-height:44px; max-width:50%; gap:4px; padding:0 10px;
+  background:var(--accent-soft); color:var(--accent); font-size:.9375rem;
+  font-weight:600; border-radius:var(--r-md);
+}
+.pack-place svg {width:16px; height:16px}
+.pack-place span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pack-place:focus-within {outline:2px solid var(--accent); outline-offset:2px}
+.pack-place select {cursor:pointer; position:absolute; inset:0; opacity:0; width:100%; height:100%; font-size:16px}
+.pack-stage {margin:16px 0 9px; color:var(--ink-3); font-size:.86rem; gap:7px}
+.pack-stage strong {color:var(--accent); font-weight:650}
+.pack-stage svg {width:16px; height:14px; opacity:.75}
+.pack-stage [role="status"] {color:var(--ink-2); margin-left:auto; font-size:.81rem; font-variant-numeric:tabular-nums}
+.pack-warn {color:var(--pen); background:var(--pen-soft); font-size:.86rem; padding:8px 10px; margin:8px 0; overflow-wrap:anywhere; border-radius:6px}
+.pack-progress {height:2px; background:var(--line); border-radius:2px; overflow:hidden}
+.pack-progress i {display:block; height:100%; background:var(--accent)}
+.pack-list {list-style:none; padding:0; margin:0}
+.pack-row {border-bottom:1px solid var(--line); gap:0}
+.pack .pack-check {
+  color:var(--ink); min-height:68px; padding:12px 6px 12px 0; gap:12px; text-align:left;
+  justify-content:flex-start; flex:1; align-self:stretch; font-size:1rem; overflow-wrap:anywhere;
+  min-width:0; scroll-margin-block:80px 110px;
+}
+.pack-box {
+  width:23px; height:23px; border-radius:6px; display:grid; place-items:center;
+  border:1.5px solid var(--line-strong); flex:none; color:var(--on-accent); background:var(--card);
+}
+.pack-box svg {stroke-width:2.5}
+.is-checked .pack-box {background:var(--accent); border-color:var(--accent)}
+.is-skipped .pack-box {color:var(--ink-3); background:var(--field); border-style:dashed}
+.is-skipped .pack-check span+span,.is-checked .pack-check span+span {
+  color:var(--ink-3); text-decoration:line-through; text-decoration-color:var(--line-strong);
+}
+.is-missing .pack-box {border-color:var(--pen)}
+.pack .pack-skip {min-width:52px; font-size:.79rem; color:var(--ink-3); flex:none}
+.pack .is-skipped .pack-skip {color:var(--accent); text-decoration:underline; text-underline-offset:4px}
+.pack-sheet footer {margin-top:20px; justify-content:space-between}
+.pack .pack-add {font-size:.9rem}
+.pack .pack-confirm {
+  color:var(--on-accent); background:var(--accent); min-height:48px; font-weight:600; font-size:1rem;
+  gap:10px; padding:10px 16px; width:51%; border-radius:var(--r-md);
+}
+.pack .pack-confirm:only-child {width:100%}
+.pack .pack-confirm:active {filter:brightness(.9); background:var(--accent)}
+#pack-form .btn {min-width:112px}
+#pack-form .pack-cancel {min-width:64px}
+#pack-error:empty {display:none}
+@media(max-width:345px) {
+  .pack {--gutter:13px}
+  .pack .pack-check {gap:8px; font-size:.95rem}
+  .pack .pack-confirm {padding:8px; gap:6px}
+  .pack-stage {font-size:.8rem; gap:4px}
+  .pack-place {font-size:.875rem; padding:0 7px}
+  .pack h2 {font-size:1.2rem}
+}
+@media(min-width:768px) {
+  .pack-date {margin:12px 0 18px}
+  .pack-sheet {padding-block:25px 30px}
+  .pack .pack-check {min-height:74px; font-size:1.0625rem}
+  .pack .pack-confirm {width:46%}
+  .pack-sheet footer {margin-top:26px}
+}
+@media(hover:hover) {
+  .pack .pack-check:hover .pack-box {border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+  .pack .pack-skip:hover,.pack .pack-edit:hover,.pack .pack-add:hover {text-decoration:underline}
+  .pack .pack-confirm:hover {filter:brightness(1.08)}
+}
+
+/* The current stop is always visible. Only a deliberate transfer changes it. */
+.pack-trip .pack-stage {margin-top:9px}
+.pack-trip .pack-check {min-height:56px; padding-block:9px; gap:10px}
+.pack .pack-handoff,.pack-tag {font-size:.78rem; color:var(--ink-3); flex:none}
+.pack .pack-handoff {padding-left:6px}
+.pack-tag {letter-spacing:.05em; background:var(--accent-soft); color:var(--accent); padding:2px 8px; border-radius:5px}
+.pack-trip footer {margin-top:14px}
+.pack .pack-finish {width:100%; margin:5px 0 -9px; font-size:.9rem; color:var(--ink-2)}
+.pack-needs {margin:14px 0 4px; padding:10px 12px 0; border-radius:var(--r-md); background:var(--pen-soft); color:var(--pen); font-size:.86rem}
+.pack-needs b {font-size:.82rem}
+.pack-needs div,.pack-given div {display:flex; align-items:center; justify-content:space-between; gap:8px; overflow-wrap:anywhere}
+.pack-needs button,.pack-given button {font-size:.85rem; flex:none; min-width:48px; text-decoration:underline; text-underline-offset:4px}
+.pack-needs button {color:inherit}
+.pack-given {font-size:.84rem; color:var(--ink-2); margin-top:4px}
+.pack-given summary {cursor:pointer; padding-block:12px}
+.pack-given div {padding-left:1em}
+#pack-form {line-height:1.55; overflow-wrap:anywhere}
+#pack-form .fine {margin:10px 0; font-size:.84rem; color:var(--ink-2)}
+#pack-form svg {width:17px; height:17px; flex:none}
+#pack-form select,#pack-form input {background:var(--field); color:var(--ink); line-height:1.5; font-family:inherit; font-size:16px; font-weight:400; border:1px solid var(--line-strong); border-radius:var(--r-md); padding:10px; min-height:44px; margin-top:5px}
+#pack-form button:not(.btn) {display:inline-flex; align-items:center; justify-content:center; border:0; padding:0 6px; min-height:44px; gap:5px; background:none; font-size:.92rem; color:var(--accent); border-radius:6px; touch-action:manipulation}
+#pack-form button:disabled {opacity:.3; cursor:default}
+#pack-form button:not(.btn):active {background:var(--accent-soft)}
+#pack-form .pack-buttons,.pack-picker,.pack-ops,.pack-tabs,.pack-entry {display:flex; align-items:center; gap:8px}
+#pack-form .pack-buttons {margin-top:14px; gap:12px}
+#pack-form .pack-buttons .btn {justify-content:center}
+#pack-form .pack-choice {display:grid; gap:8px}
+#pack-form .pack-choice button {border:1px solid var(--line); background:var(--field); font-size:1rem; font-weight:600}
+.pack-picker {margin-top:8px}
+#pack-form .pack-picker select {flex:1; margin-top:0}
+#pack-form .pack-picker button {flex:none}
+.pack-tabs {gap:4px; background:var(--field); padding:3px; border-radius:9px; border:1px solid var(--line)}
+#pack-form .pack-scope {flex:1; color:var(--ink-2); font-size:.88rem; padding:0}
+#pack-form .pack-scope[aria-pressed="true"] {background:var(--accent-soft); font-weight:650; color:var(--accent)}
+.pack-entry {gap:0; border-top:1px solid var(--line)}
+.pack-entry:last-child {border-bottom:1px solid var(--line)}
+#pack-form .pack-entry button {min-width:42px}
+#pack-form .pack-entry .pack-detail {justify-content:start; text-align:left; padding:9px 4px 9px 0; line-height:1.5; color:var(--ink); font-size:1rem; min-width:0; flex:1}
+#pack-form .pack-detail small {display:block; color:var(--ink-3); font-size:.76rem}
+#pack-form .off .pack-detail {color:var(--ink-3); text-decoration:line-through}
+#pack-form .pack-remove {color:var(--pen); margin-left:auto}
+#pack-form .pack-new {margin-top:4px; padding-left:0}
+#pack-form .pack-ops {border-block:1px solid var(--line)}
+#pack-error {color:var(--pen); font-size:.9rem}
+@media(max-width:345px) {
+  .pack-trip .pack-check {gap:8px; font-size:.94rem}
+  .pack .pack-handoff {font-size:.74rem}
+  .pack-trip .pack-confirm {font-size:.9rem; padding:8px 6px}
+}
+@media(hover:hover) {
+  .pack .pack-handoff:hover,.pack .pack-finish:hover {text-decoration:underline}
+  #pack-form button:not(.btn):hover:not(:disabled) {background:var(--accent-soft)}
+}

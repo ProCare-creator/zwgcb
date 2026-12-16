@@ -1,5 +1,7 @@
 import {test} from 'node:test';
-import {validate,upstreamBody} from '../worker/worker.mjs';
+import {existsSync} from 'node:fs';
+const worker=new URL('../worker/worker.mjs',import.meta.url);
+const {validate,upstreamBody}=await import(existsSync(worker)?worker:new URL('../../zwgcb/worker/worker.mjs',import.meta.url));
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -7,7 +9,7 @@ const src=readFileSync(new URL('./ai.js',import.meta.url),'utf8')+'\n'+readFileS
 function setup(fetcher=async()=>{throw Error('unexpected fetch');}){
  let seq=12,id=0;const document=new EventTarget();document.visibilityState='visible';
  const S={days:{},hyps:{h12:{id:'h12',no:12,text:'在只写第一步时，我可能会更早开始。',ev:[{id:'old',note:'旧证据'}]}},meta:{}};
- const b={accountHost:true,accountUser:{role:'admin'},document,window:new EventTarget(),navigator:{onLine:true},location:{origin:'http://localhost',hostname:'localhost',hash:'#chat'},history:{replaceState(_a,_b,hash){b.location.hash=hash;}},localStorage:{getItem:()=>null},$:s=>s==='#ai-confirm'?{addEventListener(){}}:null,ui:{},uiPrefs:{},drafts:{},S,route:'chat',mode:'test',newId:()=>String(++id),clone:structuredClone,saveDrafts:()=>true,saveUIPrefs(){},needReady:()=>true,render(){},toast(){},esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),dayKey:()=> '2026-11-17',ymd:d=>d.toISOString().slice(0,10),addDays:()=> '2026-11-18',validDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(new Date(s))&&new Date(s).toISOString().startsWith(s),sameText:(a,c)=>a.replace(/[\s。]/g,'')===c.replace(/[\s。]/g,''),hypText:h=>h.text,getDay:d=>structuredClone(S.days[d]||{date:d,preds:[]}),makeHyp:o=>({...o,id:String(++id),no:++seq,status:'test',ev:[]}),put:async(c,k,v)=>{S[c][k]=structuredClone(v);},remove:async(c,k)=>{delete S[c][k];},fetch:fetcher,AbortController,AbortSignal,TextEncoder,TextDecoder,URLSearchParams,performance,setTimeout:(f,ms)=>{const t=setTimeout(f,ms);t.unref();return t;},clearTimeout,requestAnimationFrame:()=>0,cancelAnimationFrame(){}};
+ const b={accountHost:true,accountUser:{role:'admin'},document,window:new EventTarget(),navigator:{onLine:true},location:{origin:'http://localhost',hostname:'localhost',hash:'#chat'},history:{replaceState(_a,_b,hash){b.location.hash=hash;}},localStorage:{getItem:()=>null},$:s=>s==='#ai-confirm'?{addEventListener(){}}:null,ui:{},uiPrefs:{},drafts:{},S,route:'chat',mode:'test',newId:()=>String(++id),clone:structuredClone,saveDrafts:()=>true,saveUIPrefs(){},needReady:()=>true,render(){},toast(){},esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),dayKey:()=> '2026-11-17',ymd:d=>d.toISOString().slice(0,10),addDays:()=> '2026-11-18',validDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(new Date(s))&&new Date(s).toISOString().startsWith(s),sameText:(a,c)=>a.replace(/[\s。]/g,'')===c.replace(/[\s。]/g,''),hypText:h=>h.text,getDay:d=>structuredClone(S.days[d]||{date:d,preds:[]}),makeHyp:o=>({...o,id:String(++id),no:++seq,status:'test',ev:[]}),LS_DRAFT:'stream20-drafts-v1',journalWrite:async rows=>{for(const [c,k,v] of rows){if(v===undefined)delete S[c][k];else S[c][k]=structuredClone(v);}},fetch:fetcher,AbortController,AbortSignal,TextEncoder,TextDecoder,URLSearchParams,performance,setTimeout:(f,ms)=>{const t=setTimeout(f,ms);t.unref();return t;},clearTimeout,requestAnimationFrame:()=>0,cancelAnimationFrame(){}};
  vm.createContext(b);vm.runInContext(src+';globalThis.api={chat,ai,chatParse,chatNewDoc,chatSend,chatAddCard,chatUndoCard,chatCardHTML,chatMessagesHTML,chatSourceLabel,chatStats,chatSave,chatLoad,chatDraft,CHAT_ACTIONS};',b);b.api.chat.doc=b.api.chatNewDoc();return b;
 }
 const events=(text,stop='end_turn')=>[{type:'content_block_delta',delta:{type:'thinking_delta',thinking:'PRIVATE_THOUGHT'}},{type:'content_block_delta',delta:{type:'text_delta',text}},{type:'message_delta',delta:{stop_reason:stop},usage:{output_tokens:70}},{type:'message_stop'}];
@@ -25,7 +27,7 @@ test('standalone tags buffer across every character boundary and preserve raw te
 test('hypothesis uses regular numbering, persists edited card state and undoes only its own item',async()=>{
  const b=setup(),d=reply(b,'<hyp>在压力大时，我可能会更晚开始。</hyp>');
  b.api.chat.edits.set(d.id+':1:0','在任务大时，我可能会先整理桌面。');await b.api.chatAddCard('1:0');
- const h=Object.values(b.S.hyps).find(h=>h.no===13);assert.ok(h);assert.equal(h.status,'test');assert.equal(h.text,'在任务大时，我可能会先整理桌面。');assert.equal(h.src.type,'chat');assert.equal(h.src.chatId,d.id);
+ const h=Object.values(b.S.hyps).find(h=>h.no===13);assert.ok(h);assert.equal(b.S.meta.counters.hypSeq,13);assert.equal(h.status,'test');assert.equal(h.text,'在任务大时，我可能会先整理桌面。');assert.equal(h.src.type,'chat');assert.equal(h.src.chatId,d.id);
  assert.equal(b.S.meta['chat:'+d.id].cards['1:0'].status,'added');assert.match(b.api.chatCardHTML(b.api.chatParse(d.messages[1].content).parts[0],'1:0'),/已加入 H13/);
  await b.api.chatAddCard('1:0');assert.equal(Object.keys(b.S.hyps).length,2);await b.api.chatUndoCard('1:0');assert.equal(Object.keys(b.S.hyps).length,1);assert.equal(d.cards['1:0'].status,'undone');
 });
@@ -54,7 +56,7 @@ test('truncated and interrupted replies survive, oversized input never leaves br
  const b=setup();await b.api.chatSend('字'.repeat(90000));assert.equal(b.api.chat.doc.messages.length,0);assert.equal(b.api.chat.error,'这次对话太长了，开一个新对话继续');
 });
 test('failed local writes roll back target and leave the conversation available for retry',async()=>{
- const b=setup();b.mode='local';b.lsRead=()=>({hyps:{},meta:{}});const d=reply(b,'<hyp>在压力大时，我可能会更晚开始。</hyp>');await b.api.chatAddCard('1:0');assert.equal(Object.keys(b.S.hyps).length,1);assert.equal(b.api.chat.doc,d);assert.equal(d.messages.length,2);assert.match(b.api.chat.error,/没有保存成功/);
+ const b=setup();b.mode='local';b.journalWrite=async()=>{throw Error('local-save');};const d=reply(b,'<hyp>在压力大时，我可能会更晚开始。</hyp>');await b.api.chatAddCard('1:0');assert.equal(Object.keys(b.S.hyps).length,1);assert.equal(b.api.chat.doc,d);assert.equal(d.messages.length,2);assert.match(b.api.chat.error,/没有保存成功/);
 });
 test('three local sends preserve the original snapshot and only cache the system and final user text',async()=>{
  const requests=[],wire=[],env={MODEL_EXPLORE:'mock',MAX_TOKENS_EXPLORE:'32000'};

@@ -1,8 +1,38 @@
-import {mkdir,copyFile,readdir,writeFile} from 'node:fs/promises';
-// Explicit allowlist: neither Worker source nor local credentials become public assets.
-await mkdir(new URL('./dist/icons/',import.meta.url),{recursive:true});
-for(const name of ['index.html','sw.js','manifest.webmanifest'])await copyFile(new URL(name,import.meta.url),new URL('dist/'+name,import.meta.url));
-for(const name of await readdir(new URL('icons/',import.meta.url))){
-  if(/\.(png|svg|ico)$/.test(name))await copyFile(new URL('icons/'+name,import.meta.url),new URL('dist/icons/'+name,import.meta.url));
+import {mkdir,copyFile,readFile,readdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+// Cloudflare builds only from committed assets. Never copy an entire local folder.
+const root=new URL('./',import.meta.url), dist=new URL('./dist/',root);
+const sw=await readFile(new URL('sw.js',root),'utf8');
+const shell=JSON.parse(sw.match(/SHELL=(\{[\s\S]*?\n\});/)[1]);
+const allowed=['index.html','manifest.webmanifest','fonts/title.woff','surface.js','today.js','today.css','environment.js','journal.js','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
+for(const [ref,expected] of Object.entries(shell)){
+ const name=ref.split('?')[0]||'index.html';
+ if(!allowed.includes(name))throw Error('Unknown asset '+name);
+ const bytes=await readFile(new URL(name,root));
+ if(createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('Rebuild the release with npm run build:page. Mismatch in '+name);
+ if(name==='index.html'&&bytes.length>380000)throw Error('Document too large');
 }
-await writeFile(new URL('dist/_headers',import.meta.url),'/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/manifest.webmanifest\n  Cache-Control: no-cache\n');
+if(Object.keys(shell).length!==allowed.length)throw Error('Incomplete shell');
+allowed.push('sw.js','fonts/ofl.txt');
+for(const id of ['morning','day','dusk','night','spring','autumn','winter']){
+ for(const ext of ['jpg','webp'])allowed.push('river/assets/visual/'+id+'.'+ext);
+}
+for(const season of ['spring','summer','autumn','winter']){
+ for(const track of season==='winter'?['stream','falls','wind']:['stream','falls','wind','plants','drops','animals'])
+  allowed.push('river/assets/audio/'+season+'-'+track+'.js');
+}
+for(const name of allowed){
+ const to=new URL(name,dist);
+ await mkdir(new URL('./',to),{recursive:true});
+ await copyFile(new URL(name,root),to);
+}
+await writeFile(new URL('_headers',dist),'/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n  Cache-Control: no-cache\n/river/assets/*\n  Cache-Control: public, max-age=604800\n/sw.js\n  Service-Worker-Allowed: /\n');
+const check=async(dir,prefix='')=>{
+ for(const file of await readdir(dir,{withFileTypes:true})){
+  const key=prefix+file.name;
+  if(file.isDirectory())await check(new URL(file.name+'/',dir),key+'/');
+  else if(!file.isFile()||!allowed.includes(key)&&key!=='_headers')throw Error('Unexpected public file '+key);
+ }
+};
+await check(dist);
+console.log('Validated',allowed.length,'public assets plus _headers.');

@@ -56,7 +56,7 @@ function vMemo() {
     memoState.menu = false;
   }
   const d = memoState.doc;
-  return '<section class="memo-editor"><header class="memo-head"><a href="#memo">‹ 备忘录</a><span class="fine" id="memo-status">' + esc(memoState.error || (memoState.dirty ? '正在编辑' : d.text ? '已保存' : '')) + '</span>' + journalButton('memoMenu', '⋯', 'aria-label="备忘菜单"') + '</header>' + (memoState.menu ? '<div class="row memo-menu">' + journalButton('memoPin', d.pinned ? '取消置顶' : '置顶') + journalButton('memoDelete', '删除') + '</div>' : '') + '<textarea id="memo-text" aria-label="备忘正文" placeholder="第一行写标题">' + esc(d.text) + '</textarea></section>';
+  return '<section class="memo-editor"><header class="memo-head"><a href="#memo">‹ 备忘录</a><a class="home-link" href="#home" aria-label="回到今天">今天</a><span class="fine" id="memo-status">' + esc(memoState.error || (memoState.dirty ? '正在编辑' : d.text ? '已保存' : '')) + '</span>' + journalButton('memoMenu', '⋯', 'aria-label="备忘菜单"') + '</header>' + (memoState.menu ? '<div class="row memo-menu">' + journalButton('memoPin', d.pinned ? '取消置顶' : '置顶') + journalButton('memoDelete', '删除') + '</div>' : '') + '<textarea id="memo-text" aria-label="备忘正文" placeholder="第一行写标题">' + esc(d.text) + '</textarea></section>';
 }
 
 function memoSize() {
@@ -89,8 +89,8 @@ async function memoFlush() {
       memoState.dirty = true;
       memoState.error = '保存失败，请重试';
     }
-    throw Error('备忘保存失败。');
-  }
+    throw Error('备忘保存失败。请保留页面。');
+  }finally{updatePendingLock()}
 }
 
 async function memoDelete() {
@@ -100,7 +100,7 @@ async function memoDelete() {
   if (S.meta[memoKey(doc.id)]) {
     await journalWrite([ [ 'meta', memoKey(doc.id) ] ]);
   }
-  memoState.doc = null;
+  updatePendingLock();memoState.doc = null;
   location.hash = '#memo';
   if (doc.text.trim()) {
     offerJournalUndo('已删除备忘', () => journalWrite([ [ 'meta', memoKey(doc.id), doc ] ]));
@@ -134,7 +134,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'memo-text') {
     memoState.doc.text = e.target.value;
     memoState.doc.updated = (new Date).toISOString();
-    memoState.dirty = true;
+    memoState.dirty = true;updatePendingLock();
     memoState.error = '';
     memoSize();
     $('#memo-status').textContent = '正在编辑';
