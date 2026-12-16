@@ -8,10 +8,21 @@
     const month = ((d.getMonth() + (calendar.hemisphere === 'south' ? 6 : 0)) % 12)+1;
     return Object.keys(calendar.seasons).find(k => calendar.seasons[k].months.includes(month));
   }
-  function atTime(date, config, override = {}) {
+  function atTime(realDate, config, override = {}, preference = {}) {
     const {calendar,proofs,phases,scenes} = config;
-    const season = override.season || seasonOf(date,calendar);
-    const m = override.minute ?? (date.getHours()*60+date.getMinutes()+date.getSeconds()/60);
+    // A fixed season never fabricates a date. Only the temporary preview
+    // accepts a calendar date, and neither input can alter the device clock.
+    const liveMinute=realDate.getHours()*60+realDate.getMinutes()+realDate.getSeconds()/60;
+    const realTime=hhmm(liveMinute);
+    let date=realDate;
+    if(override.date){
+      const [y,m,d]=override.date;
+      date=new Date(y,m-1,d,realDate.getHours(),realDate.getMinutes(),realDate.getSeconds());
+    }
+    const fixedSeason=!override.date&&Object.hasOwn(scenes,preference.season);
+    const fixedPeriod=Object.hasOwn(proofs,preference.period);
+    const season=override.season||(fixedSeason?preference.season:seasonOf(date,calendar));
+    const m=override.minute??(fixedPeriod?minutes(proofs[preference.period].at):liveMinute);
     const route = calendar.sunRoute?.(date,config.route) || config.route;
     let i=0;
     while (i<route.length-2 && minutes(route[i+1][0])<=m) i++;
@@ -22,10 +33,14 @@
     const interpolate = k => proofs[a][k]*(1-w)+proofs[b][k]*w;
     let phase=phases[0];
     for (const item of phases) if (minutes(item[0])<=m) phase=item;
-    const chosen = w<.5 ? x : y;
+    const current = w<.5 ? x : y;
+    // The 16:30 dusk boundary precedes the light blend's midpoint.
+    // Leave the original blend intact and do not carry a day clip into dusk.
+    const chosen=season==='summer'&&current.videoEnabled&&!['morning','day'].includes(phase[1])
+      ? {...current,video:null,videoEnabled:false} : current;
     // 仅对同季、同底片的已配准光照启用插值。
     const pair=x.registered && y.registered && x.image!==y.image && w>0 && w<1;
-    return {date,minute:m,time:hhmm(m),season,phase:phase[1],phaseName:phase[2],scene:chosen,
+    return {realDate,realTime,date,minute:m,time:hhmm(m),season,phase:phase[1],phaseName:phase[2],scene:chosen,
       term:calendar.solarTerm?.(date),seasonalProgress:calendar.seasonalProgress?.(date),
       weather:calendar.weather?.(date,season) || chosen.weather,
       visual:pair ? {ids:[x.image,y.image],mix:w} : {ids:[chosen.image],mix:0},
@@ -34,14 +49,12 @@
       volume:x.volume*(1-w)+y.volume*w, simulated:!!override.date || !!override.season || override.minute!=null};
   }
   class LocalClock {
-    constructor(config,notify) {this.config=config;this.notify=notify;this.override={};this.demo=null;}
+    constructor(config,notify,preferences=()=>({})) {
+      this.config=config;this.notify=notify;this.preferences=preferences;this.override={};this.demo=null;
+    }
     get running(){return !!this.demo;}
     read(date=new Date()){
-      if(this.override.date){
-        const [y,m,d]=this.override.date;
-        date=new Date(y,m-1,d,date.getHours(),date.getMinutes(),date.getSeconds());
-      }
-      return atTime(date,this.config,this.override);
+      return atTime(date,this.config,this.override,this.preferences());
     }
     tick(){
       clearTimeout(this.timer);

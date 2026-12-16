@@ -76,10 +76,11 @@
   const onHome=()=>['home','plan','design',...writing,...Object.keys(journal)].includes(view.dataset.view)||(!view.dataset.view&&['','#home'].includes(location.hash));
   function updateClock(scene){
     if(!scene)return;
-    const date=scene.date,clock=$('localTime');
+    const date=scene.realDate||new Date(),clock=$('localTime');
+    const time=scene.realTime||[date.getHours(),date.getMinutes()].map(x=>String(x).padStart(2,'0')).join(':');
     if(window.StreamFace)window.StreamFace.paint($('localDigits'),$('localDate'),scene);
-    else{$('localDate').textContent=scene.time;}
-    clock.dateTime=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')+'T'+scene.time;
+    else{$('localDate').textContent=time;}
+    clock.dateTime=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')+'T'+time;
     body.dataset.season=scene.season;
     const v=scene.visual;
     const night=v?.ids?.includes('night')?(v.ids.length===1?1:v.ids[0]==='night'?1-v.mix:v.mix):0;

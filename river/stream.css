@@ -141,3 +141,11 @@
 #river-sheet.river-dim input[type=range]::-moz-range-thumb{background:#cadbce;border-color:#3b5949}
 @media(hover:hover){#river-sheet.river-dim button:not(:disabled):hover{color:#deefda}}
 @media(prefers-reduced-motion:reduce){#river-shell:not([data-mode=nature]) #river-hud{transition:none}}
+
+/* Same crop as the approved photo. Source changes are bridged by one still. */
+#river-photo>*{position:absolute;inset:0;pointer-events:none}
+#river-photo .river-movie,#river-photo .river-previous{transition:opacity .48s ease;max-width:none;max-height:none}
+#river-photo .river-movie{opacity:0}
+#river-photo .river-previous{z-index:1}
+#river-photo video::-webkit-media-controls{display:none!important}
+#river-photo:after{z-index:2}
