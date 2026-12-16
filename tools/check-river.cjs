@@ -32,7 +32,7 @@ const pass=s=>{log.checks.push(s);console.log('PASS',s)};
   p=await page();const response=await p.goto(app.origin+'/');
   assert(response.fromServiceWorker());
   await p.waitForSelector('[data-pack=check]');
-  assert.equal(await p.locator('meta[name=application-version]').getAttribute('content'),'v7.1.0');
+  assert.equal(await p.locator('meta[name=application-version]').getAttribute('content'),'v7.1.1');
   assert.equal(await item(p).getAttribute('aria-checked'),'true');
   await p.waitForFunction(()=>stream.view.status?.ids?.length>0);
   assert.equal(log.video.length,0);

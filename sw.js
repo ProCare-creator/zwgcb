@@ -1,11 +1,11 @@
 'use strict';
-const VERSION="v7.1.0",SHELL={
+const VERSION="v7.1.1",SHELL={
  "today.js?v=0d9a228147744b8c": "0d9a228147744b8cebe575df5aee4678f0c8ad574e932c5c3c97a3cd58e125a2",
  "today.css?v=918ebf7ca3a942be": "918ebf7ca3a942be26b3f4e75a0c56c1400a0d6e5dd01a64c16a2784fdc6fc25",
- "journal.js?v=2834fb2cac98ff2a": "2834fb2cac98ff2a58aa2c50e54c3e3bd65b588e02e701afba42d073e09d3cc6",
- "environment.js?v=faf9b436955471c6": "faf9b436955471c697cec6456d109a38a1f0b6c3bcdd0d6ca658ff0ee61d3d7c",
+ "journal.js?v=be558eefe0355b76": "be558eefe0355b76fd7cca6a93795d7cadd3eaae79340251fd53adde4bf1fcd4",
+ "environment.js?v=293dcb316271258a": "293dcb316271258a51407078e45ef66e21b2731ea2e0a00161d668ace9f7ca26",
  "surface.js?v=47d562a872d1772a": "47d562a872d1772adcd8a97d54353f97e198d413af5fd5d3af86b5c5128c3c76",
- "": "3436fe97912e948173b8b6b54290f597d8a2485e16d2854201d5549e46774886",
+ "": "9b1b421a7ccb57ff303ac2b9238cd0acf789289bcc54f4a57ace6247b82b4016",
  "manifest.webmanifest": "deb61fd8232d888d0416596b858243a139ba60ea829ae505cf4e8de857dff9ab",
  "fonts/title.woff": "b4a36d8725e026a5d2420b817d4b8ebfc065a3c5813457b9fc8199a4bad287b3",
  "icons/icon-192.png": "5f7dee05cb429805c40ab1208cff36cec65b1b17f04dc6d60ae8976f6b88ed36",
