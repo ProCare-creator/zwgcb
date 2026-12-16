@@ -1,0 +1,39 @@
+name: Verify the public river site
+on:
+  push:
+    branches: [verify/river-711]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare Chrome recording
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y fonts-noto-cjk ffmpeg
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.55.1
+          node build.mjs
+      - name: Check the deployed page using a new anonymous browser
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          node tools/record-river.cjs
+          python3 tools/pack-river.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: river-web-recording
+          retention-days: 7
+          path: |
+            tools/live/*.mp4
+            tools/live/*.json
+            tools/live/capture/*.png
+            tools/live/capture/capture.json
