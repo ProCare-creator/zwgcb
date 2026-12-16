@@ -26,7 +26,7 @@ for(const name of allowed){
  await mkdir(new URL('./',to),{recursive:true});
  await copyFile(new URL(name,root),to);
 }
-await writeFile(new URL('_headers',dist),'/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n  Cache-Control: no-cache\n/river/assets/*\n  Cache-Control: public, max-age=604800\n/sw.js\n  Service-Worker-Allowed: /\n');
+await writeFile(new URL('_headers',dist),'/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n  Cache-Control: no-cache, no-transform\n/river/assets/*\n  Cache-Control: public, max-age=604800\n/sw.js\n  Service-Worker-Allowed: /\n');
 const check=async(dir,prefix='')=>{
  for(const file of await readdir(dir,{withFileTypes:true})){
   const key=prefix+file.name;
