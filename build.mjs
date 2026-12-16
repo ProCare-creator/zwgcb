@@ -17,6 +17,13 @@ allowed.push('sw.js','fonts/ofl.txt');
 for(const id of ['morning','day','dusk','night','spring','autumn','winter']){
  for(const ext of ['jpg','webp'])allowed.push('river/assets/visual/'+id+'.'+ext);
 }
+for(const key of ['spring','morning','day','autumn','winter']){
+ const file='river/assets/video/'+key+'.mp4';
+ const bytes=await readFile(new URL(file,root));
+ if(bytes.length>10*1024*1024||bytes.toString('ascii',4,8)!=='ftyp'||bytes.indexOf('moov')<0||bytes.indexOf('moov')>bytes.indexOf('mdat'))
+  throw Error('Expected a fast-start mobile MP4: '+file);
+ allowed.push(file);
+}
 for(const season of ['spring','summer','autumn','winter']){
  for(const track of season==='winter'?['stream','falls','wind']:['stream','falls','wind','plants','drops','animals'])
   allowed.push('river/assets/audio/'+season+'-'+track+'.js');

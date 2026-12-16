@@ -1,6 +1,6 @@
 'use strict';
 /* RELEASE */
-const CACHE='zwgcb-shell-'+VERSION+'-'+SHELL[''].slice(0,16)+'-r2';
+const CACHE='zwgcb-shell-'+VERSION+'-'+SHELL[''].slice(0,16);
 const MEDIA='zwgcb-river-media-1';
 const base=new URL(self.registration.scope);
 const url=k=>new URL(k,base).href;
@@ -47,7 +47,8 @@ async function resource(k,isMedia=false){
 }
 self.addEventListener('fetch',event=>{
  const r=event.request,u=new URL(r.url),path=key(u);
- if(r.method!=='GET'||path===null||r.headers.has('Range'))return;
+ // Let the browser's media cache and the HTTP Range handler serve movies.
+ if(r.method!=='GET'||path===null||path.startsWith('river/assets/video/')||r.headers.has('Range'))return;
  if(r.mode==='navigate'&&(path===''||path==='index.html'))event.respondWith(resource(''));
  else if(Object.hasOwn(SHELL,path+u.search))event.respondWith(resource(path+u.search));
  else if(media(path))event.respondWith(resource(path,true));

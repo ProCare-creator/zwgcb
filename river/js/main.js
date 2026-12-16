@@ -22,7 +22,7 @@
       notify('photo',v);
     });
     const audio=g.StreamAudio ? new g.StreamAudio({onStatus:soundState}) : null;
-    const clock=new g.StreamTime.LocalClock(cfg,update);
+    const clock=new g.StreamTime.LocalClock(cfg,update,()=>prefs.environment);
     const getAudio=()=>audio?.status() || {state:'error',enabled:false,active:[],errors:['audio']};
     const channels={};
     function message(text){
@@ -30,9 +30,23 @@
       notify('message',text);
       warningTimer=setTimeout(()=>$('note').textContent='',3800);
     }
+    function motionLabel(){
+      if(prefs.environment.motion==='static')return '已选择静态画面';
+      if(!scene.scene.videoEnabled)return '此时段为静态画面';
+      const motion=view.motion?.status();
+      return ({
+        loading:'正在载入动态画面',playing:scene.scene.video.label,paused:'动态画面已暂停',
+        reduced:'已按设备设置减少动态',offline:'离线，暂用静态画面',
+        slow:'网络较慢，暂用静态画面',blocked:'播放受限，暂用静态画面',
+        error:'视频暂不可用，显示静态画面',static:'静态画面'
+      })[motion?.state]||'';
+    }
     function details(){
       if(!panel.open||!scene)return;
       const sound=getAudio(), s=cfg.calendar.seasons[scene.season];
+      const motion=motionLabel();
+      const label=[s.name+'季 · '+scene.phaseName,motion].filter(Boolean).join('　');
+      if($('landscape').textContent!==label)$('landscape').textContent=label;
       const mode={linear:'线性光过渡',static:'静态校样',nearest:'所需图片不全，沿用本季已载入校样',backup:'低清备用',missing:'加载失败'};
       const names=photo?.ids.map(k=>media.images[k].label).join(' → ')||'';
       const visual=photo?names+' · '+mode[photo.mode]:'读取中';
@@ -44,10 +58,12 @@
       const local=g.StreamOffline?.status() || (document.getElementById("river/assets/visual/day.webp")?'随身版 · 压缩素材已内嵌':location.protocol==='file:'?'本地文件':navigator.serviceWorker?.controller?'由应用缓存管理':'本地网页');
       const failure=sound.errors.length?'失败项　'+sound.errors.map(k=>cfg.tracks[k]||k).join('、'):'';
       $('actual').textContent=[
-        s.name+'季 · '+scene.phaseName+'　'+scene.time+'　'+(scene.simulated?'模拟':'设备时间'),
+        '设备时间　'+fmt(scene.realDate)+' '+scene.realTime,
+        (scene.simulated?'调试预览':'自然环境')+'　'+s.name+'季 · '+scene.phaseName+'　'+scene.time,
         '天气预设　'+scene.weather+'，未联网',
         visual+(photo?.mode==='linear'?'　后图 '+(photo.mix*100).toFixed(1)+'%':''),
-        note,photo?.paths.join('\n'),sources,'视频停用 · '+(scene.scene.video?.label||'该时段待补'),
+        note,photo?.paths.join('\n'),sources,motion&&'画面　'+motion,
+        view.motion?.status().state==='playing'&&scene.scene.video?.source,
         '声音　'+scene.scene.soundStatus+' · '+stateNames[sound.state],...tracks,failure,
         scene.season==='winter'?'冬季沿用静默枝叶、无鸟鸣和滴水的设定。':'',
         '离线　'+local
@@ -93,28 +109,52 @@
       const dim=scene.season==='summer' && scene.scene.image==='night';
       panel.classList.toggle('river-dim',dim);
       g.StreamFace.paint($('digits'),$('date'),scene);
-      $('clock').dateTime=fmt(scene.date)+'T'+scene.time;
-      view.update(scene.visual);
+      $('clock').dateTime=fmt(scene.realDate)+'T'+scene.realTime;
+      view.update(scene.visual,{motion:prefs.environment.motion,scene});
       audio?.setScene(scene.scene.soundBank,scene.minute/60,scene.phase,scene.activity);
       if(needsLevels)levels();
       if(panel.open)controls();
       notify('time',scene);
     }
     function controls(){
+      const {season,period,motion}=prefs.environment;
+      for(const [name,value] of Object.entries({season,period,motion:motion==='static'?'static':'dynamic'})){
+        for(const b of $(name).children)b.setAttribute('aria-pressed',b.value===value);
+      }
+      const automatic=season==='auto'&&period==='auto';
+      $('natural-reset').disabled=automatic;
+      $('restore').textContent=automatic?'回到此刻':'回到偏好';
       if(document.activeElement!==$('sim-date'))$('sim-date').value=fmt(scene.date);
       for(const button of $('seasons').children)button.setAttribute('aria-pressed',button.value===scene.season);
       for(const button of $('periods').children)button.setAttribute('aria-pressed',button.value===scene.phase);
       if(document.activeElement!==$('moment'))$('moment').value=scene.time;
       range($('minute'),Math.floor(scene.minute));
-      $('when').textContent=(scene.simulated?'模拟':'此刻')+' · '+cfg.calendar.seasons[scene.season].name+'季'+scene.phaseName;
+      $('when').textContent=(scene.simulated?'模拟':automatic?'此刻':'偏好')+' · '+cfg.calendar.seasons[scene.season].name+'季'+scene.phaseName;
       $('replay').textContent=clock.running?'停止演示':'演示一天 · '+cfg.demoSeconds+' 秒';
       details();
     }
+    function applyEnvironment(changes){
+      const retry=changes.motion==='dynamic'&&view.motion.status().state==='error';
+      $('remember').hidden=prefs.setEnvironment(changes);
+      if(retry)view.motion.retry();
+      clock.reset();
+    }
     function build(){
-      function choice(section,key,label,handler){
+      function choice(section,key,label,handler,accessibleName){
         const b=document.createElement('button');
+        b.type='button';
+        if(accessibleName)b.setAttribute('aria-label',accessibleName);
         b.value=key;b.innerHTML=label;$(section).append(b);on(b,'click',handler);
       }
+      function preference(group,id,label,accessibleName){
+        choice(group,id,label,()=>applyEnvironment({[group]:id}),accessibleName);
+      }
+      preference('season','auto','自动','自动，跟随当前季节');
+      preference('period','auto','自动','自动，跟随当前时间');
+      for(const [id,s] of Object.entries(cfg.calendar.seasons))preference('season',id,s.name,s.name+'季');
+      for(const [id,p] of Object.entries(cfg.proofs))preference('period',id,p.name+'<small>'+p.at+'</small>',p.name+' '+p.at);
+      preference('motion','dynamic','动态溪流');
+      preference('motion','static','静态画面');
       for(const [id,s] of Object.entries(cfg.calendar.seasons))choice('seasons',id,s.name,()=>clock.season(id));
       for(const [id,p] of Object.entries(cfg.proofs))choice('periods',id,p.name+'<small>'+p.at+'</small>',()=>clock.setTime(g.StreamTime.minutes(p.at)));
       for(const [key,label] of Object.entries(cfg.tracks)){
@@ -130,9 +170,11 @@
       }
     }
     function setPanel(debug=false){
+      if(!debug&&scene?.simulated)clock.reset();
       panel.classList.toggle('river-preview',debug);
       panel.setAttribute('aria-label',$('caption').textContent=debug?'环境调试':'环境设置');
       $('back').hidden=$('sim').hidden=!debug;
+      $('natural').hidden=$('natural-reset').hidden=debug;
       $('debug').hidden=debug;
       $('hide').hidden=shell.dataset.mode!=='nature';
       $('info').open=false;
@@ -158,6 +200,7 @@
       if(shell.classList.contains('river-quiet'))quiet(false);
       if(mode!=='nature'&&shell.contains(document.activeElement))document.activeElement.blur();
       shell.dataset.mode=mode;
+      view.visible(mode!=='other');
       shell.inert=mode!=='nature';
       shell.setAttribute('aria-hidden',String(shell.inert));
       notify('mode',mode);
@@ -174,11 +217,16 @@
       delete g.stream;
     }
     build();
+    click('natural-reset',()=>applyEnvironment({season:'auto',period:'auto'}));
     click('power',toggleAudio);click('sound',toggleAudio);
     click('settings',()=>setPanel());click('debug',()=>setPanel(true));click('back',()=>setPanel());
     click('land',()=>quiet(!shell.classList.contains('river-quiet')));click('hide',()=>quiet(true));
     click('close',()=>panel.close());click('sheet',e=>{if(e.target===panel)panel.close();});
-    on(panel,'close',()=>shell.classList.remove('river-covered'));
+    on(panel,'close',()=>{
+      if(panel.open)return;
+      shell.classList.remove('river-covered');
+      if(scene?.simulated||clock.running)clock.reset();
+    });
     click('restore',()=>clock.reset());click('replay',()=>clock.toggleDay());
     click('defaults',()=>{prefs.reset();levels();});
     if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
@@ -209,11 +257,18 @@
     on(g,'pagehide',e=>{hidden(true);if(!e.persisted)destroy();});
     on(g,'pageshow',()=>hidden(document.hidden));
     on(g,'stream-offline-change',details);
+    on(g,'river-motion',details);
+    on(g,'storage',e=>{
+      if(e.key!==g.StreamPreferences.environmentKey&&e.key!==null)return;
+      prefs.readEnvironment();$('remember').hidden=true;
+      clock.tick();
+    });
     g.stream={
       clock,view,audio,prefs,config:cfg,get scene(){return scene;},
       get mode(){return shell.dataset.mode;},get isQuiet(){return shell.classList.contains('river-quiet');},
       quiet,setMode,toggleSound:toggleAudio,openSettings:()=>setPanel(),debug:()=>setPanel(true),destroy
     };
+    setMode(document.body.dataset.space);
     clock.tick();soundState(getAudio());
     if(document.hidden)hidden(true);
     notify('ready',g.stream);

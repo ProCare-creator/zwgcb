@@ -1152,6 +1152,115 @@ body[data-space=deep] #view .pack .pack-simple:has(.pack-how) .pack-skip{display
 @media(hover:hover){#river-sheet.river-dim button:not(:disabled):hover{color:#deefda}}
 @media(prefers-reduced-motion:reduce){#river-shell:not([data-mode=nature]) #river-hud{transition:none}}
 
+/* Same crop as the approved photo. Source changes are bridged by one still. */
+#river-photo>*{position:absolute;inset:0;pointer-events:none}
+#river-photo .river-movie,#river-photo .river-previous{transition:opacity .48s ease;max-width:none;max-height:none}
+#river-photo .river-movie{opacity:0}
+#river-photo .river-previous{z-index:1}
+#river-photo video::-webkit-media-controls{display:none!important}
+#river-photo:after{z-index:2}
+
+/* The landscape stays visible above the sheet. Extra audio controls scroll inside it. */
+#river-sheet:not(.river-preview){
+  --bed:#e3e9df;
+  --chosen:#345d4c;
+  --ink:#fffcf3;
+}
+#river-sheet.river-dim:not(.river-preview){
+  --bed:#112019;
+  --chosen:#c0d8c6;
+  --ink:#132c21;
+}
+#river-engine #river-natural-reset{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin-left:auto;
+  padding:0 9px;
+  min-height:44px;
+  font-size:13px;
+  color:var(--accent);
+}
+#river-natural-reset svg{width:15px;height:15px}
+#river-engine #river-natural-reset:disabled{color:var(--dim);opacity:.67}
+#river-sheet:not(.river-preview) #river-close{margin-left:0}
+#river-engine #river-natural{display:grid;gap:8px;padding-block:14px 11px}
+#river-natural .river-setting{
+  display:grid;
+  grid-template-columns:2.4em minmax(0,1fr);
+  gap:10px;
+  align-items:center;
+}
+#river-natural [role=group]{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  padding:3px;
+  background:var(--bed);
+  border-radius:12px;
+}
+#river-natural #river-motion{grid-template-columns:repeat(2,minmax(0,1fr))}
+#river-engine #river-natural button{
+  padding:4px 0;
+  border-radius:9px;
+  min-height:44px;
+  font-size:14px;
+  line-height:1.25;
+  white-space:nowrap;
+  text-decoration:none;
+  color:inherit;
+}
+#river-natural button small{
+  display:block;
+  margin-top:2px;
+  font:11px/1.1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  color:var(--dim);
+}
+#river-engine #river-natural button[aria-pressed=true]{
+  color:var(--ink);
+  background:var(--chosen);
+  font-weight:600;
+}
+#river-engine #river-natural button[aria-pressed=true] small{color:inherit}
+#river-engine #river-natural button:focus-visible{outline:2px solid var(--accent)}
+#river-natural button:active{transform:scale(.96)}
+#river-landscape,#river-remember{
+  color:var(--dim);
+  font-size:12px;
+  text-align:right;
+  text-wrap:balance;
+}
+#river-remember{color:inherit}
+@media(hover:hover){
+  #river-engine #river-natural button[aria-pressed=false]:hover{background:#899d8a26}
+}
+@media(max-width:640px) and (orientation:portrait){
+  #river-sheet:not(.river-preview) .river-inside{
+    max-height:calc(clamp(315px,54vh,400px) + var(--bottom));
+    max-height:calc(clamp(315px,54dvh,400px) + var(--bottom));
+  }
+  #river-sheet:not(.river-preview) #river-head{min-height:51px}
+  #river-engine #river-natural{gap:6px;padding-block:12px 9px}
+}
+@media(max-height:530px) and (orientation:landscape){
+  #river-sheet:not(.river-preview){width:min(354px,55vw);min-width:min(300px,94vw)}
+  #river-engine #river-natural{gap:5px;padding-block:8px}
+}
+@media(max-width:359px),(max-height:530px){
+  #river-sheet:not(.river-preview) #river-head{padding-inline:14px 5px}
+  #river-sheet:not(.river-preview) #river-scroll{padding-inline:12px}
+  #river-engine #river-natural-reset{font-size:12px;padding-inline:5px}
+  #river-natural .river-setting{gap:6px}
+  #river-engine #river-natural button{font-size:13px}
+}
+@media(max-width:640px) and (max-height:530px) and (orientation:portrait){
+  #river-sheet:not(.river-preview){width:100%;margin:0 auto}
+  #river-sheet:not(.river-preview) .river-inside{max-height:70dvh}
+}
+@media(forced-colors:active){
+  #river-engine #river-natural button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
+}
+
 /* 溪流与纸面。不同用途共用色彩、字体、时间、环境和导航。 */
 @font-face{font-family:BrookSong;src:url('fonts/title.woff') format('woff');font-weight:400 650;font-display:swap}
 body{

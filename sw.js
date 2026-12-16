@@ -1,11 +1,11 @@
 'use strict';
-const VERSION="v7.0.0",SHELL={
+const VERSION="v7.1.0",SHELL={
  "today.js?v=0d9a228147744b8c": "0d9a228147744b8cebe575df5aee4678f0c8ad574e932c5c3c97a3cd58e125a2",
- "today.css?v=ac3bf5bb13a94cdf": "ac3bf5bb13a94cdf4c523e6de9e1934197029d7d3c4e0bb2b0f441b28e0dbfbb",
- "journal.js?v=b3364e82355c7472": "b3364e82355c7472a836d2d521b56639d0be43da1349788a2f87ed87af927fd9",
- "environment.js?v=4291a91fc21b8994": "4291a91fc21b8994243029a1a7693a096f1aae83c7df90d8e8cbce119b352185",
- "surface.js?v=19b44b384432ea2c": "19b44b384432ea2c702b6682f7514be64784b5357e6ebb9f08f368cd2dcc5866",
- "": "20068dd3eaa3f0206cf17d52d8aa49270264b94cd66a305e7a11f0ce34ef9227",
+ "today.css?v=918ebf7ca3a942be": "918ebf7ca3a942be26b3f4e75a0c56c1400a0d6e5dd01a64c16a2784fdc6fc25",
+ "journal.js?v=2834fb2cac98ff2a": "2834fb2cac98ff2a58aa2c50e54c3e3bd65b588e02e701afba42d073e09d3cc6",
+ "environment.js?v=faf9b436955471c6": "faf9b436955471c697cec6456d109a38a1f0b6c3bcdd0d6ca658ff0ee61d3d7c",
+ "surface.js?v=47d562a872d1772a": "47d562a872d1772adcd8a97d54353f97e198d413af5fd5d3af86b5c5128c3c76",
+ "": "3436fe97912e948173b8b6b54290f597d8a2485e16d2854201d5549e46774886",
  "manifest.webmanifest": "deb61fd8232d888d0416596b858243a139ba60ea829ae505cf4e8de857dff9ab",
  "fonts/title.woff": "b4a36d8725e026a5d2420b817d4b8ebfc065a3c5813457b9fc8199a4bad287b3",
  "icons/icon-192.png": "5f7dee05cb429805c40ab1208cff36cec65b1b17f04dc6d60ae8976f6b88ed36",
@@ -13,7 +13,7 @@ const VERSION="v7.0.0",SHELL={
  "icons/icon-maskable-512.png": "a67437a14a23de27fac5547730ad7dbc5965216647747be7b75bd08800923689",
  "icons/apple-touch-icon.png": "a21304a355ed34ce8f81f2ea2912ed787c3da207f9c96cd41689df8266f07cb3"
 };
-const CACHE='zwgcb-shell-'+VERSION+'-'+SHELL[''].slice(0,16)+'-r2';
+const CACHE='zwgcb-shell-'+VERSION+'-'+SHELL[''].slice(0,16);
 const MEDIA='zwgcb-river-media-1';
 const base=new URL(self.registration.scope);
 const url=k=>new URL(k,base).href;
@@ -60,7 +60,8 @@ async function resource(k,isMedia=false){
 }
 self.addEventListener('fetch',event=>{
  const r=event.request,u=new URL(r.url),path=key(u);
- if(r.method!=='GET'||path===null||r.headers.has('Range'))return;
+ // Let the browser's media cache and the HTTP Range handler serve movies.
+ if(r.method!=='GET'||path===null||path.startsWith('river/assets/video/')||r.headers.has('Range'))return;
  if(r.mode==='navigate'&&(path===''||path==='index.html'))event.respondWith(resource(''));
  else if(Object.hasOwn(SHELL,path+u.search))event.respondWith(resource(path+u.search));
  else if(media(path))event.respondWith(resource(path,true));

@@ -1,4 +1,4 @@
-// Stage 13 approved stills. Stage 14 changes relative URLs only. Archive paths are metadata.
+// Video paths are the five mobile encodes. Keep the originals as credits only.
 window.StreamVisualIndex = {
   "width": 1280,
   "height": 1706,
@@ -85,27 +85,32 @@ window.StreamVisualIndex = {
     "spring": {
       "source": "08-溪流四季·风与光影/溪流四季·春·花落涟漪.mp4",
       "label": "花落涟漪",
-      "enabled": false
+      "enabled": true,
+      "src": "river/assets/video/spring.mp4"
     },
     "morning": {
       "source": "10-夏溪一日·四时动态摄影/01-夏溪一日·清晨·林间晨露.mp4",
       "label": "林间晨露",
-      "enabled": false
+      "enabled": true,
+      "src": "river/assets/video/morning.mp4"
     },
     "day": {
       "source": "08-溪流四季·风与光影/溪流四季·夏·树影摇光.mp4",
       "label": "树影摇光",
-      "enabled": false
+      "enabled": true,
+      "src": "river/assets/video/day.mp4"
     },
     "autumn": {
       "source": "08-溪流四季·风与光影/溪流四季·秋·叶随溪转.mp4",
       "label": "叶随溪转",
-      "enabled": false
+      "enabled": true,
+      "src": "river/assets/video/autumn.mp4"
     },
     "winter": {
       "source": "08-溪流四季·风与光影/溪流四季·冬·雪落无声.mp4",
       "label": "雪落无声",
-      "enabled": false
+      "enabled": true,
+      "src": "river/assets/video/winter.mp4"
     },
     "dusk": null,
     "night": null

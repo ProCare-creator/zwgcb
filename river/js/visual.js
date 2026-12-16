@@ -26,11 +26,14 @@
           if(image.naturalWidth)return {image,id,src,backup:src!==item.src};
         }catch{}
       }
-      this.items.delete(id);
       return null;
     }
     get(id){
-      if(!this.items.has(id))this.items.set(id,this.load(id));
+      if(!this.items.has(id)){
+        const loading=this.load(id);
+        this.items.set(id,loading);
+        loading.then(value=>{if(!value&&this.items.get(id)===loading)this.items.delete(id)});
+      }
       return this.items.get(id);
     }
     async cachedAlternative(id){
@@ -58,24 +61,41 @@
     constructor(root,index,onChange){
       this.root=root;this.cache=new PhotoCache(index);this.light=new g.StreamLight();
       this.onChange=onChange;this.version=0;
+      this.motion=new g.StreamMotion(root);
+      const retry=()=>{if(this.status?.failed&&this.target)this.update(this.target,this.options)};
+      g.addEventListener('online',retry,{signal:this.motion.life.signal});
     }
     show(node){
-      if(this.root.firstChild!==node)this.root.replaceChildren(node);
+      if(this.photo!==node){
+        const motion=this.motion;
+        if(this.photo&&motion.state!=='playing'){
+          motion.hold(this.photo);
+          if(motion.policy()||motion.id===motion.scene.scene.image)motion.fade();
+        }
+        if(this.photo)this.photo.replaceWith(node);
+        else this.root.prepend(node);
+        this.photo=node;
+      }
       this.root.dataset.ready='true';
     }
-    update(visual){
+    visible(show){this.motion.visible(show)}
+    update(visual,options){
       // 不堆积拖动进度条时产生的中间帧。
       const tag=visual.ids.join('-')+'@'+visual.mix.toFixed(5);
+      this.options=options;
+      const same=this.status?.tag===tag&&!this.status.failed;
+      this.motion.set(options,same);
       if(this.target?.tag===tag&&!this.status?.failed)return;
       this.target={...visual,tag};
-      if(!this.busy)this.flush();
+      if(this.busy?.key!==visual.ids.join('-'))this.flush();
     }
     async flush(){
-      this.busy=true;
+      // A quick spring → summer → spring must not let the first request win.
+      const run=this.busy={key:this.target.ids.join('-')};
       const request=this.target;
       const {ids,mix,tag}=request;
       const key=ids.join('-'), version=this.version;
-      const alive=()=>version===this.version && this.target?.ids.join('-')===key;
+      const alive=()=>this.busy===run&&version===this.version && this.target?.ids.join('-')===key;
       const start=performance.now();
       this.cache.retain(ids);
       if(key!==this.light.key)this.light.clear();
@@ -90,14 +110,15 @@
           if(spare)usable.push(spare);
         }
         if(!usable.length){
-          this.root.replaceChildren();this.root.dataset.ready='false';
+          // Keep a last known photograph when a new season is unavailable offline.
+          if(!this.photo)this.root.dataset.ready='false';
           mode='missing';
         }else if(usable.length===2 && !usable.some(p=>p.backup)){
           try{
             const {width,height}=g.StreamVisualIndex;
             const frame=await this.light.paint(key,usable.map(p=>p.image),mix,width,height);
             if(!alive())return;
-            let c=this.root.firstChild;
+            let c=this.photo;
             if(!(c instanceof HTMLCanvasElement)){
               c=document.createElement('canvas');c.width=width;c.height=height;
             }
@@ -116,15 +137,18 @@
         const ms=performance.now()-start;
         this.status={mode,failed,tag,ids:actual.map(p=>p.id),paths:actual.map(p=>p.src),mix,ms};
         this.onChange(this.status);
+        if(alive()&&this.target===request)this.motion.set(this.options,true);
       }finally{
-        this.busy=false;
-        if(this.target && this.target!==request)this.flush();
+        if(this.busy===run){
+          this.busy=null;
+          if(this.target&&this.target!==request)this.flush();
+        }
       }
     }
     rest(){
-      this.version++;this.target=null;this.cache.retain([]);this.light.clear();
+      this.motion.suspend();this.version++;this.target=null;this.busy=null;this.light.clear();
     }
-    destroy(){this.rest();this.root.replaceChildren();}
+    destroy(){this.rest();this.motion.destroy();this.cache.retain([]);this.root.replaceChildren();}
   }
   g.StreamView=SceneView;
 })(globalThis);

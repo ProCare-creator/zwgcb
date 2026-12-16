@@ -14,7 +14,8 @@
   ];
   const days='日一二三四五六';
   function paint(face,stamp,scene){
-    const {time,date}=scene;
+    const date=scene?.realDate||new Date();
+    const time=scene?.realTime||String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');
     if(face.getAttribute('aria-label')!==time){
       face.setAttribute('aria-label',time);
       face.innerHTML=[0,1,3,4].map((i,n)=>'<path transform="translate('+[0,55,140,195][n]+',0)" d="'+figures[time[i]]+'"/>').join('')+

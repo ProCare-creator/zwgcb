@@ -157,10 +157,12 @@ function relayBytes(body,upstream,client,idleMs,totalMs){
   });
 }
 
+import {serveRiverVideo} from './river-video.mjs';
 import {accounts,accountSession,withRenewal} from './accounts.mjs';
 export function createHandler({fetcher=(...args)=>fetch(...args),timeoutMs=60000,idleMs=120000,streamMs}={}){
   return async function handle(request,env){
     const path=new URL(request.url).pathname;
+    if(path.startsWith('/river/assets/video/'))return serveRiverVideo(request,env.ASSETS);
     if(path!=='/api'&&!path.startsWith('/api/'))return env.ASSETS.fetch(request);
     if(path.startsWith('/api/auth/')||path.startsWith('/api/admin/'))return accounts(request,env,readBody);
     const mode=path==='/api/summary'?'summary':path==='/api/explore'?'explore':path==='/api/chat'?'chat':path==='/api/hyps'?'hyps':path==='/api/health'?'health':null;

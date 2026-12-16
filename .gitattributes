@@ -5,6 +5,7 @@
 *.webmanifest text eol=lf
 *.woff binary
 *.jpg binary
+*.mp4 binary
 *.webp binary
 *.png binary
 *.cjs text eol=lf

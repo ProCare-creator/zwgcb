@@ -5,7 +5,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const base=path.join(__dirname,'..'),dist=path.join(base,'dist');
 const random=()=>randomBytes(24).toString('base64url');
 const browser=()=>chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
-const mime={js:'text/javascript',html:'text/html',css:'text/css',webmanifest:'application/manifest+json',woff:'font/woff',png:'image/png',webp:'image/webp',jpg:'image/jpeg',txt:'text/plain'};
+const mime={mp4:'video/mp4',js:'text/javascript',html:'text/html',css:'text/css',webmanifest:'application/manifest+json',woff:'font/woff',png:'image/png',webp:'image/webp',jpg:'image/jpeg',txt:'text/plain'};
 const viewport=(width=390,height=844)=>({viewport:{width,height},hasTouch:true,isMobile:true,locale:'zh-CN',timezoneId:'Asia/Shanghai',deviceScaleFactor:1});
 async function server(){
  const {createHandler}=await import('../worker/worker.mjs');
@@ -38,6 +38,11 @@ async function server(){
    const type=mime[path.extname(file).slice(1)];
    if(app.fail===file){res.writeHead(503).end();return}
    if(!type||!name.startsWith(app.dir+path.sep)||!fs.existsSync(name)){res.writeHead(404).end();return}
+   if(file.startsWith('river/assets/video/')){
+     const response=await handle(new Request(u,{headers:req.headers}),{ASSETS:{fetch:async()=>new Response(fs.readFileSync(name),{headers:{'content-type':'video/mp4'}})}});
+     res.writeHead(response.status,Object.fromEntries(response.headers.entries()));
+     res.end(Buffer.from(await response.arrayBuffer()));return;
+   }
    res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});
    if(file==='index.html'&&app.edge){
      const html=fs.readFileSync(name,'utf8').replace('</body>',app.edge+'</body>');

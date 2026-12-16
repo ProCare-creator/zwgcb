@@ -40,16 +40,18 @@
     for (const [key,proof] of Object.entries(proofs)) {
       const supported = season === 'summer';
       const image = supported ? key : s.base;
+      const video=visuals.videos[image] || null;
+      const videoEnabled=video?.enabled===true;
       variants[key] = {
         season, dates:{months:s.months}, slot:key, at:proof.at, image,
-        staticFallback:visuals.images[image].fallback, video:visuals.videos[image] || null,
-        videoEnabled:false, lighting:supported ? proof : null, registered:supported,
+        staticFallback:visuals.images[image].fallback, video,
+        videoEnabled, lighting:supported ? proof : null, registered:supported,
         visualStatus:supported ? '已确认校样' : '昼夜待补 · 本季基准',
         soundStatus:key === 'morning' ? '清晨分轨重组' : '时段调度 · 独立混音待补',
         soundBank:season, stems:audio[season]?.tracks || {}, volume:1, weather:s.weather,
         // 单场景的分声部倍率。0 关闭，1 保留原相对电平；另与用户偏好相乘。
         gains:{stream:1,falls:1,wind:1,plants:1,animals:1,drops:1},
-        loading:{image:'current-pair',audio:'gesture',video:'disabled'}
+        loading:{image:'current-pair',audio:'gesture',video:videoEnabled?'on-demand':'still'}
       };
     }
   }
