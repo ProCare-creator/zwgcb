@@ -2,10 +2,10 @@
 const VERSION="v7.3.1",SHELL={
  "today.js?v=0d9a228147744b8c": "0d9a228147744b8cebe575df5aee4678f0c8ad574e932c5c3c97a3cd58e125a2",
  "today.css?v=1f77895f97e3b8d9": "1f77895f97e3b8d9b65e3f8632aefd9b8fc40ae41bb1d92415ce655271ab0d65",
- "journal.js?v=d75b4120b7e791ff": "d75b4120b7e791ff656d17ffecad45f1ba0eeca829572605df024283b1a788d3",
+ "journal.js?v=77eff03b2ba568b8": "77eff03b2ba568b802e0f26fa795babf5c057fe7b54ba0c84fba7b78f8a66e64",
  "environment.js?v=293dcb316271258a": "293dcb316271258a51407078e45ef66e21b2731ea2e0a00161d668ace9f7ca26",
  "surface.js?v=06df6072fdce076d": "06df6072fdce076d958f3232f6774013da13a61eb855dc5f18898ae95059e6df",
- "": "2a9e3bcf4fd7cb54e698451914d9ba1d7f79e6b655b170a1c9b7a6d9d1b36041",
+ "": "92f642344b97ac6b76e4958aa0bba20ec6ba23fb027c9a4451fb7257309620ac",
  "manifest.webmanifest": "deb61fd8232d888d0416596b858243a139ba60ea829ae505cf4e8de857dff9ab",
  "fonts/title.woff": "b4a36d8725e026a5d2420b817d4b8ebfc065a3c5813457b9fc8199a4bad287b3",
  "icons/icon-192.png": "5f7dee05cb429805c40ab1208cff36cec65b1b17f04dc6d60ae8976f6b88ed36",
@@ -67,6 +67,21 @@ self.addEventListener('fetch',event=>{
  else if(media(path))event.respondWith(resource(path,true));
 });
 self.addEventListener('message',event=>{
+ // Only the dedicated update page can request early activation. A legacy
+ // client's controllerchange handler may reload it with unsaved text.
+ if(event.data?.type==='journal-update'&&event.ports[0]&&event.source?.type==='window'&&
+    event.source.url.split('#')[0]===url('api/update')){
+   event.waitUntil((async()=>{
+     const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+     const waiting=self.registration.waiting?.state==='installed';
+     if(waiting&&clients.some(c=>c.url.split('#')[0]!==url('api/update'))){
+       event.ports[0].postMessage('busy');return;
+     }
+     if(waiting)await self.skipWaiting();
+     event.ports[0].postMessage('ready');
+   })());
+   return;
+ }
  if(event.data?.type!=='stream20-accessed'||!Array.isArray(event.data.list))return;
  event.waitUntil((async()=>{
   const seen=new Set(event.data.list.map(x=>key(new URL(x))).filter(k=>k&&media(k)));

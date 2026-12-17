@@ -54,6 +54,21 @@ self.addEventListener('fetch',event=>{
  else if(media(path))event.respondWith(resource(path,true));
 });
 self.addEventListener('message',event=>{
+ // Only the dedicated update page can request early activation. A legacy
+ // client's controllerchange handler may reload it with unsaved text.
+ if(event.data?.type==='journal-update'&&event.ports[0]&&event.source?.type==='window'&&
+    event.source.url.split('#')[0]===url('api/update')){
+   event.waitUntil((async()=>{
+     const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+     const waiting=self.registration.waiting?.state==='installed';
+     if(waiting&&clients.some(c=>c.url.split('#')[0]!==url('api/update'))){
+       event.ports[0].postMessage('busy');return;
+     }
+     if(waiting)await self.skipWaiting();
+     event.ports[0].postMessage('ready');
+   })());
+   return;
+ }
  if(event.data?.type!=='stream20-accessed'||!Array.isArray(event.data.list))return;
  event.waitUntil((async()=>{
   const seen=new Set(event.data.list.map(x=>key(new URL(x))).filter(k=>k&&media(k)));

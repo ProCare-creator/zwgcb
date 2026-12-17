@@ -157,12 +157,19 @@ function relayBytes(body,upstream,client,idleMs,totalMs){
   });
 }
 
+import {updatePage} from './update.mjs';
 import {serveRiverVideo} from './river-video.mjs';
 import {accounts} from './accounts.mjs';
 import {claudeAccess} from './claude.mjs';
 export function createHandler({fetcher=(...args)=>fetch(...args),timeoutMs=60000,idleMs=120000,streamMs}={}){
   return async function handle(request,env){
     const path=new URL(request.url).pathname;
+    if(path==='/api/update'&&request.method==='GET'){
+      const u=new URL(request.url);
+      if(u.origin==='http://zwgcb.cn')return Response.redirect('https://zwgcb.cn/api/update',302);
+      if(u.search)return Response.redirect(u.origin+u.pathname,302);
+      return updatePage();
+    }
     if(path.startsWith('/river/assets/video/'))return serveRiverVideo(request,env.ASSETS);
     if(path!=='/api'&&!path.startsWith('/api/'))return env.ASSETS.fetch(request);
     if(path.startsWith('/api/auth/')||path.startsWith('/api/admin/'))return accounts(request,env,readBody);
