@@ -84,7 +84,7 @@ const planner=(()=>{
       btn('timing',spanTitle+down,'leaf-fold','aria-expanded="'+timed+'"')+
       '<div class="leaf-timing" '+(timed?'':'hidden')+'>'+
       '<label>关联已有时序<select name="slot">'+option('','自行填写',x.slot)+choices.map(r=>option(r.id,md(r.date)+' '+r.start+'–'+r.end+' '+r.label,x.slot)).join('')+'</select></label>'+
-      '<div class="leaf-pair"><label>开始<input type="time" name="start" value="'+esc(x.start)+'"></label><label>结束<input type="time" name="end" value="'+esc(x.end)+'"></label></div>'+
+      '<div class="leaf-pair"><label>开始'+scheduleTimeField('name="start"','开始时间',x.start,true)+'</label><label>结束'+scheduleTimeField('name="end"','结束时间',x.end,true)+'</label></div>'+
       '<div class="leaf-pair"><label>时序分类<select name="cat">'+tlOptions(x.cat)+'</select></label>'+
       '<label>重新安排时<select name="flex">'+option('fixed','固定安排',x.flex)+option('flex','可以调整',x.flex)+'</select></label></div>'+
       help('结束早于开始时跨午夜。凌晨 4 点前开始的安排记在次日凌晨。')+
@@ -127,7 +127,7 @@ const planner=(()=>{
     const edit=code==='new'||byId(all,code);
 
     const tab=(day,a)=>btn(a,dateName(day)+(day!==d&&pending[day]?.fields?.title?'<span class="draft-dot" aria-label="有草稿"></span>':''),'','aria-pressed="'+(d===day)+'"');
-    const dateControl='<label class="leaf-date">'+md(d)+' · '+wdOf(d)+down+'<input type="date" aria-label="选择计划日期" id="plan-date" value="'+d+'"></label>';
+    const dateControl='<button type="button" class="leaf-date" aria-label="选择计划日期" aria-haspopup="dialog" data-schedule="date" id="plan-date" value="'+d+'">'+md(d)+' · '+wdOf(d)+down+'</button>';
     const header=head(dateControl,'<div class="leaf-tabs">'+tab(dayKey(),'today')+tab(addDays(dayKey(),1),'tomorrow')+'</div>');
     const history=moved.length?'<details class="leaf-moved"><summary>已改期 · '+moved.length+' 件'+down+'</summary>'+moved.map(m=>help(esc(m.title)+' → '+md(m.to))).join('')+'</details>':'';
     if(edit)return diary(d,header+editor(d,b,code).replace('<p class="leaf-error"',(all.length?'':history)+'<p class="leaf-error"'));

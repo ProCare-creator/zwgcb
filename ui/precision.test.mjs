@@ -26,7 +26,7 @@ function world(){
     document:{hidden:false},$:s=>fields[s],sel:day,route:'home',render(){},reducedMotion:()=>true,
     clearTimeout(){},setTimeout(){return 1;},setInterval(){},readDel:()=>({}),writeDel(){},noteLocalChange(){},
     queueRefresh(){},updateUndo(){},esc:x=>x,toast:x=>box.msg=x,writeRows:async()=>{}};
-  const api=vm.runInNewContext(js+';({planTimeSave,planTimeStart,planTimeStop,planTimeStats,interruptBegin,interruptSave,journalWrite,TL_ACTIONS,tlState,tlEditor,tlSaveEditor,tlSwitch,tlLines,tlSummary,tlInsert,tlSplit,tlBoard,tlLiveSlice,display:t=>planTimeText(planTimeStats(t))})',box);
+  const api=vm.runInNewContext(js+';({planTimeSave,planTimeStart,planTimeStop,planTimeStats,interruptBegin,interruptSave,journalWrite,TL_ACTIONS,tlState,tlEditor,tlSaveEditor,tlSwitch,tlLines,tlSummary,tlInsert,tlSplit,tlBoard,tlLayout,tlGaps,tlLiveSlice,display:t=>planTimeText(planTimeStats(t))})',box);
   const time=s=>stamp=+new Date(s.includes('T')?s:day+'T'+s);
   const rows=(k=day)=>[...S.days[k]?.tl||[],...S.days[k]?.tlShort||[]];
   const run=async (start,end,task=a)=>{
@@ -37,6 +37,185 @@ function world(){
     plan:async(t=a)=>api.journalWrite(api.planTimeSave(t,{start:'13:00',end:'14:00',cat:'c1'}))};
 }
 const sum=rows=>rows.reduce((s,r)=>s+(r.ms??60000*(+r.end.slice(0,2)*60 + +r.end.slice(3)-r.start.slice(0,2)*60-r.start.slice(3))),0);
+test('实时片段只占实际分钟，停止失败保留原计时，重试只入账一次',async()=>{
+  const w=world();
+  await w.journalWrite(w.planTimeSave(w.a,{start:'08:35',end:'10:15',cat:'c1'}));
+  w.time('08:47');await w.planTimeStart(w.a);
+  assert.match(w.tlBoard(w.S.days[day]),/正在进行/);
+  w.time('08:59');
+  const html=w.tlBoard(w.S.days[day]);
+  assert.match(html,/12 分钟/);
+  assert.match(html,/data-start="00:00" data-end="08:47"/);
+  assert.match(html,/top:658\.75px;height:15px/);
+  assert.equal(w.rows().length,0);
+  const timer=w.S.meta.timer;
+  w.time('09:02');w.box.writeRows=async()=>{throw Error('磁盘已满')};
+  await assert.rejects(w.tlSwitch(null),/磁盘已满/);
+  assert.equal(w.S.meta.timer,timer);assert.equal(w.rows().length,0);
+  w.box.writeRows=async()=>{};await w.tlSwitch(null);await w.tlSwitch(null);
+  assert.equal(sum(w.rows()),900000);assert.doesNotMatch(w.tlBoard(w.S.days[day]),/tl-live/);
+});
+test('空档使用并集，跳过短记录占用的分钟和未来分钟',()=>{
+  const {tlGaps}=world();
+  const rows=[{start:'08:35',end:'08:50'},{start:'08:45',end:'09:00'},{start:'09:02',ms:12000},{start:'10:00',end:'11:00'}];
+  assert.deepEqual(plain(tlGaps(rows,510,545)),[[510,515],[540,542],[543,545]]);
+});
+test('无计划立即开始、短时停止、提前与超时、午夜两侧分别展示',async()=>{
+  const w=world();
+  w.time('07:00');await w.tlSwitch('c1','独立计时');
+  assert.match(w.tlBoard({}),/独立计时/);
+  w.time('07:00:35');await w.tlSwitch(null);
+  assert.equal(w.S.days[day].tlShort[0].ms,35000);
+  await w.plan();w.time('12:30');await w.planTimeStart(w.a);w.time('14:10');
+  assert.match(w.tlBoard(w.S.days[day]),/1 小时 40 分钟/);
+  w.time('14:11');await w.tlSwitch(null);
+  w.time('23:55');await w.tlSwitch('c2','夜读');
+  w.time(next+'T00:05');assert.match(w.tlBoard(w.S.days[day]),/23:55–.*24:00/);
+  w.box.sel=next;assert.match(w.tlBoard({}),/00:00–.*00:05/);
+  await w.tlSwitch(null);assert.equal(sum(w.rows(next)),300000);
+});
+test('连续五分钟不分列，真实重叠分列，重叠结束后恢复整列',()=>{
+  const rows=[['09:00','09:05'],['09:05','09:10'],['09:10','09:40'],['09:15','10:00'],['10:00','12:00']].map(([start,end])=>({start,end}));
+  const layout=world().tlLayout(rows);
+  assert.deepEqual(plain(layout.map(r=>r.columns)),[1,1,2,2,1]);
+  assert.equal(layout[0].b,layout[1].a);
+});
+test('空白日和跨日都从零点画25个刻度；计划不消耗实际空档',()=>{
+  const w=world();w.time('08:59');
+  for(const data of [{},{plan:[{id:'p',start:'11:00',end:'13:00',cat:'c0'}]}]){
+    const html=w.tlBoard(data);
+    assert.equal(html.match(/<time style=/g).length,25);
+    assert.match(html,/top:1800px">次日 00:00/);
+    assert.match(html,/data-start="00:00" data-end="08:59"/);
+  }
+  w.box.sel=next;assert.doesNotMatch(w.tlBoard({}),/tl-now-line|data-act="tlGap"/);
+});
+test('手动写入按提交瞬间检查秒级边界；原计时可正常切换',async()=>{
+  const w=world();
+  w.time('08:47:30');await w.tlSwitch('c0','上课');
+  const edit=async(start,end,row={})=>{
+    w.tlEditor('tl',row);
+    for(const [key,value] of Object.entries({start,end,label:'学习',cat:'c1'}))w.fields['#tl-'+key]={value};
+    w.fields['#j-error']={};
+    await w.tlSaveEditor();
+    return w.fields['#j-error'].textContent;
+  };
+  w.time('08:59:12');
+  assert.match(await edit('08:47','08:48'),/上课.*08:47:30/);
+  assert.equal(w.rows().length,0);
+  await edit('08:35','08:47');assert.equal(w.rows().length,1);
+  const saved=plain(w.rows());
+  assert.match(await edit('08:35','08:50',w.rows()[0]),/上课/);
+  assert.deepEqual(plain(w.rows()),saved);
+  await w.tlSwitch('c1','学习',null,null,undefined,null,null,[],'',true);
+  assert.equal(w.S.meta.timer.label,'学习');assert.equal(w.rows()[1].ms,702000);
+});
+test('跨日补记第二段冲突，第一段也不能写入；恰好接壤可保存',async()=>{
+  const w=world();w.time(next+'T00:05:00');await w.tlSwitch('c0','上课');
+  w.time(next+'T00:10:00');w.tlEditor('tl');
+  for(const [k,value] of Object.entries({start:'23:50',end:'00:06',cat:'c1',label:'学习'}))w.fields['#tl-'+k]={value};
+  await w.tlSaveEditor();
+  assert.match(w.box.msg,/上课/);
+  assert.equal(w.rows().length+w.rows(next).length,0);
+  w.fields['#tl-end'].value='00:05';await w.tlSaveEditor();
+  assert.equal(w.rows()[0].end,'24:00');assert.equal(w.rows(next)[0].end,'00:05');
+});
+test('正好午夜停止和启动，各自仅归属一个自然日',async()=>{
+  const w=world();
+  w.time('23:55');await w.tlSwitch('c0','上课');
+  w.time(next+'T00:00:00');await w.tlSwitch(null);
+  assert.equal(w.rows().length,1);assert.equal(w.rows()[0].end,'24:00');
+  assert.equal(w.rows(next).length,0);
+  await w.tlSwitch('c1','学习');w.box.sel=next;
+  assert.match(w.tlBoard({}),/top:0px;height:0px/);
+  w.time(next+'T00:07:00');await w.tlSwitch(null);
+  assert.equal(w.rows(next).length,1);assert.equal(w.rows(next)[0].start,'00:00');
+  assert.equal(sum(w.rows())+sum(w.rows(next)),720000);
+});
+async function saveActual(w,start,end,row={}){
+  w.tlEditor('tl',row);
+  for(const [key,value] of Object.entries({start,end,label:'测试',cat:'c1'}))w.fields['#tl-'+key]={value};
+  w.fields['#j-error']={};
+  await w.tlSaveEditor();
+  return w.fields['#j-error'].textContent;
+}
+test('补记默认值只取最近的完整空档，跳过运行、短时和已记时段',async()=>{
+  const w=world();w.time('08:53:30');await w.tlSwitch('c0','计时');
+  w.S.days[day]={date:day,tl:[{start:'08:16',end:'08:40'}],tlShort:[{start:'08:49',ms:1000}]};
+  w.time('08:59');w.TL_ACTIONS.tlNew();
+  assert.match(w.dialog.innerHTML,/08:50.*08:53/);
+  const midnight=world();midnight.time('00:00:59');midnight.TL_ACTIONS.tlNew();
+  assert.match(midnight.box.msg||midnight.dialog.innerHTML,/完整分钟/);
+  assert.doesNotMatch(midnight.dialog.innerHTML||'',/tlSave/);
+});
+test('未来补记整笔拒绝，允许截止现在和昨日午夜，不能借空档写入未来',async()=>{
+  const w=world();w.time(next+'T00:07:00');
+  assert.match(await saveActual(w,'23:55','00:08'),/未来|当前/);
+  assert.equal(w.rows().length+w.rows(next).length,0);
+  await saveActual(w,'23:55','00:07');
+  assert.equal(w.rows()[0].end,'24:00');assert.equal(w.rows(next)[0].end,'00:07');
+  w.box.sel=next;
+  assert.match(await saveActual(w,'00:07','00:00',{start:'00:07',end:'00:08'}),/未来|当前/);
+  assert.equal(w.rows(next).length,1);
+  const v=world();v.time(next+'T00:00');await saveActual(v,'23:55','00:00');
+  assert.equal(v.rows()[0].end,'24:00');assert.equal(v.rows(next).length,0);
+});
+test('实际编辑保留毫秒边界，未来旧记录可改回过去',async()=>{
+  const w=world(),iso=t=>new Date(day+'T'+t).toISOString();
+  const r={id:'old',start:'08:50',end:'08:59',startISO:iso('08:50:00'),endISO:iso('08:59:00.001'),cat:'c1',ms:540001};
+  w.S.days[day]={date:day,tl:[r]};w.time('08:59');
+  assert.match(await saveActual(w,r.start,r.end,r),/未来|当前/);
+  assert.deepEqual(w.rows(),[r]);
+  w.time('08:59:00.001');await saveActual(w,r.start,r.end,r);
+  assert.equal(w.rows()[0].label,'测试');assert.equal(w.rows()[0].ms,540001);
+  w.time('08:58');await saveActual(w,'08:50','08:58',w.rows()[0]);
+  assert.equal(w.rows()[0].end,'08:58');assert.equal(w.rows()[0].endISO,undefined);
+});
+function standalone(){
+  const w=world(),common={cat:'c1',label:'复习笔记',spanId:'mid'};
+  w.S.days[day]={date:day,plan:[{...common,id:'early',start:'23:55',end:'24:00'}]};
+  w.S.days[next]={date:next,plan:[{...common,id:'late',start:'00:00',end:'00:35'}]};
+  return w;
+}
+test('独立跨日计划按两段标识计入，重复启动被阻止，同名独立任务仍可切换',async()=>{
+  const w=standalone();w.time('23:55');await w.TL_ACTIONS.tlFromPlan(startButton('early'));
+  assert.deepEqual(plain(w.S.meta.timer.planDates),{[day]:'early',[next]:'late'});
+  w.box.sel=next;w.time(next+'T00:07');await w.TL_ACTIONS.tlFromPlan(startButton('late'));
+  assert.equal(w.dialog.open,false);
+  w.S.days[next].plan.push({id:'different',cat:'c1',label:'复习笔记',start:'00:00',end:'00:35'});
+  await w.TL_ACTIONS.tlFromPlan(startButton('different'));assert.equal(w.dialog.open,true);
+  await w.TL_ACTIONS.tlSwitchFree();assert.equal(w.S.meta.timer.planId,'different');
+  assert.equal(w.rows()[0].planId,'early');assert.equal(w.rows(next)[0].planId,'late');
+  assert.equal(sum(w.rows())+sum(w.rows(next)),720000);
+});
+test('从第二段启动、整点结束、单段跨日和超时不丢失原关联',async()=>{
+  const w=standalone();w.time('23:55');await w.TL_ACTIONS.tlFromPlan(startButton('early'));
+  w.time(next+'T00:00');await w.tlSwitch(null);assert.equal(w.rows(next).length,0);
+  w.box.sel=next;await w.TL_ACTIONS.tlFromPlan(startButton('late'));
+  assert.equal(w.S.meta.timer.planDates[day],'early');
+  w.time(next+'T00:41');await w.tlSwitch(null);
+  assert.equal(w.tlLines(w.S.days[next],next).s.byPlan.get('late'),41);
+  assert.equal(w.tlLines(w.S.days[day],day).s.byPlan.get('early'),5);
+  const v=standalone();delete v.S.days[next];
+  v.time('23:55');await v.TL_ACTIONS.tlFromPlan(startButton('early'));
+  v.time(next+'T00:07');await v.tlSwitch(null);
+  assert.equal(v.tlLines(v.S.days[day],day).s.byPlan.get('early'),12);
+});
+test('旧计时与旧记录仅在两段唯一匹配时解析，读取不改写历史',async()=>{
+  const w=standalone();w.time('23:55');await w.TL_ACTIONS.tlFromPlan(startButton('early'));
+  delete w.S.meta.timer.planDates;
+  w.time(next+'T00:07');w.box.sel=next;
+  const credit=(k,id)=>w.tlLines(w.S.days[k],k).s.byPlan.get(id);
+  assert.equal(credit(next,'late'),7);
+  assert.match(w.tlBoard(w.S.days[next]),/计时中/);
+  await w.tlSwitch(null);assert.equal(w.rows(next)[0].planId,'late');
+  w.rows(next)[0].planId='early';
+  const snapshot=plain(w.S.days);
+  assert.equal(credit(day,'early'),5);assert.equal(credit(next,'late'),7);
+  assert.deepEqual(plain(w.S.days),snapshot);
+  w.S.days[next].plan.push({...w.S.days[next].plan[0],id:'ambiguous'});
+  assert.equal(credit(next,'late'),0);assert.equal(credit(day,'early'),12);
+});
 const startButton=id=>({dataset:{id,cat:'c2'},getBoundingClientRect:()=>({})});
 const expectBlocked=async fn=>{try{await fn();}catch(e){assert.match(e.message,/恢复|取消|完成|关联|改变|变动|计时|任务/);}};
 for(const key of ['done','cancelled'])test('时序与底层启动都拦截 '+key+'，恢复后实际投入仍在',async()=>{

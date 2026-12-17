@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.1.1">
+<meta name="application-version" content="v7.2.0">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/icon-192.png">
@@ -340,18 +340,24 @@ h1.h{font-size:25px}
 .week-controls{display:none;align-items:center;justify-content:space-between;font:500 var(--fs-cap)/1.4 var(--f-mono);color:var(--ink-2)}
 #week-scroller{display:flex;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;overflow-anchor:none}
 #week-scroller::-webkit-scrollbar{display:none}
-.week-page{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;height:56px;isolation:isolate}
-.week-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:44px;position:relative;border:0;background:none;color:var(--ink-2);padding:0;z-index:1}
-.week-wd{font:500 var(--fs-cap)/1.4 var(--f-body)}
-.week-day b{display:grid;place-items:center;width:30px;height:30px;border-radius:var(--r-pill);font:500 .875rem/1 var(--f-mono);color:var(--ink)}
-.week-day.today b{outline:1px solid var(--pen);outline-offset:1px}
-.week-day.selected b{color:var(--on-accent)}
-.week-day:disabled{opacity:.35;cursor:default}
-.week-day i{position:absolute;bottom:2px;width:3px;height:3px;border-radius:50%;background:transparent}
+.week-page{--disc:30px;--weekday:calc(var(--fs-cap)*1.5);--fill:var(--accent);--number:var(--on-accent);position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;isolation:isolate}
+body[data-light=night] .week-page{--fill:#315747;--number:#fffdf6}
+.week-day{display:grid;grid-template-rows:var(--weekday) var(--disc) 4px;justify-items:center;align-items:center;gap:4px;min-width:0;position:relative;border:0;background:none;color:var(--ink-2);padding:0 0 3px;z-index:1}
+.week-wd{font:400 var(--fs-cap)/1.4 var(--f-body)}
+.week-day b{display:grid;place-items:center;width:var(--disc);height:var(--disc);border-radius:50%;font:400 .875rem/1 var(--f-mono);color:var(--ink)}
+.week-day.today:not(.selected) b{outline:1px solid var(--accent);outline-offset:0}
+.week-day.selected b{color:var(--number);font-weight:600}
+.week-day:focus-visible{outline-offset:-2px}
+.week-day:disabled{opacity:.4;cursor:default}
+.week-day i{width:4px;height:4px;border-radius:50%;background:transparent}
 .week-day.recorded i{background:var(--accent)}
-.week-day.selected i{background:var(--on-accent)}
-.week-selection{position:absolute;left:0;bottom:5px;width:calc(100% / 7);height:30px;transform:translateX(calc(var(--i)*100%));transition:transform var(--t-base) var(--ease-out);pointer-events:none}
-.week-selection::before{content:'';display:block;margin:auto;width:30px;height:30px;border-radius:var(--r-pill);background:var(--accent)}
+.week-selection{position:absolute;left:0;top:calc(var(--weekday) + 4px);width:calc(100% / 7);height:var(--disc);transform:translateX(calc(var(--i)*100%));transition:transform var(--t-base) var(--ease-out);pointer-events:none}
+.week-selection::before{content:'';display:block;margin:auto;width:var(--disc);height:var(--disc);border-radius:50%;background:var(--fill)}
+@media(max-width:390px){
+ .has-week .datebar{height:auto;min-height:48px}
+ .has-week .dlabel{flex-wrap:wrap;row-gap:0}
+ .has-week .day-relative{white-space:nowrap}
+}
 #week-notes{display:none}
 #view{scroll-margin-top:64px}
 #view[data-view="review"] .journal-main{min-width:0}
@@ -758,7 +764,7 @@ const VAGUE = ['充实','好好','努力','认真','尽量','高效','顺利','�
 const MOMENTS = ['情绪最强的一刻','最不像自己的一刻','最有劲的一刻','别的时刻'];
 const FORMAT = 'review-archive/v1';
 const OFFLINE_APP = true;
-const APP_VERSION = 'v7.1.1';
+const APP_VERSION = 'v7.2.0';
 const LS_KEY = 'stream20-data-v1', LS_DRAFT = 'stream20-drafts-v1';
 
 /* ---------- utils ---------- */
@@ -1972,18 +1978,22 @@ function changeDay(k, fromWeek = false){
 function weekPanelHTML(){
   return '<div class="week-page"><span class="week-selection" aria-hidden="true"></span>' + Array.from({length:7}, () => '<button type="button" class="week-day" data-act="weekPick"><span class="week-wd"></span><b></b><i aria-hidden="true"></i></button>').join('') + '</div>';
 }
+// The timeline follows local midnight. Week navigation keeps its existing
+// journal-day permission boundary, including the time before 04:00.
+const shellToday=()=>route==='tl'?ymd(new Date()):dayKey();
+const weekLimit=()=>addDays(dayKey(),1);
 function paintWeekPage(page, start){
-  const t = dayKey(), last = addDays(t, 1), index = Math.round((parse(sel) - parse(start)) / 864e5);
+  const t = shellToday(), last = weekLimit(), index = Math.round((parse(sel) - parse(start)) / 864e5);
   const indicator = page.querySelector('.week-selection');
   indicator.hidden = index < 0 || index > 6; indicator.style.setProperty('--i', index);
   page.querySelectorAll('.week-day').forEach((button,i) => {
-    const k = addDays(start,i), state = dayStatus(k,t), current = k === sel;
+    const k = addDays(start,i), recorded = ['std','min','part'].includes(dayStatus(k,t)), current = k === sel;
     button.dataset.key = k; button.disabled = k > last;
     button.classList.toggle('selected',current); button.classList.toggle('today', k === t);
-    button.classList.toggle('recorded',['std','min','part'].includes(state));
+    button.classList.toggle('recorded',recorded);
     button.setAttribute('aria-pressed',String(current));
     if (k === t) button.setAttribute('aria-current','date'); else button.removeAttribute('aria-current');
-    button.setAttribute('aria-label',md(k) + ' ' + wdOf(k) + (current ? '，已选中' : '') + (['std','min','part'].includes(state) ? '，有记录' : ''));
+    button.setAttribute('aria-label',md(k) + ' ' + wdOf(k) + (current ? '，已选中' : '') + (recorded ? '，有记录' : ''));
     button.querySelector('.week-wd').textContent = '一二三四五六日'[i];
     button.querySelector('b').textContent = +k.slice(8);
   });
@@ -2007,7 +2017,7 @@ function updateWeek(){
     scroller.scrollTo({left:index*scroller.clientWidth,behavior:'smooth'});
   } else [...scroller.children].forEach((page,i) => paintWeekPage(page,addDays(base,(i-1)*7)));
   $('#week-range').textContent = mdShort(base) + ' – ' + mdShort(addDays(base,6));
-  $('#week-next').disabled = base >= weekStart(addDays(dayKey(),1));
+  $('#week-next').disabled = base >= weekStart(weekLimit());
 }
 function finishWeekScroll(){
   const scroller = $('#week-scroller');
@@ -2018,12 +2028,12 @@ function finishWeekScroll(){
   if (!weekGesture){ if (Math.abs(scroller.scrollLeft-scroller.clientWidth) > 1) centerWeek(weekStart(sel)); return; }
   weekGesture = false;
   const page = Math.round(scroller.scrollLeft / scroller.clientWidth);
-  if (page !== 1){ const next = addDays(sel,(page-1)*7), max = addDays(dayKey(),1); changeDay(next > max ? max : next,true); if (next === sel) centerWeek(weekStart(sel)); }
+  if (page !== 1){ const next = addDays(sel,(page-1)*7), max = weekLimit(); changeDay(next > max ? max : next,true); if (next === sel) centerWeek(weekStart(sel)); }
 }
 function moveWeek(n){
   const scroller = $('#week-scroller');
   if (weekPending) centerWeek(weekPending.base);
-  const next = addDays(sel,n*7), max = addDays(dayKey(),1);
+  const next = addDays(sel,n*7), max = weekLimit();
   if (n > 0 && weekStart(sel) >= weekStart(max)) return;
   if (reducedMotion()) changeDay(next > max ? max : next,true);
   else { weekGesture = true; scroller.scrollTo({left:(n < 0 ? 0 : 2)*scroller.clientWidth,behavior:'smooth'}); }
@@ -2036,7 +2046,7 @@ function updateDateShell(){
   $('#workspace').classList.toggle('has-week',week);
   $('#app').dataset.route = route;
   if (!visible) return;
-  const t = route==='tl'?ymd(new Date()):dayKey(), relative = sel === t ? '今天' : sel === addDays(t,-1) ? '昨天' : sel === addDays(t,1) ? '明天' : '';
+  const t = shellToday(), relative = sel === t ? '今天' : sel === addDays(t,-1) ? '昨天' : sel === addDays(t,1) ? '明天' : '';
   $('#day-number').textContent = md(sel); $('#day-weekday').textContent = wdOf(sel);
   $('#day-relative').textContent = relative; $('#day-relative').hidden = !relative;
   $('#day-next').disabled = route!=='tl' && sel >= addDays(t,1); $('#day-today').hidden = sel === t;
@@ -3125,7 +3135,7 @@ const A = {
   closeCopy(){ ui.copy = null; render(); },
   newEvent(){ openForm('event', 'new'); if (form && form.type === 'event' && !S.events[form.key] && !form.data.capRef && sel <= dayKey()){ form.data.date = sel; render(); } },
   selDay(el){ changeDay(addDays(sel,+el.dataset.v)); },
-  selToday(){ changeDay(route==='tl'?ymd(new Date()):dayKey()); },
+  selToday(){ changeDay(shellToday()); },
   calToggle(){ ui.cal = !ui.cal; ui.calMonth = sel.slice(0, 7); render(); },
   calMonth(el){
     const n = +el.dataset.v;
@@ -3386,6 +3396,10 @@ if(!AI_ON&&location.hash.startsWith('#chat'))history.replaceState(null,'','#revi
   }
 }
 window.addEventListener('hashchange', onHash);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tlTick(true);});
+window.addEventListener('pageshow',()=>tlTick(true));
+document.addEventListener('stream20:before-render',tlRemember);
+document.addEventListener('stream20:render',tlRestore);
 const monthScroller=$('#month-scroller');
 monthScroller.addEventListener('pointerdown',()=>{monthGesture=true;monthPointer=true;},{passive:true});
 window.addEventListener('pointerup',()=>{if(monthPointer){monthPointer=false;clearTimeout(monthTimer);monthTimer=setTimeout(finishMonthScroll,150);}},{passive:true});

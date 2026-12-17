@@ -1,0 +1,37 @@
+#schedule-picker{
+  position:fixed;inset:auto 0 0;margin:0 auto;padding:0;border:0;
+  width:min(100%,440px);max-width:100%;max-height:calc(var(--visible,100dvh) - env(safe-area-inset-top) - 8px);
+  color:var(--ink);background:var(--card);border-radius:var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow:var(--sh-sheet);font-variant-numeric:tabular-nums
+}
+#schedule-picker[open]{display:flex;flex-direction:column}
+#schedule-picker::backdrop{background:#101c1766}
+#schedule-picker :is(header,footer){flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px}
+#schedule-picker h2{font-size:var(--fs-h2);margin:0}
+#schedule-picker footer{border-top:1px solid var(--line);padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#schedule-picker footer .btn{min-width:28%;padding-inline:8px}
+#schedule-picker button{touch-action:manipulation}
+#schedule-picker button:focus-visible{outline-offset:-2px}
+.pick-content{overflow-y:auto;overscroll-behavior:contain;padding:0 12px 12px}
+.pick-month,.pick-grid,.pick-pair{display:grid;align-items:center;text-align:center}
+.pick-month{grid-template-columns:44px auto 44px;border-block:1px solid var(--line)}
+.pick-month strong{font-size:var(--fs-h2)}
+.pick-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.pick-grid span,.pick-pair span,.pick-caption{color:var(--ink-2);font-size:var(--fs-small);text-align:center}
+.pick-grid span{padding-block:8px}
+.pick-caption:not(:empty){margin-top:10px}
+.pick-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pick-pair :is(strong,input){display:block;width:100%;min-width:0;font:600 1.5rem/1.8 var(--f-mono);text-align:center;color:var(--accent);margin:4px 0 8px}
+.pick-pair input{background:var(--field);padding:4px;border:1px solid var(--line);border-radius:var(--r-md)}
+.pick-pair [aria-invalid=true]{border-color:var(--pen)}
+#pick-help{color:var(--pen)}
+.pick-list{position:relative;display:grid;grid-template-columns:1fr;height:222px;overflow-y:auto;border-block:1px solid var(--line);overscroll-behavior:contain}
+#schedule-picker .pick-content button{border:0;background:transparent;min-width:0;padding:0;min-height:max(42px,2.3em);font:inherit;color:var(--ink);border-radius:var(--r-md)}
+#schedule-picker .pick-month button{font-size:1.5rem;min-height:44px}
+#schedule-picker .pick-content [aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:600}
+#schedule-picker .pick-grid button{width:100%;min-height:max(40px,2.15em);border-radius:var(--r-pill)}
+#schedule-picker .pick-list button{min-height:44px;scroll-snap-align:start}
+.pick-list{scroll-snap-type:y proximity}
+@media(max-height:535px){.pick-list{height:134px}}
+#journal-dialog input[data-schedule]{cursor:pointer;padding-inline:4px;text-align:center}
+@media(max-height:420px){#schedule-picker :is(header,footer){padding-block-start:4px}#schedule-picker header{padding-block-end:4px}}
