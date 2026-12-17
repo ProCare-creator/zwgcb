@@ -12,7 +12,6 @@
   .writing-bar {gap:3px}
   #writing-status {max-width:7em}
   #app:not([data-route="home"]) .top .brand {gap:4px; letter-spacing:0}
-  #app:not([data-route="home"]) .top .sync {max-width:74px}
   .memo-editor .memo-head {gap:4px}
 }
 @media(max-width:340px) {

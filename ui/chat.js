@@ -17,6 +17,7 @@ function chatListRows(){
 const chatUndoable=new WeakSet();
 const chatCanUndo=s=>!!s&&chatUndoable.has(s)&&Number.isFinite(s.undoUntil)&&Date.now()<=s.undoUntil;
 function chatLoad(){
+ if(!AI_ON)return null;
  const id=new URLSearchParams(location.hash.split('?')[1]||'').get('id');if(chat.doc&&(!id||chat.doc.id===id))return chat.doc;
  const saved=id&&S.meta['chat:'+id],draft=id&&drafts['chat:'+id];
  chat.doc=clone(saved)||chatNewDoc();chat.doc.cards||={};
@@ -132,8 +133,8 @@ function vChat(){
  return '<section class="chat-page"><header class="chat-top"><a class="home-link" href="#home" aria-label="回到今天">今天</a><button type="button" class="linkbtn" data-act="chatList">对话列表</button>'+title+'<button type="button" class="linkbtn" data-act="chatNew">新对话</button></header><div id="chat-feed" tabindex="0" aria-label="聊天消息">'+(chat.doc.messages.length?chatMessagesHTML():'<div class="chat-empty"><span class="ai-eyebrow">和 Claude 聊聊</span><h1>从此刻想到的说起。</h1><p>不必先整理好。默认不会发送当天记录。</p>'+['有件事让我反复想，想和你理一理。','我发现自己有个重复的反应。','帮我把一个想法变成可以验证的小尝试。'].map(t=>'<button type="button" data-act="chatAsk" data-text="'+esc(t)+'">'+t+' <span>↗</span></button>').join('')+'</div>')+'</div><button type="button" id="chat-latest" class="chip" data-act="chatLatest"'+(chat.follow?' hidden':'')+'>回到最新 ↓</button><footer class="chat-composer">'+(chat.error?'<p class="ai-error" role="status">'+esc(chat.error)+(chat.doc.messages.at(-1)?.role==='user'?'<button type="button" class="linkbtn" data-act="chatRetry">重试</button>':'')+'</p>':'')+(chat.attachment?'<div class="chat-context">下一条带上 '+esc(chatDateLabel(chat.attachment.date))+' 的记录 <button type="button" class="linkbtn" data-act="chatDetach">移除</button></div>':'')+'<div class="chat-input-row"><button type="button" class="icon-button" data-act="chatOptions" aria-label="添加记录和聊天设置">＋</button><label class="sr-only" for="chat-input">给 Claude 发消息</label><textarea id="chat-input" rows="1" placeholder="聊聊你想到的…">'+esc(chat.input)+'</textarea><button type="button" class="btn sm" data-act="'+(chat.request?'chatStop':'chatSend')+'">'+(chat.request?'停止':'发送')+'</button></div><p class="fine">'+(uiPrefs.chatHyps===false?'未发送假设清单':'会带上假设编号和文字')+' · <button type="button" class="linkbtn" data-act="chatOptions">设置</button></p></footer></section>';
 }
 function chatHydrate(){
- document.body.classList.toggle('chat-mode',route==='chat');const tab=$('[data-r="chat"]');if(tab)tab.hidden=!AI_ON;
- document.body.classList.toggle('has-chat',AI_ON);if(route!=='chat')return;
+ document.body.classList.toggle('chat-mode',route==='chat');
+ if(route!=='chat')return;
  const feed=$('#chat-feed');feed.addEventListener('scroll',()=>{chat.scrollTop=feed.scrollTop;chat.follow=feed.scrollHeight-feed.scrollTop-feed.clientHeight<90;$('#chat-latest').hidden=chat.follow;},{passive:true});chatSizeInput();
  const q=new URLSearchParams(location.hash.split('?')[1]||''),message=q.get('msg');
  if(message!==null&&chat.jump!==location.hash){chat.jump=location.hash;requestAnimationFrame(()=>$('#chat-feed [data-message="'+Number(message)+'"]')?.scrollIntoView({block:'start'}));}
@@ -165,7 +166,7 @@ async function chatSend(text=chat.input,retry=false){
  const reply={role:'assistant',content:'',at:new Date().toISOString()};doc.messages.push(reply);const diagnostic=aiNewDiagnostic('/api/chat');
  let outcome='error',timedOut=false;const timer=setTimeout(()=>{timedOut=true;r.ctl.abort();},660000),release=aiKeepAwake(r);render(true);
  try{
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:r.ctl.signal});aiReadHeaders(diagnostic,response);
+  const response=await aiFetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:r.ctl.signal});aiReadHeaders(diagnostic,response);
   if(!response.ok){const j=await response.json().catch(()=>({}));throw {code:response.status===413?'chat_large':response.status===401?'unauthorized':j.error?.code||'upstream_error'};}
   if(!response.body||!response.headers.get('content-type')?.includes('text/event-stream'))throw {code:'upstream_error'};
   const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='',lastPaint=0;

@@ -285,7 +285,7 @@ body.by-river[data-leaf=journal] #app>.top{
 body.by-river[data-leaf=journal] .brand{min-width:0;font:500 21px var(--brook-serif);letter-spacing:.08em;color:var(--text)}
 body.by-river[data-leaf=journal] .brand-mark{display:none}
 body.by-river[data-leaf=journal] .top-tools{gap:5px}
-body.by-river[data-leaf=journal] .top-tools :is(.sync,.icon-button,.home-link){background:none;border:0;font:400 13px var(--brook-sans);color:var(--soft)}
+body.by-river[data-leaf=journal] .top-tools .home-link{background:none;border:0;font:400 13px var(--brook-sans);color:var(--soft)}
 body.by-river[data-leaf=journal] #workspace{
  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-color:var(--rule) transparent;scrollbar-width:thin;
  display:block;max-width:none;padding:0 var(--gapX) 24px;scroll-padding-block:55px 28px

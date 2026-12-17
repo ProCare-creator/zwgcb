@@ -236,7 +236,7 @@ test('getting back a previously returned requirement restores it once and needs 
 // Keep the same route checks and local merge guarantees, then test the isolation boundary.
 test('ordinary launch uses home while explicit routes retain their meaning',()=>{
   const app=source('app.html');
-  const route=vm.runInNewContext(app.slice(app.indexOf('const ROUTE_ALIAS'),app.indexOf('function onHash()'))+';resolveRoute',{AI_ON:false});
+  const route=vm.runInNewContext(app.slice(app.indexOf('const ROUTE_ALIAS'),app.indexOf('function onHash('))+';resolveRoute',{AI_ON:false});
   assert.equal(route(''),'home');
   for(const name of ['review','capture','tl','pred','hyps','memo','more','settings','week'])assert.equal(route('#'+name),name);
   assert.equal(route('#tl?date=2026-11-21'),'tl');
@@ -248,7 +248,11 @@ test('ordinary launch uses home while explicit routes retain their meaning',()=>
   assert.equal(m.start_url,'./#home');assert.equal(m.scope,'./');
   for(const item of m.icons)assert.match(item.src,/^icons\/[\w-]+\.png$/);
   assert.deepEqual(m.shortcuts.map(s=>s.url),['./#capture','./#pred','./#review']);
-  for(const page of ['ai','chat']) assert.equal(route('#'+page),'review');
+  const granted=vm.runInNewContext(app.slice(app.indexOf('const ROUTE_ALIAS'),app.indexOf('function onHash('))+';resolveRoute',{AI_ON:true});
+  for(const page of ['ai','chat']){
+    assert.equal(route('#'+page),'review');
+    assert.equal(granted('#'+page+'?id=test'),page);
+  }
 });
 
 test('an old snapshot cannot merge into the live edition or revive a deleted row',()=>{

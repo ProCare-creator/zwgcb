@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {adminCookie,sessionVault} from './session-fixture.mjs';
 import {validate,upstreamBody,createHandler} from './worker.mjs';
 const input={messages:[{role:'user',content:'今天想聊点别的。'}]};
-const env={VAULT:sessionVault,AI_API_KEY:'mock',ALLOWED_ORIGIN:'https://zwgcb.cn',AI_BASE_URL:'https://primary.example/api',MODEL_EXPLORE:'opus-test',EFFORT_EXPLORE:'xhigh',MAX_TOKENS_EXPLORE:'32000',AI_RATE_LIMITER:{limit:async()=>({success:true})}};
+const env={VAULT:sessionVault,AUTH_PEPPER:crypto.randomUUID(),AI_API_KEY:'mock',ALLOWED_ORIGIN:'https://zwgcb.cn',AI_BASE_URL:'https://primary.example/api',MODEL_EXPLORE:'opus-test',EFFORT_EXPLORE:'xhigh',MAX_TOKENS_EXPLORE:'32000',AI_RATE_LIMITER:{limit:async()=>({success:true})}};
 const CHAT_SYSTEM=upstreamBody(env,'chat',validate(input,'chat')).system[0].text;
 const req=(body=input,path='/api/chat',headers={})=>new Request('https://zwgcb.cn'+path,{method:'POST',headers:{origin:env.ALLOWED_ORIGIN,cookie:adminCookie,'content-type':'application/json',...headers},body:JSON.stringify(body)});
 test('chat validation accepts free conversation and strips non-contract fields',()=>{

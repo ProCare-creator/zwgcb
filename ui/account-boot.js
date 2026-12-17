@@ -5,7 +5,8 @@ const validAccount=u=>!!u&&typeof u.id==='string'&&/^[a-z0-9_-]{1,128}$/i.test(u
 function cachedAccount(){
  try{const value=JSON.parse(nativeStore.getItem(activeKey));return validAccount(value)?value:null;}catch{return null;}
 }
-let accountStoreLocked=false;
+let accountStoreLocked=false,accountVerified=false;
+const identityLife=new AbortController();
 const accountUser=await (async()=>{
  if(!accountHost)return null;
  const cached=cachedAccount();
@@ -18,7 +19,7 @@ const accountUser=await (async()=>{
    if(cachedAccount()?.id!==cached?.id){location.reload();accountStoreLocked=true;return null;}
    try{if(user)nativeStore.setItem(activeKey,JSON.stringify(user));else nativeStore.removeItem(activeKey);}
    catch{accountStoreLocked=true;}
-   return user;
+   accountVerified=true;return user;
  }catch{return cachedAccount();}
 })();
 if(accountHost){try{const pref=JSON.parse(nativeStore.getItem('zwgcb-ui'+(accountUser?':'+accountUser.id:''))||'{}');if(['dark','light'].includes(pref.theme))document.documentElement.dataset.theme=pref.theme;else delete document.documentElement.dataset.theme;}catch{}}
@@ -47,8 +48,34 @@ if(accountHost){
  window.addEventListener('storage',e=>{
    if(e.key!==activeKey&&e.key!==null)return;
    if(e.key===null||accountUser?.id!==cachedAccount()?.id||accountUser?.role!==cachedAccount()?.role){
-     accountStoreLocked=true;document.querySelector('#view')?.replaceChildren();location.reload();
+     accountStoreLocked=true;identityLife.abort();document.querySelector('#view')?.replaceChildren();location.reload();
    }
  });
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 }
+
+// A cached device profile may open the local journal, never grant AI access.
+async function queryClaude(signal,code){
+ if(!accountHost)throw Error('invite_unconfigured');
+ checkAccount();
+ if(!accountVerified){
+   const me=await fetch('/api/auth/me',{cache:'no-store',signal:AbortSignal.any([signal,identityLife.signal,AbortSignal.timeout(4500)])});
+   if(!me.ok&&me.status!==401)throw Error('accounts_unavailable');
+   const current=me.ok?(await me.json()).user:null;
+   if(current?.id!==accountUser?.id)throw Error('identity_changed');
+   accountVerified=true;
+ }
+ const redeem=code!==undefined;
+ const r=await fetch('/api/claude/'+(redeem?'redeem':'access'),{
+   signal:AbortSignal.any([signal,identityLife.signal,AbortSignal.timeout(6500)]),
+   credentials:'same-origin',cache:'no-store',method:redeem?'POST':'GET',
+   headers:{'x-journal-owner':accountUser?.id||'guest',...(redeem?{'content-type':'application/json'}:{})},
+   body:redeem?JSON.stringify({code}):undefined
+ });
+ const data=await r.json();
+ checkAccount();
+ if(!r.ok)throw Error(data.error?.code||'unavailable');
+ if(data.accountId!==(accountUser?.id??null)||typeof data.allowed!=='boolean')throw Error('identity_changed');
+ return data.allowed;
+}
+const initialClaudeAccess=accountVerified&&await queryClaude(identityLife.signal).catch(()=>false);

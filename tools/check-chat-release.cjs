@@ -29,6 +29,7 @@ async function setup(role,route='settings',viewport={width:412,height:860},legac
     const req=r.request(),u=new URL(req.url()),key=u.pathname;
     if(u.origin!==origin){fail.push('external network attempted');return r.abort();}
     if(key==='/api/auth/me')return r.fulfill({status:user?200:401,json:{user}});
+    if(key==='/api/claude/access')return r.fulfill({json:{accountId:user?.id??null,allowed:role==='admin'}});
     if(key.startsWith('/api/')){
       const body=req.postDataJSON()||{};
       calls.push({key,body});
@@ -87,10 +88,12 @@ async function roleCheck(role){
   await p.locator('#account-card').waitFor();
   assert.equal(await p.locator('#settings-ai,#settings-chat,[data-account=manage]').count(),0);
   await p.click('#navOther');
-  assert.ok(await p.locator('[data-r=chat]').isHidden());
-  await go(p,'chat','review');await go(p,'ai?day='+day,'review');
+  await p.click('[data-r=chat]');
+  await p.waitForSelector('#claude-code');await p.click('#claude-cancel');
+  await p.evaluate(day=>location.hash='#ai?day='+day,day);
+  await p.waitForSelector('#claude-code');await p.keyboard.press('Escape');
   assert.equal(await p.locator('#chat-input,.ai-entry,.ai-page').count(),0);
-  assert.deepEqual(calls,[]);check((role||'guest')+' has no AI entry, route or calls');await c.close();
+  assert.deepEqual(calls,[]);check((role||'guest')+' can open the gate but cannot read or call AI');await c.close();
 }
 async function create(){
   const {p,c,calls}=await setup('admin');

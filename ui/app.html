@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.2.0">
+<meta name="application-version" content="v7.3.0">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/icon-192.png">
@@ -31,7 +31,6 @@ html{margin:0;-webkit-text-size-adjust:100%}
 input{font:inherit;color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.sync.warn{color:var(--pen);border-color:var(--pen)}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .muted{color:var(--ink-2);margin:0}
 .row{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
@@ -209,8 +208,6 @@ body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none
 .brand{font-family:var(--f-display);font-weight:700;display:flex;align-items:center;gap:var(--s-3);font-size:22px;letter-spacing:.08em;color:var(--ink);text-decoration:none}
 .brand-mark{display:grid;place-items:center;width:35px;height:38px;border:1px solid var(--pen);border-radius:4px 4px var(--r-lg) 4px;color:var(--pen);font-family:var(--f-display);font-size:20px}
 .brand small{display:block;font:9px/1.6 var(--f-mono);letter-spacing:.16em;color:var(--ink-3)}
-.sync{color:var(--ink-3);border-radius:var(--r-pill);white-space:nowrap;background:none;border:none;font-family:var(--f-body);font-size:12px;padding:6px 0}
-.sync::before{content:'';display:inline-block;width:5px;height:5px;background:currentColor;border-radius:50%;margin-right:7px;vertical-align:2px}
 .tabs{z-index:5;padding-left:max(var(--s-2),env(safe-area-inset-left,0px));padding-right:max(var(--s-2),env(safe-area-inset-right,0px));padding-bottom:env(safe-area-inset-bottom,0px);position:absolute;top:119px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(1040px,calc(100% - 80px));padding:0;background:none;border-top:0;border-bottom:1px solid var(--line)}
 .tabs .in{margin:0 auto;grid-template-columns:repeat(5,1fr);max-width:none;display:flex;gap:28px}
 .tabs a{display:flex;align-items:center;text-decoration:none;color:var(--ink-3);flex-direction:row;gap:9px;padding:var(--s-3) 7px 15px;font-size:14px;position:relative}
@@ -304,7 +301,6 @@ textarea{font:inherit;color:inherit;width:100%;border:1px solid var(--line-stron
 @media (max-width:599px){
 #app{padding:20px 21px 100px}
 .brand small{font-size:8px}
-.sync{font-size:10px;max-width:135px;white-space:normal;text-align:right}
 .journal-main{gap:var(--s-3)}
 .margin-note{margin-bottom:20px;padding-bottom:21px}
 .card,.cap,.arc{padding:20px 18px}
@@ -467,7 +463,6 @@ body.keyboard-open .capture-save{bottom:var(--s-2)}
 .brand{font-size:1.0625rem;gap:var(--s-2)}
 .brand small{display:none}
 .brand-mark{width:28px;height:28px;font-size:1rem}
-.sync{font-size:.75rem;max-width:140px}
 .tabs{padding:0 var(--s-2) env(safe-area-inset-bottom,0px);z-index:20}
 .tabs .in{height:56px;gap:0}
 .tabs a{padding:6px 2px;font-size:.75rem;line-height:1.4;border-radius:0}
@@ -483,7 +478,6 @@ body.keyboard-open .capture-save{bottom:var(--s-2)}
 .fold-grid,.fold-chevron,.week-selection,.cap-row-shell{transition:none!important}
 #week-scroller{scroll-behavior:auto!important}}
 .top-tools{display:flex;align-items:center;gap:var(--s-2);flex-shrink:0}
-.top-tools .sync{min-height:44px;text-decoration:none;display:flex;align-items:center}
 .icon-button{width:44px;min-width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--r-md);background:transparent;color:var(--ink);text-decoration:none}
 .icon-button svg{width:20px;height:20px}
 #more-shell{max-width:680px;margin:0 auto var(--s-5)}
@@ -586,8 +580,6 @@ html[data-dir="next"]::view-transition-new(reviewday),html[data-dir="next"]::vie
 .summary-actions{padding-bottom:var(--s-3)}}
 @media(max-width:599px){
 .top-tools{gap:4px}
-.top-tools .sync{max-width:112px;white-space:normal;line-height:1.35;font-size:.75rem}
-.top-tools .sync::before{flex-shrink:0}
 .top{gap:4px}
 .brand{font-size:1rem}
 .brand-mark{margin-right:4px}}
@@ -699,7 +691,7 @@ to{transform:translateY(0);opacity:1}}
 <div id="app">
   <header class="top">
     <a class="brand" href="#home" aria-label="自我观察本 · 回到今天"><span class="brand-mark" aria-hidden="true">观</span><span>自我观察本<small>A LITTLE CLOSER TO YOURSELF</small></span></a>
-    <div class="top-tools"><a class="home-link" href="#home" aria-label="回到今天">今天</a><a class="sync" id="sync" href="#settings" aria-label="同步状态，打开设置">连接中</a><a class="icon-button" href="#settings" aria-label="打开设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/><circle cx="12" cy="12" r="3"/></svg></a></div>
+    <div class="top-tools"><a class="home-link" href="#home" aria-label="回到今天">今天</a></div>
   </header>
   <div id="workspace">
     <header id="ai-shell" hidden><div class="ai-topbar"><button type="button" data-act="aiBack">‹ 返回复盘</button><h1 id="ai-title">和 Claude 聊一聊</h1><a class="home-link" href="#home" aria-label="回到今天">今天</a></div></header>
@@ -731,9 +723,20 @@ to{transform:translateY(0);opacity:1}}
     <a href="#hyps" data-r="hyps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="M3 10h18M7 14h6"/></svg>假设</a>
     <a href="#design" data-r="design">设计</a>
     <a href="#more" data-r="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M9 3v4M15 3v4"/></svg>回顾</a>
-    <a href="#chat" data-r="chat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/></svg>Claude</a>
+    <a href="#chat" data-r="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/></svg>Claude</a>
   </div>
 </nav>
+<dialog id="claude-access" aria-labelledby="claude-heading">
+ <form id="claude-form">
+  <h2 id="claude-heading">和 Claude 聊聊</h2>
+  <p id="claude-hint">输入邀请码，开启对话</p>
+  <input id="claude-code" aria-label="邀请码" aria-describedby="claude-error" placeholder="请输入邀请码" type="password" maxlength="256" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <p id="claude-error" role="alert"></p>
+  <div><button type="button" id="claude-cancel">取消</button><button type="submit" id="claude-ok">确认</button></div>
+ </form>
+</dialog>
+<div id="claude-wait" role="status" hidden>正在确认 Claude 使用权限…</div>
+<aside id="save-warning" hidden role="status"><span></span> <button type="button" hidden>重试保存</button><a href="#settings" hidden>处理同步</a></aside>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="undo-toast" role="status" aria-live="polite" hidden><span id="undo-text">已删除</span><button type="button" id="undo-cap" data-act="undoCap">撤销</button></div>
 <dialog id="day-summary" aria-labelledby="summary-date"><div id="summary-content"></div></dialog>
@@ -764,7 +767,7 @@ const VAGUE = ['充实','好好','努力','认真','尽量','高效','顺利','�
 const MOMENTS = ['情绪最强的一刻','最不像自己的一刻','最有劲的一刻','别的时刻'];
 const FORMAT = 'review-archive/v1';
 const OFFLINE_APP = true;
-const APP_VERSION = 'v7.2.0';
+const APP_VERSION = 'v7.3.0';
 const LS_KEY = 'stream20-data-v1', LS_DRAFT = 'stream20-drafts-v1';
 
 /* ---------- utils ---------- */
@@ -823,21 +826,17 @@ function remove(c,k){return put(c,k,undefined)}
 // Local saves have no snapshot listener to redraw the page, so redraw once after the current step.
 let refreshQ = false;
 function queueRefresh(){ if (refreshQ) return; refreshQ = true; Promise.resolve().then(() => { refreshQ = false; refresh(); }); }
-const draftStatus=new Map();
 let draftBasis=JSON.parse(JSON.stringify(drafts));
 function saveDrafts(){
   try{draftStore.setItem(LS_DRAFT,JSON.stringify(drafts));draftBasis=clone(drafts);return true}
   catch{return false}
 }
-function draftLater(){
-  if(form)draftStatus.set(form.type+':'+form.key,'正在保存…');
-  updateDraftStatus();saveDrafts();
-}
+function draftLater(){saveDrafts();}
 async function forgetReviewSource(source){
   const {type,id}=source;
   design.forget(source);
   for(const k of type==='event'?['event:'+id]:type==='day'?['min:'+id.slice(0,10),'evening:'+id.slice(0,10)]:[]){
-    delete drafts[k];delete draftBasis[k];draftStatus.delete(k)
+    delete drafts[k];delete draftBasis[k];
   }
   return true;
 }
@@ -867,9 +866,28 @@ function refresh(){
   if (!form || !form.dirty){ if (route!=='hyps'||(!ui.hypOpen && !ui.hypNew)) render(); }
 }
 function syncLabel(){
-  const el=$('#sync');
-  el.textContent=syncLabelText();
-  el.setAttribute('aria-label','本机存储，打开设置');
+  const box=$('#save-warning'), issue=deviceSync.issue();
+  const local=disk.errors.size>0||disk.writeError;
+  const collision=disk.writeError===conflict||disk.errors.size&&disk.inputConflict;
+  const text=local?(collision?'其他页面已更新。请先复制未保存的输入，再刷新核对。':'本机写入失败。请保留页面，检查存储空间后重试。') : issue;
+  const label=box.querySelector('span');
+  if(label.textContent!==text)label.textContent=text;
+  box.hidden=!text;
+  const retry=box.querySelector('button');
+  const hasDraft=disk.errors.size||memoState.dirty;
+  retry.hidden=!local;
+  retry.textContent=hasDraft?'重试保存':'查看处理方法';
+  retry.onclick=()=>{
+    if(!hasDraft){
+      label.textContent=collision?'请保留当前页面，先复制输入到安全位置，再刷新核对最新版本。':'请保留当前页面，腾出设备空间并允许网站存储，再用原保存按钮重试。不要清除网站数据。';
+      return;
+    }
+    for(const key of disk.errors)if(draftKeys.includes(key))saveInput(key,disk.inputs[key]);
+    if(memoState.dirty)void memoFlush().catch(e=>toast(e.message));
+  };
+  const link=box.querySelector('a');
+  link.hidden=!!local||!issue;
+  link.onclick=()=>requestAnimationFrame(()=>$('#guest-sync')?.scrollIntoView({block:'center'}));
 }
 function saveFile(filename, data){
   const type = /\.docx$/.test(filename) ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/json';
@@ -897,6 +915,10 @@ async function init(){
   await startJournal();
   if(!ready)return;
   void startDeviceSync();
+  if(initialTarget&&location.hash===initialSource&&!challenge){
+    history.pushState(null,'',initialTarget);
+    openClaude(initialTarget,initialSource);
+  }
   try { if(sessionStorage.getItem('zwgcb-updated')){sessionStorage.removeItem('zwgcb-updated');toast('已更新到 '+APP_VERSION+'。');} }catch{}
 
 }
@@ -1773,7 +1795,7 @@ function openForm(type, key, extra, fromDesign=false){
   form = { type, key, data, dirty:false, fromDesign };
   render(); window.scrollTo(0, 0);
 }
-function closeForm(keepDraft){if(form){const key=form.type+':'+form.key;if(keepDraft&&form.dirty){drafts[key]=form.data;if(!saveDrafts()){toast('草稿没存成功，请先保留这个页面。');return false;}}if(!keepDraft){delete drafts[key];draftStatus.delete(key);saveDrafts();}}form=null;return true;}
+function closeForm(keepDraft){if(form){const key=form.type+':'+form.key;if(keepDraft&&form.dirty){drafts[key]=form.data;if(!saveDrafts()){toast('草稿没存成功，请先保留这个页面。');return false;}}if(!keepDraft){delete drafts[key];saveDrafts();}}form=null;return true;}
 function fieldTA(path, label, ph, hint, rows){
   return '<div class="f"><label for="f-' + path + '">' + label + '</label><textarea id="f-' + path + '" data-f="' + path + '" rows="' + (rows || 2) + '" placeholder="' + esc(ph || '') + '">' + esc(getPath(form.data, path) || '') + '</textarea>' + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>';
 }
@@ -1789,13 +1811,12 @@ function formHead(title,lede,tag){return '<header class="writing-intro"><p class
 const WRITE_NAMES={morning:'写预测',evening:'标准复盘',min:'轻量复盘',capture:'编辑随手记',event:'单件复盘',week:'周复盘',import:'导入对话'};
 const WRITE_ACTIONS={morning:'saveMorning',evening:'saveEvening',min:'saveMin',capture:'saveCap',event:'saveEvent',week:'saveWeek',import:'impParse'};
 const isWriting=()=>!!form&&!(form.type==='capture'&&form.key==='new');
-function updateDraftStatus(){const el=$('#writing-status');if(!el||!isWriting())return;const key=form.type+':'+form.key;if(!drafts[key])draftStatus.delete(key);el.textContent=draftStatus.get(key)||(drafts[key]?'已恢复本机草稿':'输入后自动存草稿');}
 function prepareWriting(){
   const writing=isWriting(),shell=$('#writing-shell');shell.hidden=!writing;document.body.classList.toggle('writing-mode',writing);if(!writing){document.documentElement.style.removeProperty('--writing-inset');return;}
   const exitButton=$('#writing-shell [data-act="cancel"]');
   exitButton.textContent=form.fromDesign?'‹ 返回设计':'‹ 先放下';
   exitButton.setAttribute('aria-label',exitButton.textContent.slice(2)+'，保留草稿');
-  $('#writing-title').textContent=WRITE_NAMES[form.type];$('#writing-steps').hidden=form.type!=='evening';updateDraftStatus();
+  $('#writing-title').textContent=WRITE_NAMES[form.type];$('#writing-steps').hidden=form.type!=='evening';$('#writing-status').textContent='';
   if(form.data._reviewConflict){
     $('#writing-status').textContent='有更新的记录';
     $('#view').insertAdjacentHTML('afterbegin','<p class="warn">原记录已更新。请先复制想保留的文字，再打开已保存版本。<button type="button" class="linkbtn" data-act="discardOldReview">放弃这份草稿，打开已存版本</button></p>');
@@ -2447,6 +2468,7 @@ function rememberView(view){
   };
 }
 function render(force=false){
+  if(accountStoreLocked&&identityLife.signal.aborted)return;
   if(!ready&&accountHost){$('#view').innerHTML='<p class="muted" role="status">'+(disk.notice||'正在打开记录本…')+'</p>';return;}
   if((ai.request&&route==='ai'||chat.request&&route==='chat')&&!force)return;
   ai.texts.clear();
@@ -3344,6 +3366,9 @@ document.addEventListener('click', e => {
     return;
   }
   if(ui.reviewSaving||ui.hypSaving)return;
+  if(!AI_ON&&el.dataset.act==='aiOpen'){
+    e.preventDefault();location.hash='#ai?day='+el.dataset.key;return;
+  }
   const f = (AI_ON && (CHAT_ACTIONS[el.dataset.act] || AI_ACTIONS[el.dataset.act])) || A[el.dataset.act]; if (f){ e.preventDefault(); f(el, e); }
 });
 document.addEventListener('input', e => {
@@ -3358,10 +3383,25 @@ document.addEventListener('input', e => {
 });
 const ROUTE_ALIAS = { today:'pred', log:'more' };   // links and icons saved from older versions
 function resolveRoute(hash){ const r = (hash || '#home').slice(1).split('?')[0], a = ROUTE_ALIAS[r] || r; return ['home','plan','tl','memo','pred','capture','review','hyps','more','week','settings','design','records','chat','ai'].includes(a) && (!['chat','ai'].includes(a)||AI_ON) ? a : 'review'; }
-function onHash(){
+function onHash(event){
+  if(!claudeRoute(event))enterRoute();
+}
+function enterRoute(){
   if(route==='records')vault.leave();
   if(route==='home')checklist?.leave();
-  if(route==='memo'){memoFlush().catch(e=>{disk.errors.add('memo');updatePendingLock();toast(e.message)});memoState.doc=null;}if(journalDialog().open)jClose();
+  if(route==='memo'){
+    if(memoState.dirty||disk.pending.size){
+      const dest=location.hash;
+      history.replaceState(null,'',memoState.doc?'#memo?id='+encodeURIComponent(memoState.doc.id):'#memo');
+      memoFlush().then(async()=>{
+        await Promise.all([...disk.pending]);
+        if(route==='memo'&&!memoState.dirty&&!disk.writeError){history.replaceState(null,'',dest||'#home');onHash();}
+      }).catch(()=>{});
+      return;
+    }
+    memoState.doc=null;
+  }
+  if(journalDialog().open)jClose();
   ai.hypRequest?.ctl.abort();
   if(ai.request){ai.request.stopped=true;ai.request.ctl.abort();}
   aiDialogClose();
@@ -3369,7 +3409,7 @@ function onHash(){
   route = resolveRoute(location.hash);
   if(route!=='hyps')ui.designBack=null;
 if(route==='tl'){const date=new URLSearchParams(location.hash.split('?')[1]).get('date');sel=validDate(date)?date:ymd(new Date());}
-if(!AI_ON&&location.hash.startsWith('#chat'))history.replaceState(null,'','#review');chatRoute(); ui.cal = false;
+  chatRoute(); ui.cal = false;
   if(route==='ai'){const k=new URLSearchParams(location.hash.split('?')[1]||'').get('day');ai.date=validDate(k)?k:sel;sel=ai.date;}
   const panel = moreLocation(), returning = route === 'more' && !panel.section && panel.day && ui.moreReturn && ui.moreReturn.day === panel.day;
   if (panel.day){ ui.moreDay = panel.day; ui.moreMonth = returning ? ui.moreReturn.month : panel.day.slice(0, 7); }
@@ -3425,6 +3465,7 @@ if (!('onscrollend' in weekScroller)) weekScroller.addEventListener('scroll',() 
 let resizeFrame = null;
 window.addEventListener('resize',() => { cancelAnimationFrame(resizeFrame); resizeFrame=requestAnimationFrame(() => { if (!$('#week-shell').hidden) centerWeek(weekStart(sel)); sizeCaptureInput(); }); });
 document.addEventListener('keydown',e => {
+  if($('#claude-access').open||!$('#navList')?.hidden)return;
   if(e.key==='Tab'&&$('#hyp-actions').open){const bs=Array.from($('#hyp-actions').querySelectorAll('button:not([disabled])')),first=bs[0],last=bs[bs.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
   if(e.key==='Escape'&&$('#hyp-actions').open){e.preventDefault();closeHypActions();return;}
   if(e.key==='Tab' && $('#day-actions').open){const buttons=Array.from($('#day-actions').querySelectorAll('button:not([disabled])')),first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
@@ -3451,10 +3492,13 @@ document.addEventListener('focusout',() => setTimeout(updateKeyboard,0));
 
 // Old home-screen installations launched #review. Ordinary deep links keep their meaning.
 if(location.hash==='#review' && (matchMedia('(display-mode: standalone)').matches || navigator.standalone) && performance.getEntriesByType('navigation')[0]?.type==='navigate' && !document.referrer)history.replaceState(null,'','#home');
+const initialTarget=!AI_ON&&isClaude(location.hash)?location.hash:null;
+const savedSource=history.state?.claudeFrom;
+const initialSource=typeof savedSource==='string'&&savedSource.startsWith('#')&&!isClaude(savedSource)?savedSource:'#review';
+if(initialTarget)history.replaceState(null,'',initialSource);
 route=resolveRoute(location.hash);
 if(route==='tl'){const date=new URLSearchParams(location.hash.split('?')[1]).get('date');sel=validDate(date)?date:ymd(new Date());}
 
-if(!AI_ON&&/^#(ai|chat)(?:$|[?])/.test(location.hash))history.replaceState(null,'','#review');
 if(route==='ai'){const k=new URLSearchParams(location.hash.split('?')[1]||'').get('day');ai.date=validDate(k)?k:sel;sel=ai.date;}
 const initialMore = moreLocation();
 if (initialMore.day){ ui.moreDay = initialMore.day; ui.moreMonth = initialMore.day.slice(0, 7); }

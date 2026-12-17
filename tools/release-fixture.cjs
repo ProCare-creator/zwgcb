@@ -1,4 +1,4 @@
-// Serve committed build locally. Authentication runs the unmodified Worker and both SQL files in memory.
+// Serve committed build locally. Authentication runs the unmodified Worker and all migrations in memory.
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
 const {randomBytes,createHash}=require('node:crypto'),{DatabaseSync}=require('node:sqlite');
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
@@ -7,10 +7,10 @@ const random=()=>randomBytes(24).toString('base64url');
 const browser=()=>chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
 const mime={mp4:'video/mp4',js:'text/javascript',html:'text/html',css:'text/css',webmanifest:'application/manifest+json',woff:'font/woff',png:'image/png',webp:'image/webp',jpg:'image/jpeg',txt:'text/plain'};
 const viewport=(width=390,height=844)=>({viewport:{width,height},hasTouch:true,isMobile:true,locale:'zh-CN',timezoneId:'Asia/Shanghai',deviceScaleFactor:1});
-async function server(){
+async function server({code,model,port=0}={}){
  const {createHandler}=await import('../worker/worker.mjs');
  const db=new DatabaseSync(':memory:');
- for(const f of ['0001_accounts.sql','0002_user_kdf_iter.sql'])db.exec(fs.readFileSync(path.join(base,'worker/migrations',f),'utf8'));
+ for(const f of fs.readdirSync(path.join(base,'worker/migrations')).filter(x=>x.endsWith('.sql')).sort())db.exec(fs.readFileSync(path.join(base,'worker/migrations',f),'utf8'));
  const wrap=(sql,v=[])=>{
   const q=db.prepare(sql);
   return {bind:(...a)=>wrap(sql,a.map(x=>x instanceof ArrayBuffer?new Uint8Array(x):x)),
@@ -23,8 +23,11 @@ async function server(){
    catch(e){db.exec('ROLLBACK');throw e}
  }};
  const app={dir:dist,fail:'',api:[],bad:[]};
- const handle=createHandler({fetcher:()=>{throw Error('No upstream requests in tests')}});
+ const handle=createHandler({fetcher:model||(()=>{throw Error('No upstream requests in tests')})});
  const env={VAULT,AUTH_PEPPER:random(),AI_RATE_LIMITER:{limit:async()=>({success:true})},MODEL_SUMMARY:'fixture',MODEL_EXPLORE:'fixture'};
+ if(model)Object.assign(env,{AI_BASE_URL:'https://mock.invalid',AI_API_KEY:random(),MAX_TOKENS_SUMMARY:'8000',MAX_TOKENS_EXPLORE:'32000'});
+ env.CLAUDE_INVITE_CODE=code;
+ app.configure=value=>env.CLAUDE_INVITE_CODE=value;
  const s=http.createServer(async(req,res)=>{
   try{
    const u=new URL(req.url,app.origin);
@@ -32,7 +35,7 @@ async function server(){
     let body='';for await(const b of req)body+=b;
     const response=await handle(new Request(u,{method:req.method,headers:req.headers,...body?{body}:{}}),env);
     app.api.push([u.pathname,response.status]);
-    res.writeHead(response.status,Object.fromEntries(response.headers.entries()));res.end(Buffer.from(await response.arrayBuffer()));return;
+    res.writeHead(response.status,Object.fromEntries(response.headers.entries()));if(response.body)for await(const chunk of response.body){if(res.destroyed)break;res.write(chunk)}res.end();return;
    }
    const file=decodeURIComponent(u.pathname.slice(1))||'index.html',name=path.resolve(app.dir,file);
    const type=mime[path.extname(file).slice(1)];
@@ -51,7 +54,7 @@ async function server(){
    res.end(fs.readFileSync(name));
   }catch(e){app.bad.push(e.name);res.writeHead(500).end()}
  });
- await new Promise(r=>s.listen(0,'127.0.0.1',r));
+ await new Promise(r=>s.listen(port,'127.0.0.1',r));
  app.origin=env.ALLOWED_ORIGIN='http://127.0.0.1:'+s.address().port;
  app.close=()=>{s.close();s.closeAllConnections();db.close()};
  app.invite=()=>{const code=random();db.prepare('INSERT INTO invites(code_hash,id,created_at,expires_at) VALUES(?,?,?,?)').run(createHash('sha256').update(code).digest(),random(),Date.now(),Date.now()+600000);return code};

@@ -1,10 +1,12 @@
 /* AI UI is embedded in index.html; no external runtime script or real-key mock. */
-// AI only runs on the Cloudflare site (and local previews). Elsewhere (GitHub Pages) there is no
-// /api backend, so the page must never show the entry, ask for the access token or call /api.
-const AI_ERRORS={bad_request:'这次没发出去，刷新后再试。',unauthorized:'请到设置重新登录管理员账号。',forbidden:'只有管理员账号可以使用 AI。',too_large:'内容太长了，少勾选几项再试。',rate_limited:'点得太快了，等一分钟。',quota_exceeded:'今天的 AI 额度用完了，明天再试。',upstream_limited:'AI 额度用完或请求太频繁，稍后再试。',upstream_error:'AI 服务暂时连不上。',timeout:'等太久了，可能是网络慢。',not_configured:'AI 尚未完成配置。',offline:'需要联网后才能和 Claude 聊一聊。'};
+const AI_ERRORS={bad_request:'这次没发出去，刷新后再试。',unauthorized:'请重新确认 Claude 使用权限。',forbidden:'请重新确认 Claude 使用权限。',too_large:'内容太长了，少勾选几项再试。',rate_limited:'点得太快了，等一分钟。',quota_exceeded:'今天的 AI 额度用完了，明天再试。',upstream_limited:'AI 额度用完或请求太频繁，稍后再试。',upstream_error:'AI 服务暂时连不上。',timeout:'等太久了，可能是网络慢。',not_configured:'AI 尚未完成配置。',offline:'需要联网后才能和 Claude 聊一聊。'};
 const AI_GROUPS=[['review','当天复盘'],['preds','预测'],['caps','随手记'],['events','单件复盘'],['archives','对话存档'],['hyps','当天关联的假设'],['timeline','时序']];
 const ai={sessions:new Map(),date:null,models:null,request:null,confirm:null,texts:new Map(),diag:null,authBusy:false,authMessage:'',hypResults:new Map(),hypRequest:null};
-const AI_ON=accountHost&&accountUser?.role==='admin';
+let AI_ON=initialClaudeAccess;
+function aiFetch(url,options){
+ const signal=AbortSignal.any([identityLife.signal,options.signal]);
+ return fetch(url,{...options,signal,headers:{...options.headers,'x-journal-owner':accountUser?.id||'guest'}});
+}
 if(accountHost&&!AI_ON)document.documentElement?.classList.add('journal-no-ai');
 function aiSession(k=ai.date){
  if(!ai.sessions.has(k)){
@@ -44,7 +46,8 @@ function aiSaveDraft(s){
 }
 function aiHasRecords(k){const d=S.days[k]||{};return !!(d.tl?.length||d.tlShort?.length||d.plan?.length||d.evening||(d.preds||[]).length||(d.caps||[]).length||eventsOn(k).length||archivesOn(k).length||d.ai||drafts['ai-explore:'+k]);}
 function aiEntry(k){
- if(!AI_ON||!aiHasRecords(k))return '';const saved=(S.days[k]||{}).ai||{},count=(saved.explores||[]).length,status=(saved.summary?'已总结':'还没总结')+(count?' · 探索 '+count+' 次':'');
+ if(!aiHasRecords(k))return '';
+ if(!AI_ON)return '<button type="button" class="ai-entry" data-act="aiOpen" data-key="'+k+'">和 Claude 聊一聊</button>';const saved=(S.days[k]||{}).ai||{},count=(saved.explores||[]).length,status=(saved.summary?'已总结':'还没总结')+(count?' · 探索 '+count+' 次':'');
  const draft=drafts['ai-explore:'+k];
  return '<button type="button" class="ai-entry" data-act="aiOpen" data-key="'+k+'"><span>和 Claude 聊一聊</span><small>'+(draft?'继续探索草稿':!navigator.onLine?'离线阅读':!saved.summary&&!count?'还没聊过':status)+'</small><span aria-hidden="true">›</span></button>';
 }
@@ -110,7 +113,7 @@ async function aiHealth(){
  if(!AI_ON||ai.authBusy||ai.request||ai.hypRequest)return;if(!navigator.onLine){ai.authMessage=AI_ERRORS.offline;aiRender();return;}
  ai.authBusy=true;ai.authMessage='';const d=aiNewDiagnostic('/api/health'),start=performance.now();aiRender();
  try{
-  const r=await fetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout(20000)});aiReadHeaders(d,r);
+  const r=await aiFetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout(20000)});aiReadHeaders(d,r);
   if(!r.ok){const j=await r.json().catch(()=>({}));throw {code:r.status===401?'unauthorized':j.error?.code||'upstream_error'};}
   const j=await r.json();if(!j.ok)throw {code:'upstream_error'};
   ai.models=j.models||null;ai.authMessage='连接正常。';
@@ -172,7 +175,7 @@ async function aiRun(mode,s,ctx){
  aiRender();let outcome='error',timeout=false;
  const timer=setTimeout(()=>{timeout=true;r.ctl.abort();},mode==='summary'?330000:660000),releaseWake=aiKeepAwake(r);
  try{
-  const response=await fetch('/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:r.ctl.signal});aiReadHeaders(diagnostic,response);
+  const response=await aiFetch('/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:r.ctl.signal});aiReadHeaders(diagnostic,response);
   if(!response.ok){const j=await response.json().catch(()=>({}));throw {code:response.status===401?'unauthorized':response.headers.get('x-ai-upstream-status')==='429'?'upstream_limited':j.error?.code||'upstream_error'};}
   if(!response.body||!response.headers.get('content-type')?.includes('text/event-stream'))throw {code:'upstream_error'};
   const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
@@ -274,7 +277,7 @@ async function aiRunHyps(c){
  ai.hypResults.set(key,state);const r={ctl:new AbortController()},d=aiNewDiagnostic('/api/hyps'),start=performance.now();ai.hypRequest=r;
  const timer=setTimeout(()=>r.ctl.abort(),330000),release=aiKeepAwake(r);aiRender();
  try{
-  const response=await fetch('/api/hyps',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:r.ctl.signal});aiReadHeaders(d,response);
+  const response=await aiFetch('/api/hyps',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:r.ctl.signal});aiReadHeaders(d,response);
   const j=await response.json().catch(()=>({}));if(!response.ok)throw {code:response.status===401?'unauthorized':j.error?.code||'upstream_error'};
   if(!Array.isArray(j.hyps)||j.hyps.length>3||j.hyps.some(h=>!h||typeof h.text!=='string'||!h.text.trim()||h.text.length>300||typeof h.why!=='string'||!h.why.trim()||h.why.length>600))throw {code:'upstream_error'};
   state.hyps=j.hyps.map(h=>({text:h.text,why:h.why,near:Number.isInteger(h.near)&&c.payload.hyps.some(x=>x.no===h.near)?h.near:null}));d.ended=true;

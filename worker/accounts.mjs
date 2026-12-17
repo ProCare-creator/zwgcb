@@ -14,6 +14,7 @@ const publicUser=r=>({id:r.id,username:r.username,nickname:r.nickname,role:r.rol
 function iterations(v=600000){if(!Number.isInteger(v)||v<100000||v>2000000)fail(400,'invalid');return v;}
 function name(s){if(typeof s!=='string'||!/^[a-z0-9_]{3,20}$/.test(s))fail(400,'invalid');return s;}
 const cookie=(value,age)=>cookieName+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age;
+export const hasAccountCookie=req=>(req.headers.get('cookie')||'').split(';').some(v=>v.trim().startsWith(cookieName+'='));
 export async function accountSession(req,e){
  const tok=(req.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(cookieName+'='))?.slice(cookieName.length+1);
  if(!tok||!/^[\w-]{43}$/.test(tok)||!e.VAULT)return null;

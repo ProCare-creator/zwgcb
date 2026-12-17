@@ -5,7 +5,6 @@ body.by-river[data-leaf=design] #app:before{backdrop-filter:none;-webkit-backdro
 body.by-river[data-leaf=design] #app{transition:transform var(--river-time) var(--river-ease),height .32s var(--river-ease)}
 body.by-river[data-leaf=design] #river-photo{transform:translateY(-6%)}
 body.by-river[data-leaf=design][data-space=nature] #river-photo{transform:none}
-body nav.tabs #navList a:is([data-r=more],[data-r=records]){border-top:1px solid var(--edge)}
 body:not(.by-river) nav.tabs #navList a{color:var(--text)}
 body:not(.by-river) #navList{--accent-soft:var(--edge)}
 body.by-river .design-page{height:100%;min-width:0;display:flex;flex-direction:column;margin:0;padding:0;background:none;border:0;box-shadow:none;overflow-wrap:anywhere;color:var(--text);font:400 16px/1.62 var(--brook-sans);letter-spacing:.01em;text-align:left;--ink:var(--text);--ink-2:var(--soft);--ink-3:var(--light-ink);--line:var(--edge)}

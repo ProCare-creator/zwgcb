@@ -23,6 +23,7 @@ async function run(){
    const p=await context.newPage();watch(p,errors);p.setDefaultTimeout(4000);
    p.on('pageerror',e=>console.log(e.message));
    await context.route('**/api/auth/me',route=>route.fulfill({json:{user:{id:'synthetic',role:'admin',username:'synthetic'}}}));
+   await context.route('**/api/claude/access',r=>r.fulfill({json:{allowed:true,accountId:'synthetic'}}));
    await p.addInitScript(seed=>{
     if(!localStorage.getItem('zwgcb-v20-data-v1:synthetic'))localStorage.setItem('zwgcb-v20-data-v1:synthetic',JSON.stringify(seed));
    },sample());
@@ -123,6 +124,7 @@ async function run(){
    await swipe(-1);await verify(date,false,true);
    // Same date, fresh account with a capture. A plan alone above has no dot.
    await context.route('**/api/auth/me',route=>route.fulfill({json:{user:{id:'recorded',role:'admin',username:'recorded'}}}));
+   await context.route('**/api/claude/access',r=>r.fulfill({json:{allowed:true,accountId:'recorded'}}));
    const withCapture=sample();withCapture.days[date].caps=[{id:'note',fact:'学习',at:'08:00'}];
    await p.evaluate(seed=>localStorage.setItem('zwgcb-v20-data-v1:recorded',JSON.stringify(seed)),withCapture);
    await p.reload();await one('[data-row=a]').waitFor();await verify(date,true,true);await shot('week-recorded');
