@@ -11,9 +11,13 @@ function planTimeSpan(date,row) {
   const parts=[{date,row}];
   if(row.spanId) {
     const d=addDays(date, row.start==='00:00' ? -1 : 1);
-    const pair=planTimeRows(d).find(p=>p.spanId===row.spanId && p.id!==row.id);
-    if(pair && row.start==='00:00' && pair.end==='24:00') parts.unshift({date:d,row:pair});
-    else if(pair && row.end==='24:00' && pair.start==='00:00') parts.push({date:d,row:pair});
+    // Both ends must identify the same unique span, in either direction.
+    const same=p=>p.spanId===row.spanId;
+    const [pair,extra]=planTimeRows(d).filter(same);
+    if(pair&&!extra&&pair.id&&pair.id!==row.id&&pair.taskId===row.taskId&&planTimeRows(date).filter(same).length===1){
+      if(row.start==='00:00' && pair.end==='24:00') parts.unshift({date:d,row:pair});
+      else if(row.end==='24:00' && pair.start==='00:00') parts.push({date:d,row:pair});
+    }
   }
   const first=parts[0], last=parts[parts.length-1].row;
   return { ...first.row, date:first.date, end:last.end==='24:00'?'00:00':last.end,

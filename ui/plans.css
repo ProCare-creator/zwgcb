@@ -49,8 +49,8 @@ body.by-river .leaf{
 .leaf-tabs [aria-pressed=true]:after{content:"";display:block;height:2px;width:1.6em;position:absolute;bottom:1px;background:var(--spice)}
 .leaf :is(.leaf-picker,.leaf-date){position:relative;overflow:hidden}
 .leaf .leaf-date{font:530 16px var(--brook-serif);letter-spacing:.035em;color:var(--text)}
-.leaf :is(.leaf-picker,.leaf-date) :is(select,input){position:absolute;inset:0;opacity:0;min-width:100%;width:100%;height:100%;cursor:pointer}
-.leaf .leaf-date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+.leaf .leaf-picker select{position:absolute;inset:0;opacity:0;min-width:100%;width:100%;height:100%;cursor:pointer}
+.leaf input[data-schedule]{cursor:pointer}
 .leaf .leaf-date:focus-within,.leaf .leaf-picker:focus-within{outline:1px solid var(--spice)}
 .leaf #plan-form{display:flex;flex-direction:column;min-height:0;flex:1}
 .leaf .leaf-scroll{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:clamp(21px,3.45dvh,35px) var(--gapX) 12px;scroll-padding-block:18px;scrollbar-color:var(--rule) transparent;scrollbar-width:thin}

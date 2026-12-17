@@ -16,12 +16,12 @@ const insert=(token,body)=>{
 insert('/* ACCOUNT_BOOT */',await ui('account-boot.js'));
 insert('/* ACCOUNT_UI */',await join(['account-crypto.js','accounts.js']));
 insert('/* LOCAL_DOCUMENT_STORE */',await join(['storage.js','records-model.js','vault-codec.js','vault.js','sync.js']));
-insert('/* JOURNAL_COMPONENTS */',await join(['timeline-core.js','timeline.js','memo.js','plan-time.js','resume-time.js','action-state.js','chat-plan.js']));
+insert('/* JOURNAL_COMPONENTS */',await join(['timeline-core.js','schedule-picker.js','timeline.js','memo.js','plan-time.js','resume-time.js','action-state.js','chat-plan.js']));
 insert('/* AI_UI_START */',await join(['ai.js','chat.js']));
 insert('/* PLANNER */',(await ui('reschedule.js'))+'\n'+await ui('plans.js'));
 insert('/* RESTART */',await ui('restart.js'));
 insert('/* DESIGN_MODULE */',await join(['design.js','trip-history.js','review.js']));
-insert('/* AI_CSS_START */',await join(['timeline.css','ai.css','chat.css']));
+insert('/* AI_CSS_START */',await join(['timeline.css','schedule-picker.css','ai.css','chat.css']));
 insert('/* STAGE16_CSS */',await join(['plans.css','restart.css']));
 insert('/* DESIGN_STYLE */',await join(['vault.css','review.css','trip-history.css','design.css','release.css']));
 const mount=await read('river/mount.html');

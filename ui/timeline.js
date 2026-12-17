@@ -1,3 +1,8 @@
+function scheduleTimeField(attrs,label,value,optional=false){
+  return '<input readonly role="button" inputmode="none" aria-haspopup="dialog" data-schedule="time" '+
+    (optional?'data-optional placeholder="选择时间" ':'')+attrs+' aria-label="'+esc(label)+'" value="'+esc(value==='24:00'?'00:00':value)+'">';
+}
+
 const journalDialog = () => $('#journal-dialog');
 
 const journalButton = (act, label, attrs = '', cls = 'btn ghost sm') => '<button type="button" class="' + cls + '" data-act="' + act + '" ' + attrs + '>' + esc(label) + '</button>';
@@ -74,18 +79,48 @@ const tlOptions = id => [ ...tlCats(), ...id && !tlCats().some(c => c.id === id)
 
 const tlTint = id => /^#[\da-f]{6}$/i.test(tlCat(id).color) ? tlCat(id).color : '#837e78';
 
+function tlPlanDates(span){
+  return span?.parts.length===2?Object.fromEntries(span.parts.map(({date,row})=>[date,row.id])):null;
+}
+function tlTimerWithDates(timer){
+  if(!timer?.planId||timer.planDates)return timer;
+  // Infer a missing map only from an unambiguous pair of stored IDs.
+  let span;
+  for(const date in S.days){
+    for(const plan of S.days[date].plan||[]){
+      if(plan.id!==timer.planId)continue;
+      if(span||!plan.spanId||timer.taskId&&timer.taskId!==plan.taskId)return timer;
+      span=planTimeSpan(date,plan);
+    }
+  }
+  const planDates=tlPlanDates(span);
+  return planDates?{...timer,planDates}:timer;
+}
+function tlMatchesPlan(timer,id){
+  return id&&(timer.planId===id||timer.planDates&&Object.values(timer.planDates).includes(id));
+}
 function tlLines(day,k,now=new Date()){
-  const today=ymd(now),live=tlLiveSlice(S.meta.timer,k,now),other={};
+  const timer=tlTimerWithDates(S.meta.timer),live=tlLiveSlice(timer,k,now),other={};
   if(day.plan?.length){
     for(const [date,d] of Object.entries(S.days))if(date!==k&&(d.tl||d.tlShort))other[date]=[...d.tl||[],...d.tlShort||[]];
-    if(S.meta.timer?.planId&&day.plan.some(p=>p.id===S.meta.timer.planId||S.meta.timer.planDates?.[k]===p.id)){
-      for(const {date,row} of tlSplit(S.meta.timer,now,true))if(date!==k)other[date]=[...(other[date]||[]),row];
+    // Old clients copied the starting planId onto both dates. Resolve only
+    // the opposite half of a verified pair, in the read model alone.
+    for(const p of day.plan){
+      if(!p.spanId)continue;
+      const peer=planTimeSpan(k,p).parts.find(part=>part.date!==k);
+      if(!peer)continue;
+      const remap=(rows,from,to)=>rows?.map(r=>r.planId===from&&(!r.taskId||r.taskId===p.taskId)?{...r,planId:to}:r);
+      day={...day,tl:remap(day.tl,peer.row.id,p.id),tlShort:remap(day.tlShort,peer.row.id,p.id)};
+      if(other[peer.date])other[peer.date]=remap(other[peer.date],p.id,peer.row.id);
+    }
+    if(timer?.planId&&day.plan.some(p=>tlMatchesPlan(timer,p.id))){
+      for(const {date,row} of tlSplit(timer,now,true))if(date!==k)other[date]=[...(other[date]||[]),row];
     }
   }
   const midnight=+new Date(k+'T00:00:00'),next=+new Date(addDays(k,1)+'T00:00:00');
   const elapsed=Math.max(0,Math.min(+now,next)-midnight);
-  const s=tlSummary(day,k<today?1440:k>today?0:tlMinute(hm(now)),live,other,{date:k,midnight,elapsed});
-  const lines=[...s.categories].sort((a,b)=>b[1]-a[1]).map(([id,n])=>tlCat(id).name+' · '+tlSpent(Math.round(n*60000))+(id===live?.cat?'（进行中）':''));
+  const s=tlSummary(day,tlHorizon(k,now),live,other,{date:k,midnight,elapsed});
+  const lines=[...s.categories].sort((a,b)=>b[1]-a[1]).map(([id,n])=>tlCat(id).name+' · '+tlSpent(Math.round(n*60000))+(id===live?.cat?(live.end==='24:00'?'（已跨日继续）':'（进行中）'):''));
   for(const b of day.tlShort||[])lines.push('其中短时投入 · '+b.start+'　'+(b.label||tlCat(b.cat).name)+' · '+tlSpent(tlRowMs(b)));
   for(const r of day.tl||[])if(tlOffsetJump(r))lines.push('其中 '+tlRealLabel(r));
   lines.push('未记录 · '+tlSpent(Math.round(s.unrecorded*60000)));
@@ -104,8 +139,8 @@ function tlPlanState(p){
     const free=typeof reflow!=='undefined'&&reflow.occupies&&!reflow.occupies(p);
     return (t?.done?'已完成':t?.cancelled?'已取消':'关联已变动')+(free?' · 已释放':'');
   }
-  const now=S.meta.timer;
-  return now&&(now.planId===p.id||now.taskId&&now.taskId===p.taskId)?'计时中':'';
+  const now=p.spanId?tlTimerWithDates(S.meta.timer):S.meta.timer;
+  return now&&(tlMatchesPlan(now,p.id)||now.taskId&&now.taskId===p.taskId)?'计时中':'';
 }
 function tlPlanLine(p,s){
   const n=s.byPlan.get(p.id)||0,limit=tlMinute(p.end)-tlMinute(p.start),state=tlPlanState(p);
@@ -125,78 +160,271 @@ function tlReview(k, d) {
   return '<a class="card journal-link" href="#tl?date=' + k + '"><strong>今天的时间</strong><span>' + esc(tlLines(d, k).lines.slice(0, 3).join('　')) + '</span><b>›</b></a>';
 }
 
-function tlBoard(day) {
+const tlScale=1.25;
+function tlPlanControls(row,state,attrs){
+  const action=state?'<span class="tl-state">'+esc(state.split(' · ')[0])+'</span>':
+    journalButton('tlFromPlan','开始',attrs+' aria-label="开始 '+esc(row.label||tlCat(row.cat).name)+'"','tl-inline');
+  const chat=row.src?.type==='chat'&&AI_ON?'<a class="tl-chat" href="#chat?id='+encodeURIComponent(row.src.chatId)+'">对话 ↗</a>':'';
+  return action+chat;
+}
+function tlDetails(el){
+  const row=getDay(sel).plan?.find(r=>r.id===el.dataset.id);
+  if(!row)return;
+  const attrs=dataAttr('id',row.id)+' data-kind="plan"';
+  openJournalDialog('<h2 class="tl-title">'+esc(row.label||tlCat(row.cat).name)+'</h2><p>'+
+    esc(row.start+'–'+row.end)+'　'+esc(tlCat(row.cat).name)+'</p><div class="row tl-actions">'+
+    tlPlanControls(row,tlPlanState(row),attrs)+journalButton('tlEdit','编辑',attrs)+journalButton('jClose','关闭')+'</div>');
+  const link=journalDialog().querySelector('.tl-chat');
+  if(link)link.addEventListener('click',jClose);
+}
+
+function tlHorizon(date,now){
+  const today=ymd(now);
+  return date<today?1440:date>today?0:tlMinute(hm(now));
+}
+function tlBoard(day,now=new Date()){
+  const timer=tlTimerWithDates(S.meta.timer),today=ymd(now);
+  let live=tlLiveSlice(timer,sel,now);
+  // tlSplit deliberately omits zero-duration records. Show the starting
+  // point even on the first paint and at an exact midnight boundary.
+  if(!live&&timer&&Date.parse(timer.startISO)<=+now){
+    const local=tlLocal(+now,timer.zone);
+    if(local.date===sel)live={...timer,live:true,start:local.clock,end:local.clock,
+      startISO:now.toISOString(),endISO:now.toISOString(),ms:0};
+  }
   const exceptional=(day.tl||[]).filter(tlOffsetJump);
-  const actual = (day.tl || []).filter(r=>!tlOffsetJump(r)).sort((a, b) => a.start.localeCompare(b.start)), plans = day.plan || [], all = [ ...actual, ...plans ];
+  const actual=(day.tl||[]).filter(r=>!tlOffsetJump(r)),plans=day.plan||[];
+  const jump=live&&tlOffsetJump(live);
+  if(live&&!jump)actual.push(live);
+  const past=live?.end==='24:00';
+  const prefix=past?'当日计入 ':live&&Date.parse(live.startISO)>Date.parse(timer.startISO)?'今天已计 ':'已持续 ';
+  const status=live?'<div class="tl-progress"><div class="tl-live-title"><b>'+(past?'已跨日继续':'正在进行')+'</b> '+esc(live.label||tlCat(live.cat).name)+
+    '</div><small>'+live.start+'–<span class="tl-through">'+live.end+'</span><span class="tl-spent" data-prefix="'+prefix+'" data-since="'+Date.parse(live.startISO)+'" data-until="'+(live.end==='24:00'?Date.parse(live.endISO):'')+'">'+prefix+tlSpent(live.ms)+'</span></small></div>':'';
   // A repeated or skipped hour has no unique vertical position on a 24h axis.
   const short=(day.tlShort||[]).reduce((sum,r)=>sum+tlRowMs(r),0);
   const shortLine=short?'<p class="fine">短时投入合计 '+tlSpent(short)+'，明细见当天小结。</p>':'';
   const shifted=exceptional.map(r=>journalButton('tlEdit',tlRealLabel(r),dataAttr('id',r.id)+' data-kind="tl"','tl-shift')).join('');
-  if((shifted||shortLine)&&!all.length)return shifted+shortLine;
-  if (!all.length) {
-    return '<p class="fine">当天还没有时段。可以先排计划，也可以补记已经做过的事。</p>';
-  }
-  const first = Math.max(0, Math.min(...all.map(r => tlMinute(r.start))) - 30);
-  const end = Math.min(1440, Math.max(...all.map(r => tlMinute(r.end) + 30), sel === ymd(new Date()) ? tlMinute(hm(new Date)) : 0)), scale = 1.25, top = t => (t - first) * scale;
+  const horizon=tlHorizon(sel,now);
+  const scale=tlScale,top=t=>t*scale;
   function blocks(rows, kind) {
-    const lanes = [];
-    const layout = rows.slice().sort((a, b) => a.start.localeCompare(b.start)).map(r => {
-      const a = tlMinute(r.start), b = tlMinute(r.end);
-      let lane = lanes.findIndex(t => t <= a);
-      if (lane < 0) {
-        lane = lanes.length;
-      }
-      lanes[lane] = Math.max(b, a + 24 / scale);
-      return {
-        r: r,
-        lane: lane,
-        a: a,
-        b: b
-      };
-    });
-    return layout.map(({r: r, lane: lane, a: a, b: b}) => {
-      const pos = 'top:' + top(a) + 'px;height:' + Math.max(24, (b - a) * scale) + 'px;left:' + lane / lanes.length * 100 + '%;width:' + 100 / lanes.length + '%;--tint:' + tlTint(r.cat);
-      const attrs = dataAttr('id', r.id) + ' ' + dataAttr('kind', kind);
-      const state=kind==='plan'?tlPlanState(r):'';
-      const title=tlCat(r.cat).name+(r.label?' · '+r.label:'');
-      const compact=kind==='plan'&&r.label?r.label:title;
-      const control=state?'<span class="tl-state" title="'+esc(state)+'">'+esc(state.split(' · ')[0])+'</span>':kind==='plan'?journalButton('tlFromPlan','开始',attrs,'tl-inline'):'';
-      return '<div class="tl-block ' + kind + '" ' + dataAttr('row', r.id) + ' style="' + pos + '">' + journalButton('tlEdit', compact, attrs + ' title="' + esc(r.start + '–' + r.end+' '+title+' '+state) + '"', 'tl-row-main') + control + (kind === 'plan' && r.src?.type === 'chat' && AI_ON ? '<a class="tl-inline" href="#chat?id=' + encodeURIComponent(r.src.chatId) + '">对话 ↗</a>' : '') + '</div>';
+    return tlLayout(rows).map(({r,lane,a,b,columns})=>{
+      const pos='top:'+top(a)+'px;height:'+((b-a)*scale)+'px;left:'+lane/columns*100+'%;width:'+100/columns+'%';
+      if(r.live)return '<div class="tl-live" style="'+pos+'">'+status+'</div>';
+      const attrs=dataAttr('id',r.id)+' '+dataAttr('kind',kind);
+      const plan=kind==='plan',state=plan?tlPlanState(r):'';
+      const title=r.label||tlCat(r.cat).name,range=r.start+'–'+r.end;
+      const control=plan?tlPlanControls(r,state,attrs):'';
+      const name=journalButton(plan?'tlDetails':'tlEdit',title,attrs+' aria-label="'+esc(title+' '+range+' '+state)+'"','tl-row-main');
+      const when='<time>'+esc(range)+'</time>';
+      return '<div class="tl-block '+kind+'" '+dataAttr('row',r.id)+' data-hour="'+Math.floor(a/60)+'" style="'+pos+';--tint:'+tlTint(r.cat)+'">'+
+        '<div class="tl-body">'+name+when+'<small>'+tlSpent(tlRowMs(r))+'</small>'+control+'</div></div>';
     }).join('');
   }
-  const gaps = [];
-  let cursor = first;
-  const marks=(day.tlShort||[]).map(r=>({start:r.start,end:tlClock(tlMinute(r.start)+1)}));
-  for (const r of [...actual,...marks].sort((a,b)=>a.start.localeCompare(b.start))) {
-    const a = tlMinute(r.start);
-    if (a > cursor) {
-      gaps.push([ cursor, a ]);
+  const plansHTML=blocks(plans,'plan'),actualHTML=blocks(actual,'tl');
+  const gaps=tlGaps([...actual,...day.tlShort||[]],0,horizon);
+  const g=shifted||jump?'':gaps.map(([a,b])=>{
+    const attrs=dataAttr('start',tlClock(a))+' '+dataAttr('end',tlClock(b))+
+      ' data-hour="'+Math.floor(a/60)+'" aria-label="补记 '+tlClock(a)+'–'+tlClock(b)+' 内的时段" style="top:'+top(a)+'px;height:'+top(b-a)+'px"';
+    return journalButton('tlGap',b-a<24?'':'＋ 补记',attrs,b-a<24?'tl-gap tl-tiny':'tl-gap');
+  }).join('');
+  let ticks='';
+  for(let n=0;n<=1440;n+=60){
+    ticks+='<time style="top:'+top(n)+'px">'+(n===1440?'次日 00:00':tlClock(n))+'</time>';
+  }
+  const line=sel===today?'<div class="tl-now-line" aria-hidden="true" style="top:'+top(horizon)+'px"></div>':'';
+  const head='<div class="tl-columns"><span></span><b>计划</b><div><b>实际</b>'+
+    journalButton('tlNow','回到现在','','linkbtn')+'</div></div>';
+  return shifted+shortLine+(jump?status:'')+head+
+    '<div class="tl-chart" style="height:'+top(1440)+'px"><div class="tl-axis">'+ticks+'</div>'+
+    '<div class="tl-track tl-plans">'+plansHTML+'</div><div class="tl-track tl-actual">'+g+actualHTML+'</div>'+line+
+    '</div>';
+}
+
+// Keep a time coordinate, since the controls above the chart change height
+// on a day switch or timer start. Top-of-page readers stay at the top.
+let tlReading,tlSeek=false;
+function tlOffset(){
+  const chart=$('.tl-chart');
+  if(!chart)return null;
+  return chart.getBoundingClientRect().top-$('#workspace').getBoundingClientRect().top;
+}
+function tlRemember(){
+  const offset=tlOffset();
+  tlReading=offset!==null&&offset<$('#workspace').clientHeight?offset:null;
+}
+function tlLocate(){
+  const chart=$('.tl-chart');
+  if(!chart)return;
+  const target=$('#day-shell').offsetHeight+$('.tl-columns').offsetHeight+16+60*tlScale;
+  $('#workspace').scrollTop+=tlOffset()+tlMinute(hm(new Date()))*tlScale-target;
+}
+function tlRestore(event){
+  tlSizeCards();
+  if(!$('.tl-chart'))return;
+  const {samePage}=event.detail;
+  const auto=tlSeek||(!samePage&&sel===ymd(new Date()));
+  tlSeek=false;
+  const offset=tlReading;
+  // surface.js finishes switching the scroll container in the render event.
+  requestAnimationFrame(()=>{
+    if(!$('.tl-chart'))return;
+    if(auto)tlLocate();
+    else if(samePage&&offset!==null)$('#workspace').scrollTop+=tlOffset()-offset;
+  });
+}
+function tlBindTrack(){
+  const track=$('.tl-plans');
+  if(!track)return;
+  const actual=$('.tl-actual');
+  // Mobile browsers may retarget a touch to a nearby button. Do not
+  // accept a backfill click that began in a live or future interval.
+  let touchY=null;
+  actual.addEventListener('touchstart',e=>{touchY=e.touches[0].clientY;},{passive:true});
+  actual.onpointerdown=e=>{if(e.pointerType!=='touch')touchY=null;};
+  actual.onclick=e=>{
+    const gap=e.target.closest('.tl-gap'),y=touchY??e.clientY;
+    touchY=null;
+    if(!gap)return;
+    const rect=gap.getBoundingClientRect();
+    if(e.detail&&(y<rect.top||y>=rect.bottom)){
+      e.stopPropagation();
+      return;
     }
-    cursor = Math.max(cursor, tlMinute(r.end));
+    gap.dataset.minute=e.detail?Math.floor((y-track.getBoundingClientRect().top)/tlScale):tlMinute(gap.dataset.start);
+  };
+  let press=null;
+  track.onpointerdown=e=>{
+    press=e.isPrimary&&e.button===0&&e.target===track?[e.clientX,e.clientY,$('#workspace').scrollTop]:null;
+  };
+  track.onpointermove=e=>{
+    if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>8)press=null;
+  };
+  track.onpointercancel=()=>{press=null;};
+  track.onclick=e=>{
+    if(e.target!==track||!press||Math.abs($('#workspace').scrollTop-press[2])>3)return;
+    press=null;
+    const y=e.clientY-track.getBoundingClientRect().top;
+    if(y>=0&&y<1440*tlScale)tlEditor('plan',{start:tlClock(Math.min(1439,Math.round(y/tlScale)))});
+  };
+}
+
+// Keep the true positions and use the free space between hour labels for
+// groups. This leaves the neighbouring minutes fully interactive.
+function tlNearby(hour){
+  return Array.from(document.querySelectorAll('.tl-chart .tl-mark,.tl-chart .tl-tiny'))
+    .filter(el=>el.dataset.hour===hour).sort((a,b)=>a.offsetTop-b.offsetTop);
+}
+function tlOpenHour(el){
+  const hour=el.dataset.hour,items=tlNearby(hour);
+  if(!items.length)return;
+  const rows=items.map(item=>{
+    if(item.classList.contains('tl-gap')){
+      const {start,end}=item.dataset;
+      return '<div class="tl-entry tl-missing">'+journalButton('tlGap',start+'–'+end+'　补记空档 ›',
+        dataAttr('start',start)+' '+dataAttr('end',end),'tl-inline')+'</div>';
+    }
+    const name=item.querySelector('.tl-row-main'),when=item.querySelector('time');
+    const actions=Array.from(item.querySelectorAll('.tl-inline,.tl-state,.tl-chat'),node=>node.outerHTML).join('');
+    return '<div class="tl-entry"><div>'+when.outerHTML+' · '+(item.classList.contains('plan')?'计划':'实际')+
+      name.outerHTML+'</div>'+actions+'</div>';
+  });
+  openJournalDialog('<h2>'+pad(hour)+':00 附近的时段</h2>'+rows.join('')+journalButton('jClose','关闭'));
+  journalDialog().querySelector('.tl-row-main,.tl-inline')?.focus({preventScroll:true});
+}
+
+let tlObserver;
+function tlSizeCards(){
+  tlObserver?.disconnect();
+  const board=$('.tl-board');
+  if(!board)return;
+  tlBindTrack();
+  const header=$('#day-shell'),axis=board.querySelector('.tl-axis');
+  function measure(block){
+    const height=block.clientHeight,width=block.clientWidth;
+    const em=parseFloat(getComputedStyle(block).fontSize);
+    const w=width/em,h=height/em;
+    const action=block.querySelector('.tl-state');
+    const need=action?Math.max(3,action.textContent.length):2.5;
+    const compact=w<need+4.5;
+    const hasLink=block.querySelector('.tl-chat');
+    const link=hasLink&&!compact&&h>=9.2&&w>=8;
+    block.classList.toggle('tl-mark',height<32||h<1.8||w<2.1);
+    block.classList.toggle('tl-compact',compact);
+    block.classList.toggle('tl-timespan',h>=4.6&&w>=7.1);
+    block.classList.toggle('tl-long',h>=6.4&&w>=7.1);
+    block.classList.toggle('tl-wrap',compact?h>=3.1:h>=(link?10.2:7.6));
+    block.classList.toggle('tl-source',!!link);
+    // Font substitution can change the fit. Discard secondary content
+    // before limiting the title, which still opens the complete details.
+    const body=block.firstElementChild;
+    if(body.scrollWidth>width+1||body.scrollHeight>height){
+      block.classList.remove('tl-source','tl-long','tl-timespan');
+      block.classList.add('tl-compact');
+      if(body.scrollHeight>height)block.classList.remove('tl-wrap');
+    }
   }
-  if (cursor < end) {
-    gaps.push([ cursor, end ]);
+  function layout(){
+    board.style.setProperty('--tl-head',header.offsetHeight+'px');
+    board.querySelectorAll('.tl-block').forEach(measure);
+    const groups=new Map();
+    board.querySelectorAll('.tl-mark,.tl-tiny').forEach(el=>{
+      const key=el.dataset.hour;
+      groups.set(key,(groups.get(key)||0)+1);
+    });
+    axis.querySelectorAll('.tl-near').forEach(el=>{if(!groups.has(el.dataset.hour))el.remove();});
+    for(const [hour,count] of groups){
+      let button=axis.querySelector('[data-hour="'+hour+'"]');
+      if(!button){
+        button=document.createElement('button');
+        button.type='button';button.className='tl-near';
+        button.dataset.act='tlHour';button.dataset.hour=hour;
+        button.style.top=(Number(hour)*60+14)*tlScale+'px';
+        axis.append(button);
+      }
+      button.textContent=count+'项';
+      button.setAttribute('aria-label',pad(hour)+'点的短时段与空档，共'+count+'项');
+    }
   }
-  const g = shifted?'':gaps.map(([a, b]) => journalButton('tlGap', '未记录 · 补记 ›', dataAttr('start', tlClock(a)) + ' ' + dataAttr('end', tlClock(b)) + ' style="top:' + top(a) + 'px;height:' + (b - a) * scale + 'px"', 'tl-gap')).join('');
-  let ticks = '';
-  for (let n = Math.ceil(first / 60) * 60; n < end; n += 60) {
-    ticks += '<time style="top:' + top(n) + 'px">' + tlClock(n) + '</time>';
-  }
-  return shifted+shortLine+'<div class="tl-columns"><span></span><b>计划</b><b>实际</b></div><div class="tl-chart" style="height:' + Math.ceil((end - first) * scale) + 'px"><div class="tl-axis">' + ticks + '</div><div class="tl-track">' + blocks(plans, 'plan') + '</div><div class="tl-track">' + g + blocks(actual, 'tl') + '</div></div>';
+  layout();
+  tlObserver=new ResizeObserver(layout);
+  for(const el of [header,board.querySelector('h2'),board.querySelector('.tl-chart')])tlObserver.observe(el);
+}
+
+function tlSummaryHTML(d){
+  const {s,lines}=tlLines(d,sel);
+  return '<h2>当天小结</h2>'+lines.map(x=>'<p>'+esc(x)+'</p>').join('')+
+    (d.plan||[]).map(p=>'<p>'+esc(tlPlanLine(p,s))+'</p>').join('')+
+    (d.plan?.length?'<strong>计划 '+tlDuration(s.planned)+'，按计划完成 '+tlSpent(Math.round(s.completed*60000))+'</strong>':'');
 }
 
 function vTimeline() {
-  const d = getDay(sel), t = S.meta.timer, {s: s, lines: lines} = tlLines(d, sel);
-  const card = '<section id="tl-now" class="card"><span class="fine">'+(t?'正在做':'当前行动')+'</span><h2>' + (t ? esc(tlCat(t.cat).name) + ' <small class="tl-elapsed">' + tlSpent(Math.max(0, Date.now() - Date.parse(t.startISO))) + '</small>' : '现在在做什么？') + '</h2>' + (t ? '<p>' + esc(t.label) + '</p>' + (t.actionStep&&t.actionStep!==t.label?'<p class="fine">这次先做　'+esc(t.actionStep)+'</p>':'') + journalButton('tlStop', '结束') + ' ' + journalButton('tlRenameTimer', '改备注') : '') + '</section>';
+  tlLastCivilDay=ymd(new Date());
+  tlLastLimit=weekLimit();
+  const d = getDay(sel), t = S.meta.timer;
+  const card = '<section id="tl-now" class="card"><span class="fine">'+(t?'正在做':'当前行动')+'</span><h2>' + (t ? esc(tlCat(t.cat).name) + ' <small class="tl-elapsed">本次共 ' + tlSpent(Math.max(0, Date.now() - Date.parse(t.startISO))) + '</small>' : '现在在做什么？') + '</h2>' + (t ? '<p>' + esc(t.label) + '</p>' + (t.actionStep&&t.actionStep!==t.label?'<p class="fine">这次先做　'+esc(t.actionStep)+'</p>':'') + journalButton('tlStop', '结束') + ' ' + journalButton('tlRenameTimer', '改备注') : '') + '</section>';
   const grid = sel === ymd(new Date()) ? '<div class="tl-cats">' + tlCats().map(c => '<div style="--tint:' + tlTint(c.id) + '">' + journalButton('tlStart', c.name, dataAttr('cat', c.id), 'tl-cat') + journalButton('tlStartNote', '…', dataAttr('cat', c.id) + ' aria-label="' + esc(c.name) + '备注"', 'tl-more') + '</div>').join('') + '</div>' : '';
-  return '<div class="tl-page">' + card + grid + '<div class="row">' + journalButton('tlNewPlan', '排计划') + journalButton('tlNew', '补记时段') + journalButton('tlCategories', '管理类别', '', 'linkbtn') + '</div><section class="card tl-board"><h2>时间线</h2>' + tlBoard(d) + '</section><section class="card" id="tl-summary"><h2>当天小结</h2>' + lines.map(x => '<p>' + esc(x) + '</p>').join('') + (d.plan || []).map(p => '<p>' + esc(tlPlanLine(p, s)) + '</p>').join('') + (d.plan?.length ? '<strong>计划 ' + tlDuration(s.planned) + '，按计划完成 ' + tlSpent(Math.round(s.completed*60000)) + '</strong>' : '') + '</section></div>';
+  return '<div class="tl-page">' + card + grid + '<div class="row">' + journalButton('tlNewPlan', '排计划') + (sel<=tlLastCivilDay?journalButton('tlNew', '补记时段'):'') + journalButton('tlCategories', '管理类别', '', 'linkbtn') + '</div><section class="card tl-board"><h2>时间线</h2>' + tlBoard(d) + '</section><section class="card" id="tl-summary">' + tlSummaryHTML(d) + '</section></div>';
 }
 
 function tlTimeInput(k, label, val) {
-  return '<label>' + label + '<span class="tl-times">' + journalButton('tlStep', '−5', dataAttr('field', k) + ' data-delta="-5"') + '<input id="tl-' + k + '" type="time" value="' + esc(val === '24:00' ? '00:00' : val) + '">' + journalButton('tlStep', '+5', dataAttr('field', k) + ' data-delta="5"') + '</span></label>';
+  return '<label>' + label + '<span class="tl-times">' + journalButton('tlStep', '−5', dataAttr('field', k) + ' data-delta="-5"') + scheduleTimeField('id="tl-'+k+'"',(k==='start'?'开始时间':'结束时间'),val) + journalButton('tlStep', '+5', dataAttr('field', k) + ' data-delta="5"') + '</span></label>';
+}
+
+function tlRecentGap(date,now){
+  const d=getDay(date),live=tlLiveSlice(S.meta.timer,date,now);
+  const rows=[...d.tl||[],...d.tlShort||[]];
+  if(live)rows.push(live);
+  const gaps=tlGaps(rows,0,tlHorizon(date,now));
+  if(!gaps.length)return null;
+  const [a,b]=gaps[gaps.length-1];
+  return {start:tlClock(Math.max(a,b-30)),end:tlClock(b)};
 }
 
 function tlEditor(kind, row = {}) {
+  if(kind==='tl'&&!row.start){
+    row=tlRecentGap(sel,new Date());
+    if(!row)return toast('这一天还没有可补记的完整分钟。');
+  }
   const span=kind==='plan' && row.id ? planTimeSpan(sel,row) : null;
   if(span)row=span.parts[0].row;
   const date = span?.date || sel, start = row.start || tlClock(Math.min(1410, tlMinute(hm(new Date)))), end = span?.end || row.end || tlClock(Math.min(1440, tlMinute(start) + 30));
@@ -279,6 +507,42 @@ function tlSaveEditor() {
 }
 
 async function tlPersist(entries, extra, origin, crop = false, afterCommit, check=[], consume=[]) {
+  // Stopping, switching and restoring a timer commit its own slices and
+  // the timer transition atomically. Only independent writes need a guard.
+  const independent=entries.some(e=>e.kind!=='plan')&&!extra.some(([c,k])=>c==='meta'&&k==='timer');
+  if(independent){
+    const timer=S.meta.timer,now=new Date(),today=ymd(now);
+    const wallNow=tlMinute(hm(now))*60000+now.getSeconds()*1000+now.getMilliseconds();
+    check=[...check,['meta','timer',timer]];
+    for(const {date,kind,row} of entries){
+      if(kind==='plan')continue;
+      // The editor has already split a midnight span. Check each right edge
+      // before preparing any changes, preserving exact times on label edits.
+      const future=tlPrecise(row)?Date.parse(row.endISO)>+now:
+        date>today||date===today&&tlWallEnd(row)>wallNow;
+      if(future){
+        showJournalError('实际时段不能包含未来时间。请将结束时间调整到当前时间（'+today+' '+hm(now)+'）或更早。');
+        return false;
+      }
+      if(!timer)continue;
+      const live=tlLiveSlice(timer,date,now);
+      if(!live)continue;
+      const title=timer.label||tlCat(timer.cat).name;
+      const stamp=(clock,iso)=>{
+        const time=new Date(iso),seconds=time.getSeconds(),ms=time.getMilliseconds();
+        return seconds||ms?clock+':'+pad(seconds)+(ms?'.'+String(ms).padStart(3,'0'):''):clock;
+      };
+      const interval=date+' '+stamp(live.start,live.startISO)+'–'+stamp(live.end,live.endISO);
+      // Use the same half-open, timestamp-aware comparison as stored rows.
+      let conflict;
+      try{conflict=tlInsert([live],row).conflicts;}
+      catch(error){throw Error('「'+title+'」'+interval+'：'+error.message);}
+      if(conflict){
+        showJournalError('与正在计时的「'+title+'」重叠（'+interval+'）。请调整时间，或取消后先处理计时。');
+        return false;
+      }
+    }
+  }
   const days = new Map, conflicts = [];
   for (const {date: date, kind: kind, row: row} of entries) {
     const day = days.get(date) || getDay(date);
@@ -370,7 +634,8 @@ function tlSwitch(cat,label='',planId,origin,finish=new Date(),taskId,afterCommi
     if(selected.taskId)taskId=selected.taskId;
   }
   const linked=cat&&taskId&&planTimeTask(taskId,rows);
-  if(cat&&old&&((taskId&&old.taskId===taskId)||(planId&&old.planId===planId)))return false;
+  const current=tlTimerWithDates(old);
+  if(cat&&old&&((taskId&&old.taskId===taskId)||tlMatchesPlan(current,planId)))return false;
   if(cat&&old&&!confirmed){
     if(linked)return planTimeStart(linked,false,{rows,label,afterCommit,step});
     tlState.switchFree={current:old,cat,label,planId,origin,selected};
@@ -380,8 +645,9 @@ function tlSwitch(cat,label='',planId,origin,finish=new Date(),taskId,afterCommi
     return false;
   }
   const span=linked&&planTimeRead(linked);
-  const planDates=span?.parts.length>1?Object.fromEntries(span.parts.map(({date,row})=>[date,row.id])):null;
-  const entries=old?tlSplit(old,finish).map(x=>({...x,kind:tlShortRow(x.row)?'tlShort':'tl'})):[];
+  const target=span||(selected&&planTimeSpan(selectedDay,selected));
+  const planDates=tlPlanDates(target);
+  const entries=old?tlSplit(current,finish).map(x=>({...x,kind:tlShortRow(x.row)?'tlShort':'tl'})):[];
   const next=cat?{
     cat,label,startISO:finish.toISOString(),zone:tlZone(),
     ...linked?{taskId,actionStep:step||planTimeStep(linked,span)}:{},
@@ -389,7 +655,6 @@ function tlSwitch(cat,label='',planId,origin,finish=new Date(),taskId,afterCommi
   }:undefined;
   // The target plan may be edited in a different tab without changing planning.
   // Include both days of a midnight span in the same transaction.
-  const target=span||(selected&&planTimeSpan(selectedDay,selected));
   const check=(target?.parts||[]).map(({date})=>['days',date,S.days[date]]);
   return tlPersist(entries,[...rows,['meta','timer',next]],origin,false,afterCommit,check);
 }
@@ -418,6 +683,13 @@ function tlNote(cat, rename) {
 }
 
 const TL_ACTIONS = {
+  tlDetails,
+  tlHour:tlOpenHour,
+  tlNow(){
+    const today=ymd(new Date());
+    if(sel===today)tlLocate();
+    else{tlSeek=true;changeDay(today);}
+  },
   jClose: jClose,
   tlCategories: tlCategories,
   tlCategoryEdit: e => tlCategoryForm(e.dataset.cat),
@@ -452,10 +724,10 @@ const TL_ACTIONS = {
   tlNoteStart: e => tlSwitch(e.dataset.cat, $('#tl-note').value.trim()),
   tlStop: () => tlSwitch(null),
   tlEndAt() {
-    openJournalDialog('<h2>在某个时间结束</h2><input type="datetime-local" id="tl-end-at" value="' + ymd(new Date) + 'T' + hm(new Date) + '"><p id="j-error"></p>' + journalButton('tlEndAtSave', '结束') + ' ' + journalButton('jClose', '继续'));
+    openJournalDialog('<h2>在某个时间结束</h2><label>日期<input id="tl-end-day" readonly role="button" data-schedule="date" aria-haspopup="dialog" aria-label="结束日期" value="'+ymd(new Date)+'"></label><label>时间'+scheduleTimeField('id="tl-end-at"','结束时间',hm(new Date))+'</label><p id="j-error"></p>' + journalButton('tlEndAtSave', '结束') + ' ' + journalButton('jClose', '继续'));
   },
   tlEndAtSave() {
-    const at = new Date($('#tl-end-at').value);
+    const at = new Date($('#tl-end-day').value+'T'+$('#tl-end-at').value);
     if (!Number.isFinite(+at) || at > new Date) {
       return showJournalError('请选择已经过去的时间。');
     }
@@ -464,10 +736,12 @@ const TL_ACTIONS = {
   tlEdit: e => tlEditor(e.dataset.kind, getDay(sel)[e.dataset.kind].find(x => x.id === e.dataset.id)),
   tlNewPlan: () => tlEditor('plan'),
   tlNew: () => tlEditor('tl'),
-  tlGap: e => tlEditor('tl', {
-    start: e.dataset.start,
-    end: e.dataset.end
-  }),
+  tlGap(e){
+    const a=tlMinute(e.dataset.start),b=tlMinute(e.dataset.end);
+    const at=Math.max(a,Math.min(b-1,Number(e.dataset.minute)||a));
+    const segment=tlBackfill(a,b,at,getDay(sel).plan||[]);
+    tlEditor('tl',segment);
+  },
   tlFromPlan(e){
     const p=getDay(sel).plan?.find(x=>x.id===e.dataset.id);
     if(!p)throw Error('时段已改变，请重新选择。');
@@ -520,17 +794,52 @@ function tlElapsedText(now=Date.now()) {
   const seconds=S.meta.timer?Math.max(0,Math.floor((now-Date.parse(S.meta.timer.startISO))/1000)):0;
   return pad(Math.floor(seconds/3600))+':'+pad(Math.floor(seconds/60)%60)+':'+pad(seconds%60);
 }
-let tlLastMinute=Math.floor(Date.now()/60000);
-setInterval(() => {
-  if(document.hidden||!S.meta.timer)return;
+let tlLastMinute=Math.floor(Date.now()/60000),tlLastCivilDay,tlLastLimit;
+function tlTick(force=false){
+  if(document.hidden||(!S.meta.timer&&route!=='tl'))return;
   const minute=Math.floor(Date.now()/60000),el=$('.tl-elapsed'),t=S.meta.timer;
   if(el && route!=='tl'){
     if(el.firstChild?.nodeType===3)el.firstChild.nodeValue=tlElapsedText();
     else el.textContent=tlElapsedText();
   }
-  if(el&&route==='tl')el.textContent=tlSpent(Math.max(0,Date.now()-Date.parse(t.startISO)));
-  if(minute===tlLastMinute)return;
+  if(el&&t&&route==='tl')el.textContent='本次共 '+tlSpent(Math.max(0,Date.now()-Date.parse(t.startISO)));
+  if(el&&t&&route==='tl'){
+    const counter=$('.tl-spent');
+    if(counter&&!counter.dataset.until){
+      const ms=Math.max(0,Date.now()-Number(counter.dataset.since));
+      counter.textContent=counter.dataset.prefix+tlSpent(ms);
+      const bar=$('.tl-live');
+      if(bar)bar.style.height=ms/60000*tlScale+'px';
+    }
+  }
+  if(!force&&minute===tlLastMinute)return;
   tlLastMinute=minute;
   if(route==='review' && t && !form && !document.activeElement?.matches('textarea,input')){const link=document.querySelector('.journal-link[href^="#tl?date="] span');if(link)link.textContent=tlLines(getDay(sel),sel).lines.slice(0,3).join('　');}
-  if (el && route==='tl'&&!journalDialog().open)render(true);
-}, 1000);
+  if(route==='tl'&&$('.tl-board')){
+    // The category shortcuts and day header depend on the civil date.
+    // Keep an open editor alive until the next safe refresh.
+    const today=ymd(new Date());
+    if(today!==tlLastCivilDay&&!journalDialog().open){
+      if(sel===tlLastCivilDay&&!new URLSearchParams(location.hash.split('?')[1]).has('date')){
+        sel=today;
+        tlSeek=true;
+      }
+      render(true);
+      return;
+    }
+    if(tlLastLimit!==weekLimit()||today!==tlLastCivilDay){
+      tlLastLimit=weekLimit();
+      updateDateShell();
+    }
+    tlPromptTimer();
+    const day=getDay(sel),board=$('.tl-board');
+    const active=document.activeElement;
+    const focused=board.contains(active)?active.dataset:null;
+    board.innerHTML='<h2>时间线</h2>'+tlBoard(day);
+    tlSizeCards();
+    $('#tl-summary').innerHTML=tlSummaryHTML(day);
+    if(focused)Array.from(board.querySelectorAll('[data-act]')).find(node=>node.getClientRects().length&&
+      ['act','id','start','kind','hour'].every(k=>node.dataset[k]===focused[k]))?.focus({preventScroll:true});
+  }
+}
+setInterval(tlTick,1000);

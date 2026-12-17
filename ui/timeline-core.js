@@ -141,6 +141,53 @@ function tlLiveSlice(timer,date,now){
   if(!timer||!date)return null;
   return tlSplit(timer,now,true).find(v=>v.date===date)?.row||null;
 }
+// Only overlapping intervals share width. Finish a group as soon as
+// the last active lane ends, independent of the controls drawn inside it.
+function tlLayout(rows){
+  const layout=[],lanes=[];
+  let group=0;
+  function finish(){
+    for(let i=group;i<layout.length;i++)layout[i].columns=lanes.length;
+    group=layout.length;
+    lanes.length=0;
+  }
+  for(const r of [...rows].sort((x,y)=>tlWallStart(x)-tlWallStart(y))){
+    const a=tlWallStart(r)/60000,b=tlWallEnd(r)/60000;
+    if(lanes.every(end=>end<=a))finish();
+    let lane=lanes.findIndex(end=>end<=a);
+    if(lane<0)lane=lanes.length;
+    lanes[lane]=b;
+    layout.push({r,lane,a,b});
+  }
+  finish();
+  return layout;
+}
+// The editor works in whole minutes. A partially occupied minute cannot
+// safely be offered for backfill. Drawing still uses the exact endpoints.
+function tlGaps(rows,from,until){
+  const gaps=[];
+  let cursor=from;
+  const ranges=rows.map(r=>[Math.floor(tlWallStart(r)/60000),Math.ceil(tlWallEnd(r)/60000)])
+    .sort((a,b)=>a[0]-b[0]);
+  for(const [start,end] of ranges){
+    if(start>=until)break;
+    if(start>cursor)gaps.push([cursor,start]);
+    cursor=Math.max(cursor,end,start+1);
+  }
+  if(cursor<until)gaps.push([cursor,until]);
+  return gaps;
+}
+// Plans guide the suggested selection, never the availability of a gap.
+function tlBackfill(a,b,at,plans){
+  for(const r of plans){
+    for(const boundary of [tlMinute(r.start),tlMinute(r.end)]){
+      if(boundary<=at)a=Math.max(a,boundary);
+      else b=Math.min(b,boundary);
+    }
+  }
+  const start=b-a<=30?a:Math.min(at,b-30);
+  return {start:tlClock(start),end:tlClock(Math.min(start+30,b))};
+}
 // Sum in milliseconds before formatting. Explicit links can credit a plan
 // across dates. An overlap may only be credited once to the daily total.
 function tlSummary(day,horizon=1440,live=null,otherDays={},time=null){
