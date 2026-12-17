@@ -1,6 +1,5 @@
 /* Release navigation has five primary entries. Chat belongs in the secondary list. */
 body nav.tabs #navList a[hidden],.tabs a[hidden]{display:none!important}
-body.has-chat nav.tabs .in{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
 .chat-mode .top,.chat-mode #day-shell,.chat-mode #week-shell,.chat-mode #more-shell{display:none!important}.chat-mode #view{padding:0;min-height:0}.chat-mode{overflow:hidden}
 .chat-page{position:fixed;inset:var(--writing-pan,0px) 0 calc(64px + env(safe-area-inset-bottom,0px));max-width:760px;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--paper);z-index:20;padding-top:env(safe-area-inset-top,0px)}.keyboard-open .chat-page{bottom:var(--writing-inset,0px)}
 .chat-top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line)}.chat-top button{min-height:44px;font-size:12px}.chat-title{background:none;border:0;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}

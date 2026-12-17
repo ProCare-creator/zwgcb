@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {adminCookie,sessionVault} from './session-fixture.mjs';
 import {createHandler,validate,upstreamBody} from './worker.mjs';
 const body={date:'2026-11-10',materials:{review:'今天先做了十分钟。',preds:[],caps:[],hyps:[]}};
-const env=()=>({VAULT:sessionVault,AI_API_KEY:'mock-upstream',ALLOWED_ORIGIN:'https://zwgcb.cn',AI_BASE_URL:'https://primary.example/api',AI_BASE_URL_BACKUP:'https://backup.example/api',MODEL_SUMMARY:'summary-test',MODEL_EXPLORE:'explore-test',MAX_TOKENS_SUMMARY:'1024',MAX_TOKENS_EXPLORE:'2048',AI_RATE_LIMITER:{limit:async()=>({success:true})},ASSETS:{fetch:async()=>new Response('static')}});
+const env=()=>({VAULT:sessionVault,AUTH_PEPPER:crypto.randomUUID(),AI_API_KEY:'mock-upstream',ALLOWED_ORIGIN:'https://zwgcb.cn',AI_BASE_URL:'https://primary.example/api',AI_BASE_URL_BACKUP:'https://backup.example/api',MODEL_SUMMARY:'summary-test',MODEL_EXPLORE:'explore-test',MAX_TOKENS_SUMMARY:'1024',MAX_TOKENS_EXPLORE:'2048',AI_RATE_LIMITER:{limit:async()=>({success:true})},ASSETS:{fetch:async()=>new Response('static')}});
 const req=(path='/api/summary',data=body,opts={})=>new Request('https://zwgcb.cn'+path,{method:'POST',headers:{origin:'https://zwgcb.cn',cookie:adminCookie,'content-type':'application/json',...opts.headers},body:typeof data==='string'?data:JSON.stringify(data),...Object.fromEntries(Object.entries(opts).filter(([k])=>k!=='headers'))});
 const sse=text=>new Response(text||'data: {"type":"message_stop"}\n\n',{headers:{'content-type':'text/event-stream'}});
 test('adaptive thinking, effort allowlist and token limits are server controlled',()=>{

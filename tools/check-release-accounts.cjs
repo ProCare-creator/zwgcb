@@ -45,7 +45,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   await route('settings');const code=await register('student',B,invite);await five();
   assert.equal(await p.locator('[data-account="manage"]').count(),0);
   assert.equal(await status('admin/overview'),403);assert.equal(await status('health'),403);
-  await p.goto(app.origin+'/#chat');await p.waitForSelector('#view[data-view="review"]');
+  await p.goto(app.origin+'/#chat');await p.waitForSelector('#claude-code');await p.click('#claude-cancel');
   assert.equal(await p.locator('#chat-input').count(),0);
   await checkText('旧版管理员的随手记',false);await capture('普通用户的随手记');
   check('普通用户注册、账号隔离、前端和 Worker 权限');

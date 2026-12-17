@@ -71,7 +71,7 @@ test('malformed, deleted and sensitive internal chat records fail validation',()
 });
 function setup(role='admin'){
   const snap=sample(),document=new EventTarget(),requests=[],batches=[];
-  const box={...runtime,document,window:new EventTarget(),accountHost:true,accountUser:{role},location:{hash:'#chat?id=one'},
+  const box={...runtime,document,window:new EventTarget(),identityLife:new AbortController(),initialClaudeAccess:role==='admin',accountHost:true,accountUser:{role},location:{hash:'#chat?id=one'},
     navigator:{onLine:true},S:snap.cols,drafts:snap.drafts[draftKey],LS_DRAFT:draftKey,uiPrefs:{},ui:{},route:'chat',
     URLSearchParams,structuredClone,clone:structuredClone,fetch:async()=>{requests.push(1);throw Error('no network');},
     $:s=>s==='#ai-confirm'?{addEventListener(){}}:{close(){}},history:{replaceState(){}},newId:()=>crypto.randomUUID(),
@@ -83,8 +83,8 @@ function setup(role='admin'){
     '\n;globalThis.api={chat,chatLoad,chatListRows,chatSend,chatCanUndo,chatPlanAdd,chatPlanUndo,aiRunHyps,aiRun,aiSettings,chatSettings,CHAT_ACTIONS};',box);
   return {snap,box,api:box.api,requests,batches};
 }
-test('ordinary accounts cannot start AI calls or trigger chat plan writes',async()=>{
-  const {api,requests,batches}=setup('member');api.chatLoad();
+test('ungranted accounts cannot start AI calls or trigger chat plan writes',async()=>{
+  const {api,requests,batches}=setup('member');assert.equal(api.chatLoad(),null);
   assert.equal(api.aiSettings()+api.chatSettings(),'');
   await api.chatSend('试问');await api.aiRun('summary');await api.aiRunHyps();await api.chatPlanAdd('1:0');
   assert.equal(requests.length,0);assert.equal(batches.length,0);

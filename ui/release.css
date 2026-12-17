@@ -1,7 +1,6 @@
 /* Keep all five primary targets in place, independent of the account role. */
 #navList a[hidden],#navList[hidden]{display:none!important}
-#navList{max-height:calc(80dvh - env(safe-area-inset-bottom,0px));overflow-y:auto}
-body.has-chat nav.tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}
+#navList{max-height:calc(100dvh - 112px - env(safe-area-inset-bottom,0px));overflow-y:auto}
 #account-card input,#settings-data .btn{max-width:100%;min-width:0}
 #account-card .row,#settings-data .row{flex-wrap:wrap}
 #account-card dialog{max-height:calc(var(--writing-vh,95dvh) - 24px);overflow:auto}
@@ -13,3 +12,29 @@ body.has-chat nav.tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}
 #upgrade-note button{min-height:40px;margin-left:8px}
 body.keyboard-open #upgrade-note{display:none}
 body.keyboard-open #view:is([data-view="settings"],[data-view="records"]){padding-bottom:calc(var(--writing-inset,0px) + 105px)}
+
+body nav.tabs #navList a svg{width:21px;height:21px;flex:none;stroke-width:1.65}
+body nav.tabs #navList a span{overflow-wrap:anywhere}
+#save-warning:not([hidden]){position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);inset-inline:10px;margin:auto;width:fit-content;max-width:min(460px,94vw);max-height:25dvh;overflow:auto;z-index:900;background:#fff9ea;color:#253d35;box-shadow:var(--sh-card);border:1px solid #a87454;border-radius:12px;padding:9px 12px;font-size:.875rem}
+#writing-status:empty,#memo-status:empty{display:none}
+:is(html[data-theme=dark],body[data-light=night]) #save-warning:not([hidden]){background:#253d35;color:#fff9ea}
+#save-warning :is(button,a){color:inherit;background:none;border:0;text-decoration:underline;font:inherit;cursor:pointer}
+
+#claude-access,#claude-wait{color:#233f34;background:#faf8f0;border:1px solid #24432e19;border-radius:18px;box-shadow:0 16px 56px #081d1633;font-family:var(--f-body)}
+#claude-access{width:min(350px,calc(100vw - 32px));padding:0;margin:auto;inset:var(--writing-pan,0px) 0 var(--writing-inset,0px);max-height:calc(var(--writing-vh,100dvh) - 24px);overflow:auto;overscroll-behavior:contain}
+#claude-access::backdrop{background:#0d211c66}
+#claude-form{padding:clamp(16px,5.8vw,26px)}
+#claude-heading{font-size:1.28rem;color:inherit;margin:0;letter-spacing:.02em}
+#claude-hint{font-size:.94rem;margin:6px 0 17px;opacity:.8}
+#claude-code{font-size:1rem;line-height:1.5;width:100%;padding:11px 12px;border:1px solid #82958b;border-radius:10px;background:#ffffff65;color:inherit}
+#claude-code:focus{outline:2px solid #528775;outline-offset:1px}
+#claude-error{font-size:.875rem;color:#a23e29;margin:9px 0 0}
+#claude-form>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:21px}
+#claude-form button{font:inherit;min-height:44px;border:1px solid #83978e77;border-radius:10px;background:transparent;color:inherit;cursor:pointer}
+#claude-form #claude-ok{background:#214f40;color:#fff}
+#claude-form button:disabled{opacity:.6}
+#claude-wait{position:fixed;inset:0;margin:auto;width:fit-content;height:fit-content;padding:12px 18px;z-index:1200}
+:is(html[data-theme=dark],body[data-light=night]) :is(#claude-access,#claude-wait){background:#1c302c;color:#f4f2e8}
+:is(html[data-theme=dark],body[data-light=night]) #claude-error{color:#ffb19d}
+:is(html[data-theme=dark],body[data-light=night]) #claude-code{background:#132520}
+:is(html[data-theme=dark],body[data-light=night]) #claude-ok{background:#346958}

@@ -16,8 +16,9 @@ function chatPlanHTML(card, key, live) {
 }
 
 async function chatPlanAdd(key, choice) {
+  if (!AI_ON || !chat.doc) return;
   const doc = chat.doc, card = chatCardAt(key), lock = doc.id + ':' + key;
-  if (!AI_ON || !needReady() || !card || card.type !== 'plan' || doc.cards[key]?.status === 'added' || chat.request || chat.busy.has(lock)) {
+  if (!needReady() || !card || card.type !== 'plan' || doc.cards[key]?.status === 'added' || chat.request || chat.busy.has(lock)) {
     return;
   }
   const text = chat.edits.get(lock) ?? card.text, rows = tlParsePlan(text);
@@ -76,8 +77,9 @@ async function chatPlanAdd(key, choice) {
 }
 
 async function chatPlanUndo(key) {
+  if (!AI_ON || !chat.doc) return;
   const doc = chat.doc, s = doc.cards[key], lock = doc.id + ':' + key;
-  if (!AI_ON || s?.type !== 'plan' || s.status !== 'added' || !chatCanUndo(s) || chat.busy.has(lock)) {
+  if (s?.type !== 'plan' || s.status !== 'added' || !chatCanUndo(s) || chat.busy.has(lock)) {
     return;
   }
   chat.busy.add(lock);

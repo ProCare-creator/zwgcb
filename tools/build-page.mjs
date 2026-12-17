@@ -17,7 +17,7 @@ insert('/* ACCOUNT_BOOT */',await ui('account-boot.js'));
 insert('/* ACCOUNT_UI */',await join(['account-crypto.js','accounts.js']));
 insert('/* LOCAL_DOCUMENT_STORE */',await join(['storage.js','records-model.js','vault-codec.js','vault.js','sync.js']));
 insert('/* JOURNAL_COMPONENTS */',await join(['timeline-core.js','schedule-picker.js','timeline.js','memo.js','plan-time.js','resume-time.js','action-state.js','chat-plan.js']));
-insert('/* AI_UI_START */',await join(['ai.js','chat.js']));
+insert('/* AI_UI_START */',await join(['ai.js','chat.js','claude-access.js']));
 insert('/* PLANNER */',(await ui('reschedule.js'))+'\n'+await ui('plans.js'));
 insert('/* RESTART */',await ui('restart.js'));
 insert('/* DESIGN_MODULE */',await join(['design.js','trip-history.js','review.js']));

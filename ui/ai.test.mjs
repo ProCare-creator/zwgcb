@@ -8,7 +8,7 @@ const date='2026-11-13';
 const ctx={selection:{review:true},materials:{review:'虚构记录：今天写了十分钟。',preds:[],caps:[],hyps:[]}};
 function setup(fetcher=async()=>{throw Error('unexpected request');},wake){
  const document=new EventTarget();document.visibilityState='visible';
- const box={accountHost:true,accountUser:{role:'admin'},document,window:new EventTarget(),navigator:{onLine:true,wakeLock:wake},location:{origin:'http://localhost',hostname:'localhost'},localStorage:{getItem:()=>null},$:()=>({addEventListener(){}}),newId:()=> 'test-id',drafts:{},uiPrefs:{},saveDrafts:()=>true,clone:structuredClone,fetch:fetcher,AbortController,AbortSignal,TextEncoder,TextDecoder,performance,setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,route:'ai',mode:'test',hm:()=> '12:00',S:{days:{[date]:{date}},meta:{}},getDay:()=>structuredClone(box.S.days[date]),LS_DRAFT:'stream20-drafts-v1',
+ const box={identityLife:new AbortController(),initialClaudeAccess:true,accountHost:true,accountUser:{role:'admin'},document,window:new EventTarget(),navigator:{onLine:true,wakeLock:wake},location:{origin:'http://localhost',hostname:'localhost'},localStorage:{getItem:()=>null},$:()=>({addEventListener(){}}),newId:()=> 'test-id',drafts:{},uiPrefs:{},saveDrafts:()=>true,clone:structuredClone,fetch:fetcher,AbortController,AbortSignal,TextEncoder,TextDecoder,performance,setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,route:'ai',mode:'test',hm:()=> '12:00',S:{days:{[date]:{date}},meta:{}},getDay:()=>structuredClone(box.S.days[date]),LS_DRAFT:'stream20-drafts-v1',
  journalWrite:async rows=>{for(const [col,id,value] of rows)box.S[col][id]=structuredClone(value);}};
  vm.createContext(box);vm.runInContext(source+`;aiRender=()=>{};aiPaint=()=>{};globalThis.api={ai,aiSession,aiRun,aiStreamEvent,aiNewDiagnostic,aiKeepAwake,aiSaveDraft,aiRunHyps,aiHypAdd,aiHypEdit,aiHypCards};`,box);
  box.api.ai.date=date;return box;
@@ -75,7 +75,7 @@ test('empty, 401 and malformed extraction responses do not create records',async
  for(const [status,data] of [[200,{hyps:[]}],[401,{error:{code:'unauthorized'}}],[200,{hyps:[{text:'missing why'}]}]]){
   const box=setup(async()=>new Response(JSON.stringify(data),{status}));const before=JSON.stringify(box.S);await box.api.aiRunHyps(structuredClone(hypContext));
   assert.equal(JSON.stringify(box.S),before);assert.equal(box.api.ai.hypRequest,null);const state=box.api.ai.hypResults.get(date+'|chat-1');
-  if(status===401){assert.match(state.error,/登录管理员账号/);}else if(data.hyps.length)assert.ok(state.error);else assert.equal(state.hyps.length,0);
+  if(status===401){assert.match(state.error,/确认 Claude 使用权限/);}else if(data.hyps.length)assert.ok(state.error);else assert.equal(state.hyps.length,0);
  }
 });
 test('explicit confirmation uses makeHyp, saves source, and double-click does not duplicate',async()=>{

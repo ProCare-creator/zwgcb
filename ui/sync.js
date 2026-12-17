@@ -82,7 +82,7 @@ const deviceSync=(()=>{
       if(current)body+=button('off','停止新版同步');
     }
     if(remote)body+='<p class="warn">云端与本机内容不同，已停止自动覆盖。可先核对云端文件，恢复为独立副本，原来的记录仍保留。</p>'+button('inspect','核对云端文件')+button('keep','确认使用本机这一份');
-    return '<section class="card" id="guest-sync"><h2 class="stage">访客同步</h2>'+body+
+    return '<section class="card" id="guest-sync"><h2 class="stage">访客同步</h2><p class="fine">'+esc(label())+'</p>'+body+
       '<p id="gh-state" class="'+(problem?'warn':'fine')+'" role="status">'+esc(notice)+'</p></section>';
   }
   function paint(){
@@ -265,8 +265,14 @@ const deviceSync=(()=>{
     if(edit&&location.hash.split('?')[0]!=='#settings'){edit=false;schedule(1000)}
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(900)});
-  return {card,label,start,schedule};
+  function issue(){
+    if(accountUser)return '';
+    if(remote)return '云端与本机内容不同，已暂停覆盖。请核对两份记录。';
+    if(current&&current.edition!==disk.active)return '已切换记录，同步暂停。切回原记录后可继续。';
+    return problem&&navigator.onLine?'同步暂停。'+notice:'';
+  }
+  return {card,label,start,schedule,issue};
 })();
 const syncCard=()=>deviceSync.card();
-const syncLabelText=()=>deviceSync.label();
+
 const startDeviceSync=()=>deviceSync.start();

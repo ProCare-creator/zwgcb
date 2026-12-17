@@ -23,6 +23,7 @@ const guard=(m,token)=>{
 const busyName=()=> scopedKey('stream20-pending-'+disk.epoch);
 let unlockPending;
 function updatePendingLock(){
+  if(typeof syncLabel==="function"&&ready)syncLabel();
   if(!navigator.locks)return;
   const busy=disk.errors.size||pendingCaps.size||memoState.dirty||disk.pending.size;
   if(busy&&!unlockPending){
@@ -291,13 +292,8 @@ function saveInput(key,value){
   if(value===undefined)delete disk.inputs[key];else disk.inputs[key]=value;
   track(task.then(()=>{
     disk.errors.delete(key);disk.failedInputs?.delete(key);
-    if(key===LS_DRAFT&&form&&disk.inputs[key]===value){
-      draftStatus.set(form.type+':'+form.key,'草稿已存 '+hm(new Date()));updateDraftStatus()
-    }
   },e=>{
-    disk.errors.add(key);disk.failedInputs??=new Map();if(!disk.failedInputs.has(key))disk.failedInputs.set(key,before);
-    if(key===LS_DRAFT&&form){draftStatus.set(form.type+':'+form.key,'未存成功，请保留页面');updateDraftStatus()}
-    toast(e.message===conflict?conflict:'草稿没有保存，请保留页面并检查可用空间。')
+    disk.inputConflict=e.message===conflict;disk.errors.add(key);disk.failedInputs??=new Map();if(!disk.failedInputs.has(key))disk.failedInputs.set(key,before);
   }));
 }
 const draftStore={
@@ -377,6 +373,7 @@ function writeRows(rows,old,check=[],consume=[]){
     for(const [c,k,v] of rows){if(v===undefined)delete snap.cols[c][k];else snap.cols[c][k]=v}
   }));
   return track(task.then(({del,d,m,removed})=>{
+    disk.writeError=null;
     for(const [c,k] of rows){const key=c+'/'+k;if(del[key])disk.del[key]=del[key];else delete disk.del[key]}
     if(ui.hypSaving&&!d['stream20-inputs']){
       delete disk.inputs['stream20-inputs'];disk.errors.delete('stream20-inputs');disk.failedInputs?.delete('stream20-inputs');
@@ -390,6 +387,9 @@ function writeRows(rows,old,check=[],consume=[]){
       disk.marker.privacy=m.privacy;
     }
     disk.marker.list=m.list;
+  },error=>{
+    disk.writeError=error.message||'write';
+    throw error;
   }));
 }
 async function stableSnapshot(id=disk.active){

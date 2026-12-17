@@ -53,7 +53,7 @@ async function acctEnter(username,p){
  try{if(!validAccount(j.user)||j.user.username!==username)throw Error('账号返回异常');const raw=await accountCrypto.unwrap(p.kek,j.wrapped_keys);try{await acctDbKeys(j.user.id,await accountCrypto.keys(raw));}finally{raw.fill(0);}checkAccount();nativeStore.setItem(activeKey,JSON.stringify(j.user));}
  catch{await acctApi('auth/logout',{});throw Error('无法在这台设备上保存钥匙，未完成登录。');}
  try{nativeStore.setItem('zwgcb-kdf-ms:'+j.user.id,String(p.ms));}catch{}
- location.replace('#settings');location.reload();
+ identityLife.abort();location.replace('#settings');location.reload();
 }
 async function acctAction(a,el){
  const val=k=>$('#ac-'+k)?.value||'',user=val('user').trim(),pass=val('pass'),v=acct.view,C=accountCrypto;
@@ -90,7 +90,7 @@ async function acctAction(a,el){
       if(await requestValue(t.objectStore('docs').count())||await requestValue(t.objectStore('editions').count()))deny();
     });
     ready=false;
-    try{await acctApi('auth/logout',{});}catch(e){ready=true;throw e}
+    try{await acctApi('auth/logout',{});identityLife.abort();}catch(e){ready=true;throw e}
     checkAccount();disk.db.close();
     try{
       await new Promise((ok,no)=>{const q=indexedDB.deleteDatabase(journalName());q.onsuccess=ok;q.onerror=()=>no(q.error);});
@@ -99,7 +99,7 @@ async function acctAction(a,el){
    });}catch(e){await shareDevice();throw e;}
   }
   if(a==='clear')return clearDevice();
-  await acctApi('auth/logout',{});if(cachedAccount()?.id===accountUser.id)nativeStore.removeItem(activeKey);
+  await acctApi('auth/logout',{});identityLife.abort();if(cachedAccount()?.id===accountUser.id)nativeStore.removeItem(activeKey);
 
   location.reload();return;
  }

@@ -34,11 +34,12 @@
   const link=r=>tabs.querySelector('[data-r="'+r+'"]');
   const records=document.createElement('a');records.href='#records';records.dataset.r='records';records.textContent='我的记录';
   const settings=document.createElement('a');settings.href='#settings';settings.dataset.r='settings';settings.textContent='账号设置';
-  other.append(link('pred'),link('review'),link('hyps'),link('design'),link('more'),records,settings,link('chat'));
+  other.append(link('pred'),link('review'),link('hyps'),link('design'),link('more'),records,link('chat'),settings);
   bar.replaceChildren(plan,link('tl'),home,link('capture'),more);
   tabs.append(other);
-  function menu(show){more.setAttribute('aria-expanded',String(show));other.hidden=!show;}
+  function menu(show){more.setAttribute('aria-expanded',String(show));other.hidden=!show;if(show){other.scrollTop=0;other.firstElementChild.focus({preventScroll:true});}else if(other.contains(document.activeElement))more.focus({preventScroll:true});}
   more.onclick=()=>menu(other.hidden);
+  window.addEventListener('hashchange',()=>menu(false));
   document.addEventListener('click',e=>{if(!more.contains(e.target))menu(false);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!other.hidden){menu(false);more.focus();}});
 
@@ -169,7 +170,6 @@
     const was=route;route=view.dataset.view||'home';
     menu(false);
     more.classList.toggle('chosen',!!other.querySelector('.on'));
-    more.querySelector('span').textContent=other.querySelector('.on span')?.textContent||'更多';
     const modeName=writing.includes(route)||view.dataset.writing==='true'?'writing':journal[route]?'journal':route==='design'?'design':route==='plan'?'plan':route==='home'&&q('.action-page')?'action':'';
     body.dataset.leaf=modeName;
     if(modeName==='journal'){

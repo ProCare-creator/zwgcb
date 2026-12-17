@@ -215,7 +215,7 @@ async function run() {
     await tap('memoNew');
     const editor = p.locator('#memo-text');
     await editor.fill('周五的灵感\n把散步时想到的细节写在这里。');
-    await p.waitForFunction(() => document.querySelector('#memo-status')?.textContent === '已保存');
+    await p.waitForFunction(() => document.querySelector('#memo-text')?.dataset.saved === 'true');
     await snap('memo');
     await tap('memoMenu');
     await tap('memoPin');

@@ -1,6 +1,4 @@
 /* The existing tab strip fits seven 48px targets at 360px. */
-.tabs .in{grid-template-columns:repeat(6,minmax(0,1fr))}
-body.has-chat .tabs .in{grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
 @media(max-width:600px){.tabs{padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right))}.tabs a{min-height:48px}}
 .tl-page,.tl-page section,.memo-editor{min-width:0}
 .tl-page{display:grid;gap:14px}

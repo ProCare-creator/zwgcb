@@ -4,8 +4,8 @@ body nav.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));pos
 #navOther svg{width:21px;height:21px}
 body.by-river #navOther{height:100%;color:var(--light-ink);gap:4px;flex-direction:column;font-size:clamp(11px,3.05vw,13px);line-height:1.25}
 body #navOther.chosen,body #navOther[aria-expanded=true]{color:var(--spice)}
-body #navList:not([hidden]){display:grid;grid-template-columns:1fr 1fr;position:absolute;inset:auto max(12px,env(safe-area-inset-right)) calc(100% + 6px) auto;width:230px;padding:10px;background:rgb(var(--tint));box-shadow:0 6px 26px #0a211f2e;border:1px solid var(--edge);border-radius:17px;z-index:5}
-body nav.tabs #navList a{display:flex;flex-direction:row;justify-content:start;gap:9px;height:52px;font-size:15px;padding:0 10px;color:var(--text)}
+body #navList:not([hidden]){display:grid;position:absolute;inset:auto max(12px,env(safe-area-inset-right)) calc(100% + 6px) auto;width:max(230px,calc(110px + 7.5rem));max-width:calc(100vw - 24px);padding:10px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;background:rgb(var(--tint));box-shadow:0 6px 26px #0a211f2e;border:1px solid var(--edge);border-radius:17px;z-index:5}
+body nav.tabs #navList a{display:flex;flex-direction:row;justify-content:start;gap:6px;height:auto;min-height:52px;font-size:max(15px,.9375rem);line-height:1.4;padding:4px 6px;white-space:normal;color:var(--text)}
 body nav.tabs #navList .on{color:var(--spice)}
 body nav.tabs #navList .on:after{display:none}
 @media(max-width:1023px){body:not(.by-river) #navOther{flex-direction:column;font-size:12px;gap:4px}}
