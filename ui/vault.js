@@ -58,6 +58,80 @@ const vault=(()=>{
       '<label>实际投入秒数，可改到毫秒<input id="vault-seconds" type="number" min="0" step="0.001" value="'+Math.max(0,duration/1000)+'"></label>'+
       btn('end',p?'确认中断并保存说明':'按这段时长结束')+' '+btn('restart',p?'保存中断后从现在继续':'记入后从现在继续','ghost')+'<p class="fine">若不计入原来的时段，请把秒数改为 0。</p>');
   }
+  // One-way, in-browser handoff. A server cannot see either origin's local journal.
+  const plain='http://zwgcb.cn',secure='https://zwgcb.cn';
+  const receiveId=location.origin===secure&&/^#records\?receive=([0-9a-f]{32})$/.exec(location.hash)?.[1];
+  function transferSection(){
+    if(location.origin===plain)return block('转到 HTTPS 正式站',
+      '<p>把上面这份记录和草稿复制到同一浏览器的新标签页。原页保留，核对后再切换。请允许打开新标签页。</p>'+
+      btn('transfer','复制到正式站'));
+    if(receiveId)return block('从原页面接收记录',
+      '<p>正在核对本机记录。请保留原页面。当前'+(accountUser?'账号为 '+esc(accountUser.username):'使用访客身份')+'。</p>');
+    return '';
+  }
+  async function transfer(valid){
+    if(location.origin!==plain||window.top!==window)throw Error('请在原浏览器中直接打开有记录的页面。');
+    const token=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+    const target=window.open(secure+'/api/update#records?receive='+token,'_blank');
+    if(!target)throw Error('浏览器没有打开正式站。请允许新标签页后重试。');
+    let stop;
+    const readyForCopy=new Promise(resolve=>{
+      const listen=e=>{
+        if(e.origin===secure&&e.source===target&&e.data?.type==='journal-ready'&&e.data.id===token)resolve(true);
+      };
+      const timeout=setTimeout(()=>resolve(false),180000);
+      stop=()=>{clearTimeout(timeout);window.removeEventListener('message',listen)};
+      window.addEventListener('message',listen);
+    });
+    try{
+      message('请在新标签页核对。保留此页，直到确认转移成功。');
+      const {snap,created}=await stableSnapshot();
+      recordModel.repairMovedSources(snap);
+      recordModel.validate(snap);
+      const payload=JSON.stringify(snap);
+      if(new TextEncoder().encode(payload).length>vaultCodec.max)throw Error('记录过大，无法一次转移。');
+      if(!await readyForCopy||!valid()||target.closed)throw Error('未能连接新页面，请重试。');
+      target.postMessage({type:'journal-copy',id:token,payload,created},secure);
+      message('已向正式站标签页发送副本。请在那里核对，本页原记录仍保留。');
+    }finally{stop()}
+  }
+  function receive(){
+    if(!receiveId)return false;
+    const source=window.opener,tag=++run;
+    const valid=()=>tag===run&&route==='records'&&location.hash==='#records?receive='+receiveId;
+    const timeout=setTimeout(()=>{
+      stop();
+      if(valid())message('未收到记录。请返回有数据的原页面，重新点「复制到正式站」。',true);
+    },90000);
+    function stop(){clearTimeout(timeout);window.removeEventListener('message',listen)}
+    async function listen(e){
+      if(!source||e.source!==source||e.origin!==plain||e.data?.type!=='journal-copy'||e.data.id!==receiveId)return;
+      stop();
+      if(!valid())return;
+      window.opener=null;
+      try{
+        const {payload,created}=e.data;
+        if(typeof payload!=='string'||new TextEncoder().encode(payload).length>vaultCodec.max||
+           typeof created!=='string'||new Date(created).toISOString()!==created)throw Error();
+        const snap=JSON.parse(payload);
+        recordModel.validate(snap);
+        const digest=await vaultCodec.hash(snap),local=await stableSnapshot();
+        if(!valid())return;
+        const data={snap,id:digest.slice(0,32),created,stats:recordModel.stats(snap),source:'本机 HTTP 页面'};
+        const preview=compare(local,data);
+        ticket={local,data};
+        id('result').innerHTML=preview;
+        message('已收到。请核对「待用」一栏，当前记录还没有改变。');
+        reveal(id('preview'));
+      }catch{
+        if(valid())message('未能核对完整记录，请保留两页，返回原页面查看提示。',true);
+      }
+    }
+    if(!source){stop();message('请从有数据的原页面点「复制到正式站」。',true);return true}
+    window.addEventListener('message',listen);
+    source.postMessage({type:'journal-ready',id:receiveId},plain);
+    return true;
+  }
   function view(){
     const m=disk.marker,s=recordModel.stats({cols:S,drafts:disk.inputs}),copies=list(m);
     return '<div class="vault">'+
@@ -66,7 +140,7 @@ const vault=(()=>{
       '<p>保存在这台设备的当前浏览器里。'+(location.protocol==='file:'?'你打开的是文件版。':'本机入口 '+esc(location.host)+'。')+'清除网站数据或更换浏览器后，需用备份找回。</p>'+
       (disk.notice?'<p class="warn">'+esc(disk.notice)+'</p>':'')+grid(s)+
       '<p class="fine" id="vault-log">'+log()+'</p></header>'+
-      timerSection()+
+      transferSection()+timerSection()+
       block('带走完整记录','<p>登录和添加主屏幕都不会自动备份你的记录。请把备份另存一处，记住密码。忘记后无法找回。</p>'+
       '<div class="vault-fields">'+pwd('pass','设置密码，至少 8 位')+pwd('repeat','再输入一次')+'</div>'+
       btn('create','创建完整备份')+'<p class="fine">仅备份文件加密。本机记录仍保存在浏览器中。</p>')+
@@ -116,7 +190,7 @@ const vault=(()=>{
     if(a.cols.meta.timer)warnings.push('当前计时在切换时暂停，切回后需确认。');
     if(!prior&&Object.values(local.m.list).some(x=>x.backup===data.id))warnings.push('这份备份已经恢复过。再次恢复会另存一份，不会叠加记录。');
     const rows=Object.entries(data.stats.counts).filter(([k,v])=>v||s.counts[k]).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+s.counts[k]+'</td><td>'+v+'</td></tr>').join('');
-    return '<section id="vault-preview"><h3>'+(prior?'切换前核对':'文件检查通过')+'</h3><p>'+esc(fmt(data.created))+' · '+esc(data.zone||'本机副本')+(prior?'':' · '+(/^[0-9]/.test(data.source)?'v':'')+esc(data.source))+'</p>'+
+    return '<section id="vault-preview"><h3>'+(prior?'切换前核对':data.source==='本机 HTTP 页面'?'原页面记录核对':'文件检查通过')+'</h3><p>'+esc(fmt(data.created))+' · '+esc(data.zone||'本机副本')+(prior?'':' · '+(/^[0-9]/.test(data.source)?'v':'')+esc(data.source))+'</p>'+
       '<p>当前　'+esc(dayRange(s))+'<br>待用　'+esc(dayRange(data.stats))+'</p>'+
       '<table><thead><tr><th>内容</th><th>当前</th><th>待用</th></tr></thead><tbody>'+rows+'</tbody></table>'+
       warnings.map(x=>'<p class="warn">'+esc(x)+'</p>').join('')+
@@ -202,6 +276,7 @@ const vault=(()=>{
     busy=true;button.disabled=true;
     try{
       button.closest('.vault-part')?.append(id('messages'));
+      if(op==='transfer')return await transfer(valid);
       if(op==='cancel'){clear();message('已取消，仍在使用原来的记录。');return}
       if(op==='end'||op==='restart'){
         const {timer,until}=S.meta.pendingTimer,p=pendingPause(),ms=Math.round(id('seconds').valueAsNumber*1000);
@@ -298,5 +373,5 @@ const vault=(()=>{
   window.addEventListener('storage',e=>{
     if(e.key===scopedKey('stream20-switch')){disk.notice='其他页面已切换记录，请刷新本页。';toast(disk.notice)}
   });
-  return {view,leave,pendingPause};
+  return {view,leave,pendingPause,receive};
 })();
