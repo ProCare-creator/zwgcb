@@ -914,7 +914,7 @@ async function init(){
   dlNs = { save:({ filename, data }) => saveFile(filename, data) };
   await startJournal();
   if(!ready)return;
-  void startDeviceSync();
+  if(!vault.receive())void startDeviceSync();
   if(initialTarget&&location.hash===initialSource&&!challenge){
     history.pushState(null,'',initialTarget);
     openClaude(initialTarget,initialSource);
