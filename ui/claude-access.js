@@ -65,6 +65,12 @@ async function checkClaude(pending,code){
    submit.textContent='确认';
  }catch(e){
    if(challenge!==pending)return;
+   if(e.message==='secure_site_required'){
+     codeField.hidden=true;
+     $('#claude-hint').textContent='Claude 需要在 HTTPS 正式站打开。新标签页与当前页面的本地记录分开保存，原记录仍在这里。';
+     submit.textContent='打开正式站';
+     return;
+   }
    const reason={
      invalid_invite:'邀请码不正确，请重新输入',
      invite_unconfigured:'服务尚未配置邀请码，请联系管理员。',
@@ -94,6 +100,12 @@ async function checkClaude(pending,code){
 $('#claude-form').onsubmit=e=>{
  e.preventDefault();
  if(!challenge||challenge.busy)return;
+ if(!accountHost){
+   const target=challenge.dest.startsWith('#ai')?'#ai':'#chat';
+   window.open('https://zwgcb.cn/api/update'+target,'_blank','noopener,noreferrer');
+   cancelClaude();
+   return;
+ }
  if(!codeField.hidden&&!codeField.value.trim()){
    gateError.textContent='请输入邀请码';codeField.focus();return;
  }

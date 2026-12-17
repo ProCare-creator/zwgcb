@@ -1,3 +1,13 @@
+// HTTP and HTTPS have separate local journals. Never strand an existing
+// journal by redirecting an established browser, or transmit its records.
+if(location.origin==='http://zwgcb.cn'){
+ try{
+   if(window.localStorage.length===0){
+     location.replace('https://zwgcb.cn/api/update'+location.hash);
+     return;
+   }
+ }catch{} // Unavailable storage is not proof of an empty journal.
+}
 const accountHost=location.origin==='https://zwgcb.cn'||['127.0.0.1','localhost'].includes(location.hostname);
 const activeKey='zwgcb-account-device',nativeStore=(()=>{try{return window.localStorage;}catch{return {getItem(){throw Error('存储不可用');},setItem(){throw Error('存储不可用');},removeItem(){throw Error('存储不可用');}};}})();
 if(accountHost){const loading=document.querySelector('#view');if(loading){loading.textContent='正在打开记录本…';loading.setAttribute('aria-busy','true');}}
@@ -56,7 +66,7 @@ if(accountHost){
 
 // A cached device profile may open the local journal, never grant AI access.
 async function queryClaude(signal,code){
- if(!accountHost)throw Error('invite_unconfigured');
+ if(!accountHost)throw Error('secure_site_required');
  checkAccount();
  if(!accountVerified){
    const me=await fetch('/api/auth/me',{cache:'no-store',signal:AbortSignal.any([signal,identityLife.signal,AbortSignal.timeout(4500)])});
