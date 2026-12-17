@@ -102,7 +102,7 @@ $('#claude-form').onsubmit=e=>{
 codeField.oninput=()=>gateError.textContent='';
 $('#claude-cancel').onclick=cancelClaude;
 gate.oncancel=e=>{e.preventDefault();cancelClaude()};
-gate.onclick=e=>{if(e.target===gate)cancelClaude()};
+dismissOutside(gate,cancelClaude);
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&challenge&&!gate.open)cancelClaude();
 });

@@ -123,9 +123,14 @@ async function test(){
      await p.click('[data-r=capture]');await p.fill('#f-fact','尚未发出的随手记');
      await p.click('#navOther');await p.click('#navOther');assert(await p.isHidden('#navList'));
      await p.click('#navOther');await p.mouse.click(24,215);assert(await p.isHidden('#navList'));
-     for(const how of ['mask','escape','back','refresh']){
+     await p.tap('#navOther');await p.tap('nav .in [data-r=tl]');
+     assert(await p.isHidden('#navList'));assert.equal(new URL(p.url()).hash,'#capture');
+     await p.tap('#navOther');await p.goBack();assert(await p.isHidden('#navList'));
+     assert.equal(await p.evaluate(()=>document.activeElement.id),'navOther');
+     for(const how of ['mask','touch','escape','back','refresh']){
        await nav(p,'chat');await visible(p,'#claude-code');
        if(how==='refresh'){await p.reload();await visible(p,'#claude-code');await p.click('#claude-cancel');assert.equal(new URL(p.url()).hash,'#capture')}
+       if(how==='touch')await p.touchscreen.tap(8,80);
        if(how==='mask')await p.mouse.click(8,80);
        if(how==='escape')await p.keyboard.press('Escape');
        if(how==='back')await p.goBack();

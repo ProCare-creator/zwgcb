@@ -4,7 +4,7 @@ const out=process.env.QA_OUTPUT,date='2026-12-17';
 async function run(){
  const app=await server(),b=await browser(),errors=[];
  try{
-  for(const [width,height] of [[390,844],[320,568],[360,740]]){
+  for(const [width,height] of [[390,844],[320,568],[360,740],[430,932]]){
    const context=await b.newContext({...viewport(width,height),colorScheme:width===360?'dark':'light',reducedMotion:'reduce',serviceWorkers:width===390?'allow':'block'});
    const p=await context.newPage();watch(p,errors);p.setDefaultTimeout(4500);
    p.on('pageerror',e=>console.error(e.message));
@@ -26,6 +26,42 @@ async function run(){
    if(width===320)await p.addStyleTag({content:'html{font-size:125%!important}'});
    const day=k=>click('[data-date="'+k+'"][data-pick=day]');
    const selected=()=>one('[data-pick=day][aria-pressed=true]').getAttribute('data-date');
+   const outside=async()=>{
+    const box=await one('#schedule-picker').boundingBox();
+    assert(box.y>4);
+    await p.touchscreen.tap(10,Math.floor(box.y/2));
+    await p.waitForSelector('#schedule-picker',{state:'detached'});
+   };
+   const dial=one('.pick-dial'),pair=()=>p.locator('.pick-pair button').allTextContents();
+   const measure=async()=>{
+    const r=await dial.boundingBox(),footer=await one('#schedule-picker footer').boundingBox();
+    assert(Math.abs(r.width-r.height)<1&&r.x>=0&&r.x+r.width<=width&&r.y>0&&r.y+r.height<=footer.y&&footer.y+footer.height<=height+.1);
+    const buttons=await dial.locator('button').evaluateAll(els=>els.map(el=>{
+     const {x,y,width,height}=el.getBoundingClientRect();
+     return {x:x+width/2,y:y+height/2,r:width/2,hit:document.elementFromPoint(x+width/2,y+height/2)===el};
+    }));
+    for(const [i,b] of buttons.entries()){
+     assert(b.hit&&Math.hypot(b.x-r.x-r.width/2,b.y-r.y-r.height/2)+b.r<=r.width/2+1);
+     for(const a of buttons.slice(0,i))assert(Math.hypot(a.x-b.x,a.y-b.y)>=a.r+b.r-1);
+    }
+    return buttons.length;
+   };
+   const coord=async(n,hour=false)=>{
+    const b=await dial.boundingBox(),angle=n*Math.PI/(hour?6:30),r=hour&&(!n||n>12) ? .255 : .41;
+    return {x:b.x+b.width*(.5+r*Math.sin(angle)),y:b.y+b.height*(.5-r*Math.cos(angle))};
+   };
+   const tap=async(n,hour=false)=>{const {x,y}=await coord(n,hour);await p.touchscreen.tap(x,y)};
+   const cdp=await context.newCDPSession(p);
+   const touch=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
+   const drag=async(hour,n)=>{
+    await touch('touchStart',await coord(3,hour));
+    await touch('touchMove',await coord(n,hour));
+    await p.waitForFunction(([i,v])=>document.querySelectorAll('.pick-pair button')[i].textContent===v,[hour?0:1,String(n).padStart(2,'0')]);
+    await touch('touchEnd');
+   };
+   await click('#plan-date');await day('2026-12-18');await outside();
+   assert.equal(await value('#plan-date'),date);
+   assert(await one('#plan-date').evaluate(el=>document.activeElement===el));
    await click('#plan-date');await day('2026-12-18');await pick('cancel');
    assert.equal(await value('#plan-date'),date);
    await click('#plan-date');await pick('next');await day('2027-01-01');await p.keyboard.press('Escape');
@@ -65,9 +101,43 @@ async function run(){
    }
    assert.deepEqual(await p.locator('#schedule-picker input').evaluateAll(els=>els.map(e=>e.value)),['08','05']);
    await pick('mode');await pick('ok');assert.equal(await value(start),'08:05');assert.equal(await p.evaluate(()=>window.changes),1);
+   await click(start);
+   assert.equal(await measure(),24);
+   await shot('hours');
+   await drag(true,17);assert.equal(await measure(),12);
+   await drag(false,37);assert.deepEqual(await pair(),['17','37']);
+   await shot('minutes');
+   await pick('mode');assert.deepEqual(await p.locator('#schedule-picker input').evaluateAll(els=>els.map(e=>e.value)),['17','37']);
+   await pick('mode');assert.deepEqual(await pair(),['17','37']);
+   await click('[aria-label="调整小时"]');assert.equal(await measure(),24);
+   await touch('touchStart',await coord(12,true));await touch('touchMove',{x:50,y:4});await touch('touchEnd');
+   assert(await dial.isVisible());
+   await outside();assert.equal(await value(start),'08:05');
+   await click(start);await enter('12:19');await outside();
+   await click(start);await pick('clear');await outside();
+   assert.equal(await value(start),'08:05');assert.equal(await p.evaluate(()=>window.changes),1);
+   await click(start);
+   for(let h=0;h<24;h++){
+    await tap(h,true);
+    assert.equal((await pair())[0],String(h).padStart(2,'0'));
+    assert(await one('.pick-dial.minutes').isVisible());
+    if(h!==23)await click('[aria-label="调整小时"]');
+   }
+   for(let m=0;m<60;m++){
+    await tap(m);
+    assert.equal((await pair())[1],String(m).padStart(2,'0'));
+   }
+   await pick('cancel');
+   for(const t of ['00:00','12:00','12:19','17:37','23:59']){
+    await click(start);await tap(+t.slice(0,2),true);await tap(+t.slice(3));
+    assert.equal((await pair()).join(':'),t);await pick('ok');assert.equal(await value(start),t);
+   }
+   await setTime(start,'08:05');
+   console.log(width,'24 hours, 60 minutes, touch drag, masking and geometry passed');
    await click(start);await one('[aria-label="08 时"]').press('ArrowDown');
+   await click('[aria-label="调整分钟"]');
    await one('[aria-label="05 分"]').press('End');
-   assert.deepEqual(await p.locator('.pick-pair strong').allTextContents(),['09','59']);
+   assert.deepEqual(await p.locator('.pick-pair button').allTextContents(),['09','59']);
    await pick('cancel');
    await click(start);await enter('24:61');assert(await one('[data-pick=ok]').isDisabled());
    await p.locator('#schedule-picker input').first().fill('1');await pick('mode');
@@ -79,6 +149,13 @@ async function run(){
    await click('#plan-form [type=submit]');await one('.leaf-task').waitFor();
    await go('tl');await act('tlNewPlan');await one('#tl-label').fill('午夜测试');
    await one('#tl-cat').selectOption({index:1});const cat=await value('#tl-cat');
+   const before=await value('#tl-start');
+   const position=()=>p.evaluate(()=>['workspace','journal-dialog'].map(id=>document.getElementById(id).scrollTop));
+   const parked=await position();
+   await click('#tl-start');await drag(true,17);await drag(false,37);await outside();
+   assert.deepEqual(await position(),parked);
+   assert.equal(await value('#tl-start'),before);assert.equal(await value('#tl-label'),'午夜测试');
+   assert.equal(await value('#tl-cat'),cat);assert.equal(await p.evaluate(()=>document.activeElement.id),'tl-start');
    await click('#tl-start');await enter('08:05');await p.goBack();
    assert.equal(await value('#tl-label'),'午夜测试');assert.equal(await value('#tl-cat'),cat);
    assert.equal(await p.evaluate(()=>document.activeElement.id),'tl-start');
@@ -163,7 +240,7 @@ async function run(){
     assert(response.fromServiceWorker());
     await click('#plan-date');await day('2026-12-31');await pick('ok');
     await p.getByText('日期测试31',{exact:true}).first().click();await click(start);
-    assert.deepEqual(await p.locator('.pick-pair strong').allTextContents(),['23','59']);
+    assert.deepEqual(await p.locator('.pick-pair button').allTextContents(),['23','59']);
     await pick('cancel');await context.setOffline(false);
     console.log('12 cached assets and offline date/time editors passed');
    }

@@ -1,3 +1,33 @@
+// The dialog itself receives both backdrop clicks and clicks on its padding.
+function dismissOutside(dialog,cancel){
+  let start;
+  const outside=e=>{
+    const r=dialog.getBoundingClientRect();
+    return e.target===dialog&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom);
+  };
+  dialog.addEventListener('pointerdown',e=>{
+    start=e.isPrimary&&e.button===0&&outside(e)?e:null;
+  });
+  dialog.addEventListener('pointercancel',()=>start=null);
+  // A touch after a drag may have no synthesized click. Suppress compatibility
+  // mouse events before closing so the tap cannot land on a lower editor.
+  dialog.addEventListener('touchstart',e=>{
+    if(start&&e.cancelable)e.preventDefault();
+  },{passive:false});
+  function release(e){
+    const down=start;
+    start=null;
+    if(!down||!outside(e)||Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>12)return;
+    e.preventDefault();
+    e.stopPropagation();
+    cancel();
+  }
+  dialog.addEventListener('pointerup',e=>{
+    if(e.pointerType==='touch'&&start?.pointerId===e.pointerId)release(e);
+  });
+  dialog.addEventListener('click',release);
+}
+
 // Only planner and timeline fields opt in. Native modal stacking keeps the
 // original editor nodes (including unsaved fields and scroll) intact.
 function openSchedulePicker(trigger){
@@ -38,27 +68,97 @@ function openSchedulePicker(trigger){
     if(!ok.disabled)draft=parts.join(':');
     return !ok.disabled;
   }
+  let unit=0;
+  const inner=n=>n===0||n>12;
+  function paint(){
+    const n=Number(parts[unit]),dial=find('.pick-dial');
+    const hand=find('.pick-hand');
+    hand.style.transform='rotate('+n*(unit?6:30)+'deg)';
+    hand.style.height=(unit?(n%5?34:41):inner(n)?25.5:41)+'%';
+    hand.classList.toggle('fine',!!(unit&&n%5));
+    find('[data-pick=unit][data-index="'+unit+'"]').textContent=parts[unit];
+    for(const b of dial.querySelectorAll('button')){
+      const selected=Number(b.dataset.value)===n;
+      b.setAttribute('aria-pressed',String(selected));
+      b.tabIndex=selected||(unit&&Number(b.dataset.value)===n-n%5)?0:-1;
+    }
+    validate();
+  }
+  function showDial(){
+    const dial=find('.pick-dial');
+    for(const b of sheet.querySelectorAll('[data-pick=unit]'))
+      b.setAttribute('aria-pressed',String(Number(b.dataset.index)===unit));
+    dial.setAttribute('aria-label',unit?'分钟':'小时');
+    dial.classList.toggle('minutes',!!unit);
+    dial.innerHTML='<i class="pick-hand"></i>'+Array.from({length:unit?60:24},(_,n)=>{
+      const angle=n*(unit?6:30);
+      if(unit&&n%5)return '<i class="pick-tick" style="transform:rotate('+angle+'deg)"></i>';
+      const small=!unit&&inner(n),r=small?25.5:41,rad=angle*Math.PI/180;
+      return button('number',pad(n),'data-value="'+n+'" aria-label="'+pad(n)+(unit?' 分':' 时')+
+        '" class="'+(small?'inner':'outer')+'" style="left:'+(50+r*Math.sin(rad))+'%;top:'+(50-r*Math.cos(rad))+'%"');
+    }).join('');
+    paint();
+  }
+  function bindDial(dial){
+    let pointer=null,changed=false;
+    function point(e){
+      const rect=dial.getBoundingClientRect();
+      const x=(e.clientX-rect.left)/rect.width-.5,y=(e.clientY-rect.top)/rect.height-.5;
+      const radius=Math.hypot(x,y);
+      if(radius<.10||(!changed&&radius>.51))return;
+      const steps=unit?60:12;
+      let n=Math.round(Math.atan2(x,-y)*steps/(2*Math.PI)+steps)%steps;
+      if(!unit){
+        // Overlap drag zones slightly to avoid 12-hour jumps near the boundary.
+        const edge=changed?(inner(Number(parts[0])) ? .35 : .315):.3325;
+        if(radius<edge)n=n?n+12:0;
+        else if(!n)n=12;
+      }
+      if(!changed||parts[unit]!==pad(n)){
+        changed=true;
+        parts[unit]=pad(n);
+        paint();
+      }
+    }
+    dial.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0||pointer!==null)return;
+      pointer=e.pointerId;
+      changed=false;
+      dial.setPointerCapture(pointer);
+      point(e);
+    };
+    dial.onpointermove=e=>{if(e.pointerId===pointer)point(e)};
+    dial.onpointerup=e=>{
+      if(e.pointerId!==pointer)return;
+      point(e);
+      pointer=null;
+      if(changed&&!unit){unit=1;showDial()}
+    };
+    dial.onlostpointercapture=dial.onpointercancel=e=>{if(e.pointerId===pointer)pointer=null};
+  }
   function showTime(){
     find('[data-pick=mode]').hidden=clearing;
-    find('[data-pick=mode]').textContent=manual?'点选时间':'手动输入';
+    find('[data-pick=mode]').textContent=manual?'时钟选择':'手动输入';
     if(optional)find('[data-pick=clear]').hidden=clearing;
     if(clearing){
       content.innerHTML='<p>确认后清除这个时间。</p>'+button('restore','保留时间','class="linkbtn"');
       ok.disabled=false;
       return;
     }
-    content.innerHTML='<div class="pick-pair">'+['小时','分钟'].map((label,i)=>{
-      const input='<input aria-label="'+label+'" aria-describedby="pick-help" inputmode="numeric" autocomplete="off" data-index="'+i+'" value="'+esc(parts[i])+'">';
-      const list=()=>'<strong>'+esc(parts[i])+'</strong><div class="pick-list" role="group" aria-label="'+label+'">'+
-        Array.from({length:i?60:24},(_,n)=>button('number',pad(n),'data-index="'+i+'" aria-label="'+pad(n)+(i?' 分':' 时')+'" aria-pressed="'+(pad(n)===parts[i])+'"')).join('')+'</div>';
-      return '<div><span>'+label+'</span>'+(manual?input:list())+'</div>';
-    }).join('')+'</div><div class="pick-caption" id="pick-help" role="status"></div>';
-    validate();
-    sheet.querySelectorAll('.pick-list').forEach(list=>{
-      const selected=list.querySelector('[aria-pressed=true]');
-      list.scrollTop=selected.offsetTop-(list.clientHeight-selected.offsetHeight)/2;
-    });
-    if(manual)find('input').select();
+    content.innerHTML='<div class="pick-pair">'+['小时','分钟'].map((label,i)=>manual?
+      '<input aria-label="'+label+'" aria-describedby="pick-help" inputmode="numeric" autocomplete="off" data-index="'+i+'" value="'+esc(parts[i])+'">':
+      button('unit',parts[i],'data-index="'+i+'" aria-label="调整'+label+'"')
+    ).join('<span aria-hidden="true">:</span>')+'</div>'+
+      (manual?'':'<div class="pick-dial" role="group"></div>')+'<div class="pick-caption" id="pick-help" role="status"></div>';
+    if(manual){
+      validate();
+      const input=find('input');
+      input.focus({preventScroll:true});
+      input.select();
+    }else{
+      bindDial(find('.pick-dial'));
+      showDial();
+    }
   }
   const viewport=window.visualViewport;
   function fit(){
@@ -81,15 +181,20 @@ function openSchedulePicker(trigger){
     }
     (trigger.id==='plan-date'?$('#plan-date'):trigger)?.focus({preventScroll:true});
   }
+  dismissOutside(sheet,finish);
   sheet.oncancel=e=>{e.preventDefault();finish();};
   sheet.onclose=()=>finish();
   sheet.onkeydown=e=>{
-    const option=e.target.closest('[data-pick=number]');
-    if(!option||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+    if(!e.target.matches('[data-pick=number],[data-pick=unit]'))return;
+    const index=e.target.dataset.index;
+    const i=index===undefined?unit:Number(index),max=i?59:23;
+    const delta={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];
+    if(!delta&&!['Home','End'].includes(e.key))return;
     e.preventDefault();
-    const next={ArrowUp:option.previousElementSibling,ArrowDown:option.nextElementSibling,
-      Home:option.parentElement.firstElementChild,End:option.parentElement.lastElementChild}[e.key];
-    if(next){next.click();next.focus();}
+    const n=Number(parts[i]);
+    parts[i]=pad(e.key==='Home'?0:e.key==='End'?max:Math.max(0,Math.min(max,n+delta)));
+    if(i!==unit){unit=i;showDial()}else paint();
+    if(index===undefined)find('.pick-dial [tabindex="0"]').focus({preventScroll:true});
   };
   sheet.oninput=e=>{parts[e.target.dataset.index]=e.target.value;validate();};
   sheet.onclick=e=>{
@@ -110,11 +215,14 @@ function openSchedulePicker(trigger){
       case 'day':
         find('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
         el.setAttribute('aria-pressed','true');draft=date;caption();return;
+      case 'unit':unit=Number(index);showDial();return;
       case 'number':
-        el.parentElement.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false');
-        el.setAttribute('aria-pressed','true');
-        el.parentElement.previousElementSibling.textContent=parts[index]=el.textContent;
-        validate();return;
+        // Pointer selections already ran under capture. Support keyboard/AT activation.
+        if(e.detail)return;
+        parts[unit]=pad(Number(el.dataset.value));
+        unit=1;showDial();
+        find('.pick-dial [tabindex="0"]').focus({preventScroll:true});
+        return;
       case 'clear':clearing=true;break;
       case 'restore':clearing=false;break;
       case 'mode':
