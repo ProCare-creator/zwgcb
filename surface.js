@@ -37,11 +37,38 @@
   other.append(link('pred'),link('review'),link('hyps'),link('design'),link('more'),records,link('chat'),settings);
   bar.replaceChildren(plan,link('tl'),home,link('capture'),more);
   tabs.append(other);
-  function menu(show){more.setAttribute('aria-expanded',String(show));other.hidden=!show;if(show){other.scrollTop=0;other.firstElementChild.focus({preventScroll:true});}else if(other.contains(document.activeElement))more.focus({preventScroll:true});}
+  function menu(show,popped=false){
+    if(show===!other.hidden)return;
+    more.setAttribute('aria-expanded',String(show));
+    other.hidden=!show;
+    if(show){
+      history.pushState({moreMenu:true},'');
+      other.scrollTop=0;
+      other.firstElementChild.focus({preventScroll:true});
+    }else{
+      more.focus({preventScroll:true});
+      if(!popped&&history.state?.moreMenu)history.back();
+    }
+  }
   more.onclick=()=>menu(other.hidden);
-  window.addEventListener('hashchange',()=>menu(false));
-  document.addEventListener('click',e=>{if(!more.contains(e.target))menu(false);});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!other.hidden){menu(false);more.focus();}});
+  window.addEventListener('popstate',()=>menu(false,true));
+  window.addEventListener('hashchange',()=>menu(false,true));
+  // Consume outside gestures before the timeline or an underlying link receives them.
+  for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>{
+    if(other.hidden||more.contains(e.target)||other.contains(e.target))return;
+    e.stopImmediatePropagation();
+    if(type==='click'){e.preventDefault();menu(false)}
+  },true);
+  other.addEventListener('click',e=>{
+    const a=e.target.closest('a');
+    if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    if(a.hash===(location.hash||'#home')){menu(false);return}
+    e.preventDefault();
+    e.stopPropagation();
+    menu(false,true);
+    location.replace(a.href);
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!other.hidden){e.preventDefault();menu(false);}});
 
   for(const a of tabs.querySelectorAll('[data-r]')){
     if(!icons[a.dataset.r])continue;

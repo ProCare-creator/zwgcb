@@ -41,6 +41,18 @@ async function run(){
   return {p,loc,act,click,clock,shot,see,top,axis,close,resume,set};
  }
  try{
+  {
+   const {p,loc,act,click,close}=await fixture({timer:timer('00:01:00')},'17:42:00');
+   await act('tlEndAt');
+   await click('#tl-end-at');
+   await p.tap('[aria-label="17 时"]');await p.tap('[aria-label="35 分"]');
+   await p.touchscreen.tap(12,30);
+   assert.equal(await loc('#tl-end-at').inputValue(),'17:42');
+   await click('#tl-end-at');await p.tap('[aria-label="17 时"]');await p.tap('[aria-label="35 分"]');
+   await click('[data-pick=ok]');assert.equal(await loc('#tl-end-at').inputValue(),'17:35');
+   await act('tlEndAtSave');await loc('.tl-block.tl .tl-row-main[aria-label*="00:01–17:35"]').waitFor();
+   await close();console.log('explicit timer end: cancel then confirm passed');
+  }
   for(const width of [390,320,360]){
    const {p,loc,act,click,clock,shot,see,top,axis,close,resume}=await fixture({},'08:59:00',width);
    const y=()=>loc('.tl-now-line').evaluate(el=>parseFloat(el.style.top));
