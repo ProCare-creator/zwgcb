@@ -62,7 +62,7 @@ test('crop only overlapping intervals, keep both tails and allow touching bounda
   }).rows.length, 2);
 });
 
-test('matching minutes, linked minutes outside schedule, and daily union', () => {
+test('相同分类重叠不计入计划，仅明确关联的 20 分钟计入投入', () => {
   const p = {
     cat: 's',
     start: '09:00',
@@ -88,9 +88,9 @@ test('matching minutes, linked minutes outside schedule, and daily union', () =>
       end: '09:10'
     } ]
   });
-  assert.equal(s.byPlan.get('p'), 80);
-  assert.equal(s.byPlan.get('p2'), 60);
-  assert.equal(s.completed, 80);
+  assert.equal(s.byPlan.get('p'), 20);
+  assert.equal(s.byPlan.get('p2'), 0);
+  assert.equal(s.completed, 20);
   assert.equal(s.planned, 240);
   assert.equal(s.unrecorded, 1350);
 });
@@ -182,4 +182,11 @@ test('overrun retains actual duration but caps both displayed rate and credited 
  const p={id:'p',cat:'s',start:'09:00',end:'11:00'},s=core.tlSummary({plan:[p,{id:'q',cat:'x',start:'15:00',end:'17:00'}],tl:[{cat:'s',planId:'p',start:'09:00',end:'12:00'}]});
  const fmt=vm.runInContext(source('timeline.js').split('function tlPlanState')[1].split('function tlMaterials')[0].replace(/^/,'function tlPlanState')+';tlPlanLine',box);
  box.S={meta:{}};assert.match(fmt(p,s),/3 小时（100%，超出 1 小时）/);assert.equal(s.completed,120);
+});
+test('保留约定仅回看解除前明确归属该任务的时段内投入',()=>{
+ const date='2026-11-12',slot={date,start:'12:30',end:'15:30'};
+ const p={...slot,id:'p',detached:{...slot,taskId:'lab',at:+new Date(date+'T15:10')}};
+ const tl=[{taskId:'other',start:'12:30',end:'12:40'},{taskId:'lab',start:'12:40',end:'15:10'},{taskId:'lab',start:'15:10',end:'15:30'}];
+ assert.equal(core.tlSummary({date,plan:[p],tl}).completed,150);
+ assert.equal(core.tlSummary({date,plan:[{...p,end:'15:25'}],tl}).completed,0);
 });

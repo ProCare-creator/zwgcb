@@ -1,11 +1,11 @@
-// One task is owned by a 04:00 journal day. A schedule consists of one or two
+// One task is owned by a 04:00 journal day. Each of its slots consists of one or two
 // existing civil-day plan rows. Their taskId is the only schedule link.
 // Nothing is persisted until the caller commits the returned journalWrite batch.
 const planTimeCat = () => (tlCats().find(c=>c.name==='杂事') || tlCats()[0])?.id || 'c9';
 const planCivilDay = (day,start) => start<'04:00' ? addDays(day,1) : day;
 const planTimeRows = date => S.days[date]?.plan || [];
 const planTimeTasks = () => S.meta.planning?.tasks || [];
-const planTimeOpen = task => !!task?.id&&!task.done&&!task.cancelled;
+const planTimeOpen = task => !!task?.id&&!task.done&&!task.cancelled&&!task.held&&!task.forward;
 
 function planTimeSpan(date,row) {
   const parts=[{date,row}];
@@ -33,6 +33,11 @@ function planTimeChoices(day,taskId='') {
     }
   }
   return slots.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+}
+function planTimeAll(task) {
+  if(!task?.id)return [];
+  const day=planTimeTasks().find(t=>t.id===task.id)?.day||task.day;
+  return planTimeChoices(day,task.id).filter(s=>s.taskId===task.id);
 }
 function planTimeRead(task) {
   if(!task?.id)return null;
@@ -71,7 +76,13 @@ function planTimeSave(task,options,fromTimeline=false) {
       replace(date,row.id,row.src==='task'?null:source);
     }
   }
-  const old=planTimeRead(task);
+  const slots=planTimeAll(task);
+  const selected=options?.removeId||options?.id;
+  const old=options?.append?null:slots.find(s=>s.id===selected)||slots[0]||planTimeRead(task);
+  if(options?.removeId){
+    if(old?.id!==selected)throw Error('该时段已变更');
+    detach(old);return changes();
+  }
   const input=options===undefined ? old : options;
   if(!input || (!input.start && !input.end && !input.id)){
     detach(old);
@@ -95,7 +106,7 @@ function planTimeSave(task,options,fromTimeline=false) {
   const duplicates=choices.filter(c=>c.id!==base?.id && occupies(c) && c.date===date && c.start===start && c.end===end);
   if(duplicates.length && (!base || base.date!==date || base.start!==start || base.end!==end)){
     const same=duplicates.find(c=>c.label===task.title && (!input.cat || input.cat===c.cat));
-    if(!base && same)base=same;
+    if(!base && same&&!input.append)base=same;
     else throw Error('时序中已有相同时间，请直接关联该时段或调整时间。');
   }
   if(old && old.id!==base?.id)detach(old);
@@ -130,8 +141,8 @@ function planTimeSave(task,options,fromTimeline=false) {
 // Read actual records directly. Editing, moving or deleting a schedule must
 // never write through to tl or rewrite a timer already in progress.
 function planTimeStats(task,now=new Date()) {
-  const slot=planTimeRead(task), timer=S.meta.timer;
-  const ids=new Set(slot?.parts.map(p=>p.row.id)||[]);
+  const slots=planTimeAll(task), timer=S.meta.timer;
+  const ids=new Set(slots.flatMap(s=>s.parts.map(p=>p.row.id)));
   const matches=row=>row.taskId ? row.taskId===task.id : ids.has(row.planId);
   const running=!!timer && matches(timer);
 
@@ -140,8 +151,8 @@ function planTimeStats(task,now=new Date()) {
     for(const row of d.tl||[])if(matches(row))elapsedMs+=tlRowMs(row);
     for(const row of d.tlShort||[])if(matches(row))shortMs+=tlRowMs(row);
   }
-  elapsedMs+=shortMs;
-  const result={planned:slot?.minutes||0,actual:Math.floor(elapsedMs/60000),running,
+  elapsedMs=typeof flowCore==='undefined'?elapsedMs+shortMs:flowCore.facts(null,matches).ms;
+  const result={planned:slots.reduce((sum,s)=>sum+s.minutes,0),actual:Math.floor(elapsedMs/60000),running,
     ...shortMs?{shortMs}:{},
     live:running?Math.max(0,Math.floor((+now-Date.parse(timer.startISO))/60000)):0};
   // Preserve the existing JSON form used by older clients. The precise
@@ -168,21 +179,24 @@ function planTimeStart(task,confirmed=false,options={}) {
   if(!task?.id)return false;
   if(!planTimeOpen(task))throw Error('这件事已经完成或取消，请先恢复任务。');
   task=planTimeTask(task.id,options.rows);
-  const slot=planTimeRead(task), current=S.meta.timer;
+  const slots=planTimeAll(task);
+  const slot=options.planId?slots.find(s=>s.parts.some(p=>p.row.id===options.planId)):slots.length===1&&!options.unbound?slots[0]:null;
+  if(options.planId&&!slot)throw Error('时段已变动，请重新选择');
+  const current=S.meta.timer;
   if(current && (current.taskId===task.id || slot?.parts.some(p=>p.row.id===current.planId)))return false;
   if(current && !confirmed) {
     // Retain the unsaved quick action and its callback until an explicit switch.
     tlState.switchIntent={task,options,current,planning:S.meta.planning,interruptions:S.meta.interruptions,
       steps:S.meta.actionSteps,schedule:slot?.parts.map(p=>[p.date,S.days[p.date]])};
     openJournalDialog('<h2>正在计时</h2><p>'+esc(current.label||tlCat(current.cat).name)+'</p>'+
-      '<p>切换会把这次投入记入时序，任务保持原状态。</p>'+
+      '<p>切换到「'+esc(task.title)+'」。切换会把这次投入记入时序，任务保持原状态。</p>'+
       '<p id="j-error" role="alert"></p>'+
       journalButton('tlSwitchTask','结束计时并切换',dataAttr('id',task.id),'btn')+' '+journalButton('jClose','继续当前计时'));
     return false;
   }
   const step=options.step||planTimeStep(task,slot);
   return tlSwitch(slot?.cat||planTimeCat(),options.label||task.title,slot?.id,null,new Date(),task.id,
-    options.afterCommit,options.rows||[],step,confirmed);
+    options.afterCommit,options.rows||[],step,confirmed,options.actualPlace);
 }
 TL_ACTIONS.tlSwitchTask = e => {
   const intent=tlState.switchIntent;

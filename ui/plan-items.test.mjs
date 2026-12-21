@@ -227,3 +227,16 @@ test('旧版没有计划字段，投影不回写原对象，异常计划不污�
   assert.equal(JSON.stringify(s),before);
   assert.deepEqual(copy(m.current()),copy(s));
 });
+
+test('可选地点只需到一处，消耗品明确数量相加，增量保留原准备数量',()=>{
+ const {m,s,lib,lab,task,save,step,rows}=fixture();
+ const a={...task('a','矿泉水×2',lab),places:[lab,lib]},b=task('b','矿泉水×1');
+ const first=save(s,a,b),water=rows(first).find(x=>x.name==='矿泉水');
+ assert.equal(water.quantity,3);assert.equal(water.sources.length,2);
+ const prepared=step(first,'check',water.id);
+ assert.equal(prepared.amounts[water.id],3);
+ const more=save(prepared,a,{...b,items:'矿泉水×3'});
+ assert.equal(more.amounts[water.id],3);assert(!more.checked.includes(water.id));
+ assert.equal(rows(more).find(x=>x.id===water.id).quantity,5);
+ assert.equal(m.itemText(more,a),'矿泉水×2');
+});

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.4.1">
+<meta name="application-version" content="v7.4.2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/galaxy-192.png">
+<link rel="apple-touch-icon" href="icons/galaxy-apple.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="自我观察本">
@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#f4f1e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17221e" media="(prefers-color-scheme: dark)">
 
-<link rel="stylesheet" href="today.css?v=c56f7917909f2ece" integrity="sha256-xW95F5CfLs7yUq8ePSLsQrw0hRkN9kwNCU2Ncga92LE=">
+<link rel="stylesheet" href="today.css?v=e421f63f2f7b7854" integrity="sha256-5CH2Py97eFQi/1z3kCCc8J72gGD98xK2dY+cw4eJ8DU=">
 
 
 
@@ -105,7 +105,10 @@
 </dialog>
 </div>
 
+<div id="page-touch" aria-hidden="true"></div>
+<div id="page-window"><div id="page-track">
 <div id="app">
+  <div class="paper-glass" aria-hidden="true"></div>
   <header class="top">
     <a class="brand" href="#home" aria-label="自我观察本 · 回到今天"><span class="brand-mark" aria-hidden="true">观</span><span>自我观察本<small>A LITTLE CLOSER TO YOURSELF</small></span></a>
     <div class="top-tools"><a class="home-link" href="#home" aria-label="回到今天">今天</a></div>
@@ -131,6 +134,7 @@
     <main tabindex="-1" id="view"></main>
   </div>
 </div>
+</div></div>
 <nav class="tabs" aria-label="页面">
   <div class="in">
     <a href="#pred" data-r="pred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.9" fill="currentColor"/></svg>预测</a>
@@ -190,9 +194,9 @@ if(navigator.serviceWorker?.controller && 'caches' in window)window.waitForOldSh
  return true;
 });
 </script>
-<script src="today.js?v=0d9a228147744b8c" integrity="sha256-DZoigUd0S4zr5XXfWu5GePDIrVdOkyxcPJejzVjhJaI="></script>
-<script src="journal.js?v=94ba33b8d58fb5ae" integrity="sha256-lLozuNWPta4AsqW9JqwLjs6F9JgkRmJL96YaufiwJU4="></script>
-<script src="surface.js?v=06df6072fdce076d" integrity="sha256-Bt9gcv3OB22VjzIy9ndAE9oTph64VdxfGImK6VBZ5t8="></script>
+<script src="today.js?v=74390a2265043e9e" integrity="sha256-dDkKImUEPp5jRFQlGBQagz8USEpG4fGHuxiNkqkjoH4="></script>
+<script src="journal.js?v=8b67f3a247f3f34e" integrity="sha256-i2fzokfz805twc8rZfAH/zyk32SalHy6Ja/LoDZ+IPo="></script>
+<script src="surface.js?v=e330e778e2fd6939" integrity="sha256-4zDneOL9aTkmvjS6JtZeRaGt3xMLvzpGdz8nqULjm+Y="></script>
 <script defer src="environment.js?v=2205bc0d9eb696cf" integrity="sha256-IgW8DZ62ls+B1zjG482JypMfNvNeqHJW6mWQIOUVvWA="></script>
 </body>
 </html>

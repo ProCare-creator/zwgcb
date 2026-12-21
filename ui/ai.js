@@ -85,7 +85,7 @@ function aiPaint(){
 }
 function aiRender(){render(true);}
 function aiEnter(k,tab='summary'){
- if(!AI_ON||!validDate(k))return;if(ai.request)ai.request.ctl.abort();ai.date=k;aiSession(k).tab=tab;sel=k;
+ if(!AI_ON||!validDate(k))return;ai.date=k;aiSession(k).tab=tab;sel=k;
  const hash='#ai?day='+k;if(location.hash===hash){route='ai';aiRender();}else location.hash=hash;
 }
 function aiTruncation(item){return ['max_tokens','length'].includes(item?.stopReason)?'<p class="fine" role="status">回答到上限被截断了</p>':item?.partial?'<p class="fine">未完成</p>':'';}
@@ -309,7 +309,7 @@ async function aiRun(mode,s,ctx,recovery){
   }
   s.exploreNotice=saved?'草稿已存 · '+hm(new Date()):'草稿未存成功，请先保留页面。';
  }
- if(ai.request===r)ai.request=null;if(claudeCurrent(r)&&route==='ai'&&ai.date===s.date)aiRender();
+ if(ai.request===r)ai.request=null;if(claudeCurrent(r)&&route==='ai')aiRender();
 }
 async function aiSaveExplore(){
  const s=aiSession();if(ai.request)return false;if(!s.messages.some(m=>m.role==='assistant')){s.exploreError='还没有可保存的回复。';aiRender();return false;}
@@ -329,7 +329,7 @@ function aiNewRound(){
 }
 const AI_ACTIONS={
  aiHypExtract(el){aiHypConsent(el.dataset.chat);},aiHypEdit(el){aiHypEdit(el);},aiHypCancel(el){const row=aiHypRow(el);if(row&&!row.saving){delete row.edit;aiRender();}},aiHypAdd(el){aiHypAdd(el);},aiHypJump(el){ui.hypFilter='all';ai.jumpHyp=el.dataset.id;if(location.hash==='#hyps')aiRender();else location.hash='#hyps';},aiHypSource(el){const src=S.hyps[el.dataset.id]?.src;if(src?.type==='ai'){const hash='#ai?day='+src.date+'&chat='+encodeURIComponent(src.chatId);if(location.hash===hash){ai.sourceHash=null;aiRender();}else location.hash=hash;}},
- aiOpen(el){const k=el.dataset.key;aiEnter(k,el.classList.contains('ai-entry')&&drafts['ai-explore:'+k]?'explore':'summary');},aiBack(){if(ai.request){ai.request.stopped=true;ai.request.ctl.abort();}sel=ai.date;location.hash='#review';},
+ aiOpen(el){const k=el.dataset.key;aiEnter(k,el.classList.contains('ai-entry')&&drafts['ai-explore:'+k]?'explore':'summary');},aiBack(){sel=ai.date;location.hash='#review';},
  aiTab(el){aiSession().tab=el.dataset.v;aiRender();},aiToExplore(){aiSession().tab='explore';aiRender();},
  aiViewSaved(){$('#ai-saved-summary')?.scrollIntoView({block:'start'})},
  aiGenerate(){aiPrepare('summary');},aiSend(){aiPrepare('explore');},aiStop(){if(ai.request){ai.request.stopped=true;ai.request.ctl.abort();}},

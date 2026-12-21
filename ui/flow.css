@@ -1,0 +1,130 @@
+.fx{color:var(--text);overflow-wrap:anywhere;min-width:0}
+.fx p,.leaf.fx p{font-size:14px;line-height:1.65;color:var(--soft);margin:4px 0 9px;white-space:pre-line}
+.fx :is(h1,h2,h3){text-align:left;line-height:1.5}
+.fx :is(article,section,details){padding:10px 0;border-bottom:1px solid var(--edge)}
+.fx button,.leaf.fx button,#journal-dialog .fx button,.fx summary{display:inline-flex;align-items:center;justify-content:center;font:500 14px/1.45 var(--brook-sans);min-width:0;max-width:100%;min-height:42px;white-space:normal;cursor:pointer;padding:6px 9px;border:0;border-radius:10px;color:var(--button);background:transparent;overflow-wrap:anywhere}
+.fx summary{display:list-item;text-align:left;padding:10px 0}
+.fx details[open]>summary{font-weight:650}
+.fx :is(button.go,button.on),#journal-dialog .fx button.go,.leaf.fx button:is(.go,.on){background:var(--button);color:var(--on-button);padding-inline:15px}
+.fx button:active{opacity:.65}
+.fx .fx-row{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.fx-row>div+div{display:grid;justify-items:end}
+.fx button.fx-title,.leaf.fx button.fx-title,#journal-dialog .fx button.fx-title{font:560 17px/1.45 var(--brook-serif);color:var(--text);padding:2px 5px 2px 0;text-align:left}
+.fx-tabs,.fx-actions,.fx-bottom{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:space-between}
+.fx-tabs{margin:9px 0;border-bottom:1px solid var(--edge);padding-bottom:8px}
+.fx .fx-tabs button,.leaf.fx .fx-tabs button{padding:4px 7px;font-size:13px;flex:auto;min-height:36px}
+.fx-calendar{padding:0 4px 20px}
+.fx-calendar h3{font-size:16px;margin:18px 0 4px}
+.fx-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.fx-grid button,.fx-grid button.on{padding:4px 0;white-space:pre-line;font-size:12px;min-height:60px;background:color-mix(in srgb,var(--button) 7%,transparent)}
+.fx-remind{border-left:3px solid var(--button);padding-left:5px;margin:8px 0;background:color-mix(in srgb,var(--button) 6%,transparent)}
+.fx-remind button,.leaf.fx .fx-remind button{text-align:left}
+.fx-form{display:block;margin:0;min-width:0}
+.fx-form label{display:grid;min-width:0;font-size:14px;gap:5px;margin:10px 0}
+.fx-form :is(input,select){width:100%;min-width:0;min-height:43px;font-size:16px;box-sizing:border-box}
+.fx-form .fx-check{display:flex;align-items:center;gap:9px}
+.fx-form input[type=checkbox]{appearance:auto;width:20px;height:20px;min-height:20px;accent-color:var(--button)}
+.fx-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fx-bottom{position:sticky;bottom:0;background:rgb(var(--tint));padding:6px 0;z-index:2}
+.fx .leaf-foot button.go{min-width:48%;font-size:16px}
+.fx .leaf-scroll{padding-bottom:18px}
+.fx-due{border-left:3px solid var(--spice);padding-inline:10px!important}
+.fx-due [data-state="已逾期"] p{color:var(--spice)}
+.fx-due .fx-row{padding-block:4px}
+.fx-invest{font-variant-numeric:tabular-nums}
+.fx-form #j-error{color:var(--spice)}
+.fx-form .fx-preview{position:sticky;bottom:54px;background:rgb(var(--tint));padding:6px 0}
+.fx-form h2{font-size:21px;white-space:normal;overflow-wrap:anywhere}.fx-form .fx-row{align-items:start}
+.fx.action-page .leaf-scroll h3{margin:15px 0 3px}
+.fx.action-page .leaf-scroll h1{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-height:600px){.fx.action-page .leaf-scroll h1{font-size:19px;-webkit-line-clamp:2}.fx.action-page .tl-elapsed{font-size:30px}}
+.fx .leaf-head button:first-child{padding-left:0}
+.fx .leaf-head button:last-child{padding-right:0}
+@media(max-height:510px){.fx-form .fx-preview,.fx-bottom{position:static}.fx.action-page .leaf-scroll h3{margin-top:5px}}
+@media(max-width:355px){.fx .fx-tabs button,.leaf.fx .fx-tabs button{padding:4px;font-size:12px}.fx .fx-actions button{font-size:13px;padding:5px 6px}}
+
+/* The editor stays in place behind a single sheet. */
+dialog.decision-under,dialog.decision-under::backdrop{visibility:hidden}
+body.by-river dialog.decision{
+ position:fixed;inset:auto 0 0;margin:0 auto;transform:none;
+ width:min(100%,480px);max-width:100%;max-height:calc(var(--available,100dvh) - env(safe-area-inset-top) - 12px);
+ border:0;border-radius:24px 24px 0 0;padding:0 20px max(12px,env(safe-area-inset-bottom));
+ color:var(--text);background:rgb(var(--tint));box-shadow:0 -14px 48px #07131129;
+ font:400 16px/1.55 var(--brook-sans);overflow:hidden
+}
+body.by-river dialog.decision[open]{display:flex;flex-direction:column}
+.decision::backdrop{background:#06161366}
+.decision header{touch-action:none;outline:none;padding-block:10px 6px}
+.decision header:before{content:"";display:block;margin:0 auto 14px;width:34px;height:4px;border-radius:5px;background:var(--edge)}
+.decision h2{font:600 21px/1.5 var(--brook-serif);margin:0}
+.decision-scroll{overflow:auto;overscroll-behavior:contain;min-height:0}
+.decision .decision-scroll p{white-space:pre-line;line-height:1.7;margin:6px 0 14px}
+.decision .decision-scroll p:empty{display:none}
+.decision .decision-scroll button{width:100%;text-align:left;display:block;padding:12px;font-size:16px;border:1px solid var(--edge);margin-bottom:10px}
+.decision .decision-scroll button[aria-pressed=true]{border-color:currentColor;background:color-mix(in srgb,currentColor 8%,transparent)}
+.decision small{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+.decision input{width:100%;font-size:16px;min-height:46px}
+.decision footer{display:flex;gap:10px;padding-top:10px;border-top:1px solid var(--edge)}
+.decision footer button{min-height:46px;font-size:16px;flex:auto}
+.decision footer [data-cancel]{min-width:60px}
+.decision button.risk{color:var(--spice)}
+.decision footer button.risk{background:var(--spice);color:var(--on-button)}
+.fx button:disabled{opacity:.5;cursor:default}
+.fx-form label[hidden]{display:none!important}
+body.by-river #journal-dialog .fx-bottom{position:sticky;bottom:0;background:rgb(var(--tint));border-top:1px solid var(--edge)}
+.fx button,.leaf.fx button,#journal-dialog .fx button,.fx summary,.fx .fx-tabs button,.leaf.fx .fx-tabs button{min-height:44px}
+.leaf.fx .fx-sections{flex:none;margin:4px 0;padding:0 0 4px}
+.leaf.fx .fx-sections button{font-size:15px;flex:1}
+.leaf.fx .fx-filters{margin:0;padding:0;gap:1px}
+.leaf.fx .fx-filters button{padding:4px;font-size:13px}
+.leaf.fx .fx-filters button.on{background:transparent;color:var(--spice);font-weight:650}
+.fx .fx-row{padding-block:6px}
+.fx .fx-row p{margin:0 0 4px}
+.fx-row button[data-flow=start]{min-width:48px}
+.fx-calendar .fx-tabs{margin:0 0 5px;padding-bottom:5px;flex-wrap:nowrap}
+.fx-calendar .fx-actions{justify-content:flex-start;gap:10px}
+.fx-calendar .fx-row{border-bottom:1px solid var(--edge)}
+.fx.action-page .leaf-scroll{padding-top:6px}
+.fx.action-page .leaf-scroll h3{margin:3px 0;color:var(--soft);font:500 14px/1.6 var(--brook-sans)}
+.fx.action-page .leaf-scroll h1{display:block;overflow:visible;letter-spacing:.02em}
+.fx.action-page a.tl-elapsed{font-variant-numeric:tabular-nums;color:var(--text)}
+.fx .fx-due,.pack .fx-due{margin:10px 0;padding-block:3px}
+.fx-due details[data-risks]{padding:0;border:none}
+.fx-due details[data-risks] summary{padding:6px 0;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.fx-due details[data-risks] strong{color:var(--spice)}
+.fx.action-page .fx-due .fx-row{border-bottom:1px solid var(--edge)}
+body.by-river[data-leaf=journal] #workspace:has(.fx-calendar)>:is(#day-shell,#week-shell):not([hidden]){margin-bottom:2px}
+body.by-river[data-leaf=journal] #view:has(.fx-calendar){padding-top:2px}
+@media(max-width:355px){
+ .fx-calendar .fx-tabs button{padding:3px;font-size:13px}
+ .leaf.fx .fx-sections button{font-size:14px}
+ .leaf.fx .fx-filters button{font-size:12px;padding:2px}
+ .fx.action-page .leaf-foot button{padding-inline:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ dialog.decision[open]{animation:decision-in .22s ease-out}
+ @keyframes decision-in{from{opacity:.5;translate:0 24px}}
+ .fx button{transition:background-color .15s,opacity .12s}
+ .fx details[open]>:not(summary){animation:ink-in .16s ease-out}
+}
+@media(prefers-reduced-motion:reduce){body.by-river #journal-dialog[open],.fx *{animation:none!important;transition:none!important}}
+
+.leaf.fx .fx-sections{margin-inline:var(--gapX)}
+.leaf.fx-pool .leaf-scroll{padding-top:0}
+.fx-due details[data-risks]>summary,.leaf.fx .fx-due details[data-risks]>summary{display:block;cursor:pointer;position:relative;padding-right:20px}
+.fx-due details[data-risks]>summary:after{content:"＋";position:absolute;right:0;top:5px;font-size:17px}
+.fx-due details[data-risks][open]>summary:after{content:"−"}
+.fx-due summary span{display:inline-block;margin-left:8px;color:var(--soft)}
+.fx-due summary small{display:block;margin-top:4px;font-size:14px;color:var(--text)}
+.fx-due summary::-webkit-details-marker{display:none}
+.fx.action-page .leaf-scroll h1{font-size:clamp(20px,5.8vw,24px)}
+.fx.action-page .leaf-scroll>button{margin-right:5px}
+.fx.action-page .fx-row [data-flow=result]{background:transparent;color:var(--button)}
+.fx-form details button[data-flow=closeSource]{display:block;width:100%;margin:5px 0;text-align:left;border:1px solid var(--edge)!important}
+#journal-dialog .fx-form button:is([data-value="已取消"],[data-flow=withdraw],[data-flow=discardFx]){color:var(--spice)}
+body.by-river dialog.decision header{flex:none}
+body.by-river dialog.decision footer{flex:none}
+body.by-river dialog.decision button[data-choice]{min-height:48px}
+body.by-river dialog.decision button[data-accept]{padding-inline:10px}
+@media(max-width:355px){.leaf.fx .fx-sections{margin-inline:14px}.fx-due summary span{margin-left:0;display:block}}
+@media(max-height:600px){.fx.action-page .leaf-scroll h1{font-size:19px}.fx.action-page .leaf-scroll h3{margin:0}.fx.action-page .leaf-scroll a.tl-elapsed{font-size:27px;line-height:1.2}}

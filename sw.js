@@ -1,17 +1,17 @@
 'use strict';
-const VERSION="v7.4.1",SHELL={
- "today.js?v=0d9a228147744b8c": "0d9a228147744b8cebe575df5aee4678f0c8ad574e932c5c3c97a3cd58e125a2",
- "today.css?v=c56f7917909f2ece": "c56f7917909f2ecef252af1e3d22ec42bc3485190df64c0d094d8d7206bdd8b1",
- "journal.js?v=94ba33b8d58fb5ae": "94ba33b8d58fb5ae00b2a5bd26ac0b8ece85f4982446624bf7a61ab9f8b0254e",
+const VERSION="v7.4.2",SHELL={
+ "today.js?v=74390a2265043e9e": "74390a2265043e9e6344542518141a833f14484a46e1f187bb188d92a923a07e",
+ "today.css?v=e421f63f2f7b7854": "e421f63f2f7b785422ff5cf790209cf09ef68060fdf312b6758f9cc38789f035",
+ "journal.js?v=8b67f3a247f3f34e": "8b67f3a247f3f34e6dc1cf2b65f007ff3ca4df649a947cba25afcba0367e20fa",
  "environment.js?v=2205bc0d9eb696cf": "2205bc0d9eb696cf81d738c6e3cd89ca931f36f35ea87256ea659020e515bd60",
- "surface.js?v=06df6072fdce076d": "06df6072fdce076d958f3232f6774013da13a61eb855dc5f18898ae95059e6df",
- "": "3f0071caa4b19366388ba94ea81142fa4797129714b11d96e530fb888412cf1d",
- "manifest.webmanifest": "deb61fd8232d888d0416596b858243a139ba60ea829ae505cf4e8de857dff9ab",
+ "surface.js?v=e330e778e2fd6939": "e330e778e2fd693926be34ba26d65e45a1addf130bbf3a46773f27a942e39be6",
+ "": "e2690fb1ab99436ba72fb74324af308175c50029a21590ef6241cbc9790c3633",
+ "manifest.webmanifest": "db17dbc93235788a171dc4b33234456c0bbebdfae686365ce45447e118929427",
  "fonts/title.woff": "b4a36d8725e026a5d2420b817d4b8ebfc065a3c5813457b9fc8199a4bad287b3",
- "icons/icon-192.png": "5f7dee05cb429805c40ab1208cff36cec65b1b17f04dc6d60ae8976f6b88ed36",
- "icons/icon-512.png": "ca69002494314eca583db00f531349aa7f2bffb0261c00fa955aaaa0722df4b9",
- "icons/icon-maskable-512.png": "a67437a14a23de27fac5547730ad7dbc5965216647747be7b75bd08800923689",
- "icons/apple-touch-icon.png": "a21304a355ed34ce8f81f2ea2912ed787c3da207f9c96cd41689df8266f07cb3"
+ "icons/galaxy-192.png": "808f8e7173c308bbfb27c2d9324183b8efa9d2b74574a4b9d8bd4288d13897e1",
+ "icons/galaxy-512.png": "a4c57d50dbf876ba937282cf63ab4ca397766a6f406499c7ac276558dd4da244",
+ "icons/galaxy-maskable-512.png": "37c3df6f54df2d896e30f556666657df5758ed6fc5d2df15c18009b6637fef4f",
+ "icons/galaxy-apple.png": "dde58327540956181d02104d29b56e3dcb9767f255bcd279d8be027a89920796"
 };
 const CACHE='zwgcb-shell-'+VERSION+'-'+SHELL[''].slice(0,16);
 const MEDIA='zwgcb-river-media-1';
@@ -78,7 +78,9 @@ self.addEventListener('message',event=>{
        event.ports[0].postMessage('busy');return;
      }
      if(waiting)await self.skipWaiting();
-     event.ports[0].postMessage('ready');
+     event.ports[0].postMessage(event.data.verify
+       ? {status:'ready',version:VERSION,build:SHELL[''].slice(0,16)}
+       : 'ready');
    })());
    return;
  }

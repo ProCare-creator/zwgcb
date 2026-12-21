@@ -11,9 +11,9 @@ function rememberPreparedPlans(changes){
   const days=new Set([...b.tasks,...prior.tasks||[]].map(t=>t.day).filter(k=>k>today));
   const summary=(book,k,rows)=>({
     primary:book.primary?.[k]||'',
-    tasks:(book.tasks||[]).filter(t=>t.day===k&&!t.cancelled&&!t.done).map(t=>{
+    tasks:(book.tasks||[]).filter(t=>t.day===k&&!t.cancelled&&!t.done&&!t.forward&&!t.held).map(t=>{
       const parts=[k,addDays(k,1)].flatMap(date=>((rows.has(date)?rows.get(date):S.days[date])?.plan||[]).filter(r=>r.taskId===t.id));
-      return {id:t.id,title:t.title,slot:parts.length?parts[0].start+'–'+parts.at(-1).end:'',first:t.first||''};
+      return {id:t.id,title:t.title,slot:parts.length?parts.map(p=>p.start+'–'+p.end).join('、'):'',first:t.first||''};
     })
   });
   for(const k of days){
@@ -34,8 +34,8 @@ function dayMaterials(k,d){
   const prepared=book.prepared?.[k],prior=S.meta.reflows?.original?.[k];
   const before=prepared?.tasks||prior?.tasks||[];
   const notes=Object.values(S.meta.interruptions?.byTask||{}).flat().filter(n=>n.at&&dayKey(new Date(n.at))===k);
-  const rows=[...d.tl||[],...d.tlShort||[]],ms=rows.reduce((a,r)=>a+tlRowMs(r),0);
-  const spent=id=>rows.filter(r=>r.taskId===id).reduce((a,r)=>a+tlRowMs(r),0);
+  const rows=[...d.tl||[],...d.tlShort||[]],ms=typeof flowCore==='undefined'?rows.reduce((a,r)=>a+tlRowMs(r),0):flowCore.facts(k).ms;
+  const spent=id=>typeof flowCore!=='undefined'?flowCore.facts(k,flowCore.linked([{id}])).ms:rows.filter(r=>r.taskId===id).reduce((a,r)=>a+tlRowMs(r),0);
   const hyps=Object.values(S.hyps).filter(h=>h.created===k||h.ev?.some(e=>e.date===k));
   let designs=[],designIssue=false;
   try{if(checklist)designs=checklist.model.rules(checklist.model.current()).filter(x=>x.createdAt&&dayKey(new Date(x.createdAt))===k);}
@@ -57,7 +57,11 @@ function dayMaterials(k,d){
     s+='<h3>完成与去向</h3>';
     for(const t of tasks){
       const time=spent(t.id);
-      s+=line(t.done?'已完成':t.cancelled?'已取消':(d.plan||[]).some(r=>r.taskId===t.id&&r.flex===false)?'未标完成':'未完成',(!prepared&&t.id===primary?'当前重点 · ':'')+t.title+(time?' · '+tlSpent(time):''));
+      if(typeof flowCore!=='undefined'&&t.versions){
+        const match=flowCore.compare(t);
+        s+=line(t.title,[t.outcome,t.feedback,t.next,'原时段内 '+match.original,'调整后时段内 '+match.current].filter(Boolean).join(' · '));
+      }
+      s+=line(t.done?'已完成':t.forward?'已转后续':t.pending?'待补结果':t.held?'搁置':t.cancelled?'已撤下':(d.plan||[]).some(r=>r.taskId===t.id&&r.flex===false)?'未标完成':'未完成',(!prepared&&t.id===primary?'当前重点 · ':'')+t.title+(time?' · '+tlSpent(time):''));
     }
     for(const m of moves)s+=line('已改期',m.title+' → '+md(m.to)+(m.at?' · '+hm(m.at)+' 调整':'')+(spent(m.id)?' · '+tlSpent(spent(m.id)):''));
   }
@@ -78,5 +82,5 @@ function dayMaterials(k,d){
   if(designIssue)s+=line('提示','暂时读不到清单，其他记录仍可查看。');
   for(const x of designs)s+=line('新增提醒',x.name+(x.off||x.sceneOff?'（已停用）':''));
   s+='<div class="trace-links">'+(trips?'<button type="button" data-trip-history="'+esc(k)+'">当日出行 ›</button>':'')+'<a href="#tl?date='+k+'">查看时序 ›</a>'+(hyps.length?'<a href="#hyps">假设 ›</a>':'')+(designs.length?'<a href="#design">设计 ›</a>':'')+'</div>';
-  return '<details class="trace-day"'+disclosureAttrs('trace:'+k)+'><summary>计划与实际<span>'+(ms?'已记 '+tlSpent(ms):'展开回看')+'</span></summary><div>'+s+'<small>时长按自然日汇总已存时段，含短记录。计划按凌晨 4 点分日。</small></div></details>';
+  return '<details class="trace-day"'+disclosureAttrs('trace:'+k)+'><summary>计划与实际<span>'+(ms?'已记 '+tlSpent(ms)+(typeof flowCore==='undefined'?'':flowCore.explain(flowCore.facts(k))):'展开回看')+'</span></summary><div>'+s+'<small>计划与投入按凌晨 4 点分日。未记录的时间不代表没有行动。</small></div></details>';
 }

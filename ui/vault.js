@@ -185,7 +185,17 @@ const vault=(()=>{
     if(s.counts.未提交草稿&&!equalData(a.drafts,b.drafts))warnings.push('两份记录里的草稿不同。');
     if(revive)warnings.push('这份记录含本机已删除的内容（'+revive+' 处）。切换后原文可能重新可见。');
     const meta=b.cols.meta;
+    const plan=meta.planning;
+    if(plan){
+      const sources=new Set(plan.sources?.map(x=>x.id));
+      const missing=plan.tasks.filter(t=>t.source&&!sources.has(t.source));
+      if(missing.length)warnings.push('来源缺失，保留历史行动，不自动改绑：'+missing.map(t=>t.title+'（'+t.source+'）').join('、'));
+      if(!plan.sources||!plan.rules)warnings.push('旧计划未提供完整来源与规则集合，仅恢复实际存在的记录。');
+    }
     if(meta['checklist:v1']?.trip)warnings.push('有一趟出行还在进行。');
+    const describeTimer=t=>(t.label||tlCat(t.cat).name)+' · '+fmt(t.startISO);
+    const localTimer=a.cols.meta.timer||a.cols.meta.pendingTimer?.timer,targetTimer=meta.timer||meta.pendingTimer?.timer;
+    if(localTimer&&targetTimer)warnings.push('两份副本都有计时。当前「'+describeTimer(localTimer)+'」，待用「'+describeTimer(targetTimer)+'」。分别核对，时长不会叠加。');
     if(meta.timer||meta.pendingTimer)warnings.push('有计时待你确认，之后的时间不会自动计入。');
     if(a.cols.meta.timer)warnings.push('当前计时在切换时暂停，切回后需确认。');
     if(!prior&&Object.values(local.m.list).some(x=>x.backup===data.id))warnings.push('这份备份已经恢复过。再次恢复会另存一份，不会叠加记录。');
@@ -211,6 +221,7 @@ const vault=(()=>{
     const imprint=await fingerprint(snap);
     const add=m=>{
       guard(m,local.m);
+      if(snap.cols.meta.planning?.flowVersion)m.format=21;
       m.list[key]={label:'恢复自 '+data.created.slice(0,10),created:Date.now(),backup:data.id,staged:true,imprint};m.rev++;
       return m;
     };
@@ -282,7 +293,7 @@ const vault=(()=>{
         const {timer,until}=S.meta.pendingTimer,p=pendingPause(),ms=Math.round(id('seconds').valueAsNumber*1000);
         if(!Number.isSafeInteger(ms)||ms<0||ms>366*86400000)throw Error('请核对实际秒数（最多 366 天）。');
         const finish=new Date(Date.parse(timer.startISO)+ms);
-        if(p&&(+finish>Date.parse(until)||+finish>Date.now()))throw Error('中断时刻不能晚于备份或当前时间。');
+        if(+finish>Date.now()||p&&+finish>Date.parse(until))throw Error('中断时刻不能晚于备份或当前时间。');
         const entries=tlSplit(timer,finish).map(x=>({...x,kind:tlShortRow(x.row)?'tlShort':'tl'}));
         if(op==='restart'&&timer.taskId)planTimeTask(timer.taskId);
         const next=op==='restart'?{...timer,startISO:new Date().toISOString(),zone:tlZone()}:undefined;
@@ -345,7 +356,7 @@ const vault=(()=>{
       }
       if(button.dataset.discard){
         clear();const key=button.dataset.discard,{m}=await stableSnapshot();
-        if(!valid()||!confirm('永久移除「'+versionName(m,key)+'」？其中独有的记录将无法找回。正在使用的记录不变。'))return;
+        if(!valid()||!await askUser('永久移除「'+versionName(m,key)+'」？其中独有的记录将无法找回。正在使用的记录不变。','永久移除副本',true)||!valid())return;
         const updated=await change(key,m,true);
         if(valid()){id('active').after(id('messages'));showCopies(updated);message('已移除所选副本。')}return;
       }

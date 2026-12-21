@@ -12,7 +12,7 @@ const rowKey=(id,c,k)=>id==='base'?[c,k]:[id,c,k];
 const table=id=>id==='base'?'docs':'editions';
 const freshMarker=()=>({format:20,active:'base',rev:0,epoch:0,list:{base:{label:'最初的记录',created:Date.now()}}});
 const failRecord=()=>{throw Error('记录结构无法确认，已暂停写入。')};
-const assertMarker=m=>{if(m?.format!==20||!m.list?.[m.active]||!Number.isSafeInteger(m.rev)||!Number.isSafeInteger(m.epoch))failRecord()};
+const assertMarker=m=>{if(![20,21].includes(m?.format)||!m.list?.[m.active]||!Number.isSafeInteger(m.rev)||!Number.isSafeInteger(m.epoch))failRecord()};
 const guard=(m,token)=>{
   checkAccount();
   assertMarker(m);
@@ -355,6 +355,7 @@ function writeRows(rows,old,check=[],consume=[]){
       if(entry.hypNew&&rows.some(([c],i)=>c==='hyps'&&!old[i]))delete entry.hypNew;
       if(!entry.hypNew&&!entry.hypOpen)delete d['stream20-inputs'];
     }
+    if(rows.some(([c,k,v])=>c==='meta'&&k==='planning'&&v?.flowVersion||c==='days'&&[...v?.tl||[],...v?.tlShort||[]].some(x=>x.budget||x.actualPlace||x.linkLog)))m.format=21;
     m.rev++;m.list[id].changed=Date.now();
     save(removed);
     return {del,d,m,removed};

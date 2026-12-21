@@ -64,8 +64,8 @@ async function acctAction(a,el){
   acct.invite=null;if(a==='issue')acct.invite=(await acctApi('admin/invite',{})).code;
   if(a==='revoke')await acctApi('admin/revoke',{id:el.dataset.id});
   if(['quota','delete','disable','enable'].includes(a)){const id=el.dataset.id,u=acct.overview.users.find(x=>x.id===id),args={action:a,id};
-   if(a==='delete'){args.confirm=prompt('永久删除云端数据，无法恢复。请输入用户名 '+u.username+' 确认：');if(args.confirm!==u.username)return;}
-   if(a==='quota'){const s=prompt('新配额（MiB）',String(u.quota_bytes/1048576));if(s===null)return;if(!/^[0-9]+$/.test(s))throw Error('配额须为非负整数。');args.bytes=Number(s)*1048576;}
+   if(a==='delete'){args.confirm=await askText('永久删除云端数据，无法恢复。请输入用户名 '+u.username+' 确认：');if(args.confirm!==u.username)return;}
+   if(a==='quota'){const s=await askText('新配额（MiB）',String(u.quota_bytes/1048576));if(s===null)return;if(!/^[0-9]+$/.test(s))throw Error('配额须为非负整数。');args.bytes=Number(s)*1048576;}
    await acctApi('admin/user',args);}
   acct.overview=await acctApi('admin/overview');acct.view='manage';acctPaint();return;
  }

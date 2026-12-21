@@ -1433,7 +1433,7 @@ body.by-river{
 body.by-river.with-exit{--finish:35px}
 body.by-river.extended{--extra:clamp(48px,9.5dvh,96px)}
 body.by-river.journey{--row:clamp(47px,6.6dvh,61px);--extra:clamp(60px,10dvh,99px)}
-body.by-river[data-space=deep]{--h:var(--full);--depth:.95;--density:.985}
+body.by-river:is([data-space=deep],.river-from-deep){--h:var(--full);--depth:.95;--density:.985}
 body.by-river[data-space=nature]{--slide:calc(100% + 166px + var(--base))}
 body.by-river.lifting{--river-time:0s}
 body.by-river #river-photo{transition:transform .6s var(--river-ease)}
@@ -1445,14 +1445,15 @@ body.by-river :is(#app,nav.tabs) {
  transform:translate3d(0,calc(var(--lift) + var(--slide)),0);transition:transform var(--river-time) var(--river-ease),height var(--river-time) var(--river-ease);
 }
 body.by-river #app{height:var(--h);z-index:3;isolation:isolate;color:var(--text);padding:0 0 var(--bar);border-radius:var(--corner) var(--corner) var(--outer) var(--outer)}
-body.by-river #app::before{
- content:"";position:absolute;inset:0;border-radius:inherit;
+body:not(.by-river) #app>.paper-glass{display:none}
+body.by-river #app>.paper-glass{
+ position:absolute;inset:0;border-radius:inherit;pointer-events:none;
  background:linear-gradient(147deg,rgba(var(--tint),calc(var(--depth) + .07)),rgba(var(--tint),var(--depth)) 42%,rgba(var(--tint),var(--density)) 92%);
  -webkit-backdrop-filter:blur(23px) saturate(.74) brightness(var(--reflection));backdrop-filter:blur(23px) saturate(.74) brightness(var(--reflection));
  box-shadow:inset 0 1px 0 var(--sheen),inset 0 0 0 1px rgba(255,255,250,.13),0 -6px 44px rgba(5,17,11,.09);
- transition:background .3s;z-index:-1;
+ transition:background-color .3s;z-index:-1;
 }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body.by-river #app:before{background:rgba(var(--tint),.965)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body.by-river #app>.paper-glass{background:rgba(var(--tint),.965)}}
 body.by-river #app::after{
  content:"";position:absolute;z-index:-2;pointer-events:none;inset:auto 0 calc(100% - 1px);height:125px;
  background:linear-gradient(to top,rgba(7,18,11,.56),rgba(7,17,10,.27) 48%,transparent);
@@ -1508,7 +1509,7 @@ body[data-space=nature] #todaySky{opacity:0}
 #view .pack-stage i{height:14px;width:1px;background:#f7fff694;flex:none}
 #view .pack-stage button{color:inherit;font-size:13px;gap:4px;letter-spacing:.02em;margin-left:auto;text-shadow:inherit;flex:none;border-radius:6px;padding-left:6px}
 #view .pack-stage button svg{stroke-width:2;width:16px;height:16px}
-body.by-river:not([data-space=deep]) #foldList,body[data-space=deep] #openList{display:none!important}
+body.by-river:not([data-space=deep],.river-from-deep) #foldList,body:is([data-space=deep],.river-from-deep) #openList{display:none!important}
 /* 一张连续的纸面。仅物品区域滚动。 */
 #view .pack-sheet{height:100%;padding:0;position:static;display:flex;flex-direction:column;background:none;box-shadow:none;border:0;border-radius:0}
 #view .pack-sheet>header{min-height:var(--intro);padding-top:6px;flex:none;gap:16px;justify-content:initial;touch-action:none}
@@ -1543,8 +1544,8 @@ body.by-river:not([data-space=deep]) #foldList,body[data-space=deep] #openList{d
 #view .pack-warn,#view .pack-needs{border-radius:6px;line-height:1.5}
 #view .pack-needs{margin:12px 0 3px}
 #view .pack-group{display:none}
-body[data-space=deep] #view .pack-group{display:block;font-size:13px;letter-spacing:.12em;padding:20px 0 3px;color:var(--soft)}
-body[data-space=deep] #view .pack-row{min-height:clamp(53px,7.6dvh,76px)}
+body:is([data-space=deep],.river-from-deep) #view .pack-group{display:block;font-size:13px;letter-spacing:.12em;padding:20px 0 3px;color:var(--soft)}
+body:is([data-space=deep],.river-from-deep) #view .pack-row{min-height:clamp(53px,7.6dvh,76px)}
 #view .pack-sheet footer{flex:none;display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:0 10px;height:calc(var(--foot) + var(--finish));grid-template-rows:var(--foot);margin:0;align-items:center;min-width:0}
 #view .pack-sheet footer:has(.pack-finish){grid-template-rows:calc(var(--foot) - 5px) 40px}
 #view .pack .pack-add{justify-content:start;color:var(--text);font-size:15px;letter-spacing:.035em;gap:6px}
@@ -1641,7 +1642,7 @@ body.by-river[data-space=nature] #river-date{font:500 clamp(13px,3.55vw,15px)/1.
  body.by-river[data-space=nature] #river-date{font-size:16px}
  #view .pack .pack-stage{left:5px;right:5px}
  body.by-river #app::after{inset:auto 0 calc(100% - 48px);height:166px;background:radial-gradient(ellipse closest-side,rgba(7,18,11,.51),rgba(7,17,10,.34) 62%,transparent)}
- body.by-river #app:before{box-shadow:0 18px 58px #06140830,inset 0 1px 1px var(--sheen)}
+ body.by-river #app>.paper-glass{box-shadow:0 18px 58px #06140830,inset 0 1px 1px var(--sheen)}
 }
 @media(min-width:620px) and (orientation:portrait){
  body.by-river{--span:min(78vw,535px);--side:calc(50vw - var(--span)/2);--base:calc(var(--sb) + 5.5dvh)}
@@ -1723,14 +1724,15 @@ body.by-river[data-leaf=journal] .trace-day{border-bottom:1px solid var(--rule);
 .trace-links{display:flex;gap:18px;flex-wrap:wrap}
 .trace-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--button);font-size:14px}
 @media(min-width:620px) and (min-height:531px){
- body.by-river[data-leaf=journal]{--span:min(620px,74vw)}
+ /* The four paging surfaces share the same width and fixed navigation. */
+ body.by-river[data-leaf=journal]:not(.has-pager){--span:min(620px,74vw)}
  body.by-river[data-leaf=journal]:has(#more-shell:not([hidden])){--span:min(865px,80vw)}
 }
 @media(min-width:1024px) and (min-height:531px){
  body.by-river[data-leaf=journal] .review-layout{grid-template-columns:1fr 1fr;align-items:start;gap:20px}
 }
 @media(max-height:530px){
- body.by-river[data-leaf=journal] #app{height:100dvh}
+ body.by-river[data-leaf=journal]:where(:not(.has-pager)) #app{height:100dvh}
  body.by-river[data-leaf=journal] #app>.top{height:46px;min-height:44px}
 }
 body.by-river.keyboard-open[data-leaf=journal] #app{height:var(--writing-vh,100dvh);top:var(--writing-pan,0px);bottom:auto;padding-bottom:var(--sb);--corner:0;--outer:0;transition:none}
@@ -1765,9 +1767,7 @@ body nav.tabs #navList .on:after{display:none}
 body.by-river.journey #view .pack-place{flex-shrink:1;min-width:0}
 body.by-river #view .pack-stage .pack-place span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 body.by-river.extended:not(.journey){--extra:calc(var(--row) + 4px)}
-body.by-river[data-leaf=plan]{--h:min(calc(100dvh - var(--base) - var(--headroom) - 8px),max(61dvh,475px));--depth:.92;--density:.985}
-body.by-river[data-leaf=plan][data-widepage=yes]{--h:calc(100dvh - var(--base) - var(--headroom) - 6px)}
-body.by-river[data-leaf=action]{--h:min(var(--high),max(440px,56dvh))}
+body.by-river[data-leaf=plan]{--depth:.92;--density:.985}
 body.by-river[data-leaf=plan] #app:after{display:none}
 body.by-river[data-leaf=plan] #river-photo{transform:translateY(-6%)}
 body.by-river[data-space=nature] #river-photo{transform:none}
@@ -1854,7 +1854,6 @@ body[data-light=night] .leaf form :is(input,textarea,select){color-scheme:dark}
 .leaf .tl-elapsed{display:flex;width:max-content;color:var(--text);font:400 40px/1.25 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;margin:12px 0}
 .leaf .leaf-foot .leaf-primary:only-child{margin-left:auto}
 @media(max-height:690px){
- body.by-river[data-leaf=plan]{--h:calc(100dvh - var(--base) - var(--headroom) - 4px)}
  .leaf .leaf-scroll{padding-top:15px}
  .leaf-head{height:51px}
  .leaf .leaf-question{margin-bottom:7px}
@@ -1878,7 +1877,6 @@ body[data-light=night] .leaf form :is(input,textarea,select){color-scheme:dark}
  .leaf .leaf-date{font-size:14px}
 }
 @media(orientation:landscape) and (max-height:530px){
- body.by-river[data-leaf=plan] #app{height:100dvh}
  .leaf .leaf-stage{bottom:100%;height:48px}
  body.by-river #navOther{gap:1px;font-size:11px}
  .leaf .leaf-foot{height:54px}
@@ -1901,9 +1899,6 @@ body.by-river .leaf{--brook-serif:'Songti SC','Noto Serif CJK SC',STSong,SimSun,
 .leaf .prime{border:none}
 .leaf .prime .leaf-tools{margin-top:12px;border-top:1px solid var(--edge);padding-top:6px}
 .leaf .prime:only-child .leaf-tools{border:none;margin-top:15px}
-body.by-river[data-leaf=plan]{--h:min(calc(100dvh - var(--base) - var(--headroom) - 10px),max(65dvh,485px))}
-body.by-river.many-tasks[data-leaf=plan]{--h:min(calc(100dvh - var(--base) - var(--headroom) - 10px),75dvh)}
-body.by-river[data-leaf=plan][data-widepage=yes]{--h:calc(100dvh - var(--base) - var(--headroom) - 6px)}
 .leaf .leaf-task:only-child .leaf-name{margin-top:14px}
 .leaf .leaf-ops:has(summary:focus-visible){outline-offset:3px}
 .leaf .leaf-moved{margin-top:14px}
@@ -1914,7 +1909,6 @@ body.by-river[data-leaf=plan][data-widepage=yes]{--h:calc(100dvh - var(--base) -
 #view .pack.in-transit .pack-edit span{display:none}
 #view .pack.in-transit .pack-sheet>header{gap:8px}
 @media(max-height:690px) and (orientation:portrait){
- body.by-river.many-tasks[data-leaf=plan]{--h:calc(100dvh - var(--headroom) - var(--base) - 6px)}
  .leaf .leaf-task:only-child .leaf-name{margin:4px 0}
  .leaf .prime:only-child .leaf-tools{margin-top:3px}
  .leaf .leaf-first{margin:7px 0}
@@ -1945,13 +1939,13 @@ body.by-river[data-leaf=plan][data-widepage=yes]{--h:calc(100dvh - var(--base) -
 
 /* 接着做与重新开始共用原纸面，切换不改变自然时钟。 */
 #restart-page [hidden]{display:none!important}
-#view .restart-link{
+#view .restart-link,#page-sky-action{
  position:absolute;right:var(--gapX);top:calc(var(--h) + var(--base) - 100dvh + var(--st) + clamp(28px,6.25dvh,72px) + 55px);
  display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;min-width:102px;white-space:nowrap;cursor:pointer;padding:0 13px;
  background:rgba(17,34,25,.55);color:#fffef3;border:1px solid #f5fff642;border-radius:30px;font:500 14px var(--brook-sans);
  box-shadow:0 2px 13px #091b141a;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-shadow:0 1px 4px #0e1d14;z-index:2
 }
-#view .restart-link svg{height:18px;width:18px}
+#view .restart-link svg,#page-sky-action svg{height:18px;width:18px}
 body.by-river[data-space=nature] #view .restart-link,body.by-river[data-space=deep] #view .restart-link{visibility:hidden}
 .leaf .tl-elapsed small{font:450 14px var(--brook-sans);color:var(--soft);display:flex;align-items:center;margin-left:10px}
 .leaf .interrupt-link{color:var(--button)}
@@ -1973,9 +1967,8 @@ body.by-river[data-space=nature] #view .restart-link,body.by-river[data-space=de
 .leaf .original-task div{display:grid;grid-template-columns:5em 1fr;gap:8px;margin-bottom:10px;font-size:15px}
 .leaf .original-task b{font-size:14px;font-weight:450;color:var(--soft)}
 .leaf .original-task span{white-space:pre-wrap}
-body.by-river[data-panel]:not([data-panel=""]){--h:min(calc(100dvh - var(--base) - var(--headroom) - 8px),max(62dvh,492px));--depth:.92;--density:.975}
-body.by-river[data-panel]:is([data-panel=flow],[data-panel=compare],[data-panel=history],[data-panel=applied]){--h:calc(100dvh - var(--base) - var(--headroom) - 7px);--depth:.96;--density:.995}
-body.by-river[data-panel]:is([data-panel=choose],[data-panel=offer]){--h:min(calc(100dvh - var(--base) - var(--headroom) - 6px),max(72dvh,590px))}
+body.by-river[data-panel]:not([data-panel=""]){--depth:.92;--density:.975}
+body.by-river[data-panel]:is([data-panel=flow],[data-panel=compare],[data-panel=history],[data-panel=applied]){--depth:.96;--density:.995}
 body.by-river[data-panel]:not([data-panel=""]) #app:after{display:none}
 #restart-page .leaf-head{display:grid;grid-template-columns:1fr auto 1fr;gap:5px}
 #restart-page .leaf-head h1{font-size:19px;font-weight:550;text-align:center}
@@ -2069,6 +2062,10 @@ body[data-light=night] #restart-page :is(input,textarea,select){color-scheme:dar
  .leaf .return-words{margin:10px 0 4px;font-size:20px;line-height:1.55}
  .leaf .leaf-first+.quick-complete{margin-right:0}
 }
+@media(max-width:619px) and (max-height:610px) and (orientation:portrait){
+ body.has-pager #skyActions{transform:translateY(-12px)}
+ #view .restart-link{top:calc(var(--h) + var(--base) - 100dvh + var(--st) + 60px)}
+}
 @media(max-width:355px){
  #restart-page .leaf-head{gap:2px}
  #restart-page .leaf-head h1{font-size:16px}
@@ -2085,8 +2082,7 @@ body[data-light=night] #restart-page :is(input,textarea,select){color-scheme:dar
  #view .restart-link{position:absolute;top:calc(var(--h) + var(--base) - 100dvh + 205px);left:calc(100vw - var(--side) - var(--sr) - 5vw - 104px);right:auto;bottom:auto}
 }
 @media(orientation:landscape) and (max-height:530px){
- body.by-river[data-panel]:not([data-panel=""]) #app{height:100dvh}
- #view .restart-link{top:118px;left:auto;right:calc(var(--span) - 96vw + 4px)}
+ #view .restart-link{top:calc(var(--st) + 166px);left:auto;right:calc(var(--span) - 96vw + 4px)}
 }
 body.by-river.keyboard-open[data-panel]:not([data-panel=""]) #app{height:var(--writing-vh);top:var(--writing-pan);bottom:auto;padding-bottom:var(--sb);--corner:0;--outer:0;transition:none}
 body.by-river.keyboard-open[data-panel]:not([data-panel=""]) nav.tabs{display:none}
@@ -2148,7 +2144,7 @@ body.by-river[data-leaf=writing] {
  --f-display:var(--brook-serif);--f-body:var(--brook-sans);
 }
 body.by-river[data-leaf=writing] #app {padding:0;overflow:hidden}
-body.by-river[data-leaf=writing] #app::before {
+body.by-river[data-leaf=writing] #app>.paper-glass {
  background:linear-gradient(156deg,rgba(var(--tint),.96),rgb(var(--tint)) 74%);
  backdrop-filter:none;-webkit-backdrop-filter:none;
 }
@@ -2360,7 +2356,7 @@ body.by-river #journal-dialog:has(.trip-archive) {
 /* The design sheet shares the stream, clock, sound and five navigation positions. */
 body.by-river[data-leaf=design]{--h:min(770px,calc(100dvh - var(--base) - var(--headroom) - 13px));--depth:.963;--density:.995}
 body.by-river[data-leaf=design] #app:after{display:none}
-body.by-river[data-leaf=design] #app:before{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.by-river[data-leaf=design] #app>.paper-glass{backdrop-filter:none;-webkit-backdrop-filter:none}
 body.by-river[data-leaf=design] #app{transition:transform var(--river-time) var(--river-ease),height .32s var(--river-ease)}
 body.by-river[data-leaf=design] #river-photo{transform:translateY(-6%)}
 body.by-river[data-leaf=design][data-space=nature] #river-photo{transform:none}
@@ -2507,3 +2503,259 @@ body nav.tabs #navList a span{overflow-wrap:anywhere}
 :is(html[data-theme=dark],body[data-light=night]) #claude-error{color:#ffb19d}
 :is(html[data-theme=dark],body[data-light=night]) #claude-code{background:#132520}
 :is(html[data-theme=dark],body[data-light=night]) #claude-ok{background:#346958}
+
+/* One fixed paper window. The river, clock and five navigation targets are siblings. */
+/* 计划页的尺寸同时用于当前页和预览页，今天切换到清单或重新开始时也保持不变。 */
+body.by-river.has-pager{
+ --h:min(calc(100dvh - var(--base) - var(--headroom) - 10px),max(65dvh,485px))
+}
+body.by-river.has-pager #app{transition-property:transform}
+@media(orientation:landscape) and (max-height:530px){
+ body.by-river.has-pager{--h:100dvh}
+ body.by-river.has-pager #app{height:var(--h)}
+}
+/* 矮屏上把地点和展开按钮放进纸面，让出时钟与重新开始的位置。 */
+@media(max-height:810px){
+ body.has-pager #view .pack{display:flex;flex-direction:column}
+ body.has-pager #view .pack .pack-stage{
+  position:static;flex:none;height:48px;padding-top:4px;color:var(--text);text-shadow:none
+ }
+ body.has-pager #view .pack-stage i{background:var(--rule)}
+ body.has-pager #view .pack-sheet{flex:1;min-height:0}
+}
+#page-window,#page-track{display:contents}
+#page-touch{display:none}
+.page-neighbor{
+ position:absolute;inset:0;visibility:hidden;
+ pointer-events:none;z-index:0
+}
+body.by-river:not([data-space=nature]) #page-touch,body.by-river.river-pulling #page-touch{
+ display:block;position:fixed;inset:0;z-index:1;touch-action:pinch-zoom
+}
+/* A nested scroller owns its own axis, including the week strip and text areas. */
+body.has-pager:not([data-space=nature]) :is(#app,#workspace,#view,.leaf-scroll,#allItems){
+ touch-action:pan-y pinch-zoom
+}
+body.has-pager #week-scroller{touch-action:pan-x pan-y pinch-zoom}
+body.has-pager #view .pack :is(.pack-stage,.pack-sheet>header){touch-action:pinch-zoom}
+body.by-river :is(#river-land,#returnToday,#breathe,#app>.top,#view .leaf-head){touch-action:pinch-zoom}
+body.has-pager.by-river:not([data-space=nature]){overscroll-behavior-x:auto}
+/* Keep the fixed-position containing block stable between gestures. Rebuilding
+   this subtree on contact also lays out every offscreen capture and time block. */
+body.has-pager #page-window{
+ display:block;position:fixed;inset:0 auto 0 var(--side);width:var(--span);
+ z-index:3;pointer-events:none
+}
+body.has-pager #page-track{display:block;position:absolute;inset:0;contain:layout}
+/* One containing block sets both edges, including while Safari's toolbar moves.
+   Keep the full viewport available to the keyboard layout. */
+body.has-pager:not(.keyboard-open) #page-track{top:auto;bottom:var(--base);height:var(--h)}
+body.has-pager #page-track>#app{left:0;width:100%}
+body.has-pager:not(.keyboard-open) #page-track>#app{position:absolute;inset:0;height:100%}
+body.has-pager:not([data-space=nature]) #app{pointer-events:auto}
+body.page-sliding #page-window{z-index:2;overflow:hidden;overflow:clip}
+body.page-sliding #page-track{will-change:transform}
+body.page-sliding #page-track>.page-neighbor.in-frame{visibility:visible}
+body.has-pager.page-sliding:not([data-space=nature]) #page-touch{z-index:3}
+body.page-sliding #app{transition:none!important}
+/* Keep individual sheet edges out of the stationary navigation background. */
+body.by-river.has-pager nav.tabs{
+ background:linear-gradient(var(--bottom-paper),var(--bottom-paper)),rgb(var(--tint))
+}
+body.page-sliding nav.tabs .in a[data-r]{
+ color:color-mix(in srgb,var(--spice) var(--selected),var(--light-ink));transition:none
+}
+@media(min-width:620px){
+ body.page-sliding #page-window{clip-path:inset(0 0 var(--base) 0 round 0 0 var(--outer) var(--outer))}
+}
+/* A keyboard that is already up belongs to its editor. */
+body.by-river.keyboard-open #page-touch{display:none}
+
+/* The entire sheet, including the bar, leaves together to reveal the real
+   landscape. Neither normal list scrolling nor page turns move the bar. */
+body.by-river.river-pulling #page-touch{z-index:6}
+@media (hover:hover) and (pointer:fine){
+ body.by-river #page-touch,body.by-river #river-land{cursor:grab}
+ body.by-river.river-pulling #page-touch{cursor:grabbing}
+}
+body.by-river.river-pulling :is(#app,nav.tabs,#todaySky,#river-photo,#river-hud,#returnToday){
+ transition:none!important
+}
+/* The sheet and bar already translate in 3D. Promoting them a second time
+   changes text pixel rounding when the temporary layers are released. */
+body.by-river.river-pulling #app::after{opacity:0;transition:opacity .14s}
+body.by-river.river-pulling :is(#todaySky,#river-hud,#returnToday,#view .restart-link){
+ visibility:visible;opacity:1;pointer-events:none
+}
+body.by-river.river-pulling #river-clock{visibility:hidden}
+body.by-river.river-pulling.no-chrome :is(#todaySky,#view .restart-link){visibility:hidden}
+body.by-river.river-pulling #river-photo{
+ --crest:-9%;--reveal:0;transform:translateY(calc(var(--crest) * (1 - var(--reveal))))
+}
+body.by-river.river-pulling[data-space=nature] #river-photo{--reveal:1}
+body.by-river.river-pulling:is([data-leaf=plan],[data-leaf=design]) #river-photo{--crest:-6%}
+body.by-river.river-pulling #river-photo::after{opacity:calc(1 - var(--reveal))}
+
+/* All reflections stay behind the type. The original backing is used
+   verbatim at rest, including when there is no backdrop-filter support. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  body.by-river #app>.paper-glass.gliding{
+   --light:.53;--clear:.32;--glow:.21;overflow:hidden;
+   background:
+    linear-gradient(147deg,rgba(var(--tint),calc(var(--depth) + .07 - var(--clear) * var(--mist))),
+      rgba(var(--tint),calc(var(--depth) - var(--clear) * var(--mist))) 42%,
+      rgba(var(--tint),calc(var(--density) - .23 * var(--mist))) 92%);
+   -webkit-backdrop-filter:blur(13px) saturate(1.34);backdrop-filter:blur(13px) saturate(1.34);
+   box-shadow:inset 0 1px 0 var(--sheen),inset 0 0 0 1px rgba(255,255,255,calc(.13 + var(--mist) * .42)),
+    inset 0 3px 18px rgba(240,255,251,calc(var(--mist) * .18)),0 -6px 44px rgba(5,17,11,.09);
+   transition:none;
+  }
+  /* Move a pre-painted reflection instead of repainting full-size
+     gradients or animating the blur radius at every finger position. */
+  body.by-river #app>.paper-glass.gliding::after{
+   content:"";position:absolute;inset:0 -8%;opacity:var(--mist);will-change:transform;
+   transform:translate3d(calc((var(--glint) - 50%) * .86),0,0) skewX(-12deg);
+   background:radial-gradient(ellipse 49% 53% at 50% 0%,rgba(255,255,255,var(--light)),transparent),
+    radial-gradient(ellipse 23% 100% at 50% 36%,rgba(224,255,252,var(--glow)),transparent);
+  }
+  body.by-river[data-light=night] #app>.paper-glass.gliding{--light:.13;--clear:.18;--glow:.065}
+}
+/* Only defer distant, compact rows of an expanded archive. The three latest
+   records and all pending items must be readable even outside the viewport. */
+#capture-older .cap-row-shell:not(.is-removing):not(:has(.cap-compact[aria-expanded=true])){
+ content-visibility:auto;contain-intrinsic-block-size:auto 57px
+}
+#capture-older .cap-row-shell:last-child:not(.is-removing):not(:has(.cap-compact[aria-expanded=true])){
+ contain-intrinsic-block-size:auto 56px
+}
+
+.fx{color:var(--text);overflow-wrap:anywhere;min-width:0}
+.fx p,.leaf.fx p{font-size:14px;line-height:1.65;color:var(--soft);margin:4px 0 9px;white-space:pre-line}
+.fx :is(h1,h2,h3){text-align:left;line-height:1.5}
+.fx :is(article,section,details){padding:10px 0;border-bottom:1px solid var(--edge)}
+.fx button,.leaf.fx button,#journal-dialog .fx button,.fx summary{display:inline-flex;align-items:center;justify-content:center;font:500 14px/1.45 var(--brook-sans);min-width:0;max-width:100%;min-height:42px;white-space:normal;cursor:pointer;padding:6px 9px;border:0;border-radius:10px;color:var(--button);background:transparent;overflow-wrap:anywhere}
+.fx summary{display:list-item;text-align:left;padding:10px 0}
+.fx details[open]>summary{font-weight:650}
+.fx :is(button.go,button.on),#journal-dialog .fx button.go,.leaf.fx button:is(.go,.on){background:var(--button);color:var(--on-button);padding-inline:15px}
+.fx button:active{opacity:.65}
+.fx .fx-row{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.fx-row>div+div{display:grid;justify-items:end}
+.fx button.fx-title,.leaf.fx button.fx-title,#journal-dialog .fx button.fx-title{font:560 17px/1.45 var(--brook-serif);color:var(--text);padding:2px 5px 2px 0;text-align:left}
+.fx-tabs,.fx-actions,.fx-bottom{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:space-between}
+.fx-tabs{margin:9px 0;border-bottom:1px solid var(--edge);padding-bottom:8px}
+.fx .fx-tabs button,.leaf.fx .fx-tabs button{padding:4px 7px;font-size:13px;flex:auto;min-height:36px}
+.fx-calendar{padding:0 4px 20px}
+.fx-calendar h3{font-size:16px;margin:18px 0 4px}
+.fx-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.fx-grid button,.fx-grid button.on{padding:4px 0;white-space:pre-line;font-size:12px;min-height:60px;background:color-mix(in srgb,var(--button) 7%,transparent)}
+.fx-remind{border-left:3px solid var(--button);padding-left:5px;margin:8px 0;background:color-mix(in srgb,var(--button) 6%,transparent)}
+.fx-remind button,.leaf.fx .fx-remind button{text-align:left}
+.fx-form{display:block;margin:0;min-width:0}
+.fx-form label{display:grid;min-width:0;font-size:14px;gap:5px;margin:10px 0}
+.fx-form :is(input,select){width:100%;min-width:0;min-height:43px;font-size:16px;box-sizing:border-box}
+.fx-form .fx-check{display:flex;align-items:center;gap:9px}
+.fx-form input[type=checkbox]{appearance:auto;width:20px;height:20px;min-height:20px;accent-color:var(--button)}
+.fx-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fx-bottom{position:sticky;bottom:0;background:rgb(var(--tint));padding:6px 0;z-index:2}
+.fx .leaf-foot button.go{min-width:48%;font-size:16px}
+.fx .leaf-scroll{padding-bottom:18px}
+.fx-due{border-left:3px solid var(--spice);padding-inline:10px!important}
+.fx-due [data-state="已逾期"] p{color:var(--spice)}
+.fx-due .fx-row{padding-block:4px}
+.fx-invest{font-variant-numeric:tabular-nums}
+.fx-form #j-error{color:var(--spice)}
+.fx-form .fx-preview{position:sticky;bottom:54px;background:rgb(var(--tint));padding:6px 0}
+.fx-form h2{font-size:21px;white-space:normal;overflow-wrap:anywhere}.fx-form .fx-row{align-items:start}
+.fx.action-page .leaf-scroll h3{margin:15px 0 3px}
+.fx.action-page .leaf-scroll h1{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-height:600px){.fx.action-page .leaf-scroll h1{font-size:19px;-webkit-line-clamp:2}.fx.action-page .tl-elapsed{font-size:30px}}
+.fx .leaf-head button:first-child{padding-left:0}
+.fx .leaf-head button:last-child{padding-right:0}
+@media(max-height:510px){.fx-form .fx-preview,.fx-bottom{position:static}.fx.action-page .leaf-scroll h3{margin-top:5px}}
+@media(max-width:355px){.fx .fx-tabs button,.leaf.fx .fx-tabs button{padding:4px;font-size:12px}.fx .fx-actions button{font-size:13px;padding:5px 6px}}
+
+/* The editor stays in place behind a single sheet. */
+dialog.decision-under,dialog.decision-under::backdrop{visibility:hidden}
+body.by-river dialog.decision{
+ position:fixed;inset:auto 0 0;margin:0 auto;transform:none;
+ width:min(100%,480px);max-width:100%;max-height:calc(var(--available,100dvh) - env(safe-area-inset-top) - 12px);
+ border:0;border-radius:24px 24px 0 0;padding:0 20px max(12px,env(safe-area-inset-bottom));
+ color:var(--text);background:rgb(var(--tint));box-shadow:0 -14px 48px #07131129;
+ font:400 16px/1.55 var(--brook-sans);overflow:hidden
+}
+body.by-river dialog.decision[open]{display:flex;flex-direction:column}
+.decision::backdrop{background:#06161366}
+.decision header{touch-action:none;outline:none;padding-block:10px 6px}
+.decision header:before{content:"";display:block;margin:0 auto 14px;width:34px;height:4px;border-radius:5px;background:var(--edge)}
+.decision h2{font:600 21px/1.5 var(--brook-serif);margin:0}
+.decision-scroll{overflow:auto;overscroll-behavior:contain;min-height:0}
+.decision .decision-scroll p{white-space:pre-line;line-height:1.7;margin:6px 0 14px}
+.decision .decision-scroll p:empty{display:none}
+.decision .decision-scroll button{width:100%;text-align:left;display:block;padding:12px;font-size:16px;border:1px solid var(--edge);margin-bottom:10px}
+.decision .decision-scroll button[aria-pressed=true]{border-color:currentColor;background:color-mix(in srgb,currentColor 8%,transparent)}
+.decision small{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+.decision input{width:100%;font-size:16px;min-height:46px}
+.decision footer{display:flex;gap:10px;padding-top:10px;border-top:1px solid var(--edge)}
+.decision footer button{min-height:46px;font-size:16px;flex:auto}
+.decision footer [data-cancel]{min-width:60px}
+.decision button.risk{color:var(--spice)}
+.decision footer button.risk{background:var(--spice);color:var(--on-button)}
+.fx button:disabled{opacity:.5;cursor:default}
+.fx-form label[hidden]{display:none!important}
+body.by-river #journal-dialog .fx-bottom{position:sticky;bottom:0;background:rgb(var(--tint));border-top:1px solid var(--edge)}
+.fx button,.leaf.fx button,#journal-dialog .fx button,.fx summary,.fx .fx-tabs button,.leaf.fx .fx-tabs button{min-height:44px}
+.leaf.fx .fx-sections{flex:none;margin:4px 0;padding:0 0 4px}
+.leaf.fx .fx-sections button{font-size:15px;flex:1}
+.leaf.fx .fx-filters{margin:0;padding:0;gap:1px}
+.leaf.fx .fx-filters button{padding:4px;font-size:13px}
+.leaf.fx .fx-filters button.on{background:transparent;color:var(--spice);font-weight:650}
+.fx .fx-row{padding-block:6px}
+.fx .fx-row p{margin:0 0 4px}
+.fx-row button[data-flow=start]{min-width:48px}
+.fx-calendar .fx-tabs{margin:0 0 5px;padding-bottom:5px;flex-wrap:nowrap}
+.fx-calendar .fx-actions{justify-content:flex-start;gap:10px}
+.fx-calendar .fx-row{border-bottom:1px solid var(--edge)}
+.fx.action-page .leaf-scroll{padding-top:6px}
+.fx.action-page .leaf-scroll h3{margin:3px 0;color:var(--soft);font:500 14px/1.6 var(--brook-sans)}
+.fx.action-page .leaf-scroll h1{display:block;overflow:visible;letter-spacing:.02em}
+.fx.action-page a.tl-elapsed{font-variant-numeric:tabular-nums;color:var(--text)}
+.fx .fx-due,.pack .fx-due{margin:10px 0;padding-block:3px}
+.fx-due details[data-risks]{padding:0;border:none}
+.fx-due details[data-risks] summary{padding:6px 0;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.fx-due details[data-risks] strong{color:var(--spice)}
+.fx.action-page .fx-due .fx-row{border-bottom:1px solid var(--edge)}
+body.by-river[data-leaf=journal] #workspace:has(.fx-calendar)>:is(#day-shell,#week-shell):not([hidden]){margin-bottom:2px}
+body.by-river[data-leaf=journal] #view:has(.fx-calendar){padding-top:2px}
+@media(max-width:355px){
+ .fx-calendar .fx-tabs button{padding:3px;font-size:13px}
+ .leaf.fx .fx-sections button{font-size:14px}
+ .leaf.fx .fx-filters button{font-size:12px;padding:2px}
+ .fx.action-page .leaf-foot button{padding-inline:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ dialog.decision[open]{animation:decision-in .22s ease-out}
+ @keyframes decision-in{from{opacity:.5;translate:0 24px}}
+ .fx button{transition:background-color .15s,opacity .12s}
+ .fx details[open]>:not(summary){animation:ink-in .16s ease-out}
+}
+@media(prefers-reduced-motion:reduce){body.by-river #journal-dialog[open],.fx *{animation:none!important;transition:none!important}}
+
+.leaf.fx .fx-sections{margin-inline:var(--gapX)}
+.leaf.fx-pool .leaf-scroll{padding-top:0}
+.fx-due details[data-risks]>summary,.leaf.fx .fx-due details[data-risks]>summary{display:block;cursor:pointer;position:relative;padding-right:20px}
+.fx-due details[data-risks]>summary:after{content:"＋";position:absolute;right:0;top:5px;font-size:17px}
+.fx-due details[data-risks][open]>summary:after{content:"−"}
+.fx-due summary span{display:inline-block;margin-left:8px;color:var(--soft)}
+.fx-due summary small{display:block;margin-top:4px;font-size:14px;color:var(--text)}
+.fx-due summary::-webkit-details-marker{display:none}
+.fx.action-page .leaf-scroll h1{font-size:clamp(20px,5.8vw,24px)}
+.fx.action-page .leaf-scroll>button{margin-right:5px}
+.fx.action-page .fx-row [data-flow=result]{background:transparent;color:var(--button)}
+.fx-form details button[data-flow=closeSource]{display:block;width:100%;margin:5px 0;text-align:left;border:1px solid var(--edge)!important}
+#journal-dialog .fx-form button:is([data-value="已取消"],[data-flow=withdraw],[data-flow=discardFx]){color:var(--spice)}
+body.by-river dialog.decision header{flex:none}
+body.by-river dialog.decision footer{flex:none}
+body.by-river dialog.decision button[data-choice]{min-height:48px}
+body.by-river dialog.decision button[data-accept]{padding-inline:10px}
+@media(max-width:355px){.leaf.fx .fx-sections{margin-inline:14px}.fx-due summary span{margin-left:0;display:block}}
+@media(max-height:600px){.fx.action-page .leaf-scroll h1{font-size:19px}.fx.action-page .leaf-scroll h3{margin:0}.fx.action-page .leaf-scroll a.tl-elapsed{font-size:27px;line-height:1.2}}

@@ -9,8 +9,8 @@ const helpers=app.slice(app.indexOf('const pad ='),app.indexOf('const md ='));
 function fixture(storage={}){
   const scope=vm.createContext({Date,localStorage:storage,Event,dispatchEvent(){},newId:()=>1});
   scope.window=scope;
-  return vm.runInContext([read('time-zone.js'),helpers,read('timeline-core.js'),
-    '({zone:appZone,ymd,hm,dayKey,weekStart,tlZone,tlSplit})'].join('\n'),scope);
+  return vm.runInContext([read('time-zone.js'),helpers,read('timeline-core.js'),read('flow-core.js'),
+    '({zone:appZone,ymd,hm,dayKey,weekStart,tlZone,tlSplit,deadline:flowCore.deadline})'].join('\n'),scope);
 }
 
 test('时区偏好可恢复，跟随设备或存储不可用时仍可读钟',()=>{
@@ -42,8 +42,8 @@ test('自然日与生活日分别按所选时区的午夜和 04:00 换日',()=>{
   assert.equal(weekStart('2026-12-21'),'2026-12-21');
 });
 
-test('美国各区的夏令时、重复小时',()=>{
-  const {zone}=fixture();
+test('美国各区的夏令时、重复小时和截止时间',()=>{
+  const {zone,deadline}=fixture();
   for(const [city,winter,summer] of [
     ['America/New_York','07','08'],['America/Chicago','06','07'],
     ['America/Denver','05','06'],['America/Phoenix','05','05'],
@@ -58,6 +58,8 @@ test('美国各区的夏令时、重复小时',()=>{
   assert.equal(zone.instant('2026-03-08T04:00'),Date.parse('2026-03-08T08:00Z'));
   assert.equal(zone.instant('2026-11-01T01:30'),Date.parse('2026-11-01T05:30Z'));
   assert.equal(zone.instant('2026-11-01T04:00'),Date.parse('2026-11-01T09:00Z'));
+  const task={due:'2026-07-01',clock:'09:00'};
+  assert.equal(deadline(task,Date.parse('2026-07-01T13:00Z')).state,'已到截止时间');
 });
 
 test('跨时区后按计时开始地拆分午夜，夏令时当天按真实经过时间计算',()=>{

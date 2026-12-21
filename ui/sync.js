@@ -197,8 +197,8 @@ const deviceSync=(()=>{
   async function act(op){
     if(busy)return;
     if(op==='cancel'||op==='edit'){edit=op==='edit';notice='';problem=false;remote=null;paint();if(!edit)schedule(1000);return;}
-    if(op==='keep'&&(!remote||!confirm('将用当前这份记录替换云端最新版。请先核对并另存云端文件。确定继续？')))return;
-    if(op==='off'&&!confirm('停止新版自动同步并移除本机新版连接设置？原记录和仓库文件都保留。'))return;
+    if(op==='keep'&&(!remote||!await askUser('将用当前这份记录替换云端最新版。请先核对并另存云端文件。','替换云端记录',true)))return;
+    if(op==='off'&&!await askUser('停止新版自动同步并移除本机新版连接设置？原记录和仓库文件都保留。','停止同步',true))return;
     if(['setup','run','off','keep'].includes(op)){clearTimeout(timer);pending=false;}
     busy=true;problem=false;notice='正在检查…';syncLabel();
     if(document.getElementById('gh-state'))document.getElementById('gh-state').textContent=notice;

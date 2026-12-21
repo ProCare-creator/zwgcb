@@ -260,3 +260,26 @@ test('两条任务不能重复生成同一时段，已关联的时段不被抢�
   assert.throws(()=>api.planTimeSave(second,{start:'13:10',end:'14:30'}),/其他任务/);
   assert.equal(S.days[day].plan.length,1);
 });
+
+
+test('T02/T31 同一日安排分两段，移动或撤下一段不影响另一段，直接开始不猜时段',async()=>{
+  const {S,task,api,save}=world();
+  await save({start:'09:00',end:'10:00'});
+  const first=api.planTimeRead(task);
+  await save({start:'14:00',end:'15:00',append:true});
+  assert.equal(S.days[day].plan.length,2);
+  const second=S.days[day].plan[1];
+  await save({...second,start:'14:10'});
+  assert.equal(api.planTimeStats(task).planned,110);
+  await api.planTimeStart(task);
+  assert.equal(S.meta.timer.planId,undefined);
+  await api.planTimeStop();
+  await api.TL_ACTIONS.tlFromPlan({dataset:{id:second.id}});
+  assert.equal(S.meta.timer.planId,second.id);
+  await api.planTimeStop();
+  await save({removeId:first.id});
+  assert.equal(S.days[day].plan[0].id,second.id);
+  await save({removeId:second.id});
+  assert.equal(api.planTimeRead(task),null);
+  assert.equal(S.meta.planning.tasks.length,1);
+});

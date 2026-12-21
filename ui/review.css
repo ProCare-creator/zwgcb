@@ -8,7 +8,7 @@ body.by-river[data-leaf=writing] {
  --f-display:var(--brook-serif);--f-body:var(--brook-sans);
 }
 body.by-river[data-leaf=writing] #app {padding:0;overflow:hidden}
-body.by-river[data-leaf=writing] #app::before {
+body.by-river[data-leaf=writing] #app>.paper-glass {
  background:linear-gradient(156deg,rgba(var(--tint),.96),rgb(var(--tint)) 74%);
  backdrop-filter:none;-webkit-backdrop-filter:none;
 }

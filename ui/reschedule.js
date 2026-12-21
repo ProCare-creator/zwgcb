@@ -81,13 +81,13 @@ const reflow=(()=>{
     const choices=[],occupied=spans.filter(s=>s.occupied);
     function add(task,x){
       const slot=x?.slot,taskId=task?.id||'';
-      const id=taskId||'slot:'+slot.id;
+      const id=taskId&&counts.get(taskId)===1||!slot?taskId:'slot:'+slot.id;
       const title=x?.title||task.title;
       const basic={id,title,taskId,label:slot?.label||'',date:x?.date||day,endDate:x?.endDate||day,
         start:slot?.start||'',end:slot?.end||'',minutes:slot?.minutes||0,primary:!!taskId&&book.primary?.[day]===taskId};
       const locked=!!slot&&!flexible(slot);
       const live=running(slot,taskId);
-      const blocked=task&&!planTimeOpen(task)||live||locked||
+      const blocked=task&&(!planTimeOpen(task)||task.started||task.pending||task.outcome||typeof flowCore!=='undefined'&&planTimeStats(task).elapsedMs)||live||locked||
         slot && (x.a<0||x.a>=1440||x.b>1440||slot.taskId&&!task)||
         task && (task.day!==day||counts.get(taskId)>1);
       if(blocked){
@@ -269,6 +269,12 @@ const reflow=(()=>{
   function preview(options={}){
     const ctx=context(options.until||'');
     const {moves,result}=choose(ctx,options.edits||{});
+    if(typeof flowCore!=='undefined')result.risks=moves.flatMap(m=>{
+      if(!m.task||!m.out.changed)return [];
+      const x=S.meta.planning?.sources?.find(x=>x.id===m.task.source);
+      const windows=m.to?[{end:tlInstant(dayOf(ctx.day,m.to.b)+'T'+clock(m.to.b)),label:dayOf(ctx.day,m.to.a)+' '+textRange(m.to.a,m.to.b)}]:[];
+      return flowCore.conflict(x,{...m.task,day:m.mode==='tomorrow'?addDays(ctx.day,1):ctx.day},windows);
+    });
     tickets.set(result,{ctx,moves,options:clone(options),snapshot:JSON.stringify(preconditions(ctx.day)),review:JSON.stringify(result)});
     return result;
   }
@@ -355,7 +361,7 @@ const reflow=(()=>{
     if(!b.primary)b.primary={};
     for(const date of days){
       const available=b.tasks.filter(t=>t.day===date&&!t.done&&!t.cancelled);
-      const main=find(available,b.primary[date])||available[0];
+      const main=find(available,b.primary[date])||(b.flowVersion?null:available[0]);
       if(main)b.primary[date]=main.id;else delete b.primary[date];
     }
   }
@@ -510,7 +516,10 @@ const reflow=(()=>{
     const timer=S.meta.timer;
     if(timer&&(ids.has(timer.taskId)||slotIds.has(timer.planId)))throw Error('相关任务还在计时，请先停止计时。');
     const b=clone(S.meta.planning||{tasks:[]});
-    for(const t of after.tasks)if(!same(t,find(b.tasks,t.id)))conflict();
+    for(const t of after.tasks){
+      const now=find(b.tasks,t.id);
+      if(!now||!same({...t,versions:null},{...now,versions:null}))conflict();
+    }
     const expected=new Map(after.parts.map(p=>[key(p.date,p.row.id),p.row]));
     for(const d of dateSet(day)){
       for(const row of planTimeRows(d)){

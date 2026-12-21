@@ -29,7 +29,8 @@ function createChecklist({read, readPlanning, write, dayKey, esc, toast, openJou
     const other=!s.trip&&!action?locations(s,x).filter(p=>p.id!==s.scene):[];
     const tag=other.length?(locations(s,x).length>1?'共用':other[0].name):(x.sources?.length?'计划':'');
     const source=tag&&!s.trip?'<small class="thing-source" data-from="'+esc(tag)+'" aria-label="'+esc(tag)+'"></small>':'';
-    const main=btn('check',mark+'<span>'+esc(x.name)+source+'</span>',ref(x.id)+' role="checkbox" aria-checked="'+done+'" id="pack-item-'+i+'"');
+    const quantity=x.quantity?' × '+x.quantity+(s.amounts?.[x.id]&&s.amounts[x.id]<x.quantity?'（已备 '+s.amounts[x.id]+'，还差 '+(x.quantity-s.amounts[x.id])+'）':''):'';
+    const main=btn('check',mark+'<span>'+esc(x.name+quantity)+source+'</span>',ref(x.id)+' role="checkbox" aria-checked="'+done+'" id="pack-item-'+i+'"');
     let side='';
     if (action) side='<span class="pack-tag">'+(s.trip?.phase==='transit' && !s.trip.showLeave?'离开时':'动作')+'</span>';
     else if (s.trip) side=btn('handoff','交出 / 归还',ref(x.id)+' aria-label="交出或归还，'+esc(x.name)+'"');
@@ -92,7 +93,7 @@ function createChecklist({read, readPlanning, write, dayKey, esc, toast, openJou
     const rest=closed?left.filter(x=>!t.actions.some(a=>a.id===x.id)):left;
     const stage=t ? '<strong>'+(t.phase==='transit'?'前往途中':'离开时核对')+'</strong><small>第 '+t.stop+' 站</small>' : '<strong>出门前</strong>';
     const route=model.routeOf(s);
-    const inv=!t&&model.inventory(s);
+    const inv=model.inventory(s);
     const routeLabel=route.length>1?route.map(r=>esc(r.name)).join(' → '):'';
     const journey=routeLabel?btn('route','<span>'+routeLabel+'</span>'+pencil,'aria-label="修改本次路线"'):'';
     const editRoute=btn('route',plus+'下一站','aria-label="添加下一站，编辑本次路线"');
@@ -103,6 +104,13 @@ function createChecklist({read, readPlanning, write, dayKey, esc, toast, openJou
     const target=proposedStop&&choices(s).find(p=>p.id===proposedStop);
     const instruction=target?'去「'+esc(target.name)+'」前，请先核对本站剩下的 '+left.length+' 项。':
       left.length?'还没核对「'+esc(left[0].name)+'」'+(left.length>1?'等 '+left.length+' 项':'')+'。':'';
+    const changed=t?[...inv.all.values()].flatMap(x=>{
+      const bag=t.bag.find(v=>v.id===x.id&&!v.status);
+      if(bag&&x.quantity>(bag.quantity||1))return [x.name+' 还差 '+(x.quantity-(bag.quantity||1))];
+      if(bag?.sources?.length&&!x.sources.length)return [x.name+' 已无任务用途，仍请带回'];
+      return [];
+    }):[];
+    if(t)for(const x of t.bag)if(!x.status&&x.sources?.length&&!inv.all.has(x.id))changed.push(x.name+' 仍在随身，请确认去向');
     const warn=highlight && left.length && !closed ? '<p class="pack-warn" role="alert">'+instruction+'</p>' : '';
     let section='';
     const reveal=closed?'<li class="pack-row">'+btn('reveal','离开时另查 '+(left.length-rest.length)+' 项 · 展开'+svg('m6 9 6 6 6-6'),'aria-expanded="false"')+'</li>':'';
@@ -125,7 +133,7 @@ function createChecklist({read, readPlanning, write, dayKey, esc, toast, openJou
       '<header><h1 id="pack-title">必看清单</h1><span class="pack-remaining" role="status">'+remaining+'</span>'+
       '<button class="to-action" type="button" data-do="'+(t?.phase==='transit'?'arrive':'action')+'">'+(t?.phase==='transit'?'我已到达':t?'看行动':'当前行动')+svg('m9 6 6 6-6 6')+'</button>'+
       btn('edit',pencil+'<span>编辑</span>','aria-label="编辑清单"')+'</header>'+progress+
-      '<div class="pack-window"><div class="pack-scroll" id="allItems" tabindex="0" role="region" aria-label="本次要核对的物品和动作">'+warn+(t?needs(s):ahead(s,inv))+(routeLabel?trail:'')+(lines?'<ul class="pack-list">'+lines+'</ul>':'<p class="muted">'+(t?'没有待核对的随身物品。':'可以临时加一件，或编辑清单。')+'</p>')+
+      '<div class="pack-window"><div class="pack-scroll" id="allItems" tabindex="0" role="region" aria-label="本次要核对的物品和动作">'+warn+(changed.length?'<p class="pack-warn">'+esc(changed.join(' · '))+'</p>':'')+(t?needs(s):ahead(s,inv))+(routeLabel?trail:'')+(lines?'<ul class="pack-list">'+lines+'</ul>':'<p class="muted">'+(t?'没有待核对的随身物品。':'可以临时加一件，或编辑清单。')+'</p>')+
       (t?given(s):'')+(routeLabel?'':trail)+'</div><i aria-hidden="true" class="pack-rail"></i></div><footer>'+add+btn('confirm',primary+arrow)+
       (canMove?btn('finish','结束本次出行'):'')+'</footer></section></div>';
   }

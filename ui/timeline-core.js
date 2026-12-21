@@ -76,7 +76,7 @@ function tlSplit(timer,finish,live=false){
       cat:timer.cat,label:timer.label||'',src:'timer',
       ...timer.actionStep?{actionStep:timer.actionStep}:{},
       ...timer.planId?{planId:timer.planDates?.[date]||timer.planId}:{},
-      ...timer.taskId?{taskId:timer.taskId}:{}
+      ...timer.taskId?{taskId:timer.taskId}:{},...timer.actualPlace?{actualPlace:timer.actualPlace}:{}
     };
     parts.push({date,row});
     cursor=stop;
@@ -230,7 +230,11 @@ function tlSummary(day,horizon=1440,live=null,otherDays={},time=null){
     for(const p of plans){
       if(p.taskId&&r.taskId&&p.taskId!==r.taskId)continue;
       const direct=r.planId===p.id;
-      if(!direct&&(!local||r.taskId||r.planId||r.cat!==p.cat))continue;
+      // Earlier work belongs to the original interval even after an appointment is detached.
+      const prior=p.detached;
+      const historical=!p.taskId&&prior&&prior.date===key&&prior.start===p.start&&prior.end===p.end&&
+        prior.taskId===r.taskId&&finish<=prior.at;
+      if(!direct&&(!local||!historical&&(!p.taskId||p.taskId!==r.taskId)||r.planId))continue;
       let chunks=pieces;
       if(!direct){
         const left=start+tlMinute(p.start)*60000-wall,right=start+tlMinute(p.end)*60000-wall;

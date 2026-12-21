@@ -159,7 +159,7 @@ const restart=(()=>{
     await interruptSave({...p,note:val.trim()},clearPause);
   }
   // 选择时间不会调整日程。只有用户明确说已到达，才把目的地作为身处地点。
-  const here=s=>state.place??(s.trip?.phase==='arrived'?s.scene:'');
+  const here=s=>state.place??(s.trip?.phase==='arrived'?s.scene:s.trip?'':book().here||'');
   function candidates(s,info=reflow.info()){
     const fixedLater=new Set(info.fixed.filter(x=>!x.active&&x.taskId).map(x=>x.taskId));
     const b=book(),d=dayKey(),place=here(s);
@@ -167,7 +167,7 @@ const restart=(()=>{
       const rec=interruptPending(x.id);
       return (rec?.note?32:rec?12:0)+(x.id===b.primary[d]?16:0)+(x.placeId&&x.placeId===place?4:0)+(state.minutes<=15&&x.mini?2:0);
     };
-    return list(d,b).filter(t=>open(t)&&!fixedLater.has(t.id)&&(!place||!t.placeId||t.placeId===place))
+    return list(d,b).filter(t=>open(t)&&!t.pending&&!t.uncertain&&!fixedLater.has(t.id)&&(!t.placeId||t.placeId===place||t.places?.includes(place)))
       .sort((a,b)=>score(b)-score(a)||String(interruptPending(b.id)?.at||'').localeCompare(interruptPending(a.id)?.at||''));
   }
   function placeControl(s){
@@ -319,7 +319,7 @@ const restart=(()=>{
   function previewPage(){
     const data=state.preview;
     const messages=data.errors?.length?data.errors:!data.changed&&!data.rows.some(r=>r.outcome==='failed'||r.reason)?['没有需要变更的时段。']:[];
-    const notice=[state.recheck,...messages].filter(Boolean);
+    const notice=[state.recheck,...messages,...data.risks||[]].filter(Boolean);
     const body=(notice.length?'<div class="review-alert" role="alert">'+[...new Set(notice)].map(e=>help(esc(e))).join('')+'</div>':'')+
       comparison(data)+fixedRows(data);
     return wrap('调整前后',body,button('replan','返回修改')+primary('applyFlow',state.recheck?'确认新安排':'确认应用',data.errors?.length||!data.changed?'disabled':''),button('restartBack','放弃'),'replan');
@@ -336,11 +336,12 @@ const restart=(()=>{
     return wrap(applied?'已调整':'调整记录',html||help('还没有确认过日程调整。'),
       button('replan','再调整')+primary('restartBack','回到今天'),'',applied?'restartBack':'chooseAgain');
   }
-  function page(b,s){
+  function page(b,s,preview=false){
     if(!state.panel)return '';
     if(state.panel==='pause'){
       const draft=state.pause,r=interruptLatest(draft.taskId);
       if(!desk.busy&&r&&(r.id===draft.id||r.editId===draft.id)){
+        if(preview)return '';
         if(load(draftKey)?.id===draft.id)cache(draftKey,null);
         state.pause=null;state.panel='';return '';
       }
@@ -355,6 +356,7 @@ const restart=(()=>{
   async function findTask(t){
     if(!t||!open(t)||t.day>dayKey())return;
     const b=clone(book()),s=model().current();
+    if(t.day===dayKey())b.choice={day:t.day,id:t.id,place:here(s)};
     b.home={key:homeKey(s),selected:t.id,show:true,viaRestart:true,fromPast:t.day<dayKey()};
     await commit(b,[],false);
     desk.mini='';desk.stopped='';
@@ -477,7 +479,6 @@ const restart=(()=>{
   window.addEventListener('pageshow',syncTime);
   window.addEventListener('river-time',syncTime);
   document.addEventListener('stream20:render',()=>{
-    document.body.dataset.panel=$('#restart-page')?.dataset.panel||'';
     if(state.autofocus&&$('#restart-page'))focusEditor();
   });
   return {page,entry,resumePage,inPlan,lastNote,knows:a=>Object.hasOwn(actions,a),handle,error};

@@ -272,12 +272,59 @@ const recordModel=(()=>{
       if(v.version!==undefined)ok(['planning','actionSteps'].includes(k)&&v.version===1,'业务版本');
     }
     if(m.planning){
-      known(b,['_t','version','tasks','directions','focuses','primary','moves','home','prepared'],'计划字段或版本');
+      known(b,['_t','version','tasks','directions','focuses','primary','moves','home','prepared','sources','rules','here','choice','flowVersion'],'计划字段或版本');
       ok(Array.isArray(b.tasks),'计划清单');
+      if(b.flowVersion!==undefined){
+        ok(b.flowVersion===1,'行动版本');
+        // Early timer-only upgrades may carry no flow collections at all.
+        if(has(b,'sources')||has(b,'rules')||taskList.some(t=>t.rule||t.source)){
+          for(const k of ['sources','rules','directions','focuses','moves'])array(b[k],'计划缺少 '+k+' 集合，');
+          ok(obj(b.primary),'计划缺少每日重点表，');
+        }
+      }
+      const sources=index(b.sources||[],'来源'),rules=index(b.rules||[],'规则'),seen=new Set();
+      for(const x of sources.values()){
+        ok(word(x.title),'来源名称');if(x.due)date(x.due);if(x.start)date(x.start);
+        if(x.clock!==undefined&&x.clock!=='')ok(time(x.clock)&&!!x.due,'任务「'+x.title+'」截止时刻或日期');
+        if(x.directionId)ref(directions,x.directionId,'方向');
+      }
+      for(const r of rules.values()){
+        ok(word(r.title)&&['work','quota','cycle','month','daily','budget','days'].includes(r.mode)&&str(r.days),'规则');
+        date(r.start);if(r.until)date(r.until);
+        if(r.directionId)ref(directions,r.directionId,'固定任务方向');
+        if(r.series)id(r.series);
+        if(r.places)ok(strings(r.places,'规则地点'),'规则地点');
+        if(r.mode==='quota')ok(int(+r.count)&&+r.count>0,'每周次数');
+      }
       for(const t of taskList){
-        known(t,['id','day','title','first','mini','criteria','when','placeId','placeName','focusId','done','cancelled','items','createdAt','updatedAt','completedAt','actionEpoch','savedSlot'],'任务字段');
+        if(t.directionId)ref(directions,t.directionId,'行动方向');
+        if(t.series)id(t.series);
+        if(t.instance)id(t.instance);
+        if(t.rule)ref(rules,t.rule,'行动「'+t.title+'」所属规则');
+        if(t.origin){
+          date(t.origin);id(t.rule);
+          const r=rules.get(t.rule),series=r.series||r.id;
+          ok(!t.series||t.series===series,'行动「'+t.title+'」所属系列');
+          const key=JSON.stringify([series,t.origin,r.mode==='quota'?t.instance||t.id:'']);
+          ok(!seen.has(key),'固定任务「'+r.title+'」'+t.origin+' 重复发生，');seen.add(key);
+        }
+        if(t.source)id(t.source);
+        if(t.stage!=null)ok(str(t.stage),'阶段目标');
+        if(t.places)ok(strings(t.places,'地点'),'地点');
+        if(t.continuations)for(const c of array(t.continuations,'接续')){task(c.id);ok(str(c.note),'接续内容')}
+        if(t.resultLog)for(const r of array(t.resultLog,'结果')){id(r.id);date(r.day);ok(str(r.outcome),'行动结果')}
+        if(t.sourceLog)ok(strings(t.sourceLog,'来源历史'),'来源历史');
+        if(t.finishedDay)date(t.finishedDay);
+        if(t.forward)task(t.forward);
+        for(const v of array(t.versions||[],'排期版本')){
+          date(v.day);ok(int(v.at)&&Array.isArray(v.slots),'原始安排');
+          for(const p of v.slots){date(p.date);id(p.id);ok(time(p.start)&&(time(p.end)||p.end==='24:00'),'原时段')}
+        }
+      }
+      for(const t of taskList){
+        known(t,['id','day','title','first','mini','criteria','when','placeId','placeName','focusId','done','cancelled','items','createdAt','updatedAt','completedAt','actionEpoch','savedSlot','source','sourceTitle','rule','origin','series','instance','places','estimate','before','arrival','uncertain','versions','pending','started','held','forward','feedback','outcome','next','finishedDay','continuations','custom','exception','withdrawn','sourceLog','resultLog','inherited','detached','directionId','stage'],'任务字段');
         date(t.day);ok(word(t.title),'任务名称');
-        for(const k of ['done','cancelled'])if(k in t)ok(typeof t[k]==='boolean','任务状态');
+        for(const k of ['done','cancelled','started','pending','held'])if(k in t)ok(typeof t[k]==='boolean','任务状态');
         for(const k of ['createdAt','updatedAt','completedAt'])if(t[k]!=null)ok(int(t[k]),'任务时间');
         if(t.focusId)ref(focus,t.focusId,'周重点');
         if(t.items!=null)ok(str(t.items)||Array.isArray(t.items),'任务物品');
@@ -316,6 +363,11 @@ const recordModel=(()=>{
       if(live)remember(timeIds,row?.id,'时间片');else id(row?.id);
       ok(time(row.start)&&(time(row.end)||row.end==='24:00'||short&&!row.end),'时段起止');
       if(row.taskId)task(row.taskId);
+      if(row.detached){
+        const old=row.detached;
+        task(old.taskId);date(old.date);
+        ok(int(old.at)&&time(old.start)&&(time(old.end)||old.end==='24:00'),'原关联时段');
+      }
       if(row.planId)id(row.planId);
       if(row.cat)id(row.cat);
       zone(row.zone);
@@ -376,7 +428,7 @@ const recordModel=(()=>{
     ok(!(m.timer&&m.pendingTimer),'重复计时');
     if(m.pendingTimer){ok(obj(timer),'待确认计时');iso(m.pendingTimer.until);zone(m.pendingTimer.zone);}
     if(timer){
-      known(timer,['_t','cat','label','startISO','zone','actionStep','taskId','planDates','planId'],'计时字段');
+      known(timer,['_t','cat','label','startISO','zone','actionStep','taskId','planDates','planId','actualPlace'],'计时字段');
       id(timer.cat);iso(timer.startISO);zone(timer.zone);
       if(timer.taskId)task(timer.taskId);
       if(timer.planId)id(timer.planId);
@@ -521,7 +573,7 @@ const recordModel=(()=>{
       for(const p of s.places)ok(word(p.name)&&array(p.items,'旧物品').length&&p.items.every(word),'旧地点');
       for(const a of [s.checked,s.skipped,s.extra])ok(array(a,'旧清单').every(word),'旧清单');
     }else if(s){
-      known(s,['_t','schema','seq','scene','fixed','places','catalog','extra','checked','skipped','trip','requirements','packDay','packing','outing'],'清单字段或版本');
+      known(s,['_t','schema','seq','scene','fixed','places','catalog','extra','checked','skipped','trip','requirements','packDay','packing','outing','amounts'],'清单字段或版本');
       ok(s.schema===2&&int(s.seq)&&(s.trip===null||obj(s.trip)),'清单结构或版本');
       for(const [k,v] of named(s.catalog,'清单目录')){
         ok(['thing','before','leave'].includes(v.kind),'目录类型');catalog.set(k,v);checkSources(v.refs);
@@ -532,6 +584,7 @@ const recordModel=(()=>{
       for(const list of [s.fixed,s.extra,...s.places.map(p=>p.items)])for(const k of index(list,'清单模板').keys())ref(catalog,k,'清单模板');
       unique(s.checked,'清单勾选');unique(s.skipped,'清单跳过');
       if(s.packDay)date(s.packDay);
+      for(const [k,n] of entries(s.amounts||{})){ref(catalog,k,'已备物品');ok(int(n),'已备数量')}
       for(const x of array(s.requirements||[],'计划需求')){
         const k=sourceKey(x);task(x.taskId);date(x.day);const t=taskMap.get(x.taskId);
         ok(!requirements.has(k)&&catalog.get(x.id)?.kind==='thing'&&t.day===x.day&&(t.placeId||'')===x.placeId,'计划所需物品');
@@ -629,7 +682,7 @@ const recordModel=(()=>{
       add(civil(m.timer?.startISO||m.pendingTimer?.timer?.startISO));
     }
     return {from,to,counts:{每日记录:documents.days,单件复盘:documents.events,个人假设:documents.hyps,行为设计:rules.length,
-      出行历史:trips.length,未完成计划:tasks.filter(x=>!x.done&&!x.cancelled).length,未提交草稿:draftCount(drafts),
+      出行历史:trips.length,...(plan.flowVersion?{来源任务:(plan.sources||[]).length,固定规则:(plan.rules||[]).length}:{}),未完成计划:tasks.filter(x=>!x.done&&!x.cancelled&&!x.held&&!x.forward).length,未提交草稿:draftCount(drafts),
       周复盘:documents.weeks,对话归档:documents.archives,随手记:caps,备忘录:notes.length,实际时段:actual,中断记录:logs.length,调整记录:flows.length,
       // Keep byte-for-byte statistics for existing phase-20 encrypted files.
       ...(chats.length?{聊天对话:chats.length,聊天消息:chats.reduce((n,x)=>n+x.messages.length,0)}:{}),
@@ -694,6 +747,7 @@ const recordModel=(()=>{
     for(const t of tasks.values()){
       let html=prose(t.title)+pair('第一步',t.first)+pair('最小行动',t.mini)+pair('完成标准',t.criteria)+pair('何时',t.when)+pair('地点',t.placeName);
       html+=pair('要带上',Array.isArray(t.items)?lines(t.items.map(v=>str(v)?v:v.name)):t.items)+pair('周重点',focuses.get(t.focusId)?.title);
+      html+=pair('来源',(book.sources||[]).find(x=>x.id===t.source)?.title||t.sourceTitle)+pair('预计分钟',t.estimate)+pair('结果',t.outcome)+pair('反馈',t.feedback)+pair('下一步',t.next);
       html+=pair('保留的一步',m.actionSteps?.byTask?.[t.id]?.step);
       add(t.day,(book.primary?.[t.day]===t.id?'最重要的计划':'计划')+' · '+decision(t),html);
     }

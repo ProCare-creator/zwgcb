@@ -1,12 +1,12 @@
 /* 接着做与重新开始共用原纸面，切换不改变自然时钟。 */
 #restart-page [hidden]{display:none!important}
-#view .restart-link{
+#view .restart-link,#page-sky-action{
  position:absolute;right:var(--gapX);top:calc(var(--h) + var(--base) - 100dvh + var(--st) + clamp(28px,6.25dvh,72px) + 55px);
  display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;min-width:102px;white-space:nowrap;cursor:pointer;padding:0 13px;
  background:rgba(17,34,25,.55);color:#fffef3;border:1px solid #f5fff642;border-radius:30px;font:500 14px var(--brook-sans);
  box-shadow:0 2px 13px #091b141a;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-shadow:0 1px 4px #0e1d14;z-index:2
 }
-#view .restart-link svg{height:18px;width:18px}
+#view .restart-link svg,#page-sky-action svg{height:18px;width:18px}
 body.by-river[data-space=nature] #view .restart-link,body.by-river[data-space=deep] #view .restart-link{visibility:hidden}
 .leaf .tl-elapsed small{font:450 14px var(--brook-sans);color:var(--soft);display:flex;align-items:center;margin-left:10px}
 .leaf .interrupt-link{color:var(--button)}
@@ -28,9 +28,8 @@ body.by-river[data-space=nature] #view .restart-link,body.by-river[data-space=de
 .leaf .original-task div{display:grid;grid-template-columns:5em 1fr;gap:8px;margin-bottom:10px;font-size:15px}
 .leaf .original-task b{font-size:14px;font-weight:450;color:var(--soft)}
 .leaf .original-task span{white-space:pre-wrap}
-body.by-river[data-panel]:not([data-panel=""]){--h:min(calc(100dvh - var(--base) - var(--headroom) - 8px),max(62dvh,492px));--depth:.92;--density:.975}
-body.by-river[data-panel]:is([data-panel=flow],[data-panel=compare],[data-panel=history],[data-panel=applied]){--h:calc(100dvh - var(--base) - var(--headroom) - 7px);--depth:.96;--density:.995}
-body.by-river[data-panel]:is([data-panel=choose],[data-panel=offer]){--h:min(calc(100dvh - var(--base) - var(--headroom) - 6px),max(72dvh,590px))}
+body.by-river[data-panel]:not([data-panel=""]){--depth:.92;--density:.975}
+body.by-river[data-panel]:is([data-panel=flow],[data-panel=compare],[data-panel=history],[data-panel=applied]){--depth:.96;--density:.995}
 body.by-river[data-panel]:not([data-panel=""]) #app:after{display:none}
 #restart-page .leaf-head{display:grid;grid-template-columns:1fr auto 1fr;gap:5px}
 #restart-page .leaf-head h1{font-size:19px;font-weight:550;text-align:center}
@@ -124,6 +123,10 @@ body[data-light=night] #restart-page :is(input,textarea,select){color-scheme:dar
  .leaf .return-words{margin:10px 0 4px;font-size:20px;line-height:1.55}
  .leaf .leaf-first+.quick-complete{margin-right:0}
 }
+@media(max-width:619px) and (max-height:610px) and (orientation:portrait){
+ body.has-pager #skyActions{transform:translateY(-12px)}
+ #view .restart-link{top:calc(var(--h) + var(--base) - 100dvh + var(--st) + 60px)}
+}
 @media(max-width:355px){
  #restart-page .leaf-head{gap:2px}
  #restart-page .leaf-head h1{font-size:16px}
@@ -140,8 +143,7 @@ body[data-light=night] #restart-page :is(input,textarea,select){color-scheme:dar
  #view .restart-link{position:absolute;top:calc(var(--h) + var(--base) - 100dvh + 205px);left:calc(100vw - var(--side) - var(--sr) - 5vw - 104px);right:auto;bottom:auto}
 }
 @media(orientation:landscape) and (max-height:530px){
- body.by-river[data-panel]:not([data-panel=""]) #app{height:100dvh}
- #view .restart-link{top:118px;left:auto;right:calc(var(--span) - 96vw + 4px)}
+ #view .restart-link{top:calc(var(--st) + 166px);left:auto;right:calc(var(--span) - 96vw + 4px)}
 }
 body.by-river.keyboard-open[data-panel]:not([data-panel=""]) #app{height:var(--writing-vh);top:var(--writing-pan);bottom:auto;padding-bottom:var(--sb);--corner:0;--outer:0;transition:none}
 body.by-river.keyboard-open[data-panel]:not([data-panel=""]) nav.tabs{display:none}

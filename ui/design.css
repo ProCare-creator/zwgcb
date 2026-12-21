@@ -1,7 +1,7 @@
 /* The design sheet shares the stream, clock, sound and five navigation positions. */
 body.by-river[data-leaf=design]{--h:min(770px,calc(100dvh - var(--base) - var(--headroom) - 13px));--depth:.963;--density:.995}
 body.by-river[data-leaf=design] #app:after{display:none}
-body.by-river[data-leaf=design] #app:before{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.by-river[data-leaf=design] #app>.paper-glass{backdrop-filter:none;-webkit-backdrop-filter:none}
 body.by-river[data-leaf=design] #app{transition:transform var(--river-time) var(--river-ease),height .32s var(--river-ease)}
 body.by-river[data-leaf=design] #river-photo{transform:translateY(-6%)}
 body.by-river[data-leaf=design][data-space=nature] #river-photo{transform:none}

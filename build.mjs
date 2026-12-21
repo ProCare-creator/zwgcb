@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 const root=new URL('./',import.meta.url), dist=new URL('./dist/',root);
 const sw=await readFile(new URL('sw.js',root),'utf8');
 const shell=JSON.parse(sw.match(/SHELL=(\{[\s\S]*?\n\});/)[1]);
-const allowed=['index.html','manifest.webmanifest','fonts/title.woff','surface.js','today.js','today.css','environment.js','journal.js','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
+const allowed=['index.html','manifest.webmanifest','fonts/title.woff','surface.js','today.js','today.css','environment.js','journal.js','icons/galaxy-192.png','icons/galaxy-512.png','icons/galaxy-maskable-512.png','icons/galaxy-apple.png'];
 for(const [ref,expected] of Object.entries(shell)){
  const name=ref.split('?')[0]||'index.html';
  if(!allowed.includes(name))throw Error('Unknown asset '+name);

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.4.1">
+<meta name="application-version" content="v7.4.2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/galaxy-192.png">
+<link rel="apple-touch-icon" href="icons/galaxy-apple.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="自我观察本">
@@ -691,7 +691,10 @@ to{transform:translateY(0);opacity:1}}
 </head>
 <body>
 <!-- STREAM_MOUNT -->
+<div id="page-touch" aria-hidden="true"></div>
+<div id="page-window"><div id="page-track">
 <div id="app">
+  <div class="paper-glass" aria-hidden="true"></div>
   <header class="top">
     <a class="brand" href="#home" aria-label="自我观察本 · 回到今天"><span class="brand-mark" aria-hidden="true">观</span><span>自我观察本<small>A LITTLE CLOSER TO YOURSELF</small></span></a>
     <div class="top-tools"><a class="home-link" href="#home" aria-label="回到今天">今天</a></div>
@@ -717,6 +720,7 @@ to{transform:translateY(0);opacity:1}}
     <main tabindex="-1" id="view"></main>
   </div>
 </div>
+</div></div>
 <nav class="tabs" aria-label="页面">
   <div class="in">
     <a href="#pred" data-r="pred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.9" fill="currentColor"/></svg>预测</a>
@@ -753,6 +757,7 @@ to{transform:translateY(0);opacity:1}}
 
 <script src="today.js"></script>
 <script>
+/* MOTION_RULES */
 (async () => {
 'use strict';
 if(window.waitForOldShell && await window.waitForOldShell)return;
@@ -771,7 +776,7 @@ const VAGUE = ['充实','好好','努力','认真','尽量','高效','顺利','�
 const MOMENTS = ['情绪最强的一刻','最不像自己的一刻','最有劲的一刻','别的时刻'];
 const FORMAT = 'review-archive/v1';
 const OFFLINE_APP = true;
-const APP_VERSION = 'v7.4.1';
+const APP_VERSION = document.querySelector('meta[name=application-version]').content;
 const LS_KEY = 'stream20-data-v1', LS_DRAFT = 'stream20-drafts-v1';
 
 /* ---------- utils ---------- */
@@ -832,7 +837,15 @@ function put(c,k,v){return journalWrite([[c,k,v]]).catch(e=>{toast(e.message===c
 function remove(c,k){return put(c,k,undefined)}
 // Local saves have no snapshot listener to redraw the page, so redraw once after the current step.
 let refreshQ = false;
-function queueRefresh(){ if (refreshQ) return; refreshQ = true; Promise.resolve().then(() => { refreshQ = false; refresh(); }); }
+function queueRefresh(changes){
+  // A background reply updates only its conversation. Do not rebuild an
+  // unrelated editor, timeline or checklist under a stationary finger.
+  if(document.body.classList.contains('has-pager')&&changes?.every(([c,k])=>c==='meta'&&k.startsWith('chat:')))return;
+  pages.invalidate();
+  if(refreshQ)return;
+  refreshQ=true;
+  queueMicrotask(()=>{refreshQ=false;if(!pages.deferRefresh())refresh()});
+}
 let draftBasis=JSON.parse(JSON.stringify(drafts));
 function saveDrafts(){
   try{draftStore.setItem(LS_DRAFT,JSON.stringify(drafts));draftBasis=clone(drafts);return true}
@@ -864,6 +877,7 @@ window.addEventListener('storage',e=>{
   for(const name of affected){delete drafts[name+':'+key];delete draftBasis[name+':'+key];}
   if(form?.key===key&&affected.includes(form.type))form=null;
   design.forget(source);
+  pages.invalidate();
   render();
 });
 function refresh(){
@@ -1745,13 +1759,14 @@ function updateZoneNow(){
   const el=$('#zone-now');
   if(el)el.textContent=zoneNow();
 }
-window.addEventListener('river-time',updateZoneNow);
+window.addEventListener('stream:minute',updateZoneNow);
 document.addEventListener('change',e=>{
   if(e.target.id!=='zone-choice')return;
   let saved;
   try{saved=appZone.choose(e.target.value);}
   catch{e.target.value=appZone.selected;toast('此设备暂不支持该时区。');return;}
   sel=dayKey();
+  pages.invalidate();
   updateZoneNow();
   window.dispatchEvent(new Event('stream:zone'));
   if(!saved)toast('时区已切换，本次设置仅在此页面有效。');
@@ -1831,15 +1846,15 @@ function openForm(type, key, extra, fromDesign=false){
   render(); window.scrollTo(0, 0);
 }
 function closeForm(keepDraft){if(form){const key=form.type+':'+form.key;if(keepDraft&&form.dirty){drafts[key]=form.data;if(!saveDrafts()){toast('草稿没存成功，请先保留这个页面。');return false;}}if(!keepDraft){delete drafts[key];saveDrafts();}}form=null;return true;}
-function fieldTA(path, label, ph, hint, rows){
-  return '<div class="f"><label for="f-' + path + '">' + label + '</label><textarea id="f-' + path + '" data-f="' + path + '" rows="' + (rows || 2) + '" placeholder="' + esc(ph || '') + '">' + esc(getPath(form.data, path) || '') + '</textarea>' + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>';
+function fieldTA(path, label, ph, hint, rows, data=form.data){
+  return '<div class="f"><label for="f-' + path + '">' + label + '</label><textarea id="f-' + path + '" data-f="' + path + '" rows="' + (rows || 2) + '" placeholder="' + esc(ph || '') + '">' + esc(getPath(data, path) || '') + '</textarea>' + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>';
 }
 function fieldIn(path, ph, live){ return '<input type="text" id="f-' + path + '" data-f="' + path + '"' + (live ? ' data-live="' + live + '"' : '') + ' placeholder="' + esc(ph || '') + '" value="' + esc(getPath(form.data, path) || '') + '">'; }
-function chipsHTML(path, opts, multi, cls){
-  const cur = getPath(form.data, path);
+function chipsHTML(path, opts, multi, cls, data=form.data){
+  const cur = getPath(data, path);
   return '<div class="chips">' + opts.map(o => { const on = multi ? (cur || []).includes(o) : cur === o; return '<button type="button" class="chip ' + (cls || '') + (on ? ' on' : '') + '" data-act="' + (multi ? 'tog' : 'pick') + '" data-f="' + path + '" data-v="' + esc(o) + '" aria-pressed="' + on + '">' + esc(o) + '</button>'; }).join('') + '</div>';
 }
-function segHTML(path, opts){ const cur = getPath(form.data, path); return '<div class="seg">' + opts.map(o => '<button type="button" class="' + (cur === o[0] ? 'on' : '') + '" data-act="pick" data-f="' + path + '" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div>'; }
+function segHTML(path, opts, data=form.data){ const cur = getPath(data, path); return '<div class="seg">' + opts.map(o => '<button type="button" class="' + (cur === o[0] ? 'on' : '') + '" data-act="pick" data-f="' + path + '" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div>'; }
 function vagueWarn(text){ const hit = VAGUE.find(w => (text || '').includes(w)); return hit ? '「' + hit + '」这类词晚上判不了对错。换成看得见的动作或时间点。' : ''; }
 function hypWarn(text){ return /我就是|我这个人|我天生|我一直都/.test(text || '') ? '日复盘不下性格结论。写成「在某种情况下我可能会怎样」。' : ''; }
 function formHead(title,lede,tag){return '<header class="writing-intro"><p class="sub mono">'+(tag||'')+'</p><h1 class="h">'+title+'</h1><p class="lede">'+lede+'</p></header>';}
@@ -2036,14 +2051,14 @@ function weekPanelHTML(){
 }
 // The timeline follows local midnight. Week navigation keeps its existing
 // journal-day permission boundary, including the time before 04:00.
-const shellToday=()=>route==='tl'?ymd(new Date()):dayKey();
-const weekLimit=()=>addDays(dayKey(),1);
-function paintWeekPage(page, start){
-  const t = shellToday(), last = weekLimit(), index = Math.round((parse(sel) - parse(start)) / 864e5);
+const shellToday=()=>route==='tl'&&planner.flow.mode==='axis'?ymd(new Date()):dayKey();
+const weekLimit=()=>addDays(dayKey(),planner.flow.mode==='axis'?1:3650);
+function paintWeekPage(page, start, selected=sel, t=shellToday()){
+  const last = weekLimit(), index = Math.round((parse(selected) - parse(start)) / 864e5);
   const indicator = page.querySelector('.week-selection');
   indicator.hidden = index < 0 || index > 6; indicator.style.setProperty('--i', index);
   page.querySelectorAll('.week-day').forEach((button,i) => {
-    const k = addDays(start,i), recorded = ['std','min','part'].includes(dayStatus(k,t)), current = k === sel;
+    const k = addDays(start,i), recorded = ['std','min','part'].includes(dayStatus(k,t)), current = k === selected;
     button.dataset.key = k; button.disabled = k > last;
     button.classList.toggle('selected',current); button.classList.toggle('today', k === t);
     button.classList.toggle('recorded',recorded);
@@ -2072,8 +2087,11 @@ function updateWeek(){
     weekPending = {base};
     scroller.scrollTo({left:index*scroller.clientWidth,behavior:'smooth'});
   } else [...scroller.children].forEach((page,i) => paintWeekPage(page,addDays(base,(i-1)*7)));
-  $('#week-range').textContent = mdShort(base) + ' – ' + mdShort(addDays(base,6));
-  $('#week-next').disabled = base >= weekStart(weekLimit());
+  paintWeekControls(document,base);
+}
+function paintWeekControls(root,base){
+  root.querySelector('#week-range').textContent = mdShort(base) + ' – ' + mdShort(addDays(base,6));
+  root.querySelector('#week-next').disabled = base >= weekStart(weekLimit());
 }
 function finishWeekScroll(){
   const scroller = $('#week-scroller');
@@ -2094,6 +2112,15 @@ function moveWeek(n){
   if (reducedMotion()) changeDay(next > max ? max : next,true);
   else { weekGesture = true; scroller.scrollTo({left:(n < 0 ? 0 : 2)*scroller.clientWidth,behavior:'smooth'}); }
 }
+function paintDate(root,selected,t,timeline,expanded){
+  const node=id=>root.querySelector('#'+id);
+  const relative = selected === t ? '今天' : selected === addDays(t,-1) ? '昨天' : selected === addDays(t,1) ? '明天' : '';
+  node('day-number').textContent = md(selected); node('day-weekday').textContent = wdOf(selected);
+  node('day-relative').textContent = relative; node('day-relative').hidden = !relative;
+  node('day-next').disabled = !timeline && selected >= addDays(t,1); node('day-today').hidden = selected === t;
+  node('day-label').setAttribute('aria-expanded',String(expanded));
+  node('day-label').setAttribute('aria-label',md(selected) + ' ' + wdOf(selected) + '，选择日期');
+}
 function updateDateShell(){
   const visible = dayShellVisible(), week = visible && route !== 'capture', shell = $('#day-shell');
   const weekWasHidden = $('#week-shell').hidden;
@@ -2102,12 +2129,7 @@ function updateDateShell(){
   $('#workspace').classList.toggle('has-week',week);
   $('#app').dataset.route = route;
   if (!visible) return;
-  const t = shellToday(), relative = sel === t ? '今天' : sel === addDays(t,-1) ? '昨天' : sel === addDays(t,1) ? '明天' : '';
-  $('#day-number').textContent = md(sel); $('#day-weekday').textContent = wdOf(sel);
-  $('#day-relative').textContent = relative; $('#day-relative').hidden = !relative;
-  $('#day-next').disabled = route!=='tl' && sel >= addDays(t,1); $('#day-today').hidden = sel === t;
-  $('#day-label').setAttribute('aria-expanded',String(!!ui.cal));
-  $('#day-label').setAttribute('aria-label',md(sel) + ' ' + wdOf(sel) + '，选择日期');
+  paintDate(document,sel,shellToday(),route==='tl',!!ui.cal);
   const picker = $('#day-picker'); picker.hidden = !ui.cal;
   if (ui.cal){ const html = calendarHTML(ui.calMonth || sel.slice(0,7),'pick'); if (picker.innerHTML !== html) picker.innerHTML = html; }
   if (week){
@@ -2125,14 +2147,15 @@ function countCaptureUse(){
   uiPrefs.captureUses = Math.min(3,(+uiPrefs.captureUses || 0) + 1);
   try { localStorage.setItem('stream20-ui',JSON.stringify(uiPrefs)); } catch (e) {}
 }
-function foldHTML(key, id, label, content, options = {}){
-  if (!ui.disclosureSeen.has(key)) setDisclosure(key,!!options.open);
-  const open = ui.open.has(key), close = options.close || label;
+function foldHTML(key, id, label, content, options = {}, preview=false){
+  if (!preview && !ui.disclosureSeen.has(key)) setDisclosure(key,!!options.open);
+  const open = ui.disclosureSeen.has(key) ? ui.open.has(key) : !!options.open, close = options.close || label;
   return '<div class="ui-fold ' + (options.className || '') + '"><button type="button" class="fold-toggle" data-act="fold" data-ui-open="' + esc(key) + '" data-open-label="' + esc(label) + '" data-close-label="' + esc(close) + '" aria-expanded="' + open + '" aria-controls="' + id + '"><span class="fold-label">' + esc(open ? close : label) + '</span><span class="fold-chevron" aria-hidden="true">›</span></button><div class="fold-grid' + (open ? ' is-open' : '') + '" id="' + id + '" aria-hidden="' + !open + '"><div class="fold-inner"' + (open ? '' : ' inert') + '>' + content + '</div></div></div>';
 }
 function setFold(button,open){
   const panel = document.getElementById(button.getAttribute('aria-controls'));
   if (!panel) return;
+  if(open&&!panel.firstElementChild.hasChildNodes())fillCapturePanel(button,panel);
   setDisclosure(button.dataset.uiOpen,open);
   button.setAttribute('aria-expanded',String(open)); panel.classList.toggle('is-open',open);
   if (panel.id === 'capture-moods-more') panel.parentElement.dataset.expanded = String(open);
@@ -2143,61 +2166,89 @@ function setFold(button,open){
 function capRef(k,id){ return k + '|' + id; }
 const pendingCaps = new Map();
 function captureVisible(k,c){ return !pendingCaps.has(capRef(k,c.id)); }
+function capDetails(c,k){
+  return capCardHTML(c,k,{actions:false}) + '<div class="cap-row-actions"><button type="button" class="linkbtn" data-act="editCap" data-key="' + k + '" data-id="' + esc(c.id) + '">接着理清</button>' + evLink(k,c) + '<button type="button" class="linkbtn cap-delete" data-act="deleteCap" data-key="' + k + '" data-id="' + esc(c.id) + '">删除</button></div>';
+}
 function compactCap(c,k){
   if (!captureVisible(k,c)) return '';
   const key = 'cap:' + capRef(k,c.id), open = ui.open.has(key), id = 'cap-panel-' + encodeURIComponent(capRef(k,c.id));
   const text = c.fact || c.quote || '留下了一点感受', emo = (c.emos || []).join(' · ');
-  return '<div class="cap-row-shell" data-cap-ref="' + esc(capRef(k,c.id)) + '"><div class="cap-row-clip"><article class="cap-row' + (ui.fresh === c.id ? ' just-saved' : '') + '"><button type="button" class="cap-compact" data-act="capExpand" data-ui-open="' + esc(key) + '" data-key="' + k + '" data-id="' + esc(c.id) + '" aria-expanded="' + open + '" aria-controls="' + id + '"><time class="cap-time">' + hm(c.at) + '</time><span class="cap-excerpt"><span class="cap-feeling">' + esc(emo || '未标情绪') + bars(c.inten || 0) + '</span><span class="cap-first-line">' + esc(text.split('\n')[0]) + '</span></span><span class="cap-mark">' + (!c.done ? '<i class="pending-dot" aria-label="还没理清"></i>' : '') + '<span class="fold-chevron" aria-hidden="true">›</span></span></button><div class="fold-grid' + (open ? ' is-open' : '') + '" id="' + id + '" aria-hidden="' + !open + '"><div class="fold-inner"' + (open ? '' : ' inert') + '>' + capCardHTML(c,k,{actions:false}) + '<div class="cap-row-actions"><button type="button" class="linkbtn" data-act="editCap" data-key="' + k + '" data-id="' + esc(c.id) + '">接着理清</button>' + evLink(k,c) + '<button type="button" class="linkbtn cap-delete" data-act="deleteCap" data-key="' + k + '" data-id="' + esc(c.id) + '">删除</button></div></div></div></article></div></div>';
+  return '<div class="cap-row-shell" data-cap-ref="' + esc(capRef(k,c.id)) + '"><div class="cap-row-clip"><article class="cap-row' + (ui.fresh === c.id ? ' just-saved' : '') + '"><button type="button" class="cap-compact" data-act="capExpand" data-ui-open="' + esc(key) + '" data-key="' + k + '" data-id="' + esc(c.id) + '" aria-expanded="' + open + '" aria-controls="' + id + '"><time class="cap-time">' + hm(c.at) + '</time><span class="cap-excerpt"><span class="cap-feeling">' + esc(emo || '未标情绪') + bars(c.inten || 0) + '</span><span class="cap-first-line">' + esc(text.split('\n')[0]) + '</span></span><span class="cap-mark">' + (!c.done ? '<i class="pending-dot" aria-label="还没理清"></i>' : '') + '<span class="fold-chevron" aria-hidden="true">›</span></span></button><div class="fold-grid' + (open ? ' is-open' : '') + '" id="' + id + '" aria-hidden="' + !open + '"><div class="fold-inner"' + (open ? '' : ' inert') + '>' + (open?capDetails(c,k):'') + '</div></div></article></div></div>';
 }
 function captureFields(x){
-  return fieldTA('quote','那一刻脑子里的原话，逐字','比如：反正也来不及了','',1)
-    + '<div class="f"><div class="lab">身体的感觉</div>' + chipsHTML('body',BODY,true) + '</div>'
-    + fieldTA('did','我做了什么','','',1) + fieldTA('wanted','想做但没做的','','',1)
-    + fieldTA('care','它碰到了我在乎的什么','被否定？被打断？被认可？失去掌控？','',1)
-    + '<div class="f"><div class="lab">标记（方便晚上和周复盘找到它）</div>' + chipsHTML('tags',TAGS,true) + '</div>';
+  return fieldTA('quote','那一刻脑子里的原话，逐字','比如：反正也来不及了','',1,x)
+    + '<div class="f"><div class="lab">身体的感觉</div>' + chipsHTML('body',BODY,true,'',x) + '</div>'
+    + fieldTA('did','我做了什么','','',1,x) + fieldTA('wanted','想做但没做的','','',1,x)
+    + fieldTA('care','它碰到了我在乎的什么','被否定？被打断？被认可？失去掌控？','',1,x)
+    + '<div class="f"><div class="lab">标记（方便晚上和周复盘找到它）</div>' + chipsHTML('tags',TAGS,true,'',x) + '</div>';
 }
-function fCapture(){
-  const x = form.data, editing = form.key !== 'new', t = dayKey(), k0 = editing ? form.key.split('|')[0] : sel > t ? t : sel, back = !editing && k0 !== t;
-  const formKey = 'capture-form:' + form.key;
+function captureForm(){ return { type:'capture', key:'new', data:drafts['capture:new'] ? clone(drafts['capture:new']) : { fact:'', emos:[], inten:0, quote:'', body:[], did:'', wanted:'', care:'', tags:[], more:false }, dirty:false }; }
+function fCapture(editor=form,selectedDay=sel,preview=false){
+  const x = editor.data, editing = editor.key !== 'new', t = dayKey(), k0 = editing ? editor.key.split('|')[0] : selectedDay > t ? t : selectedDay, back = !editing && k0 !== t;
+  const formKey = 'capture-form:' + editor.key;
   let h = editing ? formHead('接着理清这一条','补上原话、身体感觉和它碰到了什么。',md(k0)) : '';
-  if (!editing && sel > t) h += '<p class="capture-context">明天还没到，随手记会记在今天。</p>';
+  if (!editing && selectedDay > t) h += '<p class="capture-context">明天还没到，随手记会记在今天。</p>';
   if (back) h += '<p class="capture-context">补记 ' + md(k0) + ' · 记不清的地方可以空着。</p>';
   h += '<section class="card capture-composer" aria-label="写一条随手记">';
   if (back) h += '<div class="f"><label for="f-time">大概几点</label><input type="time" id="f-time" data-f="time" value="' + esc(x.time || '12:00') + '"></div>';
-  h += fieldTA('fact',back ? '那时发生了什么' : '刚刚发生了什么','一句话，像摄像机拍到的那样');
+  h += fieldTA('fact',back ? '那时发生了什么' : '刚刚发生了什么','一句话，像摄像机拍到的那样','',2,x);
   const selected = x.emos || [], tail = EMOS.slice(6), moodOpen = ui.open.has(formKey + ':moods');
-  const extra = chipsHTML('emos',tail.filter(e => selected.includes(e)),true,'selected-extra').replace(/^<div class="chips">/,'').replace(/<\/div>$/,'');
-  let feelings = '<div class="capture-emotion" data-expanded="' + moodOpen + '" role="group" aria-label="情绪"><div class="capture-moods"><span class="lab">情绪</span>' + chipsHTML('emos',EMOS.slice(0,6),true).replace(/^<div class="chips">/,'').replace(/<\/div>$/,'') + '<button type="button" class="chip mood-more" data-act="fold" data-ui-open="' + esc(formKey + ':moods') + '" aria-expanded="' + moodOpen + '" aria-controls="capture-moods-more">更多 <span class="fold-chevron" aria-hidden="true">›</span></button>' + extra + '</div><div class="fold-grid' + (moodOpen ? ' is-open' : '') + '" id="capture-moods-more" aria-hidden="' + !moodOpen + '"><div class="fold-inner"' + (moodOpen ? '' : ' inert') + '>' + chipsHTML('emos',tail,true) + '</div></div></div>';
-  feelings += '<div class="capture-intensity" role="group" aria-label="情绪强度"><span class="lab">强度</span>' + segHTML('inten',[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']]) + '</div>';
+  const extra = chipsHTML('emos',tail.filter(e => selected.includes(e)),true,'selected-extra',x).replace(/^<div class="chips">/,'').replace(/<\/div>$/,'');
+  let feelings = '<div class="capture-emotion" data-expanded="' + moodOpen + '" role="group" aria-label="情绪"><div class="capture-moods"><span class="lab">情绪</span>' + chipsHTML('emos',EMOS.slice(0,6),true,'',x).replace(/^<div class="chips">/,'').replace(/<\/div>$/,'') + '<button type="button" class="chip mood-more" data-act="fold" data-ui-open="' + esc(formKey + ':moods') + '" aria-expanded="' + moodOpen + '" aria-controls="capture-moods-more">更多 <span class="fold-chevron" aria-hidden="true">›</span></button>' + extra + '</div><div class="fold-grid' + (moodOpen ? ' is-open' : '') + '" id="capture-moods-more" aria-hidden="' + !moodOpen + '"><div class="fold-inner"' + (moodOpen ? '' : ' inert') + '>' + chipsHTML('emos',tail,true,'',x) + '</div></div></div>';
+  feelings += '<div class="capture-intensity" role="group" aria-label="情绪强度"><span class="lab">强度</span>' + segHTML('inten',[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],x) + '</div>';
   const chs = openHyps().slice().sort((a,b) => (a.no || 0)-(b.no || 0));
   if (x.hyp && !S.hyps[x.hyp]) x.hyp = null;
   if (x.hyp && !x.hypKind) x.hypKind = 'sup';
   let hypotheses = chs.length ? '<div class="chips">' + chs.map(h2 => '<button type="button" class="chip' + (x.hyp === h2.id ? ' on' : '') + '" data-act="pick" data-f="hyp" data-v="' + h2.id + '">' + hypNo(h2) + ' · ' + esc(trunc(hypText(h2),16)) + '</button>').join('') + '</div>' : '<p class="fine">清单里还没有假设，这一项可以空着。</p>';
-  if (x.hyp) hypotheses += '<div class="lab">这件事对它来说是</div>' + segHTML('hypKind',[['sup','支持'],['con','反例']]) + '<p class="fine">存下时会给它记一条强证据。</p>';
+  if (x.hyp) hypotheses += '<div class="lab">这件事对它来说是</div>' + segHTML('hypKind',[['sup','支持'],['con','反例']],x) + '<p class="fine">存下时会给它记一条强证据。</p>';
   h += '<div class="capture-optionals">'
-    + foldHTML(formKey + ':feeling','capture-feeling','当时的感受（可选）',feelings,{open:!!(selected.length||x.inten)})
-    + foldHTML(formKey + ':hyp','capture-hyp','关联一条假设（可选）',hypotheses,{open:!!x.hyp})
-    + foldHTML(formKey + ':extra','capture-extra','补充原话、身体、在乎的（可选）',captureFields(x),{open:editing || !!x.more}) + '</div>';
+    + foldHTML(formKey + ':feeling','capture-feeling','当时的感受（可选）',feelings,{open:!!(selected.length||x.inten)},preview)
+    + foldHTML(formKey + ':hyp','capture-hyp','关联一条假设（可选）',hypotheses,{open:!!x.hyp},preview)
+    + foldHTML(formKey + ':extra','capture-extra','补充原话、身体、在乎的（可选）',captureFields(x),{open:editing || !!x.more},preview) + '</div>';
   h += '<div class="capture-save"><button type="button" class="btn" data-act="saveCap"' + (ui.capSaving ? ' disabled' : '') + '>' + (ui.capSaving ? '正在保存…' : ui.capSaved ? '已存下 ✓' : editing ? '存好' : '先存下') + '</button>' + (editing ? '<button type="button" class="linkbtn cap-delete" data-act="delCap">删掉这条</button>' : '') + '</div></section>';
   if (!editing && (+uiPrefs.captureUses || 0) < 3) h += '<p class="capture-tip">先记事实，理清可以晚点。</p>';
   if (editing) return h;
-  const d = S.days[k0], list = d ? (d.caps || []).filter(c => captureVisible(k0,c)).slice().sort((a,b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0)) : [];
+  const list=captureEntries(k0),olderKey='capture:'+k0+':older';
   h += '<h2 class="h2 capture-list-title">' + (k0 === t ? '今天' : md(k0)) + ' · ' + list.length + ' 条</h2>';
   h += list.length ? '<div class="capture-list">' + list.slice(0,3).map(c => compactCap(c,k0)).join('')
-    + (list.length > 3 ? foldHTML('capture:' + k0 + ':older','capture-older','展开全部（共 ' + list.length + ' 条）',list.slice(3).map(c => compactCap(c,k0)).join(''),{close:'收起（仅显示最近 3 条）',className:'capture-rest'}) : '') + '</div>' : '<p class="fine">' + (k0 === t ? '今天还没有记。' : '这一天没有随手记。') + '</p>';
-  const pending = [];
-  if (k0 === t) for (let i=1;i<=14;i++){ const k=addDays(t,-i), day=S.days[k]; if (day) (day.caps || []).filter(c => !c.done && captureVisible(k,c)).forEach(c => pending.push([k,c])); }
+    + (list.length > 3 ? foldHTML(olderKey,'capture-older','展开全部（共 ' + list.length + ' 条）',ui.open.has(olderKey)?olderEntries(list,k0):'',{close:'收起（仅显示最近 3 条）',className:'capture-rest'},preview) : '') + '</div>' : '<p class="fine">' + (k0 === t ? '今天还没有记。' : '这一天没有随手记。') + '</p>';
+  const pending=k0===t?pendingEntries(t):[];
   if (pending.length){
-    let grouped = '', last = null;
-    pending.sort((a,b) => b[0].localeCompare(a[0]) || (Date.parse(b[1].at) || 0) - (Date.parse(a[1].at) || 0)).forEach(([k,c]) => { if (k !== last){ if (last) grouped += '</div>'; grouped += '<h3 class="pending-date">' + md(k) + ' ' + wdOf(k) + '</h3><div class="capture-list">'; last=k; } grouped += compactCap(c,k); });
-    grouped += '</div>';
-    h += foldHTML('capture:pending','capture-pending','过去 14 天还有 ' + pending.length + ' 条没理清',grouped,{className:'capture-pending',close:'收起往日未完成（共 ' + pending.length + ' 条）'});
+    h += foldHTML('capture:pending','capture-pending','过去 14 天还有 ' + pending.length + ' 条没理清',ui.open.has('capture:pending')?groupPending(pending):'',{className:'capture-pending',close:'收起往日未完成（共 ' + pending.length + ' 条）'},preview);
   }
   return h;
 }
-function sizeCaptureInput(){
-  if (!form || form.type !== 'capture') return;
-  const input = $('#f-fact'); if (!input) return;
+// Keep the three visible summaries ready. Long histories and row details are
+// materialized only when requested, also when restored in a neighboring page.
+function captureEntries(k){
+  return (S.days[k]?.caps||[]).filter(c=>captureVisible(k,c)).sort((a,b)=>(Date.parse(b.at)||0)-(Date.parse(a.at)||0));
+}
+function olderEntries(list,k){return list.slice(3).map(c=>compactCap(c,k)).join('')}
+function pendingEntries(t){
+  const pending = [];
+  for (let i=1;i<=14;i++){ const k=addDays(t,-i), day=S.days[k]; if (day) (day.caps || []).filter(c => !c.done && captureVisible(k,c)).forEach(c => pending.push([k,c])); }
+  return pending;
+}
+function groupPending(pending){
+  let grouped = '', last = null;
+  pending.sort((a,b) => b[0].localeCompare(a[0]) || (Date.parse(b[1].at) || 0) - (Date.parse(a[1].at) || 0)).forEach(([k,c]) => { if (k !== last){ if (last) grouped += '</div>'; grouped += '<h3 class="pending-date">' + md(k) + ' ' + wdOf(k) + '</h3><div class="capture-list">'; last=k; } grouped += compactCap(c,k); });
+  grouped += '</div>';
+  return grouped;
+}
+function fillCapturePanel(button,panel){
+  const inner=panel.firstElementChild;
+  if(panel.id==='capture-older'){
+    const date=button.dataset.uiOpen.split(':')[1];
+    inner.innerHTML=olderEntries(captureEntries(date),date);
+  }else if(panel.id==='capture-pending')inner.innerHTML=groupPending(pendingEntries(dayKey()));
+  else if(button.dataset.act==='capExpand'){
+    const {key,id}=button.dataset,c=(S.days[key]?.caps||[]).find(item=>item.id===id);
+    if(c&&captureVisible(key,c))inner.innerHTML=capDetails(c,key);
+  }
+}
+function sizeCaptureInput(root=document){
+  if (root===document && form?.type !== 'capture') return;
+  const input = root.querySelector('#f-fact'); if (!input) return;
   const style = getComputedStyle(input), line = parseFloat(style.lineHeight), padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + 2;
   input.style.height = '0px'; input.style.height = Math.min(line*6+padding,Math.max(line*2+padding,input.scrollHeight+2)) + 'px';
   input.style.overflowY = input.scrollHeight > line*6+padding ? 'auto' : 'hidden';
@@ -2510,8 +2561,8 @@ function render(force=false){
   const view = $('#view'), previous = rememberView(view), previousTop=view.scrollTop;
   syncLabel();
   const tabR = ['week','memo'].includes(route) ? 'more' : route;
-  document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.r === tabR; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  if (!form && route === 'capture') form = { type:'capture', key:'new', data:drafts['capture:new'] ? clone(drafts['capture:new']) : { fact:'', emos:[], inten:0, quote:'', body:[], did:'', wanted:'', care:'', tags:[], more:false }, dirty:false };
+  if(!renderedView||renderedView.route!==route)document.querySelectorAll('.tabs a').forEach(a => { const on = a.dataset.r === tabR; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (!form && route === 'capture') form = captureForm();
   if (!form && route === 'week'){ const k = ui.weekKey || weekStart(dayKey()); const w = S.weeks[k]; form = { type:'week', key:k, data:drafts['week:' + k] ? clone(drafts['week:' + k]) : (w ? clone(w) : { dir:'', said:['','',''], did:['','',''], was:'', saw:'' }), dirty:false }; }
   let html;
   if (form){ html = ({ morning:fMorning, evening:fEvening, min:fMin, capture:fCapture, week:fWeek, event:fEvent, import:fImport })[form.type](); }
@@ -2519,11 +2570,10 @@ function render(force=false){
   const context = { route, type:form ? form.type : '', form, date:route === 'more' ? (moreLocation().day || ui.moreDay || ui.moreMonth) : sel };
   const samePage = renderedView && renderedView.route === context.route && renderedView.type === context.type;
   document.dispatchEvent(new CustomEvent('stream20:before-render',{detail:{view,route,samePage}}));
+  const reading=pages.mount(view,context,html);
   view.dataset.view = form ? form.type : route;
   view.dataset.writing = String(!!form && !(form.type === 'capture' && form.key === 'new'));
   updateDateShell();
-  view.innerHTML = html;
-  if(!form&&route==='home'&&S.meta.pendingTimer)view.insertAdjacentHTML('afterbegin','<a class="timer-resume" href="#records">上次计时待确认，点此核对时间 ›</a>');
   if(form && ['event','week','min','evening'].includes(form.type)){
     view.scrollTop=samePage&&renderedView.form===form?previousTop:0;
   }
@@ -2531,7 +2581,6 @@ function render(force=false){
   prepareWriting();
   aiPrepareShell();aiHydrate();chatHydrate();chatRevealTarget();
   document.body.classList.toggle('memo-writing',!!$('#memo-text'));memoSize();if(route!=='home'&&route!=='plan')tlPromptTimer();
-  sizeCaptureInput();
   const excerpt=$('#review-excerpt'),toggle=$('.excerpt-toggle');if(excerpt&&toggle&&!excerpt.classList.contains('expanded'))toggle.hidden=excerpt.scrollHeight<=excerpt.clientHeight+1;
   if (samePage){
     if (route!=='plan' && route!=='home' && route!=='design' && route!=='hyps' && renderedView.form === form && renderedView.date === context.date) previous.inputs.forEach(saved => {
@@ -2550,7 +2599,10 @@ function render(force=false){
     }
   }
   renderedView = context;
-  document.dispatchEvent(new CustomEvent('stream20:render',{detail:{view,route,samePage}}));
+  document.dispatchEvent(new CustomEvent('stream20:render',{detail:{view,route,samePage,reading}}));
+  // The leaf selected by the surface listener determines the actual line height.
+  sizeCaptureInput();
+  pages.restore($('#workspace'),reading);
   // 从清单或写作页切入时，周条在纸面展开前宽度是 0。
   if(!samePage&&!$('#week-shell').hidden)centerWeek(weekStart(sel));
   if(!samePage&&!$('#more-shell').hidden)$('#month-scroller').scrollLeft=$('#month-scroller').clientWidth;
@@ -2853,9 +2905,11 @@ const checklist = window.createChecklist?.({
 });
 /* PLANNER */
 /* DESIGN_MODULE */
-function vHome(){
-  return checklist ? planner.home() : '<section class="card">清单资源未加载，请检查本地应用文件。<a href="#review">去复盘</a></section>';
+function homePaper(preview=false){
+  const pending=S.meta.pendingTimer?'<a class="timer-resume" href="#records">上次计时待确认，点此核对时间 ›</a>':'';
+  return pending+(checklist ? planner.home(preview) : '<section class="card">清单资源未加载，请检查本地应用文件。<a href="#review">去复盘</a></section>');
 }
+function vHome(){return homePaper()}
 
 /* ---------- actions ---------- */
 // When a 随手记 is added to an earlier day, use the time the person picked on that day.
@@ -3265,7 +3319,7 @@ const A = {
     }
   },
   async export(){
-    if(!confirm('导出的 JSON 含未加密的私人记录，可能包括对话。确定继续？'))return;
+    if(!await askUser('导出的 JSON 含未加密的私人记录，可能包括对话。确定继续？'))return;
     try{
       const {snap,created}=await stableSnapshot();
       const data=JSON.stringify({app:'自我观察本',exportedAt:created,...snap.cols},null,2);
@@ -3419,11 +3473,13 @@ document.addEventListener('input', e => {
 const ROUTE_ALIAS = { today:'pred', log:'more' };   // links and icons saved from older versions
 function resolveRoute(hash){ const r = (hash || '#home').slice(1).split('?')[0], a = ROUTE_ALIAS[r] || r; return ['home','plan','tl','memo','pred','capture','review','hyps','more','week','settings','design','records','chat','ai'].includes(a) && (!['chat','ai'].includes(a)||AI_ON) ? a : 'review'; }
 function onHash(event){
+  pages.reset();
   if(!claudeRoute(event))enterRoute();
 }
 function enterRoute(){
+  const previousRoute=route;
   if(route==='records')vault.leave();
-  if(route==='home')checklist?.leave();
+  if(route==='home'&&!['plan','tl','home','capture'].includes(resolveRoute(location.hash)))checklist?.leave();
   if(route==='memo'){
     if(memoState.dirty||disk.pending.size){
       const dest=location.hash;
@@ -3437,18 +3493,23 @@ function enterRoute(){
     memoState.doc=null;
   }
   if(journalDialog().open)jClose();
-  ai.hypRequest?.ctl.abort();
-  if(ai.request){ai.request.unconfirmed=true;ai.request.ctl.abort();}
+  // A route change is not a request cancellation. Stop, pagehide and
+  // account changes retain their own explicit cancellation paths.
   aiDialogClose();
   cancelDayMotion();cancelReviewMotion();closeHypActions(false);if($('#day-actions').open)$('#day-actions').close();
   route = resolveRoute(location.hash);
   if(route!=='hyps')ui.designBack=null;
-if(route==='tl'){const date=new URLSearchParams(location.hash.split('?')[1]).get('date');sel=validDate(date)?date:ymd(new Date());}
+  if(route==='tl'){const date=new URLSearchParams(location.hash.split('?')[1]).get('date');sel=validDate(date)?date:planner.flow.mode==='axis'?ymd(new Date()):dayKey();}
+  if(route==='capture'&&previousRoute!=='review'&&previousRoute!=='capture')sel=pages.dateFor('capture');
   chatRoute(); ui.cal = false;
   if(route==='ai'){const k=new URLSearchParams(location.hash.split('?')[1]||'').get('day');ai.date=validDate(k)?k:sel;sel=ai.date;}
   const panel = moreLocation(), returning = route === 'more' && !panel.section && panel.day && ui.moreReturn && ui.moreReturn.day === panel.day;
   if (panel.day){ ui.moreDay = panel.day; ui.moreMonth = returning ? ui.moreReturn.month : panel.day.slice(0, 7); }
-  if (form && form.dirty){ drafts[form.type + ':' + form.key] = form.data; saveDrafts(); }
+  if (form && form.dirty){
+    const key=form.type + ':' + form.key;
+    drafts[key]=form.data;
+    if(!equalData(draftBasis[key],form.data))saveDrafts();
+  }
   if (route === 'home') sel = dayKey();
   form = null; ui.copy = null; ui.arcDel = null;
   if(ui.hypOpen?.act==='del')ui.hypOpen=null;
@@ -3470,6 +3531,7 @@ if(route==='tl'){const date=new URLSearchParams(location.hash.split('?')[1]).get
     if (panel.section){ const heading = $('#more-reader-heading'); if (heading) heading.focus({ preventScroll:true }); animateMore('.more-reader', 1); }
   }
 }
+/* PAGE_DECK */
 window.addEventListener('hashchange', onHash);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tlTick(true);});
 window.addEventListener('pageshow',()=>tlTick(true));
@@ -3490,7 +3552,8 @@ dismissOutside($('#chat-list'),()=>$('#chat-list').close());
 dismissOutside($('#journal-dialog'),()=>{
   // Editing forms and confirmation prompts retain their explicit controls.
   const d=journalDialog();
-  if(d.querySelector('.tl-entry')&&!d.querySelector('input,textarea,select'))jClose();
+  if(d.querySelector('.fx-form')&&!d.querySelector('input,textarea,select'))jClose();
+  else if(d.querySelector('.tl-entry')&&!d.querySelector('input,textarea,select'))jClose();
 });
 $('#hyp-actions').addEventListener('cancel',e=>{e.preventDefault();closeHypActions();});
 $('#day-actions').addEventListener('cancel',e=>{e.preventDefault();closeDayActions();});

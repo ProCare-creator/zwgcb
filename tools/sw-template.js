@@ -65,7 +65,9 @@ self.addEventListener('message',event=>{
        event.ports[0].postMessage('busy');return;
      }
      if(waiting)await self.skipWaiting();
-     event.ports[0].postMessage('ready');
+     event.ports[0].postMessage(event.data.verify
+       ? {status:'ready',version:VERSION,build:SHELL[''].slice(0,16)}
+       : 'ready');
    })());
    return;
  }

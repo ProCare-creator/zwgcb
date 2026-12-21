@@ -1,11 +1,11 @@
 // 生活中的今天按 04:00 分日。正在写的那页绑定到打开时的日期。
 const planner=(()=>{
-  const draftKey='stream20-plan-drafts', desk={day:dayKey(),part:'daily',edit:null,busy:false,mini:'',stopped:'',lastDay:dayKey()};
+  const draftKey='stream20-plan-drafts', desk={day:dayKey(),part:'pool',edit:null,busy:false,mini:'',stopped:'',lastDay:dayKey()};
   const pending=(()=>{try{return JSON.parse(draftStore.getItem(draftKey))||{};}catch{return {};}})();
   document.addEventListener('stream20:loaded',()=>Object.assign(pending,disk.inputs[draftKey]||{}));
   const persist=()=>{try{draftStore.setItem(draftKey,JSON.stringify(pending));}catch{toast('草稿仅在本页保留，请及时保存。');}};
   const byId=(list,id)=>list.find(x=>x.id===id);
-  const book=()=>({version:1,tasks:[],primary:{},directions:[],focuses:[],moves:[],...S.meta.planning});
+  const book=()=>({version:1,sources:[],rules:[],tasks:[],primary:{},directions:[],focuses:[],moves:[],...S.meta.planning});
   const model=()=>checklist.model;
   const list=(d,b=book())=>b.tasks.filter(t=>t.day===d);
   const open=planTimeOpen;
@@ -110,7 +110,7 @@ const planner=(()=>{
       (t.day!==dayKey()?btn('toToday','移到今天'):'')+
       (index>0?btn('up','上移'):'')+(index<n-1?btn('down','下移'):'')+btn('cancelTask','取消计划')));
     return '<article data-task="'+esc(t.id)+'" class="leaf-task '+(major?'prime':'')+'">'+
-      (major?'<div class="leaf-kicker">最重要的一件事</div>':'')+
+      (major&&book().primary[t.day]===t.id?'<div class="leaf-kicker">最重要的一件事</div>':'')+
       '<div class="leaf-title">'+btn('edit',esc(t.title),'leaf-name')+
       (major?'<span class="leaf-edit" aria-hidden="true">编辑</span>':'')+'</div>'+
       (open(t)&&interruptPending(t.id)?restart.inPlan(t):major&&decision.step!==t.title?'<div class="leaf-first"><small>'+(decision.source==='first'?'第一步':decision.source==='running'?'正在做':'这次先做')+'</small>'+esc(decision.step)+'</div>':'')+
@@ -157,9 +157,11 @@ const planner=(()=>{
       b.directions.map(x=>'<article data-direction="'+esc(x.id)+'">'+esc(x.title)+(x.paused?'（已暂停）':'')+'<div class="leaf-tools">'+btn('dirEdit','修改')+btn('pause',x.paused?'恢复方向':'暂停方向')+'</div></article>').join('')+
       '<form id="direction-form" data-day="'+d+'">'+line('title',dir?'修改长期方向':'未来想往哪里走？','可选，随时可以调整',dx.title)+'<input type="hidden" name="directionKey" value="'+esc(dx.directionKey||dx.id)+'">'+submit(dir?'保存修改':'添加方向')+'</form></div>');
   }
+  /* FLOW */
   function view(){
+    if(desk.part==='pool')return flow.pool();
     const b=book();
-    return desk.part==='week'?weekPage(desk.day,b):dayPage(desk.day,b);
+    return desk.part==='week'?weekPage(desk.day,b):dayPage(desk.day,b).replace('<div class="leaf-tabs">','<div class="leaf-tabs">'+flow.button('pool','任务堆'));
   }
   // 目的地只由用户确认。物品核对和正在计时的任务可以并存。
   /* RESTART */
@@ -172,80 +174,20 @@ const planner=(()=>{
       '还有 '+rows.length+' 件没带，查看清单';
     return btn('leave',note+chev,'leaf-missing');
   }
-  function home(){
+  function home(preview=false){
     let s;
     try{s=model().current();}catch{return checklist.view();}
-    const b=book(),d=dayKey(),t=s.trip,h=b.home?.key===homeKey(s)?b.home:{};
-    const special=restart.page(b,s);
+    const b=book();
+    const special=restart.page(b,s,preview);
     if(special)return special;
-    const taskTimer=b.tasks.find(x=>x.id===S.meta.timer?.taskId&&open(x));
-    const action=t?t.phase==='arrived'||(t.phase==='transit'&&h.show)||h.viaRestart:h.show;
-    if(!action){
-      let html=checklist.view();
-      if(S.meta.timer)html=html.replace('>当前行动<','>计时中<').replace('>看行动<','>计时中<');
-      return html+restart.entry();
-    }
-    const options=list(d,b).filter(open);
-    if(taskTimer&&!options.some(x=>x.id===taskTimer.id))options.unshift(taskTimer);
-    const extraTask=byId(b.tasks,h.selected);
-    if(extraTask&&open(extraTask)&&extraTask.day<d&&h.fromPast&&!byId(options,extraTask.id))options.push(extraTask);
-    const match=options.filter(x=>x.placeId===s.scene);
-    const recent=byId(b.tasks,h.selected);
-    const target=(recent&&!recent.cancelled&&(recent.day===d||h.fromPast)&&(open(recent)||h.finished)?recent:null)||
-      (t?(byId(match,b.primary[d])||match[0]):taskTimer)||firstOf(d,b)||taskTimer;
-    const enroute=t?.phase==='transit';
-    const heading='<div class="leaf-stage"><b>'+esc(enroute?'前往'+t.name:t?.name||'当前行动')+'</b>'+
-      (t?'<small>第 '+t.stop+' 站</small>':'')+btn('leave',(enroute?'回到途中':t?'离开时核对':'出门检查')+chev)+'</div>';
-    const pick=options.length>1||target&&!open(target)&&options.length?
-      '<label class="leaf-picker">换一件'+down+'<select id="choose-task" aria-label="切换当前行动">'+
-      (target&&!options.includes(target)?option(target.id,target.title,target.id):'')+
-      options.map(o=>option(o.id,o.title,target?.id)).join('')+'</select></label>':'';
-    let body,tail;
-    const saved=target&&open(target)&&!planTimeStats(target).running&&interruptPending(target.id);
-    if(saved)return restart.resumePage(target,saved,heading,pick,s);
-    if(!target){
-      body='<h1>现在想做什么？</h1>'+help('只写一件事，也可以开始。');
-      tail=btn('writeNow',plus+'写计划','leaf-primary');
-    }else{
-      const x=target,stats=planTimeStats(x),live=stats.running&&open(x),finished=x.done,small=desk.mini===x.id,stopped=desk.stopped===x.id&&!live&&!finished;
-      const slot=planTimeRead(x);
-      const current=actionState.resolve(x,{mini:small});
-      const adjusted=['scheduled','chosen','previous'].includes(current.source);
-      const start=current.step;
-      const liveStep=live&&current.step!==x.title?current.step:'';
-      const sub=[x.day!==d?md(x.day):'',x.when,slot?slot.start+' – '+slot.end:''].filter(Boolean).join(' · ');
-      const role=live?'正在做':finished?'今天的行动':x.id===firstOf(d,b)?.id?'今天最重要的事':t&&x.placeId===s.scene?'在这里做':'当前行动';
-      body='<div class="leaf-caption"><span>'+role+'</span>'+pick+'</div>'+
-        '<h1>'+esc(x.title)+'</h1>'+(sub?help(esc(sub)):'')+
-        (live?'<a aria-label="查看时序" class="tl-elapsed" href="#tl">'+tlElapsedText()+'<small>查看时序'+chev+'</small></a>':'')+
-        (finished?'<div class="leaf-check">'+ok+'已完成</div>':stopped?'<h2>这件事做完了吗？</h2>':
-        liveStep?'<div class="leaf-first live-step"><small>这次先做</small>'+esc(liveStep)+'</div>':
-        live&&x.criteria?'<div class="leaf-first"><small>完成标准</small>'+esc(x.criteria)+'</div>':
-        start!==x.title?'<div class="leaf-first"><small>'+(small?'先做 10 分钟':adjusted?'这次先做':'第一步')+'</small>'+esc(start)+'</div>':'')+
-        (!live&&stats.elapsedMs?'<a class="leaf-sum" href="#tl?date='+esc(slot?.date||x.day)+'">已投入 '+planTimeText(stats)+chev+'</a>':'')+
-        (live&&stats.elapsedMs?help('此前已投入 '+planTimeText(stats)):'')+
-        (S.meta.timer&&!live?'<a class="leaf-sum" href="#tl">正在计时 · '+esc(S.meta.timer.label||tlCat(S.meta.timer.cat).name)+chev+'</a>':'');
-
-      if(live)tail=btn('interrupt','被打断了','interrupt-link')+btn('stop','停止计时','leaf-primary');
-      else if(finished)tail=btn('undoTask','撤销完成')+'<a href="#plan" class="leaf-primary">查看计划'+chev+'</a>';
-      else if(stopped){
-        body+=btn('interrupt','留一句话再走'+chev,'interrupt-link');
-        tail=btn('resumeLater','稍后继续')+btn('finishTask','确认完成','leaf-primary');
-      }
-      else{
-        if(x.mini)body+=btn('mini',(small?(adjusted?'回到这次安排':'回到第一步'):'只有 10 分钟？')+chev,'leaf-tiny');
-        body+=btn('finishTask','直接完成','quick-complete');
-        tail=btn('interrupt','被打断了','interrupt-link')+btn('start',(stats.elapsedMs?'继续行动':'开始行动')+icon('m8 5 11 7-11 7z'),'leaf-primary');
-      }
-    }
-    body=missingNotice(s)+body;
-    if(target&&open(target))body+=restart.lastNote(target);
-    return restart.entry()+'<section class="leaf action-page" data-active="'+esc(target?.id)+'">'+heading+'<div class="leaf-scroll">'+body+'</div><div class="leaf-foot">'+tail+'</div></section>';
+    if(flow.showHome(b,s))return flow.home(b,s);
+    let html=checklist.view().replace(/(<div class="pack-scroll"[^>]*>)/,m=>m+flow.deadlines(b,dayKey(),true));
+    if(S.meta.timer)html=html.replace('>当前行动<','>计时中<').replace('>看行动<','>计时中<');
+    return html+restart.entry();
   }
   // 所有关联先在副本上计算，再一次性提交。不通过定时任务补写清单。
   function repair(b,d){
-    const lead=firstOf(d,b);
-    if(lead)b.primary[d]=lead.id;else delete b.primary[d];
+    if(!byId(list(d,b).filter(open),b.primary[d]))delete b.primary[d];
   }
   async function saveTask(f){
     keepDraft(f);
@@ -289,51 +231,16 @@ const planner=(()=>{
     else render(true);
   }
   async function adjust(a,id){
-    const b=clone(book()),t=byId(b.tasks,id),rows=[];
-    let check=[];
-    if(!t)return;
+    const b=clone(book()),t=byId(b.tasks,id);
+    if(!t||!['up','down','main'].includes(a))return;
     const d=t.day;
-    if(a==='main'){b.primary[d]=id;if(d===dayKey()&&b.home)delete b.home.selected;}
-    if(['finishTask','undoTask','done','cancelTask','restore','move','toToday'].includes(a)&&planTimeStats(t).running)
-      throw Error('这件事还在计时，请先停止计时。');
-    if(['done','finishTask','undoTask'].includes(a)){
-      if(t.done&&a!=='finishTask')check=reflow.checkRestore(t);
-      t.actionEpoch=newId();
-      t.done=a==='done'?!t.done:a==='finishTask';
-      t.completedAt=t.done?Date.now():null;
-      if(a!=='done')b.home={show:true,selected:id,finished:t.done,key:homeKey(model().current())};
-      else if(b.home?.selected===id)delete b.home.selected;
-    }
-    if(a==='cancelTask'||a==='restore'){
-      if(t.cancelled&&a==='restore')check=reflow.checkRestore(t);
-      t.actionEpoch=newId();
-      t.cancelled=a==='cancelTask';
-      if(t.cancelled){
-        t.savedSlot=planTimeRead(t);
-        rows.push(...planTimeSave(t,null));
-      }else if(t.savedSlot){
-        const slot=t.savedSlot;
-        rows.push(...planTimeSave(t,{...slot,id:planTimeChoices(t.day,t.id).some(s=>s.id===slot.id)?slot.id:''}));
-        delete t.savedSlot;
-      }
-    }
-    if(a==='move'||a==='toToday'){
-      const to=addDays(dayKey(),a==='move'?1:0);
-      check=reflow.checkMove(t,to);
-      b.moves.push({id,title:t.title,from:d,to,at:Date.now(),before:planTimeRead(t)});
-      t.day=to;
-      if(b.home?.selected===id)delete b.home.selected;
-      rows.push(...planTimeSave(t));repair(b,to);
-    }
+    if(a==='main')b.primary[d]=id;
     if(a==='up'||a==='down'){
       const secondary=list(d,b).filter(x=>open(x)&&x.id!==firstOf(d,b)?.id);
       const other=secondary[secondary.indexOf(t)+(a==='up'?-1:1)];
       if(other){const i=b.tasks.indexOf(t),j=b.tasks.indexOf(other);[b.tasks[i],b.tasks[j]]=[other,t];}
     }
-    repair(b,d);
-    await commit(b,rows,true,check);
-    desk.stopped='';desk.mini='';
-    if(a==='move'||a==='toToday')toast('已移到'+dateName(t.day));
+    await commit(b,[],false);
     render(true);
   }
   function reveal(f,el){
@@ -349,10 +256,17 @@ const planner=(()=>{
     const a=el.dataset.do, formEl=$('#plan-form'), b=book(),d=desk.day;
     const id=el.closest('[data-task]')?.dataset.task||$('.action-page')?.dataset.active;
     const t=byId(b.tasks,id);
+    if(a==='action'||a==='arrive'){flow.pack=false;flow.action=true}
+    if(a==='leave')flow.pack=true;
+    if(t&&['move','toToday','cancelTask','done','restore','undoTask','finishTask'].includes(a)){
+      return flow.legacy(['move','toToday'].includes(a)?'move':a==='cancelTask'?'withdraw':open(t)?'done':'undo',id);
+    }
+    if(a==='edit'&&t&&(t.source||t.rule||t.places?.length>1||planTimeAll(t).length>1))return flow.detail(t);
     if(restart.knows(a))return restart.handle(a,el,id,t);
     if(a==='writeNow'){desk.day=dayKey();desk.part='daily';desk.edit=null;location.hash='plan';return;}
     if(a==='today'||a==='tomorrow')return changeDayTo(addDays(dayKey(),a==='today'?0:1));
-    if(a==='daily'||a==='week'){
+    if(a==='daily'){desk.part='pool';render(true);return;}
+    if(a==='week'){
       desk.part=a==='daily'?'daily':'week';desk.trace=el.dataset.focus;
       render(true);return;
     }
@@ -367,7 +281,7 @@ const planner=(()=>{
     }
     if(a==='new'||a==='edit'||a==='derive'){
       const w=el.closest('[data-week]')?.dataset.week;
-      if(w&&pending[d]?.fields?.title?.trim()&&!confirm('已有未提交的计划。改为从这条重点重新写吗？'))return;
+      if(w&&pending[d]?.fields?.title?.trim()&&!await askUser('已有未提交的计划。改为从这条重点重新写吗？'))return;
       if(w){pending[d]={id:'new',fields:{focusId:w},details:true};persist();}
       desk.part='daily';desk.edit=a==='edit'?id:'new';render(true);
       $('#plan-form [name=title]')?.focus({preventScroll:true});return;
@@ -378,7 +292,8 @@ const planner=(()=>{
     if(a==='details'||a==='timing'){
       const box=formEl.querySelector('.leaf-'+a);
       box.hidden=!box.hidden;el.setAttribute('aria-expanded',String(!box.hidden));keepDraft(formEl);
-      document.body.dataset.widepage=formEl.querySelector('.leaf-fold[aria-expanded=true]')?'yes':'no';if(!box.hidden)reveal(formEl,box.querySelector('label'));return;
+      if(!box.hidden)reveal(formEl,box.querySelector('label'));
+      return;
     }
     if(a==='unslot'){
       for(const k of ['slot','start','end'])formEl.elements[k].value='';
@@ -398,7 +313,7 @@ const planner=(()=>{
       const h=b.home?.key===homeKey(model().current())?b.home:{};
       return changeMode(a!=='leave',a==='leave'?id||'':a==='arrive'?'':h.selected||'',!!h.finished,a==='arrive');
     }
-    if(a==='focus')return changeMode(true,id);
+    if(a==='focus'){flow.pack=false;await flow.legacy('select',id);location.hash='home';return}
     if(a==='mini'){desk.mini=desk.mini===id?'':id;render(true);return;}
     if(a==='resumeLater'){desk.stopped='';render(true);return;}
     if(a==='start'&&t){
@@ -445,7 +360,15 @@ const planner=(()=>{
     }
     keepDraft(el.form);
   });
-  const scrolls=new Map();
+  const scrolls=new Map(),expanded=new Set();
+  document.addEventListener('stream20:before-render',()=>{
+    for(const box of document.querySelectorAll('#view [data-risks]')){
+      if(box.open)expanded.add(box.dataset.risks);else expanded.delete(box.dataset.risks);
+    }
+  });
+  document.addEventListener('stream20:render',()=>{
+    for(const box of document.querySelectorAll('#view [data-risks]'))box.open=expanded.has(box.dataset.risks);
+  });
   function scrollKey(box){
     const leaf=box.closest('.leaf');
     return [leaf.dataset.panel||(leaf.matches('.rejoin-page')?'rejoin':''),leaf.dataset.day||'home',leaf.dataset.active,leaf.querySelector('form')?.id,
@@ -458,9 +381,6 @@ const planner=(()=>{
   document.addEventListener('stream20:render',()=>{
     const box=$('.leaf-scroll');
     if(box)box.scrollTop=scrolls.get(scrollKey(box))||0;
-    document.body.classList.toggle('many-tasks',!!box?.querySelector('form#focus-form')||document.querySelectorAll('.leaf-task').length>1);
-    if(!box)delete document.body.dataset.widepage;
-    else document.body.dataset.widepage=box.closest('#plan-form')?.querySelector('.leaf-fold[aria-expanded=true]')?'yes':'no';
   });
   function align(){
     const el=document.activeElement;
@@ -485,5 +405,5 @@ const planner=(()=>{
   window.addEventListener('pageshow',checkDay);
   window.addEventListener('focus',checkDay);
   setInterval(checkDay,15000);
-  return {view,home,action:actionState.resolve};
+  return {view,home,action:actionState.resolve,flow};
 })();

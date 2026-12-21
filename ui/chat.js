@@ -59,10 +59,13 @@ function chatLoad(){
  if(!AI_ON||identityLife.signal.aborted)return null;
  const id=new URLSearchParams(location.hash.split('?')[1]||'').get('id');if(chat.doc&&(!id||chat.doc.id===id))return chat.doc;
  const saved=id&&S.meta['chat:'+id],draft=id&&drafts['chat:'+id];
- chat.doc=clone(saved)||chatNewDoc();chat.doc.cards||={};
+ // A chat opened again through its history must observe the original stream,
+ // including any tokens newer than the most recent durable checkpoint.
+ const live=id&&chat.request?.doc.id===id?chat.request.doc:null;
+ chat.doc=live||clone(saved)||chatNewDoc();chat.doc.cards||={};
  if(!saved&&draft&&id)chat.doc.id=id;
  const i=draft?.index,reply=draft?.reply;
- if(reply?.role==='assistant'&&Number.isInteger(i)&&i>0&&chat.doc.messages[i-1]?.at===draft.userAt){
+ if(!live&&reply?.role==='assistant'&&Number.isInteger(i)&&i>0&&chat.doc.messages[i-1]?.at===draft.userAt){
   const old=chat.doc.messages[i];
   if(i===chat.doc.messages.length||i===chat.doc.messages.length-1&&reply.generation?.base&&reply.generation.base===old?.generation?.id){
    // A recovered draft can already be newer than the last committed answer.
@@ -223,8 +226,9 @@ function chatMessagesHTML(only){
 }
 function vChat(){
  chatLoad();
+ const live=chat.request?.doc===chat.doc;
  const title=chat.doc.messages.some(m=>m.role==='user')?'<button type="button" class="chat-title" data-act="chatRename">'+esc(chat.doc.title)+'</button>':'<span aria-hidden="true"></span>';
- return '<section class="chat-page"><header class="chat-top"><a class="home-link" href="#home" aria-label="回到今天">今天</a><button type="button" class="linkbtn" data-act="chatList">对话列表</button>'+title+'<button type="button" class="linkbtn" data-act="chatNew">新对话</button></header><div id="chat-feed" tabindex="0" aria-label="聊天消息">'+(chat.doc.messages.length?chatMessagesHTML():'<div class="chat-empty"><span class="ai-eyebrow">和 Claude 聊聊</span><h1>从此刻想到的说起。</h1><p>不必先整理好。默认不会发送当天记录。</p>'+['有件事让我反复想，想和你理一理。','我发现自己有个重复的反应。','帮我把一个想法变成可以验证的小尝试。'].map(t=>'<button type="button" data-act="chatAsk" data-text="'+esc(t)+'">'+t+' <span>↗</span></button>').join('')+'</div>')+'</div><button type="button" id="chat-latest" class="chip" data-act="chatLatest"'+(chat.follow?' hidden':'')+'>回到最新 ↓</button><footer class="chat-composer">'+(chat.error?'<p class="ai-error" role="status">'+esc(chat.error)+claudeDetailLink(chat.errorId)+(chat.doc.messages.at(-1)?.role==='user'?'<button type="button" class="linkbtn" data-act="chatRetry">重试</button>':'')+'</p>':'')+(chat.attachment?'<div class="chat-context">下一条带上 '+esc(chatDateLabel(chat.attachment.date))+' 的记录 <button type="button" class="linkbtn" data-act="chatDetach">移除</button></div>':'')+'<div class="chat-input-row"><button type="button" class="icon-button" data-act="chatOptions" aria-label="添加记录和聊天设置">＋</button><label class="sr-only" for="chat-input">给 Claude 发消息</label><textarea id="chat-input" rows="1" placeholder="聊聊你想到的…">'+esc(chat.input)+'</textarea><button type="button" class="btn sm" data-act="'+(chat.request?'chatStop':'chatSend')+'">'+(chat.request?'停止':'发送')+'</button></div><p class="fine">'+(uiPrefs.chatHyps===false?'未发送假设清单':'会带上假设编号和文字')+' · <button type="button" class="linkbtn" data-act="chatOptions">设置</button></p></footer></section>';
+ return '<section class="chat-page"><header class="chat-top"><a class="home-link" href="#home" aria-label="回到今天">今天</a><button type="button" class="linkbtn" data-act="chatList">对话列表</button>'+title+'<button type="button" class="linkbtn" data-act="chatNew">新对话</button></header><div id="chat-feed" tabindex="0" aria-label="聊天消息">'+(chat.doc.messages.length?chatMessagesHTML():'<div class="chat-empty"><span class="ai-eyebrow">和 Claude 聊聊</span><h1>从此刻想到的说起。</h1><p>不必先整理好。默认不会发送当天记录。</p>'+['有件事让我反复想，想和你理一理。','我发现自己有个重复的反应。','帮我把一个想法变成可以验证的小尝试。'].map(t=>'<button type="button" data-act="chatAsk" data-text="'+esc(t)+'">'+t+' <span>↗</span></button>').join('')+'</div>')+'</div><button type="button" id="chat-latest" class="chip" data-act="chatLatest"'+(chat.follow?' hidden':'')+'>回到最新 ↓</button><footer class="chat-composer">'+(chat.error?'<p class="ai-error" role="status">'+esc(chat.error)+claudeDetailLink(chat.errorId)+(chat.doc.messages.at(-1)?.role==='user'?'<button type="button" class="linkbtn" data-act="chatRetry">重试</button>':'')+'</p>':'')+(chat.attachment?'<div class="chat-context">下一条带上 '+esc(chatDateLabel(chat.attachment.date))+' 的记录 <button type="button" class="linkbtn" data-act="chatDetach">移除</button></div>':'')+'<div class="chat-input-row"><button type="button" class="icon-button" data-act="chatOptions" aria-label="添加记录和聊天设置">＋</button><label class="sr-only" for="chat-input">给 Claude 发消息</label><textarea id="chat-input" rows="1" placeholder="聊聊你想到的…">'+esc(chat.input)+'</textarea><button type="button" class="btn sm" data-act="'+(live?'chatStop':'chatSend')+'"'+(chat.request&&!live?' disabled':'')+'>'+(live?'停止':'发送')+'</button></div><p class="fine">'+(uiPrefs.chatHyps===false?'未发送假设清单':'会带上假设编号和文字')+' · <button type="button" class="linkbtn" data-act="chatOptions">设置</button></p></footer></section>';
 }
 function chatHydrate(){
  document.body.classList.toggle('chat-mode',route==='chat');
@@ -315,7 +319,8 @@ async function chatSend(text=chat.input,retry=false,op=''){
   if(!claudeCurrent(r)||chat.request!==r){if(chat.request===r)chat.request=null;return}
   Object.assign(d,{result:'failed',code:'storage',stage:'client',end:Date.now(),elapsed:Date.now()-d.start});claudeMark(d,'finish');
   if(!retry){doc.messages.pop();doc.title=originalTitle}
-  chat.errorId=d.id;chat.error='聊天没存成功，请保留页面后重试。';chat.request=null;chatDraft(doc);render(true);return;
+  if(chat.doc===doc){chat.errorId=d.id;chat.error='聊天没存成功，请保留页面后重试。'}
+  chat.request=null;chatDraft(doc);if(route==='chat')render(true);return;
  }
  if(chat.request!==r||!claudeCurrent(r)){if(chat.request===r)chat.request=null;return}
  if(chat.doc===doc&&!retry){
@@ -331,7 +336,7 @@ async function chatSend(text=chat.input,retry=false,op=''){
  doc.messages[r.index]=reply;r.preparing=false;
  r.flush=()=>chatDraft(doc,true);r.flush();
  let lastPaint=-Infinity;
- if(chat.doc===doc)render(true);
+ if(route==='chat'&&chat.doc===doc)render(true);
  await claudeRequest(r,payload,()=>{
   if(chat.request!==r||!claudeCurrent(r))return;
   reply.content=r.text;
@@ -367,7 +372,7 @@ async function chatSend(text=chat.input,retry=false,op=''){
   if(chat.doc===doc)chat.error='聊天没存成功，请先保留这个页面。';
  }
  if(chat.request===r)chat.request=null;
- if(route==='chat'&&chat.doc===doc)render(true);
+ if(route==='chat')render(true);
 }
 async function chatAddCard(key){
  const doc=chat.doc,card=chatCardAt(key),lock=doc.id+':'+key;
@@ -618,13 +623,14 @@ function chatShowList(){const d=$('#chat-list');d.innerHTML='<header class="row"
 function chatOptions(){const d=$('#chat-dialog');d.innerHTML='<h2>记录与聊天设置</h2><p class="fine">默认不发送当天记录。选中的材料会附在下一条消息上，之后在这段对话里继续发送。</p><label for="chat-date">带上某一天的记录</label><input id="chat-date" type="date" value="'+dayKey()+'"><button type="button" class="btn" data-act="chatChooseDate">选择材料</button><label class="chat-toggle"><input type="checkbox" data-chat-hyps'+(uiPrefs.chatHyps!==false?' checked':'')+'>让 Claude 看到我的假设清单</label><p class="fine">只发送编号和文字，不含证据。</p><button type="button" class="linkbtn" data-act="chatDialogClose">关闭</button>';d.showModal();}
 function chatRename(id=chat.doc?.id){const doc=id===chat.doc?.id?chat.doc:S.meta['chat:'+id];if(!doc)return;$('#chat-list').close();const d=$('#chat-dialog');d.innerHTML='<h2>给对话改个名字</h2><label for="chat-name">对话标题</label><input id="chat-name" maxlength="80" value="'+esc(doc.title)+'"><button type="button" class="btn" data-act="chatRenameSave" data-id="'+esc(doc.id)+'">保存</button><button type="button" class="linkbtn" data-act="chatDialogClose">取消</button>';d.showModal();}
 function chatRoute(){
- if(chat.input)chatDraft();
- if(chat.request){chat.request.unconfirmed=true;chat.request.ctl.abort();}for(const id of ['chat-list','chat-dialog'])if($('#'+id).open)$('#'+id).close();
+ // Input is already kept by the editor. The stream belongs to its document.
+ if(chat.request&&chat.request.doc===chat.doc&&chat.input!==(drafts['chat:'+chat.doc.id]?.input||''))chatDraft(chat.doc,true);
+ for(const id of ['chat-list','chat-dialog'])if($('#'+id).open)$('#'+id).close();
  const q=new URLSearchParams(location.hash.split('?')[1]||'');if(route==='pred'&&validDate(q.get('date')))sel=q.get('date');
 }
 function chatRevealTarget(){if(!chat.target)return;const target=chat.target;chat.target=null;requestAnimationFrame(()=>{const attr=target.type==='pred'?'data-pred-id':'data-hyp-id',el=Array.from(document.querySelectorAll('['+attr+']')).find(e=>e.getAttribute(attr)===target.id);if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'center'});}});}
 const CHAT_ACTIONS={
- chatRecover,chatSend(){chatSend();},chatRetry(){if(claudeConfirm(false))chatSend('',true);},chatStop(){if(chat.request){chat.request.stopped=true;chat.request.ctl.abort();}},chatAsk(el){chatSend(el.dataset.text);},
+ chatRecover,chatSend(){chatSend();},chatRetry(){if(claudeConfirm(false))chatSend('',true);},chatStop(){if(chat.request&&chat.request.doc===chat.doc){chat.request.stopped=true;chat.request.ctl.abort();}},chatAsk(el){chatSend(el.dataset.text);},
  chatLatest(){chat.follow=true;const feed=$('#chat-feed');feed.scrollTop=feed.scrollHeight;$('#chat-latest').hidden=true;},
  chatNew(){if(chat.request){toast('先停止当前回复，再开新对话。');return;}chat.doc=chatNewDoc();chat.input='';chat.attachment=null;chat.error='';history.replaceState(null,'','#chat?id='+encodeURIComponent(chat.doc.id));render(true);},
  chatList:chatShowList,chatListClose(){const d=$('#chat-list');d.classList.add('closing');setTimeout(()=>{d.close();d.classList.remove('closing');},200);},chatOpen(el){$('#chat-list').close();location.hash='#chat?id='+encodeURIComponent(el.dataset.id);},

@@ -6,7 +6,7 @@ function checklistModel(read, dayKey=()=>'') {
   const validName = x => typeof x === 'string' && !!key(x);
   const words = a => Array.isArray(a) && a.every(validName);
   const distinct = a => new Set(a).size === a.length;
-  const match = (a,b) => a.id === b.id || key(a.name) === key(b.name);
+  const match = (a,b) => a.id&&b.id?a.id===b.id:key(a.name)===key(b.name);
   const copy = value => JSON.parse(JSON.stringify(value));
   const byId = (a,id) => a.find(x => x.id === id);
   const place = (s,id=s.scene) => byId(s.places,id);
@@ -15,7 +15,7 @@ function checklistModel(read, dayKey=()=>'') {
   const item = (s,id) => byId(s.catalog,id);
   const enabled = a => a.filter(x => !x.off);
   const toggle = (ids,id) => ids.includes(id) ? ids.filter(x => x !== id) : [...ids,id];
-  const snapshot = ({id,name,sources}) => ({id,name,...(sources?.length?{sources:copy(sources)}:{})});
+  const snapshot = ({id,name,sources,quantity}) => ({id,name,...quantity?{quantity}:{}, ...(sources?.length?{sources:copy(sources)}:{})});
   const idFor = (s,prefix) => prefix + (++s.seq);
   const bad = () => { throw Error('这份清单格式异常，原记录已保留。'); };
 
@@ -328,7 +328,8 @@ function checklistModel(read, dayKey=()=>'') {
       if(typeof r==='string') return r;
       const x=item(s,r.id);
       // Preserve a short alias in the input, unless the catalog label changed.
-      return x && (!r.name || knownThing(s,r.name)?.id!==r.id) ? x.name : r.name;
+      const label=x && (!r.name || knownThing(s,r.name)?.id!==r.id) ? x.name : r.name;
+      return r.quantity?label+'×'+r.quantity:label;
     }).filter(Boolean).join('、');
   }
   function sourceKey(r){return JSON.stringify([r.taskId,r.day,r.placeId,r.id]);}
@@ -338,6 +339,9 @@ function checklistModel(read, dayKey=()=>'') {
     for(const token of tokens){
       let x=token?.id && index.ids.get(token.id);
       let name=(typeof token==='string'?token:token?.name||x?.name||'').trim();
+      const amount=typeof token==='string'?name.match(/^(.+)×([1-9]\d{0,4})$/):null;
+      const quantity=amount?Number(amount[2]):token?.quantity;
+      if(amount)name=amount[1].trim();
       if(!name) continue;
       if(name.length>80) throw Error('每件物品最多 80 个字，多件物品请用顿号分开。');
       if(!x) x=knownThing(s,name,index);
@@ -349,7 +353,8 @@ function checklistModel(read, dayKey=()=>'') {
       }
       if(x.kind!=='thing') throw Error('请检查计划中的随身物品。');
       if(knownThing(s,name,index)?.id!==x.id) name=x.name;
-      if(!rows.has(x.id)) rows.set(x.id,{id:x.id,name});
+      if(quantity)rows.set(x.id,{id:x.id,name,quantity:(rows.get(x.id)?.quantity||0)+quantity});
+      else if(!rows.has(x.id)) rows.set(x.id,{id:x.id,name});
     }
     return [...rows.values()];
   }
@@ -366,9 +371,11 @@ function checklistModel(read, dayKey=()=>'') {
     next.requirements=[];
     for(const task of tasks){
       task.items=parseThings(next,task.items,index);
-      for(const {id} of task.items){
+      for(const {id,quantity} of task.items){
         const r={id,taskId:task.id,day:task.day,placeId:task.placeId||'',title:task.title};
-        if(task.done || task.cancelled) r.inactive=true;
+        if(quantity)r.quantity=quantity;
+        if(task.places?.length>1)r.alternatives=[...task.places];
+        if(task.done || task.cancelled || task.held || task.forward || task.uncertain) r.inactive=true;
         if(used.has(sourceKey(r))) r.used=true;
         next.requirements.push(r);
       }
@@ -382,7 +389,7 @@ function checklistModel(read, dayKey=()=>'') {
   function planned(s,scene=s.scene){
     const day=dayKey(), sources=new Map();
     for(const r of s.requirements||[]){
-      if(r.inactive || r.used || r.day!==day || (r.placeId && r.placeId!==scene)) continue;
+      if(r.inactive || r.used || r.day!==day || (r.placeId && r.placeId!==scene&&!r.alternatives?.includes(scene))) continue;
       if(!sources.has(r.id)) sources.set(r.id,[]);
       sources.get(r.id).push(r);
     }
@@ -407,7 +414,7 @@ function checklistModel(read, dayKey=()=>'') {
   const available=(s,id)=>s.places.some(p=>p.id===id&&!p.off);
   const routeOf=s=>s.trip?[{id:s.trip.stopId||'current',scene:s.scene,name:s.trip.name},...(s.trip.remaining||[])]:
     s.outing?.route||[{id:'',scene:s.scene,name:place(s).name}];
-  const activeSources=s=>(s.requirements||[]).filter(r=>r.day===dayKey()&&!r.inactive&&!r.used&&(!r.placeId||available(s,r.placeId)));
+  const activeSources=s=>(s.requirements||[]).filter(r=>r.day===dayKey()&&!r.inactive&&!r.used&&(!r.placeId||available(s,r.placeId)||r.alternatives?.some(id=>available(s,id))));
   const decision=(s,id)=>byId(s.outing?.decisions||[],id);
   const excluded=(s,id)=>['later','pickup','omit'].includes(decision(s,id)?.mode);
   // Keep an item's independent owners even when the first owner is removed.
@@ -423,14 +430,19 @@ function checklistModel(read, dayKey=()=>'') {
     const group=scope=>{
       for(const {id} of enabled(members(s,scope)))if(item(s,id).kind==='thing')take(id,scope);
     };
-    for(const r of sources)own(r.id,r.placeId||'any',r);
+    const destination=r=>r.alternatives?routeOf(s).find(p=>r.alternatives.includes(p.scene))?.scene||r.alternatives.find(id=>available(s,id)):r.placeId;
+    for(const r of sources)own(r.id,destination(r)||'any',r);
     group('fixed');
     for(const scene of new Set(routeOf(s).map(x=>x.scene))){
       group(scene);
-      for(const r of sources)if(!r.placeId||r.placeId===scene)order.add(r.id);
+      for(const r of sources)if(!r.placeId||destination(r)===scene)order.add(r.id);
     }
     for(const x of s.outing?.decisions||[])if(x.mode==='take'&&all.has(x.id))order.add(x.id);
     group('extra');
+    for(const x of all.values()){
+      const sources=x.sources.filter(r=>r.quantity&&(!r.placeId||routeOf(s).some(o=>o.scene===destination(r))));
+      if(sources.length)x.quantity=sources.reduce((n,r)=>n+r.quantity,0);
+    }
     const excludedScenes=new Set((s.outing?.away||[]).filter(id=>!routeOf(s).some(r=>r.scene===id)));
     const selected=[...order].filter(id=>!excluded(s,id)).map(id=>all.get(id));
     const ahead=[...all.values()].filter(x=>!order.has(x.id)&&!excluded(s,x.id)&&x.owners.some(id=>!excludedScenes.has(id)));
@@ -628,6 +640,14 @@ function checklistModel(read, dayKey=()=>'') {
       s.checked=s.checked.filter(id=>persistent.has(id));
       s.skipped=s.skipped.filter(id=>persistent.has(id));
     }
+    if(!t&&s.amounts){
+      const desired=inventory(s).all;
+      for(const [id,n] of Object.entries(s.amounts)){
+        if(!desired.get(id)?.quantity)delete s.amounts[id];
+        else if(desired.get(id).quantity>n)s.checked=s.checked.filter(k=>k!==id);
+      }
+      if(!Object.keys(s.amounts).length)delete s.amounts;
+    }
     const visible=new Set(items(s).map(x=>x.id));
     s.checked=s.checked.filter(id=>visible.has(id));
     s.skipped=s.skipped.filter(id=>visible.has(id));
@@ -747,6 +767,10 @@ function checklistModel(read, dayKey=()=>'') {
       if (!row || (action==='skip' && (t || row.kind!=='thing'))) return s;
       next.checked=action==='check'?toggle(s.checked,value):s.checked.filter(id=>id!==value);
       next.skipped=action==='skip'?toggle(s.skipped,value):s.skipped.filter(id=>id!==value);
+      if(!t&&row.quantity){
+        if(next.checked.includes(value))(next.amounts??={})[value]=row.quantity;
+        else if(next.amounts)delete next.amounts[value];
+      }
       if(!t && dayKey()) next.packDay=dayKey();
       if(!t && !next.checked.length && !next.skipped.length)delete next.packing;
     } else if (action==='place') {
@@ -840,7 +864,7 @@ function checklistModel(read, dayKey=()=>'') {
       if(action==='finish'&&value?.prepare&&available(s,value.prepare))next.scene=value.prepare;
       delete next.outing;
       delete next.packing;
-      next.checked=[]; next.skipped=[]; next.extra=[];
+      next.checked=[]; next.skipped=[]; next.extra=[];delete next.amounts;
       prune(next);
     } else return s;
     if(t&&dayKey()&&['give','return','restore','undoAdd','add','acquire'].includes(action)){

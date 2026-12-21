@@ -1,3 +1,4 @@
+import {release} from './release.mjs';
 // Even the 6.15 offline worker lets /api/ requests through. This page must
 // remain self-contained: old navigation and asset caches may still be active.
 export function updatePage(){
@@ -11,11 +12,12 @@ main{max-width:24em;margin:16vh auto 0;padding:24px}
 h1{font:600 24px serif}button{font:inherit;background:#315747;color:#fffdf6;padding:10px 24px;border:0;border-radius:12px}
 @media(prefers-color-scheme:dark){:root{background:#17221e;color:#eeecdf}button{background:#bacfa6;color:#18271d}}
 </style></head><body>
-<main><h1>溪流之上</h1><p role="status" id="status">正在检查正式版本，请保持联网。</p>
+<main><h1>溪流之上 · ${release.version}</h1><p role="status" id="status">正在检查正式版本，请保持联网。</p>
 <button hidden onclick="location.reload()">重试更新</button></main>
 <script>
 const statusText=document.querySelector('#status'),retry=document.querySelector('button');
 const home='/'+location.hash;
+const target=${JSON.stringify(release)};
 async function update(){
  if(!('serviceWorker' in navigator)){location.replace(home);return}
  const sw=navigator.serviceWorker;
@@ -30,13 +32,21 @@ async function update(){
      const result=await new Promise(resolve=>{
        const timer=setTimeout(()=>resolve(null),1800);
        channel.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data)};
-       worker.postMessage({type:'journal-update'},[channel.port2]);
+       worker.postMessage({type:'journal-update',verify:true},[channel.port2]);
      });
      channel.port1.close();
      if(result==='busy'){
        statusText.textContent='新版已下载。请保存输入，关闭其他「溪流之上」标签页和桌面应用，保留本页。关闭后会自动继续。';
-     }else if(result==='ready'&&registration.active===worker&&worker.state==='activated'){
-       location.replace(home);return;
+     }else if(registration.active===worker&&worker.state==='activated'&&!registration.installing&&!registration.waiting){
+       // A failed installation may leave the old active worker answering "ready".
+       if(result?.status!=='ready'||result.build!==target.build||result.version!==target.version){
+         statusText.textContent='当前窗口还没启用 '+target.version+'。请检查网络，关闭其他「溪流之上」页面后重试。无需清除网站数据。';
+         retry.hidden=false;return;
+       }
+       if(sw.controller===worker){
+         try{sessionStorage.setItem('zwgcb-updated',target.version)}catch{}
+         location.replace(home);return;
+       }
      }else if(!result&&registration.active===worker&&!registration.installing&&!registration.waiting){
        throw Error();
      }

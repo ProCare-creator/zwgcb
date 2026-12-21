@@ -17,9 +17,7 @@ body nav.tabs #navList .on:after{display:none}
 body.by-river.journey #view .pack-place{flex-shrink:1;min-width:0}
 body.by-river #view .pack-stage .pack-place span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 body.by-river.extended:not(.journey){--extra:calc(var(--row) + 4px)}
-body.by-river[data-leaf=plan]{--h:min(calc(100dvh - var(--base) - var(--headroom) - 8px),max(61dvh,475px));--depth:.92;--density:.985}
-body.by-river[data-leaf=plan][data-widepage=yes]{--h:calc(100dvh - var(--base) - var(--headroom) - 6px)}
-body.by-river[data-leaf=action]{--h:min(var(--high),max(440px,56dvh))}
+body.by-river[data-leaf=plan]{--depth:.92;--density:.985}
 body.by-river[data-leaf=plan] #app:after{display:none}
 body.by-river[data-leaf=plan] #river-photo{transform:translateY(-6%)}
 body.by-river[data-space=nature] #river-photo{transform:none}
@@ -106,7 +104,6 @@ body[data-light=night] .leaf form :is(input,textarea,select){color-scheme:dark}
 .leaf .tl-elapsed{display:flex;width:max-content;color:var(--text);font:400 40px/1.25 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;margin:12px 0}
 .leaf .leaf-foot .leaf-primary:only-child{margin-left:auto}
 @media(max-height:690px){
- body.by-river[data-leaf=plan]{--h:calc(100dvh - var(--base) - var(--headroom) - 4px)}
  .leaf .leaf-scroll{padding-top:15px}
  .leaf-head{height:51px}
  .leaf .leaf-question{margin-bottom:7px}
@@ -130,7 +127,6 @@ body[data-light=night] .leaf form :is(input,textarea,select){color-scheme:dark}
  .leaf .leaf-date{font-size:14px}
 }
 @media(orientation:landscape) and (max-height:530px){
- body.by-river[data-leaf=plan] #app{height:100dvh}
  .leaf .leaf-stage{bottom:100%;height:48px}
  body.by-river #navOther{gap:1px;font-size:11px}
  .leaf .leaf-foot{height:54px}
@@ -153,9 +149,6 @@ body.by-river .leaf{--brook-serif:'Songti SC','Noto Serif CJK SC',STSong,SimSun,
 .leaf .prime{border:none}
 .leaf .prime .leaf-tools{margin-top:12px;border-top:1px solid var(--edge);padding-top:6px}
 .leaf .prime:only-child .leaf-tools{border:none;margin-top:15px}
-body.by-river[data-leaf=plan]{--h:min(calc(100dvh - var(--base) - var(--headroom) - 10px),max(65dvh,485px))}
-body.by-river.many-tasks[data-leaf=plan]{--h:min(calc(100dvh - var(--base) - var(--headroom) - 10px),75dvh)}
-body.by-river[data-leaf=plan][data-widepage=yes]{--h:calc(100dvh - var(--base) - var(--headroom) - 6px)}
 .leaf .leaf-task:only-child .leaf-name{margin-top:14px}
 .leaf .leaf-ops:has(summary:focus-visible){outline-offset:3px}
 .leaf .leaf-moved{margin-top:14px}
@@ -166,7 +159,6 @@ body.by-river[data-leaf=plan][data-widepage=yes]{--h:calc(100dvh - var(--base) -
 #view .pack.in-transit .pack-edit span{display:none}
 #view .pack.in-transit .pack-sheet>header{gap:8px}
 @media(max-height:690px) and (orientation:portrait){
- body.by-river.many-tasks[data-leaf=plan]{--h:calc(100dvh - var(--headroom) - var(--base) - 6px)}
  .leaf .leaf-task:only-child .leaf-name{margin:4px 0}
  .leaf .prime:only-child .leaf-tools{margin-top:3px}
  .leaf .leaf-first{margin:7px 0}
