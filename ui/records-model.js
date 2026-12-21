@@ -80,23 +80,78 @@ const recordModel=(()=>{
     known(ctx,['date','materials'],'聊天附件');date(ctx.date);
     if(ctx.materials!==undefined)material(ctx.materials);
   }
+  function generation(g,chat=false,nested=false){
+    known(g,['id','state','previous','version','contributors','lastFailure','stopReason',...(chat?['base','hyps']:[])],'回复恢复字段');
+    id(g.id);ok(['unknown','ok','failed','partial','stopped'].includes(g.state),'回复状态');
+    if(g.base!=null)id(g.base);
+    for(const key of ['version','lastFailure'])if(g[key]!=null)id(g[key]);
+    if(g.stopReason!=null)ok(str(g.stopReason),'回复结束原因');
+    if(g.contributors!=null){
+      ok(array(g.contributors,'续写请求').length<=29,'续写请求数量');
+      g.contributors.forEach(id);
+    }
+    if(g.previous!=null){
+      ok(!nested,'嵌套原回答');
+      if(!str(g.previous)){
+        const p=g.previous;known(p,['text','generation','stopReason',...(chat?['at','cards']:[])],'原回答');
+        ok(str(p.text)&&(!p.stopReason||str(p.stopReason)),'原回答内容');
+        if(p.at!=null)iso(p.at);
+        generation(p.generation,chat,true);
+        if(p.cards!=null)chatCards(p.cards);
+      }
+    }
+    for(const h of array(g.hyps??[],'原假设')){known(h,['no','text'],'原假设');ok(int(h.no)&&str(h.text),'原假设')}
+  }
   function message(msg,chat=false){
-    known(msg,chat?['role','content','at','ctx','partial','stopReason']:['role','content','stopReason'],'对话字段');
+    known(msg,chat?['role','content','at','ctx','partial','stopReason','generation','sourceId']:['role','content','stopReason','partial','generation'],'对话字段');
     ok(['user','assistant'].includes(msg.role)&&str(msg.content),'对话文字及角色');
     if(msg.at!=null)iso(msg.at);
+    if(msg.sourceId!=null){ok(msg.role==='user','来源问题');id(msg.sourceId)}
     if(msg.ctx!=null){ok(msg.role==='user','聊天材料归属');attachment(msg.ctx);}
+    if(msg.generation!=null){
+      ok(msg.role==='assistant','回复归属');generation(msg.generation,chat);
+    }
     if(msg.partial!=null)ok(typeof msg.partial==='boolean','回复完成状态');
     if(msg.stopReason!=null)ok(str(msg.stopReason),'回复结束原因');
   }
   function conversation(k,d){
-    known(d,['id','title','created','updated','messages','cards','_t'],'聊天记录字段');
+    known(d,['id','title','created','updated','messages','cards','sources','_t'],'聊天记录字段');
     id(d.id);ok(k==='chat:'+d.id&&str(d.title),'聊天标题和编号');iso(d.created);iso(d.updated);
     for(const msg of array(d.messages,'聊天消息'))message(msg,true);
-    if(d.cards!=null)ok(obj(d.cards),'聊天卡片');
-    for(const [key,c] of entries(d.cards||{})){
-      known(c,['type','text','status','existing','ref','undoUntil','replaced'],'聊天卡片字段');
-      ok(/^(?:0|[1-9]\d*):[012]$/.test(key)&&d.messages[key.split(':')[0]]?.role==='assistant','聊天卡片来源');
+    if(d.cards!=null)chatCards(d.cards,d.messages);
+    if(d.sources!=null){
+      const questions=new Map(),seen=new Set();
+      for(const m of d.messages)if(m.sourceId){ok(!questions.has(m.sourceId),'来源问题编号');questions.set(m.sourceId,m.content)}
+      for(const s of index(d.sources,'聊天历史来源').values()){
+        known(s,['id','questionId','question','answer','state','at','request','version','stopReason','links'],'聊天历史来源');
+        id(s.questionId);ok(word(s.answer)&&word(s.question)&&questions.get(s.questionId)===s.question,'来源问题与回答');
+        ok(['ok','stopped','partial','unknown'].includes(s.state),'来源完成状态');
+        if(s.at!=null)iso(s.at);
+        if(s.stopReason!=null)ok(str(s.stopReason),'来源停止原因');
+        if(s.request!=null||s.version!=null){id(s.request);id(s.version)}
+        ok(array(s.links,'来源引用').length>0,'来源引用');
+        for(const l of s.links){
+          known(l,['type','id','slot','operation','hypId','linkedAt'],'来源卡片');
+          ok(['hyp','pred','ev'].includes(l.type)&&[0,1].includes(l.slot),'来源卡片位置');id(l.id);
+          if(l.linkedAt!=null)iso(l.linkedAt);
+          if(l.type==='ev'){id(l.hypId);if(l.operation!=null)id(l.operation)}
+          else ok(l.hypId==null&&l.operation==null,'来源卡片类型');
+          const key=JSON.stringify([l.type,l.id,l.operation]);ok(!seen.has(key),'来源引用重复');seen.add(key);
+        }
+      }
+    }
+  }
+  function chatCards(cards,messages){
+    ok(obj(cards),'聊天卡片');
+    for(const [key,c] of entries(cards)){
+      known(c,['type','text','status','existing','ref','undoUntil','replaced','operation','kind','date','source'],'聊天卡片字段');
+      ok(/^(?:0|[1-9]\d*):[012]$/.test(key)&&(!messages||messages[key.split(':')[0]]?.role==='assistant'),'聊天卡片来源');
       ok(['hyp','pred','ev','plan'].includes(c.type)&&['added','undone'].includes(c.status)&&str(c.text),'聊天卡片类型');
+      if(c.source!=null)ok(str(c.source),'卡片原文');
+      if(c.operation!=null){
+        ok(c.type==='ev'&&['sup','con'].includes(c.kind)&&!c.existing,'证据写入');
+        id(c.operation);date(c.date);
+      }
       if(c.existing!=null)ok(typeof c.existing==='boolean','已有卡片标志');
       if(c.undoUntil!=null)ok(int(c.undoUntil),'卡片时间');
       const r=c.ref;
@@ -119,7 +174,8 @@ const recordModel=(()=>{
   function dayAI(a){
     known(a,['summary','explores'],'当天 AI 记录');
     if(a.summary!=null){
-      const s=a.summary;known(s,['text','at','model','stopReason','stopped'],'当天总结');
+      const s=a.summary;known(s,['text','at','model','stopReason','stopped','generation'],'当天总结');
+      if(s.generation!=null)generation(s.generation);
       ok(str(s.text)&&(s.model==null||str(s.model))&&(s.stopReason==null||str(s.stopReason))&&(s.stopped==null||typeof s.stopped==='boolean'),'当天总结');
       iso(s.at);
     }
@@ -512,6 +568,10 @@ const recordModel=(()=>{
       if(k.startsWith('chat:')){
         ok(!has(del,'meta/'+k),'已删除的聊天草稿');
         chatDraft(k,d,m[k]);continue;
+      }
+      if(k.startsWith('ai-summary:')){
+        date(k.slice(11));known(d,['text','materials','generation'],'总结草稿');
+        ok(str(d.text),'总结草稿');material(d.materials,true);generation(d.generation);continue;
       }
       if(k.startsWith('ai-explore:')){exploreDraft(k,d);continue;}
       ok(obj(d)&&/^(morning|evening|min|week|event|capture|import):/.test(k),'表单草稿');

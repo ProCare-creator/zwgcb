@@ -63,24 +63,29 @@ async function accounts(p,app){
    if(expected)assert(list.includes(expected));
    await page.click('[data-act=chatListClose]');await page.waitForTimeout(300);
  };
+ const diagnostics=async expected=>{
+   await p.goto(app.origin+'/#settings');await p.click('[data-claude=open]');
+   await visible(p,'#claude-list');assert.equal(await p.locator('#claude-list .claude-row').count(),expected);
+   await p.click('[data-claude=close]');
+ };
  const another=await p.context().newPage();watch(another,errors);
  await another.goto(app.origin+'/#chat');await visible(another,'#chat-input');
  await enter(p,'alpha',a,true);
  await visible(another,'#claude-code');assert.equal(await another.locator('#chat-input').count(),0);await another.close();
- await matrix(p,'account before redemption',false);
+ await matrix(p,'account before redemption',false);await diagnostics(0);
  await nav(p,'chat');await redeem(p);await send(p,'仅在甲设备的文字');
- await matrix(p,'granted account',true);
+ await matrix(p,'granted account',true);await diagnostics(1);
  const second=await browser();
  try{
    const remote=await second.newPage(viewport());watch(remote,errors);
    await enter(remote,'alpha',a,false);await history(remote,null);
  }finally{await second.close()}
  await logout();await history(p,'访客测试');
- await enter(p,'beta',b,true);await nav(p,'chat');await visible(p,'#claude-code');await p.click('#claude-cancel');
+ await enter(p,'beta',b,true);await diagnostics(0);await nav(p,'chat');await visible(p,'#claude-code');await p.click('#claude-cancel');
  await logout();await enter(p,'observer',pw,true);await visible(p,'[data-account=manage]');
  await matrix(p,'admin',true);await history(p,null);await logout();
  assert.equal(await p.locator('[data-account=manage]').count(),0);await history(p,'访客测试');
- await enter(p,'alpha',a,false);await history(p,'仅在甲设备');await logout();
+ await enter(p,'alpha',a,false);await diagnostics(1);await history(p,'仅在甲设备');await logout();
  console.log('PASS account switch, admin logout, two browser processes, multiple tabs, isolated history');
 }
 async function test(){

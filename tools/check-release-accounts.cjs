@@ -1,6 +1,8 @@
 const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./release-fixture.cjs');
 (async()=>{
- const app=await server(),b=await browser(),errors=[],checks=[];
+ const errors=[],checks=[];
+ // Supply the existing fixture's synthetic AI configuration. Health must stay local.
+ const app=await server({model:()=>{errors.push('Unexpected model call');throw Error('Health must not invoke a model')}}),b=await browser();
  if(process.env.OLD_BUILD)app.dir=path.resolve(process.env.OLD_BUILD);
  const c=await b.newContext({...viewport(393,852),serviceWorkers:'block'}),p=await c.newPage();
  watch(p,errors);

@@ -36,9 +36,9 @@ test('partial, malformed and oversized responses are rejected without replay or 
   assert.equal(r.status,502);assert.equal(calls,1);assert.ok(!(await r.text()).includes('private'));
  }
 });
-test('hyps can downgrade 400 once and aborts stalled JSON with the idle deadline',async()=>{
+test('hyps never downgrades on 400 and aborts stalled JSON with the idle deadline',async()=>{
  const bodies=[];const h=createHandler({fetcher:async(_url,opts)=>{bodies.push(JSON.parse(opts.body));return bodies.length===1?new Response(null,{status:400}):response(model());}});
- const r=await h(req(),env);assert.equal(r.status,200);assert.equal(r.headers.get('x-ai-effort'),'dropped');assert.equal(bodies.length,2);assert.equal(bodies[1].thinking,undefined);assert.equal(bodies[1].output_config,undefined);
+ const r=await h(req(),env);assert.equal(r.status,502);assert.equal(r.headers.get('x-ai-effort'),'sent');assert.equal(bodies.length,1);assert.ok(bodies[0].thinking);assert.equal(bodies[0].output_config.effort,'medium');
  let canceled=false;const stalled=createHandler({idleMs:15,streamMs:50,fetcher:async()=>new Response(new ReadableStream({cancel(){canceled=true;}}),{headers:{'content-type':'application/json'}})}),alive=setTimeout(()=>{},100);
- assert.equal((await stalled(req(),env)).status,502);assert.equal(canceled,true);clearTimeout(alive);
+ assert.equal((await stalled(req(),env)).status,504);assert.equal(canceled,true);clearTimeout(alive);
 });

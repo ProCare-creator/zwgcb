@@ -14,29 +14,26 @@ test('adaptive thinking, effort allowlist and token limits are server controlled
   assert.deepEqual(b.thinking,{type:'adaptive',display:'summarized'});assert.equal(b.output_config.effort,mode==='summary'?'high':'xhigh');
  }
  for(const effort of ['low','medium','high','xhigh','max',undefined,'','invalid']){
-  const b=upstreamBody({...e,EFFORT_SUMMARY:effort},'summary',input);
-  assert.deepEqual(b.output_config,['low','medium','high','xhigh','max'].includes(effort)?{effort}:undefined);
+  if(effort==='high'||effort===undefined)assert.equal(upstreamBody({...e,EFFORT_SUMMARY:effort},'summary',input).output_config.effort,'high');
+  else assert.throws(()=>upstreamBody({...e,EFFORT_SUMMARY:effort},'summary',input));
  }
  assert.equal(upstreamBody({...e,MAX_TOKENS_SUMMARY:'64000'},'summary',input).max_tokens,64000);
  for(const max of ['64001','0','NaN','1.5'])assert.throws(()=>upstreamBody({...e,MAX_TOKENS_SUMMARY:max},'summary',input));
 });
-test('400 retries exactly once with both optional fields removed and safe diagnostics',async()=>{
- for(const second of [200,400,401,429]){
-  const calls=[];let canceled=false;const h=createHandler({fetcher:async(url,opts)=>{
-   calls.push({url,body:JSON.parse(opts.body)});
-   if(calls.length===1)return new Response(new ReadableStream({cancel(){canceled=true;}}),{status:400});
-   return second===200?sse():new Response('private echoed material',{status:second});
+test('400 never downgrades or retries and errors are safe',async()=>{
+ for(const message of ['private echoed material','unsupported output_config','effort not supported','prompt is too long']){
+  const calls=[];const h=createHandler({fetcher:async(url,opts)=>{
+   calls.push(JSON.parse(opts.body));return Response.json({error:{message}},{status:400});
   }});
-  const r=await h(req(),{...env(),EFFORT_SUMMARY:'high'});
-  assert.equal(calls.length,2);assert.equal(calls[0].url,calls[1].url);assert.equal(canceled,true);
-  const {thinking,output_config,...plain}=calls[0].body;assert.ok(thinking);assert.ok(output_config);assert.deepEqual(calls[1].body,plain);
-  assert.equal(r.headers.get('x-ai-effort'),'dropped');assert.equal(r.headers.get('x-ai-effort-fallback-status'),'400');assert.equal(r.status,second===200?200:502);assert.ok(!(await r.text()).includes('private'));
+  const r=await h(req(),env());
+  assert.equal(calls.length,1);assert.equal(calls[0].output_config.effort,'high');assert.ok(calls[0].thinking);
+  assert.equal(r.headers.get('x-ai-effort'),'sent');assert.equal(r.status,502);assert.ok(!(await r.text()).includes(message));
  }
 });
-test('success and in-stream errors never retry; original bytes and applied header preserved',async()=>{
+test('success and in-stream errors never retry; original bytes and sent header preserved',async()=>{
  let calls=0;const bytes='data: {"type":"error","error":{"type":"invalid_request_error"}}\n\n';
  const h=createHandler({fetcher:async()=>{calls++;return sse(bytes);}});
- const r=await h(req(),{...env(),EFFORT_SUMMARY:'high'});assert.equal(r.headers.get('x-ai-effort'),'applied');assert.equal(await r.text(),bytes);assert.equal(calls,1);
+ const r=await h(req(),{...env(),EFFORT_SUMMARY:'high'});assert.equal(r.headers.get('x-ai-effort'),'sent');assert.equal(await r.text(),bytes);assert.equal(calls,1);
 });
 test('connection deadline and idle deadline are independent; total budget includes connection',async()=>{
  let timer;const h=createHandler({timeoutMs:10,idleMs:100,streamMs:200,fetcher:async()=>new Response(new ReadableStream({start(c){timer=setTimeout(()=>{c.enqueue(new TextEncoder().encode('ok'));c.close();},35);},cancel(){clearTimeout(timer);}}),{headers:{'content-type':'text/event-stream'}})});
@@ -52,7 +49,7 @@ test('routes, methods, origin, authorization and health avoid upstream calls',as
  for(const origin of ['', 'https://evil.example'])assert.equal((await handler(req('/api/summary',body,{headers:{origin}}),e)).status,403);
  for(const authorization of ['', 'mock-access','Bearer wrong'])assert.equal((await handler(req('/api/summary',body,{headers:{cookie:'',authorization}}),e)).status,401);
  const r=await handler(new Request('https://zwgcb.cn/api/health',{headers:{cookie:adminCookie}}),e);
- assert.deepEqual(await r.json(),{ok:true,models:{summary:'summary-test',explore:'explore-test'}});
+ assert.deepEqual(await r.json(),{ok:true,models:{summary:'summary-test',explore:'explore-test'},summary:{model:'summary-test',effort:'high',max:1024},chat:{model:'explore-test',effort:'xhigh',max:2048},backup:true});
  assert.equal(r.headers.get('access-control-allow-origin'),null);
 });
 test('body validation checks real dates, roles, size, and drops untrusted parameters',async()=>{
@@ -78,11 +75,11 @@ test('prompt caching keeps material prefix stable and marks latest user turn',()
  assert.equal(second.messages.at(-1).content[0].cache_control.type,'ephemeral');
  assert.equal(second.model,'explore-test');
 });
-test('fallback once before output; no fallback on auth or quota errors; no raw error leakage',async()=>{
- for(const fail of ['network',500,401,429]){
+test('no replay on ambiguous network failures, server, auth or quota errors; no raw error leakage',async()=>{
+ for(const fail of ['network',500,502,503,504,401,403,429]){
   const urls=[];const h=createHandler({fetcher:async(url)=>{urls.push(url);if(urls.length>1)return sse();if(fail==='network')throw Error('private detail');return new Response('private key and journal',{status:fail});}});
-  const r=await h(req(),env());assert.equal(r.status,fail==='network'||fail===500?200:502);
-  assert.equal(urls.length,fail==='network'||fail===500?2:1);assert.ok(!(await r.text()).includes('private'));
+  const r=await h(req(),env());assert.equal(r.status,502);
+  assert.equal(urls.length,1);assert.ok(!(await r.text()).includes('private'));
  }
 });
 test('timeouts return 504; request cancellation aborts outgoing fetch',async()=>{
@@ -112,14 +109,14 @@ test('upstream authentication and endpoints are configuration, never frontend in
 test('307/308 keeps POST only inside configured origins; external targets never get credentials',async()=>{
  const calls=[];const h=createHandler({fetcher:async(url,opts)=>{calls.push({url,method:opts.method,redirect:opts.redirect});return calls.length===1?new Response(null,{status:307,headers:{location:'/api/v1/messages/'}}):sse();}});
  const r=await h(req(),env());assert.equal(r.status,200);assert.equal(calls[1].url,'https://primary.example/api/v1/messages/');assert.equal(calls[1].method,'POST');assert.equal(calls[0].redirect,'manual');
- assert.equal(r.headers.get('x-ai-redirected'),'true');assert.equal(r.headers.get('x-ai-redirect-domain'),'primary.example');assert.equal(r.headers.get('x-ai-upstream-url'),null);assert.equal(r.headers.get('x-ai-redirects'),null);
+ assert.equal(r.headers.get('x-ai-redirected'),'true');assert.equal(r.headers.get('x-ai-redirect-domain'),null);assert.equal(r.headers.get('x-ai-upstream-url'),null);assert.equal(r.headers.get('x-ai-redirects'),null);
  const blocked=[];const no=createHandler({fetcher:async(url)=>{blocked.push(url);return new Response(null,{status:307,headers:{location:'https://unapproved.example/collect'}});}});
- assert.equal((await no(req(),env())).status,502);assert.deepEqual(blocked,['https://primary.example/api/v1/messages','https://backup.example/api/v1/messages']);
+ assert.equal((await no(req(),env())).status,502);assert.deepEqual(blocked,['https://primary.example/api/v1/messages']);
 });
 test('redirect diagnostics omit credentials and query values',async()=>{
  let n=0;const h=createHandler({fetcher:async()=>++n===1?new Response(null,{status:307,headers:{location:'/mock-upstream/mock-access?token=private'}}):sse()});
  const r=await h(req(),env()),d=JSON.stringify([...r.headers]);
- assert.ok(!d.includes('mock-upstream'));assert.ok(!d.includes('mock-access'));assert.ok(!d.includes('private'));assert.equal(r.headers.get('x-ai-redirect-domain'),'primary.example');
+ assert.ok(!d.includes('mock-upstream'));assert.ok(!d.includes('mock-access'));assert.ok(!d.includes('private'));assert.equal(r.headers.get('x-ai-redirect-domain'),null);
 });
 test('active bytes can continue longer than the connection timeout; stalled streams cancel upstream',async()=>{
  let n=0,timer;

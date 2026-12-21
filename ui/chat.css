@@ -14,3 +14,10 @@ body nav.tabs #navList a[hidden],.tabs a[hidden]{display:none!important}
 @keyframes chat-message-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes chat-card-in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}@keyframes chat-added{from{opacity:.6;transform:scale(.98)}to{opacity:1;transform:scale(1)}}@keyframes chat-breathe{from{opacity:.65}to{opacity:1}}@keyframes chat-panel-in{from{transform:translateX(-100%);opacity:.5}to{transform:translateX(0);opacity:1}}@keyframes chat-panel-out{to{transform:translateX(-100%);opacity:0}}
 @media(min-width:768px){.chat-page{bottom:80px;border-inline:1px solid var(--line)}#chat-feed{padding-inline:36px}}
 @media(prefers-reduced-motion:reduce){.chat-message,.chat-card,.chat-card.is-added,.chat-thinking.is-thinking,#chat-list,#chat-list.closing{animation:none}.chat-page button:active,.chat-card button:active{transform:none}}
+
+#chat-feed .chat-cited{outline:2px solid var(--accent);outline-offset:6px;border-radius:8px}
+#chat-dialog:has(.chat-origin){background:var(--paper);max-height:84dvh;overflow:auto;overscroll-behavior:contain}
+.chat-origin{overflow-wrap:anywhere}
+.chat-origin h3{font-size:var(--fs-body);margin:20px 0 6px}
+.chat-origin .ai-prose{white-space:pre-wrap}
+.chat-origin .row{margin-top:20px;justify-content:space-between;flex-wrap:wrap}

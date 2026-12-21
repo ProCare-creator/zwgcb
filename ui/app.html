@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.3.1">
+<meta name="application-version" content="v7.4.0">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/icon-192.png">
@@ -742,6 +742,7 @@ to{transform:translateY(0);opacity:1}}
 <dialog id="day-summary" aria-labelledby="summary-date"><div id="summary-content"></div></dialog>
 <dialog id="hyp-actions" aria-labelledby="hyp-actions-title"></dialog>
 <dialog id="journal-dialog" aria-label="记录操作"></dialog>
+<dialog id="claude-center" aria-label="Claude 服务诊断"></dialog>
 <dialog id="chat-list" aria-label="对话列表"></dialog><dialog id="chat-dialog" aria-label="聊天操作"></dialog>
 <dialog id="ai-confirm" aria-labelledby="ai-confirm-title"></dialog>
 <dialog id="day-actions" aria-labelledby="day-actions-title"><div class="row"><h2 id="day-actions-title">当天记录</h2><button type="button" class="icon-button" data-act="dayActionsClose" aria-label="关闭操作面板">×</button></div><button type="button" class="btn ghost" data-act="summaryWord">保存为 Word</button><button type="button" class="btn ghost" data-act="summaryCopy">复制给 Claude</button></dialog>
@@ -767,7 +768,7 @@ const VAGUE = ['充实','好好','努力','认真','尽量','高效','顺利','�
 const MOMENTS = ['情绪最强的一刻','最不像自己的一刻','最有劲的一刻','别的时刻'];
 const FORMAT = 'review-archive/v1';
 const OFFLINE_APP = true;
-const APP_VERSION = 'v7.3.1';
+const APP_VERSION = 'v7.4.0';
 const LS_KEY = 'stream20-data-v1', LS_DRAFT = 'stream20-drafts-v1';
 
 /* ---------- utils ---------- */
@@ -1723,7 +1724,7 @@ function openHypActions(id){
 }
 function vSettings(){
   const theme=['light','dark'].includes(uiPrefs.theme)?uiPrefs.theme:'system';
-  return copyBox()+'<h1 class="h">设置</h1><div class="settings-stack">'+accountCard()+dataCard()+syncCard()+aiSettings()+chatSettings()+'<section class="card"><h2 class="stage">显示</h2><div class="theme-options" role="group" aria-label="主题">'+[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([v,label])=>'<button type="button" data-act="theme" data-v="'+v+'" aria-pressed="'+(theme===v)+'">'+label+'</button>').join('')+'</div></section><section class="card"><h2 class="stage">关于</h2><p class="fine">自我观察本 · <span class="mono">'+APP_VERSION+'</span></p><p class="fine">溪流之上 · 记录保存在当前浏览器。换设备前请导出完整备份并重新检查文件。</p></section></div>';
+  return copyBox()+'<h1 class="h">设置</h1><div class="settings-stack">'+accountCard()+claudeSettings()+dataCard()+syncCard()+aiSettings()+chatSettings()+'<section class="card"><h2 class="stage">显示</h2><div class="theme-options" role="group" aria-label="主题">'+[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([v,label])=>'<button type="button" data-act="theme" data-v="'+v+'" aria-pressed="'+(theme===v)+'">'+label+'</button>').join('')+'</div></section><section class="card"><h2 class="stage">关于</h2><p class="fine">自我观察本 · <span class="mono">'+APP_VERSION+'</span></p><p class="fine">溪流之上 · 记录保存在当前浏览器。换设备前请导出完整备份并重新检查文件。</p></section></div>';
 }
 
 /* ---------- forms ---------- */
@@ -2381,7 +2382,7 @@ function hypCard(x){
   if(con>0)s+='<p class="suggest r">有反例了，先缩小条件</p>';else if(status==='test'&&sup>=3)s+='<p class="suggest">可以升为较可信</p>';
   s+='<div class="row hyp-primary"><button type="button" class="btn ghost sm" data-act="hypAct" data-id="'+esc(x.id)+'" data-v="sup">＋ 支持</button><button type="button" class="btn ghost sm" data-act="hypAct" data-id="'+esc(x.id)+'" data-v="con">＋ 反例</button><button type="button" class="icon-button" data-act="hypMenu" data-id="'+esc(x.id)+'" aria-label="'+hypNo(x)+' 更多操作">⋯</button></div>';
   s+=savedRemind('hyp',x.id);
-  if(hist.length)s+='<details class="hist"'+disclosureAttrs('hyp:'+x.id+':history')+'><summary>改写过 '+hist.length+' 次，看旧版本</summary><ol>'+hist.slice().reverse().map(v=>{const vs=evStats(v.ev);return '<li><span class="old">'+esc(v.text)+'</span><br><span class="fine">'+(v.from?md(v.from):'')+' – '+md(v.to)+' · 支持 '+vs.sup+' · 反例 '+vs.con+'</span></li>';}).join('')+'</ol></details>';
+  if(hist.length)s+='<details class="hist"'+disclosureAttrs('hyp:'+x.id+':history')+'><summary>改写过 '+hist.length+' 次，看旧版本</summary><ol>'+hist.slice().reverse().map(v=>{const vs=evStats(v.ev);return '<li><span class="old">'+esc(v.text)+'</span><br><span class="fine">'+(v.from?md(v.from):'')+' – '+md(v.to)+' · 支持 '+vs.sup+' · 反例 '+vs.con+'</span>'+(v.ev||[]).filter(e=>typeof e.src==='string'&&e.src.startsWith('chat:')).map(e=>'<div>'+esc(evidenceNote(e))+chatSourceLabel('ev',e)+'</div>').join('')+'</li>';}).join('')+'</ol></details>';
   if (o === 'sup' || o === 'con'){
     const str = (ui.hypOpen && ui.hypOpen.str) || 'strong';
     s += '<div class="inline"><input type="text" id="hx-note" value="' + esc(ui.hypOpen.note) + '" placeholder="' + (o === 'sup' ? '支持它的事实' : '和它对不上的事实') + '（一句话）"><div class="seg">' + [['strong','强 · 当时记下或预测过'],['weak','弱 · 事后回想']].map(p => '<button type="button" class="' + (str === p[0] ? 'on' : '') + '" data-act="hypStr" data-v="' + p[0] + '" aria-pressed="' + (str === p[0]) + '">' + p[1] + '</button>').join('') + '</div><div class="row"><button type="button" class="btn sm' + (o === 'con' ? ' red' : '') + '" data-act="hypEv" data-id="' + x.id + '" data-v="' + o + '">记下' + (o === 'con' ? '反例' : '支持') + '</button><button type="button" class="btn ghost sm" data-act="hypClose">算了</button></div></div>';
@@ -3403,7 +3404,7 @@ function enterRoute(){
   }
   if(journalDialog().open)jClose();
   ai.hypRequest?.ctl.abort();
-  if(ai.request){ai.request.stopped=true;ai.request.ctl.abort();}
+  if(ai.request){ai.request.unconfirmed=true;ai.request.ctl.abort();}
   aiDialogClose();
   cancelDayMotion();cancelReviewMotion();closeHypActions(false);if($('#day-actions').open)$('#day-actions').close();
   route = resolveRoute(location.hash);

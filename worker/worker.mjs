@@ -1,3 +1,5 @@
+import {claudeRelay} from './claude-relay.mjs';
+import {claudeLimits} from '../ui/claude-protocol.mjs';
 const LIMIT = 64 * 1024;
 const CHAT_SYSTEM=`你是陪用户聊天、帮他看清自己的对话伙伴。不是心理咨询师，不诊断，不夸赞，不下性格结论。话题不限于记录。默认没有当天记录，不得假装知道未提供的材料。
 输出纯文本，段落之间空一行，不用 Markdown 符号。只有当假设、预测或证据确实从用户说的话里出现时才用下面的标记，每条回复最多 2 个卡片标记，标记单独占一行，文字不超过 300 字：
@@ -120,7 +122,8 @@ export function upstreamBody(env, mode, input){
   const max=Number(mode==='summary'?env.MAX_TOKENS_SUMMARY:env.MAX_TOKENS_EXPLORE);
   const model=mode==='summary'?env.MODEL_SUMMARY:env.MODEL_EXPLORE;
   if(!model||!Number.isInteger(max)||max<1||max>64000)throw new Error('config');
-  const effort=mode==='summary'?env.EFFORT_SUMMARY:env.EFFORT_EXPLORE;
+  const effort=mode==='summary'?(env.EFFORT_SUMMARY??'high'):(env.EFFORT_EXPLORE??'xhigh');
+  if(effort!==(mode==='summary'?'high':'xhigh'))throw Error('config');
   if(mode==='chat'){
     const escaped=x=>JSON.stringify(x).replace(/</g,'\\u003c');
     const turns=input.messages.map((m,i)=>({role:m.role,content:[i===input.messages.length-1?cacheText(m.content):{type:'text',text:m.content}]}));
@@ -129,7 +132,7 @@ export function upstreamBody(env, mode, input){
     if(input.hyps)turns.at(-1).content.push({type:'text',text:'<hypotheses>\n'+escaped(input.hyps)+'\n</hypotheses>'});
 
     const date=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(ms);
-    return {model,max_tokens:max,stream:true,thinking:{type:'adaptive',display:'summarized'},...(['low','medium','high','xhigh','max'].includes(effort)?{output_config:{effort}}:{}),system:[cacheText(CHAT_SYSTEM+'\n今天：'+date(Date.now())+'；明天：'+date(Date.now()+86400000)+(input.hyps?'':'\n用户关闭了假设清单，不要生成 ev 标记。'))],messages:turns};
+    return {model,max_tokens:max,stream:true,thinking:{type:'adaptive',display:'summarized'},output_config:{effort},system:[cacheText(CHAT_SYSTEM+'\n今天：'+date(Date.now())+'；明天：'+date(Date.now()+86400000)+(input.hyps?'':'\n用户关闭了假设清单，不要生成 ev 标记。'))],messages:turns};
   }
   const material=JSON.stringify({date:input.date,...input.materials}).replace(/</g,'\\u003c');
   const turns=[{role:'user',content:[cacheText('<materials>\n'+material+'\n</materials>')]}];
@@ -138,7 +141,7 @@ export function upstreamBody(env, mode, input){
     if(input.summary)turns[0].content.push({type:'text',text:'已有 AI 总结（待检验）：\n'+input.summary});
     turns.push(...input.messages.map((m,i)=>({role:m.role,content:[i===input.messages.length-1?cacheText(m.content):{type:'text',text:m.content}]})));
   }
-  return {model,max_tokens:max,stream:true,thinking:{type:'adaptive',display:'summarized'},...(['low','medium','high','xhigh','max'].includes(effort)?{output_config:{effort}}:{}),system:[cacheText(SYSTEM+'\n本次任务：'+(mode==='summary'?'总结':'探索'))],messages:turns};
+  return {model,max_tokens:max,stream:true,thinking:{type:'adaptive',display:'summarized'},output_config:{effort},system:[cacheText(SYSTEM+'\n本次任务：'+(mode==='summary'?'总结':'探索'))],messages:turns};
 }
 
 function relayBytes(body,upstream,client,idleMs,totalMs){
@@ -161,9 +164,9 @@ import {updatePage} from './update.mjs';
 import {serveRiverVideo} from './river-video.mjs';
 import {accounts} from './accounts.mjs';
 import {claudeAccess} from './claude.mjs';
-export function createHandler({fetcher=(...args)=>fetch(...args),timeoutMs=60000,idleMs=120000,streamMs}={}){
+export function createHandler({fetcher=(...args)=>fetch(...args),timeoutMs=claudeLimits.headers,idleMs=claudeLimits.idle,streamMs}={}){
   return async function handle(request,env){
-    const path=new URL(request.url).pathname;
+    const started=Date.now(),path=new URL(request.url).pathname;
     if(path==='/api/update'&&request.method==='GET'){
       const u=new URL(request.url);
       if(u.origin==='http://zwgcb.cn')return Response.redirect('https://zwgcb.cn/api/update',302);
@@ -187,79 +190,40 @@ export function createHandler({fetcher=(...args)=>fetch(...args),timeoutMs=60000
       const {success}=await env.AI_RATE_LIMITER.limit({key});
       if(!success)return error(429,'rate_limited',{'retry-after':'60'});
     }
-    if(mode==='health')return json({ok:true,models:{summary:env.MODEL_SUMMARY,explore:env.MODEL_EXPLORE}});
-    let input;
-    try{input=validate(await readBody(request,mode==='chat'?256*1024:LIMIT),mode);}catch(e){return error(e.message==='too_large'?413:400,e.message==='too_large'?'too_large':'bad_request');}
-    let body,urls;
+    let input,body,urls,config;
+    if(mode!=='health'){
+      try{
+        const raw=await readBody(request,mode==='chat'?256*1024:LIMIT);
+        input=validate(raw,mode);
+        if(mode==='summary'&&raw.continueFrom!==undefined)input.continueFrom=string(raw.continueFrom);
+      }catch(e){return error(e.message==='too_large'?413:400,e.message==='too_large'?'too_large':'bad_request');}
+    }
     try{
-      if(!env.AI_API_KEY||!['x-api-key','bearer'].includes(env.AI_AUTH_MODE||'x-api-key'))throw new Error('config');
-      body=JSON.stringify(upstreamBody(env,mode,input));
+      if(!env.AI_API_KEY?.trim()||!['x-api-key','bearer'].includes(env.AI_AUTH_MODE||'x-api-key'))throw Error('config');
       urls=[endpoint(env.AI_BASE_URL)];
       if(env.AI_BASE_URL_BACKUP)urls.push(endpoint(env.AI_BASE_URL_BACKUP));
+      const settings=p=>({model:p.model,effort:p.output_config.effort,max:p.max_tokens});
+      if(mode==='health'){
+        new Headers({'x-api-key':env.AI_API_KEY});
+        const sample={messages:[{role:'user',content:'OK'}],materials:{}};
+        const summary=settings(upstreamBody(env,'summary',sample)),chat=settings(upstreamBody(env,'chat',sample));
+        return json({ok:true,models:{summary:summary.model,explore:chat.model},summary,chat,backup:urls.length>1});
+      }
+      const params=upstreamBody(env,mode,input);
+      if(input.continueFrom)params.messages.push({role:'assistant',content:input.continueFrom},{role:'user',content:'请紧接上文自然续写，不要重复已有文字。'});
+      config=settings(params);
+      body=JSON.stringify(params);
     }catch{return error(503,'not_configured');}
     const headers={'content-type':'application/json','anthropic-version':'2023-06-01'};
     if(env.AI_AUTH_MODE==='bearer')headers.authorization='Bearer '+env.AI_API_KEY;else headers['x-api-key']=env.AI_API_KEY;
     try{new Headers(headers);}catch{return error(503,'not_configured',{'x-ai-failure':'invalid-auth-header'});}
-    let timedOut=false,dropped=false;const redirects=[];
-    const deadline=Date.now()+(streamMs??(['explore','chat'].includes(mode)?600000:300000));
-    // Diagnostics expose only configured node identity and the last followed hostname.
-    // Never return URLs, paths, query strings, credentials, or request contents.
-    const diagnostics=current=>({'x-ai-effort':dropped?'dropped':JSON.parse(body).output_config?'applied':'not_requested',...(dropped?{'x-ai-effort-fallback-status':'400'}:{}),'x-ai-redirected':String(redirects.length>0),...(redirects.length?{'x-ai-redirect-domain':redirects.at(-1)}:{}),...(current?{'x-ai-node':new URL(current).origin===new URL(urls[0]).origin?'primary':'backup'}:{})});
-    for(let i=0;i<urls.length;i++){
-      if(Date.now()>=deadline)return error(504,'timeout',diagnostics());
-      const upstream=new AbortController(),signal=AbortSignal.any([request.signal,upstream.signal]);let connectionTimedOut=false;
-      const timer=setTimeout(()=>{connectionTimedOut=true;upstream.abort();},Math.min(timeoutMs,deadline-Date.now()));timer.unref?.();
-      try{
-        const allowedOrigins=new Set(urls.map(u=>new URL(u).origin));
-        let currentURL=urls[i],response;
-        for(let hop=0;hop<3;){
-          response=await fetcher(currentURL,{method:'POST',headers,body,signal,redirect:'manual'});
-          if(response.status===400&&!dropped){
-            await response.body?.cancel();
-            const plain=JSON.parse(body);delete plain.output_config;delete plain.thinking;
-            body=JSON.stringify(plain);dropped=true;continue;
-          }
-          if(response.status<300||response.status>=400)break;
-          const location=response.headers.get('location');await response.body?.cancel();
-          if(![307,308].includes(response.status)||!location||hop===2)throw new Error('redirect refused');
-          const target=new URL(location,currentURL);
-          if(target.protocol!=='https:'||target.username||target.password||!allowedOrigins.has(target.origin))throw new Error('redirect refused');
-          redirects.push(target.hostname);
-          currentURL=target.href;hop++;
-        }
-        if(!response.ok){
-          // Do not forward provider error bodies: they may echo credentials or journal text.
-          await response.body?.cancel();
-          if(response.status>=500&&i+1<urls.length)continue;
-          return error(502,'upstream_error',{'x-ai-upstream-status':String(response.status),'x-ai-node':i?'backup':'primary',...diagnostics(currentURL)});
-        }
-        if(mode==='hyps'){
-          clearTimeout(timer);
-          // Once a response starts, never replay inference for malformed/partial JSON.
-          try{
-            if(!response.body||!response.headers.get('content-type')?.toLowerCase().includes('application/json')||Date.now()>=deadline)throw Error('invalid response');
-            const reader=relayBytes(response.body,upstream,request.signal,idleMs,deadline-Date.now()).getReader(),chunks=[];let size=0;
-            try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>128*1024){await reader.cancel();throw Error('response too large');}chunks.push(value);}}finally{reader.releaseLock();}
-            const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}
-            const data=JSON.parse(new TextDecoder().decode(bytes)),result=parseHyps(data,input);
-            return json(result,200,diagnostics(currentURL));
-          }catch{upstream.abort();return error(request.signal.aborted?499:502,'upstream_error',diagnostics(currentURL));}
-        }
-        if(!response.body||!response.headers.get('content-type')?.toLowerCase().includes('text/event-stream')){
-          await response.body?.cancel();return error(502,'upstream_error',{'x-ai-failure':'unexpected-content-type','x-ai-node':i?'backup':'primary','x-ai-upstream-status':String(response.status),'x-ai-upstream-type':(response.headers.get('content-type')||'missing').split(';')[0].slice(0,60),...diagnostics(currentURL)});
-        }
-        // Forward bytes unchanged, without parsing/buffering the SSE. Active output resets the idle deadline.
-        if(Date.now()>=deadline){await response.body.cancel();upstream.abort();return error(504,'timeout',diagnostics(currentURL));}
-        return new Response(relayBytes(response.body,upstream,request.signal,idleMs,deadline-Date.now()),{headers:{'content-type':'text/event-stream; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','x-ai-node':i?'backup':'primary',...diagnostics(currentURL)}});
-      }catch(e){
-        if(request.signal.aborted)return error(499,'upstream_error');
-        timedOut=connectionTimedOut;
-        const detail=String(e.message||'');
-        const failure=timedOut?'timeout':/redirect/i.test(detail)?'redirect':/header|ByteString/i.test(detail)?'invalid-header':/certificate|ssl|tls/i.test(detail)?'tls':/resolve|DNS/i.test(detail)?'dns':/signal/i.test(detail)?'signal':'network';
-        if(i+1===urls.length||Date.now()>=deadline)return error(timedOut?504:502,timedOut?'timeout':'upstream_error',{'x-ai-failure':failure,'x-ai-node':i?'backup':'primary','x-ai-error-kind':['TypeError','AbortError','TimeoutError'].includes(e.name)?e.name:'Error',...diagnostics()});
-      }finally{clearTimeout(timer);}
-    }
-    return error(timedOut?504:502,timedOut?'timeout':'upstream_error');
+    return claudeRelay({
+      urls,body,headers,fetcher,mode,config,started,timeoutMs,idleMs,streamMs,
+      live:request.headers.get('x-ai-protocol')==='1',
+      parse:data=>parseHyps(data,input),
+      legacy:(source,ctl,client,idle,total,meta)=>new Response(relayBytes(source,ctl,client,idle,total),
+        {headers:{'content-type':'text/event-stream; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff',...meta}})
+    },request);
     }
   };
 }

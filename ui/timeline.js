@@ -50,6 +50,7 @@ async function journalWrite(changes,check=[],consume=[]) {
   if (changes.some(([c, k]) => c === 'meta' && k === 'tlcats')) {
     changes = [ ...changes, [ 'meta', 'tlcatsUpdated', {} ] ];
   }
+  if(typeof chatSourceChanges==='function')changes=chatSourceChanges(changes);
   const keys=new Set(changes.map(([c,k])=>JSON.stringify([c,k])));
   if(keys.size!==changes.length)throw Error('同一份记录有两处更改，请重新确认。');
   for(const [c,k,expected] of check){
@@ -63,7 +64,12 @@ async function journalWrite(changes,check=[],consume=[]) {
   if(S.meta.pendingTimer&&rows.some(([c,k,v])=>c==='meta'&&k==='timer'&&v)&&!rows.some(([c,k])=>c==='meta'&&k==='pendingTimer'))throw Error('请先到「我的记录」确认恢复的计时。');
   const old=rows.map(([c,k])=>S[c][k]);
   await writeRows(rows,old,check,consume);
-  for(const [c,k,v] of rows){if(v===undefined)delete S[c][k];else S[c][k]=v}
+  for(const [c,k,v] of rows){
+    if(v===undefined)delete S[c][k];else S[c][k]=v;
+    if(c==='meta'&&k.startsWith('chat:')&&typeof chat!=='undefined'&&chat.doc?.id===k.slice(5)){
+      if(v?.sources)chat.doc.sources=clone(v.sources);else delete chat.doc.sources;
+    }
+  }
   queueRefresh();
 }
 

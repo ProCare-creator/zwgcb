@@ -94,7 +94,7 @@ async function acctAction(a,el){
     checkAccount();disk.db.close();
     try{
       await new Promise((ok,no)=>{const q=indexedDB.deleteDatabase(journalName());q.onsuccess=ok;q.onerror=()=>no(q.error);});
-      for(const k of [PRIMARY_KEY,DEL_KEY,LS_KEY,...draftKeys,'stream20-ui','stream20-vault-log','stream20-switch','stream20-source-change','zwgcb-kdf-ms'])nativeStore.removeItem(scopedKey(k));
+      for(const k of [PRIMARY_KEY,DEL_KEY,LS_KEY,...draftKeys,'stream20-claude-history-v1','stream20-claude-tests-v1','stream20-ui','stream20-vault-log','stream20-switch','stream20-source-change','zwgcb-kdf-ms'])nativeStore.removeItem(scopedKey(k));
     }finally{if(cachedAccount()?.id===accountUser.id)nativeStore.removeItem(activeKey);location.reload();}
    });}catch(e){await shareDevice();throw e;}
   }

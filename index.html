@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.3.1">
+<meta name="application-version" content="v7.4.0">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/icon-192.png">
@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#f4f1e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17221e" media="(prefers-color-scheme: dark)">
 
-<link rel="stylesheet" href="today.css?v=1f77895f97e3b8d9" integrity="sha256-H3eJX5fjuNm2Xj+GMq79m4/ECuQbsdkkFc5lUnGrDWU=">
+<link rel="stylesheet" href="today.css?v=9a704f2abc31a713" integrity="sha256-mnBPKrwxpxPLWOCfKPgeF9ThOqsUexkDytx7KgHy6PE=">
 
 
 
@@ -159,6 +159,7 @@
 <dialog id="day-summary" aria-labelledby="summary-date"><div id="summary-content"></div></dialog>
 <dialog id="hyp-actions" aria-labelledby="hyp-actions-title"></dialog>
 <dialog id="journal-dialog" aria-label="记录操作"></dialog>
+<dialog id="claude-center" aria-label="Claude 服务诊断"></dialog>
 <dialog id="chat-list" aria-label="对话列表"></dialog><dialog id="chat-dialog" aria-label="聊天操作"></dialog>
 <dialog id="ai-confirm" aria-labelledby="ai-confirm-title"></dialog>
 <dialog id="day-actions" aria-labelledby="day-actions-title"><div class="row"><h2 id="day-actions-title">当天记录</h2><button type="button" class="icon-button" data-act="dayActionsClose" aria-label="关闭操作面板">×</button></div><button type="button" class="btn ghost" data-act="summaryWord">保存为 Word</button><button type="button" class="btn ghost" data-act="summaryCopy">复制给 Claude</button></dialog>
@@ -190,7 +191,7 @@ if(navigator.serviceWorker?.controller && 'caches' in window)window.waitForOldSh
 });
 </script>
 <script src="today.js?v=0d9a228147744b8c" integrity="sha256-DZoigUd0S4zr5XXfWu5GePDIrVdOkyxcPJejzVjhJaI="></script>
-<script src="journal.js?v=a2c69907f548dd44" integrity="sha256-osaZB/VI3USHJX/hEQT55PpKwPXyMwsV0mRRT7mnslA="></script>
+<script src="journal.js?v=d6f873b8481401a4" integrity="sha256-1vhzuEgUAaS8sDkHNQeIT/LHYlNAyhApyKCBD9rTqHU="></script>
 <script src="surface.js?v=06df6072fdce076d" integrity="sha256-Bt9gcv3OB22VjzIy9ndAE9oTph64VdxfGImK6VBZ5t8="></script>
 <script defer src="environment.js?v=293dcb316271258a" integrity="sha256-KT3LMWJxJYpRQHB45F72biGycx6i4KABYdZorOn3yiY="></script>
 </body>

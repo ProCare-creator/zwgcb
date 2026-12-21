@@ -50,3 +50,24 @@
 @media(prefers-reduced-motion:reduce){.is-streaming::after{animation:none}#ai-confirm{animation:none}}
 
 .ai-hyp-results{display:grid;gap:12px;margin:12px 0 24px}.ai-hyp-card{padding:16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);overflow-wrap:anywhere}.ai-hyp-card p{margin:0 0 12px}.ai-hyp-text{font-size:var(--fs-body);line-height:1.8}.ai-hyp-card label{font-size:var(--fs-small)}.ai-hyp-card textarea{width:100%;margin:8px 0;min-height:100px}.ai-hyp-card .row{flex-wrap:wrap;gap:12px}[data-chat-id],[data-hyp-id]{scroll-margin-top:80px}
+
+#claude-center{background:var(--paper);color:var(--ink);width:min(560px,94vw);max-height:86dvh;overflow:auto;overscroll-behavior:contain;padding:20px;border:1px solid var(--line);border-radius:var(--r-sheet)}
+#claude-center::backdrop{background:rgba(6,22,19,.38);backdrop-filter:blur(6px)}
+#claude-center .row,.claude-row{justify-content:space-between}
+#claude-center h3{font-size:var(--fs-body);margin:22px 0 8px}
+#claude-center .row{position:sticky;top:-20px;z-index:1;background:var(--paper);padding-block:12px;margin-top:-12px}
+#claude-center .row h2{margin:0}
+.claude-facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px;font-size:var(--fs-small);line-height:1.6;overflow-wrap:anywhere}
+.claude-facts dt{color:var(--ink-3)}
+.claude-facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#claude-center :is(input,select){appearance:auto;font:inherit;color:inherit;border:1px solid var(--line);padding:8px;border-radius:8px;background:var(--field)}
+#claude-center button{font:inherit;cursor:pointer}
+#claude-center .claude-actions{font-size:var(--fs-small);gap:2px 16px}
+#claude-center :focus-visible{outline:2px solid var(--ink-3);outline-offset:2px}
+#claude-center input{flex:1;min-width:120px}
+#claude-center select{width:auto}
+.claude-actions,.claude-row{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin:6px 0}
+.claude-row{width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--line);color:var(--ink);background:transparent}
+.claude-row small{color:var(--ink-3);line-height:1.6}
+.claude-row small:last-child{width:100%}
+.claude-actions button,#claude-center summary{min-height:42px}

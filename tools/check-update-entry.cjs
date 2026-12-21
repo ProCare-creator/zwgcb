@@ -26,7 +26,7 @@ const {server,browser,dist,viewport,assert,path}=require('./release-fixture.cjs'
     await old.close();
    }
    await p.waitForSelector('#f-fact');
-   assert.equal(await p.getAttribute('meta[name=application-version]','content'),'v7.3.1');
+   assert.equal(await p.getAttribute('meta[name=application-version]','content'),'v7.4.0');
    assert.equal(await p.locator('nav.tabs .in > *').count(),5);
    if(old)assert.equal(await p.inputValue('#f-fact'),'保留这一条测试草稿');
    assert.equal(await p.evaluate(async()=>!!await caches.match('/api/update')),false);

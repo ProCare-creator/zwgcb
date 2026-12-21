@@ -28,7 +28,7 @@ const state=p=>p.locator('[data-pack=check]').first().getAttribute('aria-checked
   const report={w,h,status:first.status(),entry:sha(await first.body())};
   assert.equal(report.entry,sha(fs.readFileSync(path.join(dist,'index.html'))));
   await p.waitForSelector('#view[data-view="home"] [data-pack="check"]');
-  assert.equal(await p.locator('meta[name=application-version]').getAttribute('content'),'v7.3.1');
+  assert.equal(await p.locator('meta[name=application-version]').getAttribute('content'),'v7.4.0');
   report.ready=await p.evaluate(()=>Math.round(performance.now()));
   report.tabCount=await p.locator('nav.tabs .in > *').count();assert.equal(report.tabCount,5);
   report.hit=await inspect(p,'[data-pack=check]');

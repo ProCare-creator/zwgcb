@@ -1,3 +1,5 @@
+// Undo is available only while the exact inserted rows are still present.
+const chatPlanWrites=new WeakMap();
 function chatPlanHTML(card, key, live) {
   const state = chat.doc.cards[key], attrs = dataAttr('key', key), added = state?.status === 'added', busy = chat.busy.has(chat.doc.id + ':' + key) || live || !!chat.request;
   const edit = chat.edits.get(chat.doc.id + ':' + key), rows = tlParsePlan(state?.text || card.text) || [];
@@ -18,7 +20,7 @@ function chatPlanHTML(card, key, live) {
 async function chatPlanAdd(key, choice) {
   if (!AI_ON || !chat.doc) return;
   const doc = chat.doc, card = chatCardAt(key), lock = doc.id + ':' + key;
-  if (!needReady() || !card || card.type !== 'plan' || doc.cards[key]?.status === 'added' || chat.request || chat.busy.has(lock)) {
+  if (!needReady() || !card || card.type !== 'plan' || doc.cards[key]?.status === 'added' || chat.request || chat.busy.size || chat.queues.size) {
     return;
   }
   const text = chat.edits.get(lock) ?? card.text, rows = tlParsePlan(text);
@@ -63,6 +65,7 @@ async function chatPlanAdd(key, choice) {
       ...(choice==='replace'?{replaced:prev}:{})
     };
     await chatSaveCard(doc,key,state,[['days',card.date,day],...extra],[['meta','tlcats',S.meta.tlcats]]);
+    chatPlanWrites.set(state,clone(items));
     chat.edits.delete(lock);
     setTimeout(() => {
       if (route === 'chat') {
@@ -70,7 +73,7 @@ async function chatPlanAdd(key, choice) {
       }
     }, 10100);
     jClose();
-  } finally {
+  } catch {toast('计划没有保存成功，请核对后重试。')} finally {
     chat.busy.delete(lock);
     render(true);
   }
@@ -79,16 +82,20 @@ async function chatPlanAdd(key, choice) {
 async function chatPlanUndo(key) {
   if (!AI_ON || !chat.doc) return;
   const doc = chat.doc, s = doc.cards[key], lock = doc.id + ':' + key;
-  if (s?.type !== 'plan' || s.status !== 'added' || !chatCanUndo(s) || chat.busy.has(lock)) {
+  if (s?.type !== 'plan' || s.status !== 'added' || !chatCanUndo(s) || chat.request || chat.busy.size || chat.queues.size) {
     return;
   }
   chat.busy.add(lock);
   try {
     const day = getDay(s.ref.date), others = (day.plan || []).filter(p => !s.ref.ids.includes(p.id));
+    const inserted=(day.plan||[]).filter(p=>s.ref.ids.includes(p.id));
+    if(JSON.stringify(inserted)!==JSON.stringify(chatPlanWrites.get(s))){
+      toast('计划已经修改，未撤销。');return;
+    }
     const old = s.replaced || [];
     day.plan = old.filter(p => !others.some(x => x.id === p.id)).concat(others);
     await chatSaveCard(doc,key,{type:'plan',text:s.text,status:'undone'},[['days',s.ref.date,day]]);
-  } finally {
+  } catch {toast('撤销没有保存成功，请核对后重试。')} finally {
     chat.busy.delete(lock);
     render(true);
   }

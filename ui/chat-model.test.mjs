@@ -79,7 +79,7 @@ function setup(role='admin'){
     journalWrite:async(rows,check,consume)=>{batches.push(structuredClone({rows,check,consume}));for(const [col,id,row] of rows){if(row===undefined)delete snap.cols[col][id];else snap.cols[col][id]=structuredClone(row);}},
     getDay:()=>structuredClone(snap.cols.days[k]),jClose(){}};
   vm.createContext(box);
-  vm.runInContext(['timeline-core.js','ai.js','chat.js','chat-plan.js'].map(read).join('\n')+
+  vm.runInContext(['timeline-core.js','claude-history.js','ai.js','chat.js','chat-plan.js'].map(read).join('\n')+
     '\n;globalThis.api={chat,chatLoad,chatListRows,chatSend,chatCanUndo,chatPlanAdd,chatPlanUndo,aiRunHyps,aiRun,aiSettings,chatSettings,CHAT_ACTIONS};',box);
   return {snap,box,api:box.api,requests,batches};
 }
@@ -109,4 +109,55 @@ test('chat plan replace, undo and associated card each commit in one transaction
   await api.chatPlanUndo('1:2');
   assert.equal(batches.length,2);assert.equal(batches[1].rows.length,2);
   assert.equal(doc.cards['1:2'].status,'undone');assert.deepEqual(snap.cols.days[k].plan,[old]);model.validate(snap);
+});
+
+test('protected recovery fields validate with old drafts, raw diagnostic and thinking keys rejected',()=>{
+ const s=sample(),forms=s.drafts[draftKey],g={id:'REQ-'+crypto.randomUUID(),state:'unknown'};
+ forms['chat:one'].reply.generation={...g,hyps:[{no:1,text:'假设'}],previous:'旧回答'};
+ forms['ai-summary:'+k]={generation:g,text:'未完成的总结',materials:context.materials};
+ forms['ai-explore:'+k].messages[1].generation=g;
+ model.validate(s);
+ g.thinking='private';assert.throws(()=>model.validate(s));delete g.thinking;
+ forms['chat:one'].reply.generation.diagnostics={};assert.throws(()=>model.validate(s));
+});
+
+test('encrypted snapshot round-trips versioned card receipts and protected drafts, rejects nested backups',async()=>{
+ const s=sample(),forms=s.drafts[draftKey],one='REQ-'+crypto.randomUUID(),two='REQ-'+crypto.randomUUID();
+ const original={id:one,version:one,state:'partial',stopReason:'max_tokens'};
+ const operation=crypto.randomUUID(),ref={id:'chat-ev:'+one+':0',hypId:'h7',no:7};
+ const card={type:'ev',status:'added',ref,operation,date:k,kind:'con',text:'原反例',source:'原反例',undoUntil:100};
+ const previous={text:'原反例',generation:original};
+ const generation={id:two,version:two,contributors:[one],state:'partial',lastFailure:'REQ-'+crypto.randomUUID(),previous};
+ forms['chat:one'].reply.generation={...generation,previous:{...previous,cards:{'3:0':card},at}};
+ forms['ai-summary:'+k]={generation,text:'未完成',materials:context.materials};
+ s.cols.days[k].ai.summary.generation={id:one,state:'ok',version:one};
+ const copy=await codec.open(await codec.pack(s,'test-roundtrip'),'test-roundtrip');
+ assert.deepEqual(JSON.parse(JSON.stringify(copy.snap)),s);
+ original.previous={text:'循环',generation:{id:one,state:'unknown'}};assert.throws(()=>model.validate(s));
+});
+
+test('plan undo never drops a later edit',async()=>{
+ const {api,snap,box}=setup(),doc=api.chatLoad();box.toast=()=>{};
+ doc.messages[1].content+='\n<plan date="'+k+'">\n09:00-10:00 学习 测试\n</plan>';
+ await api.chatPlanAdd('1:2','append');
+ snap.cols.days[k].plan[0].label='用户的修改';
+ await api.chatPlanUndo('1:2');
+ assert.equal(snap.cols.days[k].plan[0].label,'用户的修改');assert.equal(doc.cards['1:2'].status,'added');
+});
+test('citation: encrypted historical source is bound to a unique question and excludes private extras',async()=>{
+ const snap=sample(),doc=snap.cols.meta['chat:one'],q=doc.messages[0];
+ q.sourceId=crypto.randomUUID();
+ const request='REQ-'+crypto.randomUUID();
+ doc.sources=[{id:crypto.randomUUID(),questionId:q.sourceId,question:q.content,answer:'原版正文',at,
+  state:'partial',stopReason:'max_tokens',request,version:request,
+  links:[{type:'hyp',id:'h8',slot:0,linkedAt:later},{type:'pred',id:'p1',slot:1,linkedAt:later}]}];
+ const copy=await codec.open(await codec.pack(snap,'test-citations'),'test-citations');
+ assert.deepEqual(JSON.parse(JSON.stringify(copy.snap)),snap);
+ for(const change of [
+  s=>s.thinking='private',s=>s.materials=context,s=>s.links[0].token='private',
+  s=>s.links.push(s.links[0]),s=>s.questionId='missing',s=>s.question='错位',s=>s.links[0].slot=2
+ ]){
+  const invalid=structuredClone(snap);change(invalid.cols.meta['chat:one'].sources[0]);
+  assert.throws(()=>model.validate(invalid));
+ }
 });
