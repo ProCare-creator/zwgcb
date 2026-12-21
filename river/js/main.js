@@ -23,6 +23,7 @@
     });
     const audio=g.StreamAudio ? new g.StreamAudio({onStatus:soundState}) : null;
     const clock=new g.StreamTime.LocalClock(cfg,update,()=>prefs.environment);
+    on(g,'stream:zone',()=>clock.tick());
     const getAudio=()=>audio?.status() || {state:'error',enabled:false,active:[],errors:['audio']};
     const channels={};
     function message(text){
@@ -58,7 +59,7 @@
       const local=g.StreamOffline?.status() || (document.getElementById("river/assets/visual/day.webp")?'随身版 · 压缩素材已内嵌':location.protocol==='file:'?'本地文件':navigator.serviceWorker?.controller?'由应用缓存管理':'本地网页');
       const failure=sound.errors.length?'失败项　'+sound.errors.map(k=>cfg.tracks[k]||k).join('、'):'';
       $('actual').textContent=[
-        '设备时间　'+fmt(scene.realDate)+' '+scene.realTime,
+        '当前时间　'+fmt(scene.realDate)+' '+scene.realTime,
         (scene.simulated?'调试预览':'自然环境')+'　'+s.name+'季 · '+scene.phaseName+'　'+scene.time,
         '天气预设　'+scene.weather+'，未联网',
         visual+(photo?.mode==='linear'?'　后图 '+(photo.mix*100).toFixed(1)+'%':''),

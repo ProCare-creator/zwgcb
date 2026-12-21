@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.4.0">
+<meta name="application-version" content="v7.4.1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/icon-192.png">
@@ -553,6 +553,9 @@ body.summary-open #app{padding-bottom:calc(55vh + 96px);padding-bottom:calc(55dv
 .settings-stack .stage{font-size:var(--fs-h2);margin:0}
 .settings-stack .fine,.settings-stack .muted{font-size:var(--fs-small)}
 .settings-stack .btn{min-height:44px}
+.zone-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#zone-now{font-variant-numeric:tabular-nums;color:var(--accent);font-size:var(--fs-small)}
+#zone-choice{display:block;box-sizing:border-box;min-height:44px;width:100%;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--card);color:inherit;font:inherit;font-size:16px}
 .settings-stack .steps{font-size:var(--fs-small);padding-left:var(--s-5)}
 .settings-stack .steps li{margin:var(--s-2) 0}
 .settings-stack .theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}
@@ -768,19 +771,22 @@ const VAGUE = ['充实','好好','努力','认真','尽量','高效','顺利','�
 const MOMENTS = ['情绪最强的一刻','最不像自己的一刻','最有劲的一刻','别的时刻'];
 const FORMAT = 'review-archive/v1';
 const OFFLINE_APP = true;
-const APP_VERSION = 'v7.4.0';
+const APP_VERSION = 'v7.4.1';
 const LS_KEY = 'stream20-data-v1', LS_DRAFT = 'stream20-drafts-v1';
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
-const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const appZone = window.StreamZone = createStreamZone(localStorage);
+if(appZone.selected)window.dispatchEvent(new Event('stream:zone'));
+const calendarYmd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const ymd = d => appZone.parts(d).date;
 const parse = k => { const a = k.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
-const dayKey = (d = new Date()) => d.getHours()<4 ? addDays(ymd(d),-1) : ymd(d);
-const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return ymd(d); };
-const weekStart = k => { const d = parse(k); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymd(d); };
-const hm = iso => { const d = new Date(iso); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const dayKey = d => { const {date,clock}=appZone.parts(d); return clock<'04:00'?addDays(date,-1):date; };
+const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return calendarYmd(d); };
+const weekStart = k => { const d = parse(k); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return calendarYmd(d); };
+const hm = iso => appZone.parts(iso).clock;
 const md = k => { const p = k.split('-'); return (+p[1]) + '月' + (+p[2]) + '日'; };
 const mdShort = k => { const p = k.split('-'); return p[1] + '·' + p[2]; };
 const wdOf = k => '周' + '日一二三四五六'[parse(k).getDay()];
@@ -792,7 +798,7 @@ const sitOf = h => String(h.sit || '').trim().replace(/(的时候|时候|时)$/,
 const reaOf = h => String(h.rea || '').trim().replace(/^(我可能会|可能会)/, '');
 const composeHyp = (sit, rea) => '在' + sitOf({ sit }) + '时，我可能会' + reaOf({ rea });
 const hypText = h => (h && h.text && String(h.text).trim()) || composeHyp(h && h.sit, h && h.rea);
-const validDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && ymd(parse(d)) === d;
+const validDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && calendarYmd(parse(d)) === d;
 const trunc = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n) + '…' : s; };
 function setPath(o, path, v){ const ps = path.split('.'); if(ps.some(k=>Object.hasOwn(Object.prototype,k)||k==='prototype'))return; let c = o; for (let i = 0; i < ps.length - 1; i++){ if (c[ps[i]] == null || typeof c[ps[i]] !== 'object') c[ps[i]] = {}; c = c[ps[i]]; } c[ps[ps.length - 1]] = v; }
 function getPath(o, path){ return path.split('.').reduce((c, p) => c == null ? undefined : c[p], o); }
@@ -1532,7 +1538,7 @@ const arcPredList = ps => '<ul class="preds">' + ps.map(p => { const r = resKind
 function predSummaryText(preds){ const c = { hit:0, miss:0, half:0, open:0 }; preds.forEach(p => { c[RES[p.result] ? p.result : 'open']++; }); return preds.length + ' 条预测：对 ' + c.hit + ' · 落空 ' + c.miss + ' · 一半 ' + c.half + ' · 待判 ' + c.open; }
 function arcPredSummaryText(ps){ const c = { hit:0, miss:0, half:0, other:0 }; ps.forEach(p => { c[resKind(p.result) || 'other']++; }); return ps.length + ' 条预测：中 ' + c.hit + ' · 没中 ' + c.miss + ' · 暂时中或一半 ' + c.half + (c.other ? ' · 未判 ' + c.other : ''); }
 function predCard(k, d){
-  const t = dayKey(), hr = new Date().getHours(), isNight = hr >= 18 || hr < 4;
+  const t = dayKey(), hr = +hm().slice(0,2), isNight = hr >= 18 || hr < 4;
   const write = (key, label, ghost = false) => '<button type="button" class="btn' + (ghost ? ' ghost' : '') + '" data-act="open" data-type="morning" data-key="' + key + '">' + label + '</button>';
   let s = '<section class="card"><div class="stage"><span class="tag">预</span>' + (k === t ? '今天的预测' : k > t ? '明天的预测' : '这一天的预测') + '</div>';
   if (!ready) return s + '<p class="muted">正在打开记录本…</p></section>';
@@ -1722,9 +1728,37 @@ function openHypActions(id){
   const x=S.hyps[id];if(!x)return;const d=$('#hyp-actions');d.dataset.id=id;
   d.innerHTML='<div class="row"><h2 id="hyp-actions-title">'+hypNo(x)+' · 更多操作</h2><button type="button" class="icon-button" data-act="hypMenuClose" aria-label="关闭假设操作面板">×</button></div><button type="button" class="btn ghost" data-act="hypAct" data-id="'+esc(id)+'" data-v="evs">修改证据</button><button type="button" class="btn ghost" data-act="hypAct" data-id="'+esc(id)+'" data-v="rev">缩小条件 / 改写</button><button type="button" class="btn ghost" data-act="hypStatus" data-id="'+esc(id)+'" data-v="'+(x.status==='solid'?'test':'solid')+'">'+(x.status==='solid'?'退回待验证':'升为较可信')+'</button><button type="button" class="btn ghost danger" data-act="hypAct" data-id="'+esc(id)+'" data-v="del">删除</button>';d.showModal();
 }
+function zoneNow(){
+  const {date,clock}=appZone.parts();
+  return md(date)+' '+wdOf(date)+' · '+clock;
+}
+function zoneCard(){
+  const choices=Array.from(appZone.options,([value,label])=>
+    '<option value="'+value+'"'+(value===appZone.selected?' selected':'')+'>'+label+'</option>').join('');
+  return '<section class="card"><div class="zone-heading"><h2 class="stage"><label for="zone-choice">时区</label></h2>'+
+    '<time id="zone-now" aria-live="polite">'+zoneNow()+'</time></div>'+
+    '<select id="zone-choice" aria-describedby="zone-note">'+choices+'</select>'+
+    '<p class="fine" id="zone-note">今天和复盘按当地时间凌晨 4 点换日，时间轴按午夜换日。'+
+    (S.meta.timer?'正在进行的计时仍按开始时的时区记录。':'已有计划的日期和钟点保持不变。')+'</p></section>';
+}
+function updateZoneNow(){
+  const el=$('#zone-now');
+  if(el)el.textContent=zoneNow();
+}
+window.addEventListener('river-time',updateZoneNow);
+document.addEventListener('change',e=>{
+  if(e.target.id!=='zone-choice')return;
+  let saved;
+  try{saved=appZone.choose(e.target.value);}
+  catch{e.target.value=appZone.selected;toast('此设备暂不支持该时区。');return;}
+  sel=dayKey();
+  updateZoneNow();
+  window.dispatchEvent(new Event('stream:zone'));
+  if(!saved)toast('时区已切换，本次设置仅在此页面有效。');
+});
 function vSettings(){
   const theme=['light','dark'].includes(uiPrefs.theme)?uiPrefs.theme:'system';
-  return copyBox()+'<h1 class="h">设置</h1><div class="settings-stack">'+accountCard()+claudeSettings()+dataCard()+syncCard()+aiSettings()+chatSettings()+'<section class="card"><h2 class="stage">显示</h2><div class="theme-options" role="group" aria-label="主题">'+[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([v,label])=>'<button type="button" data-act="theme" data-v="'+v+'" aria-pressed="'+(theme===v)+'">'+label+'</button>').join('')+'</div></section><section class="card"><h2 class="stage">关于</h2><p class="fine">自我观察本 · <span class="mono">'+APP_VERSION+'</span></p><p class="fine">溪流之上 · 记录保存在当前浏览器。换设备前请导出完整备份并重新检查文件。</p></section></div>';
+  return copyBox()+'<h1 class="h">设置</h1><div class="settings-stack">'+accountCard()+zoneCard()+claudeSettings()+dataCard()+syncCard()+aiSettings()+chatSettings()+'<section class="card"><h2 class="stage">显示</h2><div class="theme-options" role="group" aria-label="主题">'+[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([v,label])=>'<button type="button" data-act="theme" data-v="'+v+'" aria-pressed="'+(theme===v)+'">'+label+'</button>').join('')+'</div></section><section class="card"><h2 class="stage">关于</h2><p class="fine">自我观察本 · <span class="mono">'+APP_VERSION+'</span></p><p class="fine">溪流之上 · 记录保存在当前浏览器。换设备前请导出完整备份并重新检查文件。</p></section></div>';
 }
 
 /* ---------- forms ---------- */
@@ -1864,11 +1898,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 
 function fMorning(){
-  const k = form.key, x = form.data, now = new Date(), t = dayKey(), hr = now.getHours();
+  const k = form.key, x = form.data, now = new Date(), t = dayKey(), hr = +hm(now).slice(0,2);
   const showTime = k === t && (hr >= 12 || hr < 4);
   const d = S.days[k] || newDay(k);
   let h = formHead('对' + (k === t ? '今天' : md(k)) + '的自己下几个预测', '写错了正好。晚上最值钱的就是落空的那一条。', md(k) + ' ' + wdOf(k));
-  if (showTime) h += '<p class="fine" style="margin:0 0 12px">现在 ' + pad(hr) + ':' + pad(now.getMinutes()) + '。从现在到今晚的事都可以预测，已经发生的不算。</p>';
+  if (showTime) h += '<p class="fine" style="margin:0 0 12px">现在 ' + hm(now) + '。从现在到今晚的事都可以预测，已经发生的不算。</p>';
   h += '<div class="card">';
   if (d.preds?.length) h += '<div class="lab">已经写下的</div><ul class="preds">' + d.preds.map(p => predRow(p, k, false)).join('') + '</ul>';
   if ((x.avoid || '').trim()) h += '<div class="note"><div class="lab">旧问题草稿：最可能拖着不做的事</div><p class="fine">' + esc(x.avoid) + '</p><p class="fine">这段原文留给你参考，请在下面改写成你认为会发生的改变。</p></div>';
@@ -2827,8 +2861,8 @@ function vHome(){
 // When a 随手记 is added to an earlier day, use the time the person picked on that day.
 function capAt(k, time){
   if (k === dayKey()) return new Date().toISOString();
-  const p = k.split('-').map(Number), tm = /^(\d{1,2}):(\d{2})/.exec(time || '') || [0, '12', '00'];
-  return new Date(p[0], p[1] - 1, p[2], +tm[1], +tm[2]).toISOString();
+  const tm = /^(\d{1,2}):(\d{2})/.exec(time || '') || [0, '12', '00'];
+  return new Date(appZone.instant(k+'T'+pad(+tm[1])+':'+tm[2])).toISOString();
 }
 function needReady(){ if (!ready){ toast('还在打开记录本，稍等几秒再存。'); return false; } return true; }
 function predSrc(k){ const t = dayKey(); return k > t ? 'eve' : k === t ? 'morning' : 'late'; }

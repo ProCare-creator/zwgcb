@@ -12,7 +12,9 @@
     const {calendar,proofs,phases,scenes} = config;
     // A fixed season never fabricates a date. Only the temporary preview
     // accepts a calendar date, and neither input can alter the device clock.
-    const liveMinute=realDate.getHours()*60+realDate.getMinutes()+realDate.getSeconds()/60;
+    const face=g.StreamZone?.face(realDate);
+    const liveMinute=(face?minutes(face.realTime):realDate.getHours()*60+realDate.getMinutes())+realDate.getSeconds()/60;
+    if(face)realDate=face.realDate;
     const realTime=hhmm(liveMinute);
     let date=realDate;
     if(override.date){

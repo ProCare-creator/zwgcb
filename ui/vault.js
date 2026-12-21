@@ -2,7 +2,7 @@
 // Only a second, guarded transaction may change the active edition.
 const vault=(()=>{
   let ticket=null,busy=false,run=0;
-  const fmt=x=>x?new Date(x).toLocaleString('zh-CN',{hour12:false}):'还没有';
+  const fmt=x=>x?new Date(x).toLocaleString('zh-CN',{hour12:false,timeZone:globalThis.StreamZone?.selected||undefined}):'还没有';
   const dayRange=s=>!s.from?'还没有带日期的记录':s.from===s.to?s.from:s.from+' 至 '+s.to;
   const total=s=>Object.values(s.documents).reduce((a,b)=>a+b,0);
   const id=key=>document.getElementById('vault-'+key);

@@ -66,7 +66,7 @@ function claudeClear(){
  for(const r of [ai.request,ai.hypRequest,chat.request,ai.test])if(r?.diag)r.diag.cleared=true;
  ai.diag=null;
 }
-const claudeTime=t=>t==null?'未获取':new Date(t).toLocaleString('zh-CN',{hour12:false});
+const claudeTime=t=>t==null?'未获取':new Date(t).toLocaleString('zh-CN',{hour12:false,timeZone:globalThis.StreamZone?.selected||undefined});
 const claudeDuration=t=>t==null?'未获取':(t/1000).toFixed(3)+' 秒';
 const claudeYes=v=>v==null?'未获取':v?'是':'否';
 function claudeReport(raw){

@@ -15,9 +15,11 @@ const tlDuration = n => n >= 60 ? Math.floor(n / 60) + ' 小时' + (n % 60 ? ' '
 
 // Automatic intervals have exact, half-open timestamps. Civil labels remain
 // compatible with the minute editor. Legacy rows are never assigned invented ISO endpoints.
-const tlZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
+const tlZone=()=>globalThis.StreamZone?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone;
+const tlInstant=label=>globalThis.StreamZone?.instant(label)??+new Date(label);
 const tlFormatters=new Map();
 function tlLocal(ms,zone){
+  if(globalThis.StreamZone)return globalThis.StreamZone.parts(ms,zone);
   if(!zone){const d=new Date(ms);return {date:ymd(d),clock:hm(d)};}
   let f=tlFormatters.get(zone);
   if(!f){
@@ -28,7 +30,8 @@ function tlLocal(ms,zone){
   return {date:v.year+'-'+v.month+'-'+v.day,clock:v.hour+':'+v.minute};
 }
 function tlNextDay(ms,date,zone){
-  if(!zone||zone===tlZone()){
+  if(zone&&zone===globalThis.StreamZone?.selected)return tlInstant(date+'T24:00');
+  if(!zone||zone===Intl.DateTimeFormat().resolvedOptions().timeZone){
     const d=new Date(ms);d.setHours(24,0,0,0);return +d;
   }
   // Timezone changed after start. Find the next local midnight in the original
@@ -196,7 +199,7 @@ function tlSummary(day,horizon=1440,live=null,otherDays={},time=null){
   const used=[],credited=[];
   const date=day.date||time?.date||(live?.startISO?tlLocal(Date.parse(live.startISO),live.zone||tlZone()).date:'');
   const horizonMs=time?.elapsed??horizon*60000;
-  const first=time?.midnight??(date?+new Date(date+'T00:00:00'):0);
+  const first=time?.midnight??(date?tlInstant(date+'T00:00:00'):0);
   const free=([a,b],taken)=>{
     const parts=[];
     for(const [start,end] of taken){
@@ -216,7 +219,7 @@ function tlSummary(day,horizon=1440,live=null,otherDays={},time=null){
   const count=(r,local,key)=>{
     const ms=tlRowMs(r);if(!ms)return;
     const exact=tlPrecise(r),wall=tlWallStart(r);
-    const start=exact?Date.parse(r.startISO):Number.isFinite(wall)?(key?+new Date(key+'T'+r.start)+(r.offsetMs||0):wall):NaN;
+    const start=exact?Date.parse(r.startISO):Number.isFinite(wall)?(key?tlInstant(key+'T'+r.start)+(r.offsetMs||0):wall):NaN;
     const finish=start+ms;
     if(!Number.isFinite(start))return;
     const pieces=local?free([start,finish],used):[[start,finish]];

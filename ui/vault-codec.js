@@ -22,8 +22,9 @@ const vaultCodec=(()=>{
     if(!sources.includes(source))throw Error('来源版本未知。');
     if(!pass||pass.length<8)throw Error('请设置至少 8 位密码，建议使用更长的独特短语。');
     recordModel.validate(snap);
-    const payload={format:1,versions,source,id:hex(random(16)),created,zone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',
-      offset:new Date(created).getTimezoneOffset(),stats:recordModel.stats(snap),digest:await hash(snap),snap};
+    const clock=globalThis.StreamZone;
+    const payload={format:1,versions,source,id:hex(random(16)),created,zone:clock?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',
+      offset:clock?.selected?-clock.offset(Date.parse(created))/60000:new Date(created).getTimezoneOffset(),stats:recordModel.stats(snap),digest:await hash(snap),snap};
     const bytes=enc.encode(JSON.stringify(payload)),header=new Uint8Array(size);
     if(size+bytes.length+16>max)throw Error('记录超过本版 64 MiB 文件上限，未生成不完整备份。');
     header.set(magic);header[4]=1;header.set(random(28),5);

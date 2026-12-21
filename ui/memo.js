@@ -22,7 +22,7 @@ function memoEntry() {
 
 function memoList() {
   const q = memoState.q.trim().toLocaleLowerCase(), docs = memoDocs().filter(d => d.text.toLocaleLowerCase().includes(q)).sort((a, b) => Number(b.pinned) - Number(a.pinned) || memoRecent(a, b));
-  return docs.map(d => '<a class="memo-item" href="#memo?id=' + encodeURIComponent(d.id) + '"><strong>' + (d.pinned ? '<small>置顶</small> ' : '') + esc(memoTitle(d)) + '</strong><span>' + esc((d.text.trim().split(/\r?\n/)[1] || '').slice(0, 90)) + '</span><time>' + esc(new Date(d.updated).toLocaleString('zh-CN', {
+  return docs.map(d => '<a class="memo-item" href="#memo?id=' + encodeURIComponent(d.id) + '"><strong>' + (d.pinned ? '<small>置顶</small> ' : '') + esc(memoTitle(d)) + '</strong><span>' + esc((d.text.trim().split(/\r?\n/)[1] || '').slice(0, 90)) + '</span><time>' + esc(new Date(d.updated).toLocaleString('zh-CN', {timeZone:globalThis.StreamZone?.selected||undefined,
     month: 'numeric',
     day: 'numeric',
     hour: '2-digit',

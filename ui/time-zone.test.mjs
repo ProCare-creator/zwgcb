@@ -1,0 +1,76 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+
+const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
+const app=read('app.html');
+const helpers=app.slice(app.indexOf('const pad ='),app.indexOf('const md ='));
+function fixture(storage={}){
+  const scope=vm.createContext({Date,localStorage:storage,Event,dispatchEvent(){},newId:()=>1});
+  scope.window=scope;
+  return vm.runInContext([read('time-zone.js'),helpers,read('timeline-core.js'),
+    '({zone:appZone,ymd,hm,dayKey,weekStart,tlZone,tlSplit})'].join('\n'),scope);
+}
+
+test('时区偏好可恢复，跟随设备或存储不可用时仍可读钟',()=>{
+  const store={value:'unknown',getItem(){return this.value;},setItem(k,v){this.value=v;}};
+  const {zone}=fixture(store);
+  assert.equal(zone.selected,'');
+  assert.equal(zone.choose('Asia/Singapore'),true);
+  assert.equal(fixture(store).zone.selected,'Asia/Singapore');
+  zone.choose('');
+  assert.equal(fixture(store).zone.zone,Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const temporary=fixture().zone;
+  assert.equal(temporary.choose('America/Chicago'),false);
+  assert.equal(temporary.parts('2026-07-01T08:00Z').clock,'03:00');
+});
+
+test('自然日与生活日分别按所选时区的午夜和 04:00 换日',()=>{
+  const {zone,ymd,dayKey,hm,weekStart}=fixture();
+  for(const region of ['Asia/Shanghai','Asia/Singapore']){
+    zone.choose(region);
+    const time=new Date('2026-12-20T16:00:00Z');
+    assert.equal(ymd(time),'2026-12-21');
+    assert.equal(hm(time),'00:00');
+    assert.equal(dayKey(time),'2026-12-20');
+    assert.equal(dayKey(new Date('2026-12-20T20:00Z')),'2026-12-21');
+  }
+  zone.choose('America/New_York');
+  assert.equal(dayKey(new Date('2026-12-21T08:59:59Z')),'2026-12-20');
+  assert.equal(dayKey(new Date('2026-12-21T09:00Z')),'2026-12-21');
+  assert.equal(weekStart('2026-12-21'),'2026-12-21');
+});
+
+test('美国各区的夏令时、重复小时',()=>{
+  const {zone}=fixture();
+  for(const [city,winter,summer] of [
+    ['America/New_York','07','08'],['America/Chicago','06','07'],
+    ['America/Denver','05','06'],['America/Phoenix','05','05'],
+    ['America/Los_Angeles','04','05'],['America/Anchorage','03','04'],['Pacific/Honolulu','02','02']
+  ]){
+    zone.choose(city);
+    assert.equal(zone.parts('2026-01-01T12:00Z').clock,winter+':00');
+    assert.equal(zone.parts('2026-07-01T12:00Z').clock,summer+':00');
+  }
+  zone.choose('America/New_York');
+  assert.equal(zone.instant('2026-03-08T02:15'),Date.parse('2026-03-08T07:15Z'));
+  assert.equal(zone.instant('2026-03-08T04:00'),Date.parse('2026-03-08T08:00Z'));
+  assert.equal(zone.instant('2026-11-01T01:30'),Date.parse('2026-11-01T05:30Z'));
+  assert.equal(zone.instant('2026-11-01T04:00'),Date.parse('2026-11-01T09:00Z'));
+});
+
+test('跨时区后按计时开始地拆分午夜，夏令时当天按真实经过时间计算',()=>{
+  const {zone,tlZone,tlSplit}=fixture();
+  zone.choose('America/New_York');
+  const timer={zone:tlZone(),startISO:'2026-03-08T04:30:00Z'};
+  for(const region of ['America/New_York','Asia/Shanghai']){
+    zone.choose(region);
+    const rows=tlSplit(timer,new Date('2026-03-09T04:15Z'));
+    assert.equal(rows.length,3);
+    assert.equal(rows[0].row.start,'23:30');
+    assert.equal(rows[1].date,'2026-03-08');
+    assert.equal(rows[1].row.ms,23*3600000);
+    assert.equal(rows[2].row.end,'00:15');
+  }
+});

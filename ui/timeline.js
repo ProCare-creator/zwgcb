@@ -123,7 +123,7 @@ function tlLines(day,k,now=new Date()){
       for(const {date,row} of tlSplit(timer,now,true))if(date!==k)other[date]=[...(other[date]||[]),row];
     }
   }
-  const midnight=+new Date(k+'T00:00:00'),next=+new Date(addDays(k,1)+'T00:00:00');
+  const midnight=tlInstant(k+'T00:00:00'),next=tlInstant(addDays(k,1)+'T00:00:00');
   const elapsed=Math.max(0,Math.min(+now,next)-midnight);
   const s=tlSummary(day,tlHorizon(k,now),live,other,{date:k,midnight,elapsed});
   const lines=[...s.categories].sort((a,b)=>b[1]-a[1]).map(([id,n])=>tlCat(id).name+' · '+tlSpent(Math.round(n*60000))+(id===live?.cat?(live.end==='24:00'?'（已跨日继续）':'（进行中）'):''));
@@ -733,7 +733,7 @@ const TL_ACTIONS = {
     openJournalDialog('<h2>在某个时间结束</h2><label>日期<input id="tl-end-day" readonly role="button" data-schedule="date" aria-haspopup="dialog" aria-label="结束日期" value="'+ymd(new Date)+'"></label><label>时间'+scheduleTimeField('id="tl-end-at"','结束时间',hm(new Date))+'</label><p id="j-error"></p>' + journalButton('tlEndAtSave', '结束') + ' ' + journalButton('jClose', '继续'));
   },
   tlEndAtSave() {
-    const at = new Date($('#tl-end-day').value+'T'+$('#tl-end-at').value);
+    const at = new Date(tlInstant($('#tl-end-day').value+'T'+$('#tl-end-at').value));
     if (!Number.isFinite(+at) || at > new Date) {
       return showJournalError('请选择已经过去的时间。');
     }

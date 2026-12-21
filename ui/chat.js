@@ -596,7 +596,7 @@ function chatShowOrigin(doc,s){
  const dialog=$('#chat-dialog');
  const status=s?.state==='ok'?'当时已完整生成。':s?.stopReason==='max_tokens'?'当时达到输出上限，仅显示已收到的内容。':s?.state==='stopped'?'当时已主动停止生成。':s?.state==='partial'?'当时生成中断，仅显示已收到的内容。':'当时未确认完整生成。';
  dialog.innerHTML='<section class="chat-origin"><h2>历史来源</h2>'+(s?
-  '<p class="fine">'+(s.at?esc(new Date(s.at).toLocaleString('zh-CN'))+' · ':'')+'当前回答已变化。'+status+'</p><h3>当时的问题</h3><div class="ai-prose">'+esc(s.question)+'</div><h3>当时的 Claude 回答</h3><div class="ai-prose">'+esc(s.answer)+'</div>':
+  '<p class="fine">'+(s.at?esc(new Date(s.at).toLocaleString('zh-CN',{timeZone:globalThis.StreamZone?.selected||undefined}))+' · ':'')+'当前回答已变化。'+status+'</p><h3>当时的问题</h3><div class="ai-prose">'+esc(s.question)+'</div><h3>当时的 Claude 回答</h3><div class="ai-prose">'+esc(s.answer)+'</div>':
   '<p>原始回答已无法完整恢复。</p>')+
   '<div class="row"><button type="button" class="linkbtn" data-act="chatOpenCurrent" data-chat="'+esc(doc.id)+'">'+(s?'查看当前对话':'查看所属对话')+'</button><button type="button" class="btn ghost sm" data-act="chatDialogClose">返回</button></div></section>';
  dialog.onclose=()=>{dialog.querySelector('.chat-origin')?.remove();dialog.onclose=null};

@@ -13,7 +13,7 @@ const insert=(token,body)=>{
  if(html.split(token).length!==2)throw Error('Invalid slot '+token);
  html=html.replace(token,()=>body);
 };
-insert('/* ACCOUNT_BOOT */',await ui('account-boot.js'));
+insert('/* ACCOUNT_BOOT */',await join(['account-boot.js','time-zone.js']));
 insert('/* ACCOUNT_UI */',await join(['account-crypto.js','accounts.js']));
 insert('/* LOCAL_DOCUMENT_STORE */',await join(['storage.js','records-model.js','vault-codec.js','vault.js','sync.js']));
 insert('/* JOURNAL_COMPONENTS */',await join(['timeline-core.js','schedule-picker.js','timeline.js','memo.js','plan-time.js','resume-time.js','action-state.js','chat-plan.js']));

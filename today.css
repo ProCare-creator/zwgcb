@@ -535,6 +535,9 @@ body.summary-open #app{padding-bottom:calc(55vh + 96px);padding-bottom:calc(55dv
 .settings-stack .stage{font-size:var(--fs-h2);margin:0}
 .settings-stack .fine,.settings-stack .muted{font-size:var(--fs-small)}
 .settings-stack .btn{min-height:44px}
+.zone-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#zone-now{font-variant-numeric:tabular-nums;color:var(--accent);font-size:var(--fs-small)}
+#zone-choice{display:block;box-sizing:border-box;min-height:44px;width:100%;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--card);color:inherit;font:inherit;font-size:16px}
 .settings-stack .steps{font-size:var(--fs-small);padding-left:var(--s-5)}
 .settings-stack .steps li{margin:var(--s-2) 0}
 .settings-stack .theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}

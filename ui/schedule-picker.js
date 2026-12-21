@@ -207,7 +207,7 @@ function openSchedulePicker(trigger){
       case 'prev':case 'next':{
         const first=parse(month+'-01');
         first.setMonth(first.getMonth()+(pick==='next'?1:-1));
-        month=ymd(first).slice(0,7);
+        month=calendarYmd(first).slice(0,7);
         showMonth();
         find('[data-pick='+pick+']').focus({preventScroll:true});
         return;

@@ -27,7 +27,7 @@ function accountCard(){
  else if(v==='receipt'){h+='<p>注册成功。这台设备计算一次密码用时 '+(acct.pending.p.ms/1000).toFixed(2)+' 秒。请抄下七组恢复码，离开后不会再显示。如果密码和恢复码都丢了，云端记录无法解开。</p><code id="ac-receipt">'+esc(acct.pending.code)+'</code><label><input type="checkbox" id="ac-ack">我已抄下恢复码</label>'+acctButton('ack','继续登录','disabled');}
  else if(v==='logout')h+='<p>保留记录退出后，同一浏览器重新登录仍可使用。本机有记录、保留副本或草稿时不能清除。</p>'+acctButton('keep','保留这台设备上的记录')+acctButton('clear','同时清除这台设备上的记录');
  else if(v==='manage'&&n?.role==='admin'&&acct.overview){
-  const o=acct.overview,fmt=x=>new Date(x).toLocaleDateString('zh-CN');
+  const o=acct.overview,fmt=x=>new Date(x).toLocaleDateString('zh-CN',{timeZone:globalThis.StreamZone?.selected||undefined});
   h+='<h3>数据库总量</h3><p class="'+(o.db_bytes>400e6?'warn':'fine')+'">'+(o.db_bytes/1e6).toFixed(2)+' / 500 MB</p><h3>邀请码</h3>'+acctButton('issue','生成邀请码');
   if(acct.invite)h+='<p>仅本次显示：<code>'+esc(acct.invite)+'</code> '+acctButton('copy','复制')+'</p>';
   for(const x of o.invites)h+='<p>'+fmt(x.expires_at)+' 到期 · '+(x.used_by?'已被 '+esc(x.used_by)+' 使用':x.revoked?'已撤销':x.expires_at<=Date.now()?'已过期':'未使用 '+acctButton('revoke','撤销','data-id="'+esc(x.id)+'"'))+'</p>';
