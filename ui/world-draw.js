@@ -28,10 +28,18 @@ function worldInvite(){
  return {button,update};
 }
 
-// The draw is a presentation of the model's choice. Only the winning film is loaded.
-function worldDraw(host,list,scene,landscape,line=''){
+// Show the invitation's cards in the same frame as the tap, even on a cold catalog.
+function worldOpening(host,button){
  const deck=document.createElement('div');
- deck.className='ww-deck ww-preparing';
+ deck.className='ww-deck ww-direct ww-preparing';
+ deck.append(button.querySelector('.ww-fan').cloneNode(true));
+ host.append(deck);
+ return deck;
+}
+
+// The draw is a presentation of the model's choice. Only the winning film is loaded.
+function worldDraw(host,list,scene,landscape,line='',deck=document.createElement('div')){
+ deck.classList.add('ww-deck','ww-preparing');
  const pool=list.filter(s=>s.id!==scene.id);
  const take=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0];
  function card(item,cls){
@@ -60,7 +68,7 @@ function worldDraw(host,list,scene,landscape,line=''){
  skip.type='button';skip.className='ww-skip';skip.textContent='轻点跳过';
  skip.setAttribute('aria-label','跳过抽卡动画');
  deck.append(skip);
- host.append(deck);
+ if(!deck.parentNode)host.append(deck);
  let finish,skipped=false,dealtAt=0;
  const ready=new Promise(resolve=>{finish=resolve});
  // Give cold poster requests a short head start. Missing photos fall back

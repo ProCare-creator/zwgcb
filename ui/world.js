@@ -196,10 +196,11 @@ function mountWorld(){
   }catch{} // A private background must never prevent access to the journal.
  }
  function busy(job){
-  if(!job&&loadJob?.deck){
+  if(!job&&(loadJob?.deck||loadJob?.opening)){
    shell.classList.remove('ww-drawing');
    W('loading').querySelector('[role=status]').textContent='正在打开风景…';
-   if(!loadJob.revealed){loadJob.deck.remove();deck=null}
+   if(!loadJob.deck)loadJob.opening.remove();
+   else if(!loadJob.revealed){loadJob.deck.remove();deck=null}
   }
   loadJob=job;
   for(const id of ['meet','again','back','toggle','footprints','trail','options','pin','memo','like','sound','fit','seek'])W(id).disabled=!!job;
@@ -275,7 +276,7 @@ function mountWorld(){
   if(!b.left&&!free){historyPanel(b.seen.length?'today':'all');return}
   openScene('draw');
  }
- async function openScene(type,v=null){
+ async function openScene(type,v=null,fromInvite=false){
   if(!active()||loadJob||mutating||!inRiver()||document.hidden)return;
   pausedByDialog=false;closeSheet();
   if(river.isQuiet)river.quiet(false);
@@ -284,6 +285,12 @@ function mountWorld(){
   const rotation=type==='rotate',draw=type==='draw',old=current;
   const valid=()=>loadJob===job&&active()&&inRiver()&&!document.hidden;
   try{
+   if(fromInvite){
+    job.opening=worldOpening(shell,invite.button);
+    shell.classList.add('ww-drawing');
+    W('loading').querySelector('[role=status]').textContent='正在抽取风景';
+    W('loading').hidden=false;
+   }
    const list=catalog||await getCatalog();
    if(!valid())return;
    const scene=draw?M.choose(list,state(),now(),free):list.find(c=>c.id===v?.scene);
@@ -296,7 +303,7 @@ function mountWorld(){
    const line=draw?M.pickLine(scene,state()):null;
    if(draw&&!delayMotion.matches&&typeof Element.prototype.animate==='function'){
     deck?.remove();
-    deck=job.deck=worldDraw(shell,list,scene,landscape,words?line:'');
+    deck=job.deck=worldDraw(shell,list,scene,landscape,words?line:'',job.opening);
     shell.classList.add('ww-drawing');
     clearTimeout(noteTimer);W('loading').hidden=false;
     const status=W('loading').querySelector('[role=status]');
@@ -549,7 +556,7 @@ function mountWorld(){
   linking=true;
   try{document.dispatchEvent(new CustomEvent('stream20:river',{detail:'nature'}))}
   finally{linking=false}
-  if(inRiver())openScene('draw');
+  if(inRiver())openScene('draw',null,true);
  });
  on(document,'click',e=>{
   const link=e.target.closest?.('[data-world-link]');

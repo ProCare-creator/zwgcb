@@ -43,7 +43,10 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
  };
  const title=()=>p.textContent('#world-name');
  const sceneVideo=()=>p.locator('#world-stage video.ww-shown');
- const waitWidth=async w=>p.waitForFunction(w=>document.querySelector('#world-stage video.ww-shown')?.videoWidth===w,w);
+ const waitFormat=async wide=>p.waitForFunction(wide=>{
+  const v=document.querySelector('#world-stage video.ww-shown');
+  return v&&(wide?['1280x720','1920x1080']:['900x1200','1080x1440']).includes(v.videoWidth+'x'+v.videoHeight);
+ },wide);
  const act=async(ids)=>{for(const id of ids)await tap('#world-'+id)};
  try{
   if(process.env.PREVIOUS_SITE)app.dir=path.resolve(process.env.PREVIOUS_SITE);
@@ -72,7 +75,33 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   await route('home');await show('#world-invite');await shot('invite');
   assert(!app.api.some(([url])=>url.startsWith('/api/world/media/')));
   const hand=await p.getAttribute('#world-invite','data-count');
-  await tap('#world-invite');await show('.ww-deck');await tap('#world-cancel');await gone('.ww-deck');
+  // Hold the catalog response until the first paint and check the whole handoff.
+  let resumeCatalog;
+  const blocked=new Promise(resolve=>{resumeCatalog=resolve});
+  await p.route('**/api/world/catalog',async r=>{await blocked;await r.continue()},{times:1});
+  await p.evaluate(()=>{
+   document.querySelector('#world-invite').addEventListener('click',()=>{
+    window.drawFrames=[];
+    function sample(){
+     const deck=document.querySelector('.ww-direct');
+     if(!deck&&window.drawFrames.length)return;
+     const style=sel=>getComputedStyle(document.querySelector(sel));
+     window.drawFrames.push(!!deck&&getComputedStyle(deck).opacity==='1'&&
+      style('#river-photo').visibility==='hidden'&&style('#app').visibility==='hidden'&&
+      !!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('.ww-direct'));
+     if(deck)requestAnimationFrame(sample);
+    }
+    sample();
+   },{once:true});
+  });
+  await tap('#world-invite');await show('.ww-direct.ww-preparing .ww-fan');
+  await shot('immediate');
+  assert.equal(await p.locator('.ww-print').count(),0);
+  resumeCatalog();await show('.ww-direct .ww-skip');
+  await p.waitForSelector('.ww-direct:not(.ww-preparing)');
+  assert(await p.evaluate(()=>window.drawFrames.length>1&&window.drawFrames.every(Boolean)));
+  console.log('PASS first frame and slow catalog show cards without a river flash');
+  await tap('#world-cancel');await gone('.ww-deck');
   await tap('#returnToday');await show('#world-invite');
   assert.equal(await p.getAttribute('#world-invite','data-count'),hand);
   await enter();
@@ -119,7 +148,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   const firstTitle=await title();
   assert.equal(firstTitle,chosen);await gone('.ww-deck');
   assert.equal(await p.textContent('#world-line'),intro);
-  await waitWidth(900);await shot('scene');
+  await waitFormat(false);await shot('scene');
   if(process.env.WORLD_LAYOUT)await require('./world-layout.cjs')(p,pkg.library.scenes,'scene');
   await tap('#world-sound');
   await p.waitForFunction(()=>document.querySelector('#world-sound')?.getAttribute('aria-pressed')==='true');
@@ -131,10 +160,10 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   await tap('#world-sound');await tap('#world-toggle');assert(await sceneVideo().evaluate(v=>v.paused));
   await tap('#world-fit');await tap('#world-fit');
   await p.locator('#world-seek').evaluate(el=>{el.value='9';el.dispatchEvent(new Event('input',{bubbles:true}))});
-  await p.setViewportSize({width:667,height:325});await waitWidth(1280);
+  await p.setViewportSize({width:667,height:325});await waitFormat(true);
   assert(Math.abs(await sceneVideo().evaluate(v=>v.currentTime)-9)<.5);
   await shot('landscape');
-  await p.setViewportSize({width:375,height:559});await waitWidth(900);
+  await p.setViewportSize({width:375,height:559});await waitFormat(false);
   await p.touchscreen.tap(146,195);await gone('#world-name');await p.touchscreen.tap(146,195);await show('#world-name');
   console.log('PASS failure retains quota, real audio, orientation preserves position, tap to hide/show');
   await tap('#world-like');await show('#world-like[aria-pressed=true]');
@@ -177,7 +206,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
    const seen=app.api.length;
    await tap('#world-again');await tap('.ww-skip');
    await p.waitForFunction(()=>document.querySelector('#world-time').textContent.includes('自由体验')&&document.querySelector('#river-shell').classList.contains('river-quiet'));
-   await p.touchscreen.tap(146,195);await ready();await waitWidth(900);
+   await ready();await waitFormat(false);
    assert(app.api.slice(seen).some(([k,s])=>k.includes('/portrait/')&&[200,206].includes(s)));
    names.add(await title());
   }
@@ -188,6 +217,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
    console.log('PASS no private files or catalog entries in application caches');
   }
   await tap('#world-trail');await tap('[data-filter=all]');
+  for(let shown=20;shown<count+1;shown+=20)await tap('#world-more');
   assert.equal(await p.locator('[data-play]').count(),count+1);
   console.log('PASS',count,'consecutive real files without repetition; replay and rotation created no extra visits');
   await tap('#world-dismiss');await tap('#world-back');await show('#world-meet');await tap('#returnToday');
