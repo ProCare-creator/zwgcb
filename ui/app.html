@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.5.1">
+<meta name="application-version" content="v7.5.2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/galaxy-192.png">
@@ -831,7 +831,7 @@ let dlNs = null;
 
 /* ---------- storage ---------- */
 let base = null;
-const queues = {};
+let predictionDeletes=Promise.resolve();
 /* LOCAL_DOCUMENT_STORE */
 function put(c,k,v){return journalWrite([[c,k,v]]).catch(e=>{toast(e.message===conflict?conflict:'本机写入失败，请检查存储空间。');throw e})}
 function remove(c,k){return put(c,k,undefined)}
@@ -3072,7 +3072,22 @@ const A = {
     } catch(e){toast(e.message||'预测未保存，文字还在。');}
     finally{ui.predSaving=false;$('#workspace').inert=false;}
   },
-  delPred(el){ if (!needReady()) return; const d = getDay(el.dataset.key); d.preds = d.preds.filter(p => p.id !== el.dataset.id); put('days', el.dataset.key, d).catch(() => {}); render(); },
+  delPred(el){
+    if(!needReady())return;
+    const {key,id}=el.dataset;
+    const target=S.days[key]?.preds?.find(p=>p.id===id);
+    if(!target||target.result)return;
+    // Read the day after the preceding deletion commits, retaining other edits.
+    predictionDeletes=predictionDeletes.then(async()=>{
+      if(identityLife.signal.aborted)return;
+      const day=getDay(key),index=day.preds.findIndex(p=>p.id===id);
+      if(index<0)return;
+      if(day.evening||!equalData(day.preds[index],target)){toast('预测已变化，请重新核对。');return}
+      day.preds.splice(index,1);
+      await put('days',key,day);
+    }).catch(()=>{}); // put reports the failed save and preserves the existing row.
+    return predictionDeletes;
+  },
   async saveEvening(andRemind=false){
     if (!needReady()) return;
     const k = form.key, x = clone(form.data), d = getDay(k), now = new Date().toISOString(), prev = d.evening && d.evening.mode === 'std' ? d.evening : null;

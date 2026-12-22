@@ -97,6 +97,42 @@ async function roleCheck(role){
   assert.equal(await p.locator('#chat-input,.ai-entry,.ai-page').count(),0);
   assert.deepEqual(calls,[]);check((role||'guest')+' can open the gate but cannot read or call AI');await c.close();
 }
+async function planFollowup(){
+ const {p,c,calls}=await setup('admin','chat',{width:375,height:667});
+ try{
+  const send=async n=>{
+   await p.fill('#chat-input','测试追问 '+n);await click(p,'chatSend');
+   await p.waitForFunction(n=>document.querySelectorAll('.chat-message.assistant').length===n||
+    !document.querySelector('#save-warning').hidden,n);
+   await act(p,'chatSend').waitFor();
+   assert.equal(await p.isVisible('#save-warning'),false);
+   assert.equal(calls.length,n);
+  };
+  await send(1);await click(p,'planAdd');await act(p,'planUndo').waitFor();
+  const original=(await snapshot(p)).cols.days[day].plan;
+  await send(2);
+  const replace=async()=>{
+   await click(p,'planAdd');await click(p,'planReplace');
+   await p.waitForSelector('[data-act=planUndo][data-key="3:2"]');
+  };
+  await replace();
+  await p.click('[data-act=planUndo][data-key="3:2"]');
+  await act(p,'planAdd').waitFor();
+  assert.deepEqual((await snapshot(p)).cols.days[day].plan,original);
+  await replace();
+  const plan=(await snapshot(p)).cols.days[day].plan;
+  assert.notEqual(plan[0].id,original[0].id);
+  await p.clock.setFixedTime(new Date(day+'T10:05:11+08:00'));
+  await send(3);
+  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('[data-message="5"]');
+  const {cols}=await snapshot(p);
+  assert.deepEqual(cols.days[day].plan,plan);
+  const doc=Object.values(cols.meta).find(row=>row.messages);
+  assert.equal(doc.messages.length,6);
+  assert.equal(doc.cards['3:2'].replaced,undefined);
+  check('plan replacement, undo, expiry and next chat persist after reload');
+ }finally{await c.close()}
+}
 async function storageFaults(){
  const {p,c,calls}=await setup('admin','chat',{width:375,height:667});
  await p.fill('#chat-input','模拟本机保存失败');
@@ -248,7 +284,7 @@ async function oldChat(){
   const chrome=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
   browser=await chromium.launch({headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined,args:['--mute-audio','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
   try{
-    await roleCheck(null);await roleCheck('user');await storageFaults();
+    await roleCheck(null);await roleCheck('user');await storageFaults();await planFollowup();
     const data=await create();await recover(data);await oldChat();assert.deepEqual(fail,[]);
     console.log(JSON.stringify({checks:evidence.length,bytes:data.file.length,errors:fail}));
   }catch(e){

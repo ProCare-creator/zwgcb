@@ -60,7 +60,7 @@ const t=_("#toast");t.textContent=e;t.hidden=false;clearTimeout(ce);ce=setTimeou
 ;if(t==="revoked"||t==="not_granted")return"这个页面暂时不能保存了，刷新试试。";if(t==="invalid_argument")return"这次没存上：当前身份没有写入权限。";return"这次没存上，网络恢复后再点一次保存。"}let S={days:{},hyps:{},weeks:{},events:{},archives:{},
 meta:{}};const ue=["days","hyps","weeks","events","archives","meta"];let fe="init";let pe=false,me=false,he=false;let ye="home";let ge=J();let ve=null;let we={open:new Set,disclosureSeen:new Set,
 skipOpen:false,logOpen:null,hypOpen:null,hypNew:false,copy:null,fresh:null,weekKey:null,arcDel:null,cal:false,calMonth:null,moreMonth:null,moreDay:null,syncEdit:false,syncErr:null,syncOff:false,
-syncChecking:false};let be={};let ke=null;let xe=null;const Se={};const Ie="stream20-idb-primary",Ee="stream20-del";const De=(e=c)=>e?"zwgcb-v20-u-"+e.id:"zwgcb-v20"
+syncChecking:false};let be={};let ke=null;let xe=null;let Se=Promise.resolve();const Ie="stream20-idb-primary",Ee="stream20-del";const De=(e=c)=>e?"zwgcb-v20-u-"+e.id:"zwgcb-v20"
 ;const Oe=()=>c?"zwgcb-u-"+c.id:"zwgcb";const Me="另一个页面已更新记录，请保留输入，刷新后重试。";const je={db:null,persistent:"未申请",notice:"",active:"base",epoch:0,del:{},inputs:{},pending:new Set,errors:new Set}
 ;const Ae=(e,t)=>JSON.stringify(e)===JSON.stringify(t);function qe(){return Object.fromEntries(ue.map(e=>[e,Object.create(null)]))}
 const Ce=[N,...["plan-drafts","interrupt-draft","quick-draft","flow-draft","design-draft","inputs"].map(e=>"stream20-"+e)];const Te=(e,t)=>e==="base"?t:[e,t];const Le=(e,t,n)=>e==="base"?[t,n]:[e,t,n]
@@ -474,28 +474,30 @@ function I(){const e=document.getElementById("account-sync");if(e)e.outerHTML=x(
 ;if(!Ae(await Ve(s.get(e))||null,n))y("local");if(t)s.put(t,e);else s.delete(e)});n=t}async function j(e){const n=await Ye("control",false,(e,t,n)=>{He(n);return Ve(t.get("accountKeys"))})
 ;if(!n?.mack)y("keys");const a=(new TextEncoder).encode("zwgcb/journal/v1/"+t+"/"+e);return It(new Uint8Array(await crypto.subtle.sign("HMAC",n.mack,a)))}async function q(e){
 const{revision:t,payload:n}=await E("?revision="+e);const a=await j(e);if(e!==t||typeof n!=="string"||n.length>8388608)y("corrupt");try{return await kt.open(new Blob([Et(n)]),a)}catch{y("corrupt")}}
-async function C(t,s=false){const i=t||s?v():n?.base;if(s&&!i)y("changed");if(!t&&!s&&!w())y("edition");if(t&&i&&f!==i)y("changed")
-;if(t&&i&&!await mr("将当前本机记录上传为新版。云端只保留最近三版，最早的一版可能会被移除。确认已核对差异？","使用本机记录",true))return;await D();if(v()!==i)y("changed");if(je.writeError||gt())y("saving");let r;try{r=await yt()}catch{y("saving")}
-const{snap:o,m:c,created:l}=r;bt.repairMovedSources(o);try{bt.validate(o)}catch{y("invalid")}const d=bt.stats(o);if(!Object.entries(d.counts).some(([e,t])=>e!=="未提交草稿"&&t>0)&&!d.from){if(i)y("empty")
-;if(t)await M({base:0,edition:c.active,epoch:c.epoch});u="写下第一份正式记录后会自动同步。";return}const m=await kt.hash(o);const h=Object.entries(d.counts).reduce((e,[t,n])=>t==="未提交草稿"?e:e+n,0);const g={digest:m,
-edition:c.active,epoch:c.epoch,birth:c.list[c.active].created,rev:c.rev,count:h};if(!t&&!s&&i&&(g.birth!==n.birth||c.rev<n.rev||h*2<n.count)){p=true;y("reduced")}p=false;if(!t&&!s&&m===n.digest){
-u="已核对，内容一致。";return}if((t||s)&&i){const e=await q(i);if(e.digest===m){await M({...g,base:i,at:a[0].created});u="本机和云端一致，已开启自动同步。";return}if(s)y("changed")}const b=await j(i+1)
-;const k=await kt.pack(o,b,undefined,l);if(k.size>6*1024*1024)y("large");const x=It(new Uint8Array(await k.arrayBuffer()));await Ye("control",false,async(t,a,s)=>{He(s)
-;if(!Ae(await Ve(a.get(e))||null,n))y("local");if(s.rev!==c.rev||je.writeError||je.errors.size)y("saving")});const I=await E("",{base:i,payload:x})
-;if(I.revision!==i+1||!Number.isSafeInteger(I.created)||I.size!==x.length)y("unavailable");a=[I,...a].slice(0,3);await M({...g,base:I.revision,at:I.created});f=0;u="已加密同步至第 "+I.revision+" 版。"}
-async function T(e){if(i)return;clearTimeout(l);i=true;r=false;u=d="";I();try{g();const a=async()=>{n=await O();if(e==="off"){await M(null);f=0;p=false;u="已停止此设备的同步，本机和云端记录均保留。";return}
-if(e==="check"||e==="start"&&!w()){await D();return}if(e.startsWith("view-")){const t=Number(e.slice(5)),n=await q(t);g();if(ye!=="settings")return;location.hash="records"
+async function C(t,s=false,i=false){const o=t||s?v():n?.base;if(s&&!o)y("changed");if(!t&&!s&&!w())y("edition");if(t&&o&&f!==o)y("changed")
+;if(t&&o&&!await mr("将当前本机记录上传为新版。云端只保留最近三版，最早的一版可能会被移除。确认已核对差异？","使用本机记录",true))return;await D();if(v()!==o)y("changed");if(i&&gt()&&!je.writeError&&!je.errors.size){r=true;return}
+if(je.writeError||gt())y("saving");let c;try{c=await yt()}catch{y("saving")}const{snap:l,m:d,created:m}=c;bt.repairMovedSources(l);try{bt.validate(l)}catch{y("invalid")}const h=bt.stats(l)
+;if(!Object.entries(h.counts).some(([e,t])=>e!=="未提交草稿"&&t>0)&&!h.from){if(o)y("empty");if(t)await M({base:0,edition:d.active,epoch:d.epoch});u="写下第一份正式记录后会自动同步。";return}const g=await kt.hash(l)
+;const b=Object.entries(h.counts).reduce((e,[t,n])=>t==="未提交草稿"?e:e+n,0);const k={digest:g,edition:d.active,epoch:d.epoch,birth:d.list[d.active].created,rev:d.rev,count:b}
+;if(!t&&!s&&o&&(k.birth!==n.birth||d.rev<n.rev||b*2<n.count)){p=true;y("reduced")}p=false;if(!t&&!s&&g===n.digest){u="已核对，内容一致。";return}if((t||s)&&o){const e=await q(o);if(e.digest===g){await M({...k,
+base:o,at:a[0].created});u="本机和云端一致，已开启自动同步。";return}if(s)y("changed")}const x=await j(o+1);const I=await kt.pack(l,x,undefined,m);if(I.size>6*1024*1024)y("large")
+;const O=It(new Uint8Array(await I.arrayBuffer()));await Ye("control",false,async(t,a,s)=>{He(s);if(!Ae(await Ve(a.get(e))||null,n))y("local")
+;if(s.rev!==d.rev||je.writeError||je.errors.size)y("saving")});const C=await E("",{base:o,payload:O});if(C.revision!==o+1||!Number.isSafeInteger(C.created)||C.size!==O.length)y("unavailable")
+;a=[C,...a].slice(0,3);await M({...k,base:C.revision,at:C.created});f=0;u="已加密同步至第 "+C.revision+" 版。"}async function T(e){if(i)return;clearTimeout(l);i=true;r=false;u=d="";I();try{g()
+;const a=async()=>{n=await O();if(e==="off"){await M(null);f=0;p=false;u="已停止此设备的同步，本机和云端记录均保留。";return}if(e==="check"||e==="start"&&!w()){await D();return}if(e.startsWith("view-")){
+const t=Number(e.slice(5)),n=await q(t);g();if(ye!=="settings")return;location.hash="records"
 ;for(let e=0;e<80&&!(ye==="records"&&document.getElementById("vault-result"));e++)await new Promise(e=>setTimeout(e,25));g();await xt.previewCloud({...n,source:"账号同步 · 第 "+t+" 版"});if(t===v())f=t
-;return}await C(e==="enable",e==="link")};if(navigator.locks)await navigator.locks.request("journal-sync:"+t,a);else await a()}catch(e){d=h[e.syncCode]||h.local;if(e.syncCode==="changed")try{await D()
-}catch{}if(e.syncCode==="saving"&&n&&!je.writeError&&!je.errors.size)L(1e4);if(ye==="records")le(d)}finally{i=false;if(!n)r=false;I();if(r&&n)L()}}function L(e=4500){if(o.signal.aborted)return;if(i){
-r=true;return}if(!n){r=false;return}if(!w()||b()||p)return;clearTimeout(l);r=true;l=setTimeout(()=>{if(!i&&navigator.onLine)void T("run")},e)}async function N(){if(!t||fe!=="idb")return
-;await T("start")}document.addEventListener("click",e=>{const t=e.target.closest?.("#account-sync [data-cloud]");if(t&&!i){e.preventDefault();void T(t.dataset.cloud)}});if(t){
-addEventListener("offline",I);addEventListener("online",()=>{if(n)L(800);else if(pe&&fe==="idb")void T("check")});document.addEventListener("visibilitychange",()=>{if(!document.hidden)L(900)})
-;o.signal.addEventListener("abort",()=>clearTimeout(l))}return{card:x,start:N,schedule:L,issue:k}})();const It=e=>{let t=""
-;for(let n=0;n<e.length;n+=32768)t+=String.fromCharCode(...e.subarray(n,n+32768));return btoa(t)};const Et=e=>Uint8Array.from(atob(e.replace(/\s/g,"")),e=>e.charCodeAt(0));async function Dt(e,t){
-if(!e||e.size>kt.max||!e.size)throw Error("请选择完整的记录文件，最大 64 MiB。");const n=await e.slice(0,128).text();if(!n.trimStart().startsWith("{"))return kt.open(e,t);const a=()=>{
-throw Error("无法识别这份旧版文件，请保留原件。")};const s=(e,t)=>Qe(e)&&Object.keys(e).every(e=>t.includes(e));let i;try{i=JSON.parse(await e.text())}catch{a()}let r,o={},c,l
-;if(i?.cipher!==undefined||i?.kdf!==undefined){if(!s(i,["app","v","kdf","cipher","salt","iv","data"])||i.app!=="自我观察本"||i.v!==1||i.kdf!=="PBKDF2-SHA256-200000"||i.cipher!=="AES-256-GCM")a()
+;return}await C(e==="enable",e==="link",e==="auto"||e==="start")};if(navigator.locks)await navigator.locks.request("journal-sync:"+t,a);else await a()}catch(e){d=h[e.syncCode]||h.local
+;if(e.syncCode==="changed")try{await D()}catch{}if(e.syncCode==="saving"&&n&&!je.writeError&&!je.errors.size)L(1e4);if(ye==="records")le(d)}finally{i=false;if(!n)r=false;I();if(r&&n)L()}}
+function L(e=4500){if(o.signal.aborted)return;if(i){r=true;return}if(!n){r=false;return}if(!w()||b()||p)return;clearTimeout(l);r=true;l=setTimeout(()=>{if(i||!navigator.onLine)return
+;if(gt()&&!je.writeError&&!je.errors.size){L();return}void T("auto")},e)}async function N(){if(!t||fe!=="idb")return;await T("start")}document.addEventListener("click",e=>{
+const t=e.target.closest?.("#account-sync [data-cloud]");if(t&&!i){e.preventDefault();void T(t.dataset.cloud)}});if(t){addEventListener("offline",I);addEventListener("online",()=>{
+if(n)L(800);else if(pe&&fe==="idb")void T("check")});document.addEventListener("visibilitychange",()=>{if(!document.hidden)L(900)});o.signal.addEventListener("abort",()=>clearTimeout(l))}return{
+card:x,start:N,schedule:L,issue:k}})();const It=e=>{let t="";for(let n=0;n<e.length;n+=32768)t+=String.fromCharCode(...e.subarray(n,n+32768));return btoa(t)}
+;const Et=e=>Uint8Array.from(atob(e.replace(/\s/g,"")),e=>e.charCodeAt(0));async function Dt(e,t){if(!e||e.size>kt.max||!e.size)throw Error("请选择完整的记录文件，最大 64 MiB。");const n=await e.slice(0,128).text()
+;if(!n.trimStart().startsWith("{"))return kt.open(e,t);const a=()=>{throw Error("无法识别这份旧版文件，请保留原件。")};const s=(e,t)=>Qe(e)&&Object.keys(e).every(e=>t.includes(e));let i;try{
+i=JSON.parse(await e.text())}catch{a()}let r,o={},c,l;if(i?.cipher!==undefined||i?.kdf!==undefined){
+if(!s(i,["app","v","kdf","cipher","salt","iv","data"])||i.app!=="自我观察本"||i.v!==1||i.kdf!=="PBKDF2-SHA256-200000"||i.cipher!=="AES-256-GCM")a()
 ;if(!globalThis.crypto?.subtle||!t)throw Error("请用支持加密的浏览器打开，输入原 GitHub 同步密码。");try{const e=Et(i.salt),n=Et(i.iv);if(e.length!==16||n.length!==12)a()
 ;const s=await crypto.subtle.importKey("raw",(new TextEncoder).encode(t),"PBKDF2",false,["deriveKey"]);const r=await crypto.subtle.deriveKey({name:"PBKDF2",salt:e,iterations:2e5,hash:"SHA-256"},s,{
 name:"AES-GCM",length:256},false,["decrypt"]);const o=await crypto.subtle.decrypt({name:"AES-GCM",iv:n},r,Et(i.data));i=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(o))}catch{
@@ -2032,7 +2034,7 @@ function Ou(e){for(const t of Object.values(e.cards||{}))if(t.type==="plan"&&t.r
 ;if(e.reply&&(JSON.stringify(t.messages[e.index])===JSON.stringify(e.reply)||t.messages[e.index]?.generation?.state==="ok"&&t.messages[e.index].generation.id===e.reply.generation?.id)){delete e.reply
 ;delete e.index;delete e.userAt}if(!e.input&&!e.attachment&&!e.reply)delete be[a];Nt()}).finally(()=>{if(chat.queues.get(n)===i)chat.queues.delete(n)})}async function Mu(e,t,n,a,s=[]){
 if(o.signal.aborted||chat.request||chat.queues.has(e.id))throw Error("对话已变化");const i=S.meta["chat:"+e.id],r=Number(t.split(":")[0]);const c=e.messages[r],l=i?.messages[r]
-;if(l&&ku(l)!==ku(c)&&c.generation?.base!==l.generation?.id)throw Error("回答已变化");if(n.status==="added"&&n.type!=="plan")n.source=qu(t,e)?.text;const d=G(e);d.cards[t]=n
+;if(l&&ku(l)!==ku(c)&&c.generation?.base!==l.generation?.id)throw Error("回答已变化");if(n.status==="added"&&n.type!=="plan")n.source=qu(t,e)?.text;const d=G(e);d.cards[t]=G(n)
 ;d.updated=(new Date).toISOString();if(n.type!=="plan"&&!n.existing&&n.status==="added"){Yu(d,r,c,Number(t.split(":")[1]),n,d.updated)}await to([...a,["meta","chat:"+e.id,d]],s)
 ;if(o.signal.aborted)return;const u=S.meta["chat:"+e.id];e.cards[t]=n;e.updated=d.updated;if(d.messages[r-1]?.sourceId)e.messages[r-1].sourceId=d.messages[r-1].sourceId
 ;if(u?.sources)e.sources=G(u.sources);else delete e.sources;if(n.status==="added"&&!n.existing){yu.add(n);gu(n,true)}}function ju(e,t=true){const n=[],a=[];let s=0,i=false
@@ -2969,12 +2971,13 @@ testHyp(e){const t=S.hyps[e.dataset.id];if(!t)return;const n=ve.data;if(n.hid===
 n.preds??=[];[["change",t.change],["emotion",t.emotion],["specific",t.specific]].forEach(e=>{const i=(e[1]||"").trim();if(i)n.preds.push({id:X(),kind:e[0],text:i,
 hid:e[0]==="specific"?t.hid||null:null,at:a,src:s,result:"",actual:""})});if(!n.preds.length){le("至少写一条。");return}if(we.predSaving)return;const i=ve;we.predSaving=true;_("#workspace").inert=true;try{
 await to([["days",e,n]],[],[[N,"morning:"+e]]);if(ve===i){ns();render()}le("存好了。晚上见。")}catch(e){le(e.message||"预测未保存，文字还在。")}finally{we.predSaving=false;_("#workspace").inert=false}},delPred(e){
-if(!Pf())return;const t=Q(e.dataset.key);t.preds=t.preds.filter(t=>t.id!==e.dataset.id);At("days",e.dataset.key,t).catch(()=>{});render()},async saveEvening(e=false){if(!Pf())return
-;const t=ve.key,n=G(ve.data),a=Q(t),s=(new Date).toISOString(),i=a.evening&&a.evening.mode==="std"?a.evening:null;Bf(a,n.R);delete n._reviewBase;const r={...i,reviewRevision:X(),
-sourceId:i?i.sourceId||t:t+"|"+X(),mode:"std",at:i?i.at:s,edited:i?s:null,after:n.after||"",surprise:(n.surprise||"").trim(),raw:n,D:i?i.D:null,E:i?i.E:null};const o=[];if(!i||!i.D||i.D.op==="none"){
-r.D=Ff(t,n.D,o)}r.E=Jf(t,n.E,i&&i.E,o);a.evening=r;delete a.skip;a.skip=null;return zf([["days",t,a],...o],{type:"day",id:r.sourceId},e===true,Uf(r.D))},async saveMin(e=false){if(!Pf())return
-;const t=ve.key,n=G(ve.data),a=Q(t),s=(new Date).toISOString(),i=a.evening&&a.evening.mode==="min"?a.evening:null;Bf(a,n.R);delete n._reviewBase;const r={...i,reviewRevision:X(),
-sourceId:i?i.sourceId||t:t+"|"+X(),mode:"min",edited:i?s:null,at:i?i.at:s,late:t<J(),after:n.after||"",raw:n,D:i?i.D:null};const o=[]
+if(!Pf())return;const{key:t,id:n}=e.dataset;const a=S.days[t]?.preds?.find(e=>e.id===n);if(!a||a.result)return;Se=Se.then(async()=>{if(o.signal.aborted)return
+;const e=Q(t),s=e.preds.findIndex(e=>e.id===n);if(s<0)return;if(e.evening||!Ae(e.preds[s],a)){le("预测已变化，请重新核对。");return}e.preds.splice(s,1);await At("days",t,e)}).catch(()=>{});return Se},
+async saveEvening(e=false){if(!Pf())return;const t=ve.key,n=G(ve.data),a=Q(t),s=(new Date).toISOString(),i=a.evening&&a.evening.mode==="std"?a.evening:null;Bf(a,n.R);delete n._reviewBase;const r={
+...i,reviewRevision:X(),sourceId:i?i.sourceId||t:t+"|"+X(),mode:"std",at:i?i.at:s,edited:i?s:null,after:n.after||"",surprise:(n.surprise||"").trim(),raw:n,D:i?i.D:null,E:i?i.E:null};const o=[]
+;if(!i||!i.D||i.D.op==="none"){r.D=Ff(t,n.D,o)}r.E=Jf(t,n.E,i&&i.E,o);a.evening=r;delete a.skip;a.skip=null;return zf([["days",t,a],...o],{type:"day",id:r.sourceId},e===true,Uf(r.D))},
+async saveMin(e=false){if(!Pf())return;const t=ve.key,n=G(ve.data),a=Q(t),s=(new Date).toISOString(),i=a.evening&&a.evening.mode==="min"?a.evening:null;Bf(a,n.R);delete n._reviewBase;const r={...i,
+reviewRevision:X(),sourceId:i?i.sourceId||t:t+"|"+X(),mode:"min",edited:i?s:null,at:i?i.at:s,late:t<J(),after:n.after||"",raw:n,D:i?i.D:null};const o=[]
 ;if((!i||!i.D||i.D.op==="none")&&((n.D.sit||"").trim()||(n.D.rea||"").trim()))r.D=Ff(t,{op:"new",sit:n.D.sit,rea:n.D.rea,review:r.sourceId},o);a.evening=r;a.skip=null;return zf([["days",t,a],...o],{
 type:"day",id:r.sourceId},e===true,Uf(r.D))},skipOpen(){we.skipOpen=!we.skipOpen;render()},async skip(e){if(!Pf())return;const t=Q(e.dataset.key);t.skip={reason:e.dataset.v,at:(new Date).toISOString()
 };we.skipOpen=false;render();try{await At("days",e.dataset.key,t);le("留白也收好了。下次想写时再来。")}catch(e){}},async saveCap(){if(!Pf()||!ve||ve.type!=="capture"||we.capSaving)return;const e=G(ve.data)

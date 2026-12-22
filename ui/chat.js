@@ -111,7 +111,8 @@ async function chatSaveCard(doc,key,state,writes,check=[]){
  const current=doc.messages[index],original=saved?.messages[index];
  if(original&&chatVersion(original)!==chatVersion(current)&&current.generation?.base!==original.generation?.id)throw Error('回答已变化');
  if(state.status==='added'&&state.type!=='plan')state.source=chatRawCard(key,doc)?.text;
- const next=clone(doc);next.cards[key]=state;next.updated=new Date().toISOString();
+ // Expiring undo data on the live card must not change the last saved snapshot.
+ const next=clone(doc);next.cards[key]=clone(state);next.updated=new Date().toISOString();
  if(state.type!=='plan'&&!state.existing&&state.status==='added'){
   chatPin(next,index,current,Number(key.split(':')[1]),state,next.updated);
  }

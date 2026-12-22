@@ -85,7 +85,7 @@ const accountSync=(()=>{
   if(rev!==revision||typeof payload!=='string'||payload.length>8388608)fail('corrupt');
   try{return await vaultCodec.open(new Blob([syncTextToBytes(payload)]),key)}catch{fail('corrupt')}
  }
- async function sync(enable,link=false){
+ async function sync(enable,link=false,automatic=false){
   const expected=enable||link?head():cfg?.base;
   if(link&&!expected)fail('changed');
   if(!enable&&!link&&!bound())fail('edition');
@@ -93,6 +93,7 @@ const accountSync=(()=>{
   if(enable&&expected&&!await askUser('将当前本机记录上传为新版。云端只保留最近三版，最早的一版可能会被移除。确认已核对差异？','使用本机记录',true))return;
   await list();
   if(head()!==expected)fail('changed');
+  if(automatic&&hasActiveConversation()&&!disk.writeError&&!disk.errors.size){pending=true;return}
   if(disk.writeError||hasActiveConversation())fail('saving');
   let local;
   try{local=await stableSnapshot()}catch{fail('saving')}
@@ -154,7 +155,7 @@ const accountSync=(()=>{
      if(rev===head())reviewed=rev;
      return;
     }
-    await sync(op==='enable',op==='link');
+    await sync(op==='enable',op==='link',op==='auto'||op==='start');
    };
    if(navigator.locks)await navigator.locks.request('journal-sync:'+owner,run);else await run();
   }catch(e){
@@ -170,7 +171,12 @@ const accountSync=(()=>{
   if(!cfg){pending=false;return}
   if(!bound()||different()||suspicious)return;
   clearTimeout(timer);pending=true;
-  timer=setTimeout(()=>{if(!busy&&navigator.onLine)void act('run')},ms);
+  timer=setTimeout(()=>{
+   if(busy||!navigator.onLine)return;
+   // An in-progress answer is expected. Let its final local save restart the delay.
+   if(hasActiveConversation()&&!disk.writeError&&!disk.errors.size){schedule();return}
+   void act('auto');
+  },ms);
  }
  async function start(){
   if(!owner||mode!=='idb')return;
