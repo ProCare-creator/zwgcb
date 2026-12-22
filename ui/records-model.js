@@ -80,9 +80,19 @@ const recordModel=(()=>{
     known(ctx,['date','materials'],'聊天附件');date(ctx.date);
     if(ctx.materials!==undefined)material(ctx.materials);
   }
+  function memoryRef(r,personal=false){
+    known(r,['kind','key','index','stamp'],'记忆来源');
+    ok(['user','assistant','saved','review','capture'].includes(r.kind)&&int(r.index)&&str(r.stamp)&&/^[a-z0-9]{1,7}$/.test(r.stamp),'记忆位置');
+    if(personal)ok(['user','review','capture'].includes(r.kind),'记忆原文');
+    if(['review','capture'].includes(r.kind))date(r.key);else id(r.key);
+  }
   function generation(g,chat=false,nested=false){
-    known(g,['id','state','previous','version','contributors','lastFailure','stopReason',...(chat?['base','hyps']:[])],'回复恢复字段');
+    known(g,['id','state','previous','version','contributors','lastFailure','stopReason',...(chat?['base','hyps','refs']:[])],'回复恢复字段');
     id(g.id);ok(['unknown','ok','failed','partial','stopped'].includes(g.state),'回复状态');
+    if(g.refs!==undefined){
+      ok(array(g.refs,'记忆来源').length<=11,'记忆来源数量');
+      for(const ref of g.refs)memoryRef(ref);
+    }
     if(g.base!=null)id(g.base);
     for(const key of ['version','lastFailure'])if(g[key]!=null)id(g[key]);
     if(g.stopReason!=null)ok(str(g.stopReason),'回复结束原因');
@@ -286,6 +296,12 @@ const recordModel=(()=>{
     for(const [k,v] of entries(m)){
       if(k.startsWith('chat:'))conversation(k,v);
       else if(k==='world:v1')worldRecord(v);
+      else if(k.startsWith('memory:')){
+        known(v,['id','text','category','updated','source','_t'],'长期记忆字段');
+        id(v.id);iso(v.updated);
+        ok(k==='memory:'+v.id&&word(v.text)&&v.text.length<=180&&['目标','困惑','认知变化','行为规律','其他'].includes(v.category),'长期记忆');
+        if(v.source!==undefined)memoryRef(v.source,true);
+      }
       else if(k.startsWith('memo:')){
         ok(k==='memo:'+v.id&&str(v.text),'备忘录');id(v.id);
         if(v.created)iso(v.created);if(v.updated)iso(v.updated);
@@ -676,6 +692,7 @@ const recordModel=(()=>{
     return n;
   }
   const designs=m=>(m['checklist:v1']?.catalog||[]).filter(x=>x.kind!=='thing'&&(x.origin||x.refs?.length||x.history?.length));
+  const memories=m=>entries(m).filter(([k])=>k.startsWith('memory:')).map(([,v])=>v);
   const memos=m=>entries(m).filter(([k])=>k.startsWith('memo:')).map(([,v])=>v);
   const conversations=m=>entries(m).filter(([k])=>k.startsWith('chat:')).map(([,v])=>v);
   function stats({cols,drafts}){
@@ -697,6 +714,7 @@ const recordModel=(()=>{
     for(const x of plan.focuses||[])add(x.week);
     for(const x of trips){add(x.day);add(x.endedDay);}
     add(list?.trip?.day);add(list?.outing?.day);add(list?.packDay);
+    for(const x of memories(m))add(civil(x.updated));
     for(const x of notes){add(civil(x.created));add(civil(x.updated));}
     for(const v of m['world:v1']?.visits||[])add(v.day);
     const chats=conversations(m),summaries=values(days).filter(x=>x.ai?.summary).length;
@@ -715,6 +733,7 @@ const recordModel=(()=>{
       周复盘:documents.weeks,对话归档:documents.archives,随手记:caps,备忘录:notes.length,实际时段:actual,中断记录:logs.length,调整记录:flows.length,
       // Keep byte-for-byte statistics for existing phase-20 encrypted files.
       ...(m['world:v1']?{遇见世界:m['world:v1'].visits.length,收藏风景:m['world:v1'].stars.length}:{}),
+      ...(memories(m).length?{长期记忆:memories(m).length}:{}),
       ...(chats.length?{聊天对话:chats.length,聊天消息:chats.reduce((n,x)=>n+x.messages.length,0)}:{}),
       ...(summaries?{AI总结:summaries}:{}),...(explores?{AI探索:explores}:{})},documents};
   }
@@ -889,6 +908,7 @@ const recordModel=(()=>{
       add(arc.date,'对话存档',body);
     }
     for(const [d,w] of entries(weeks))add(d,'这一周的观察',pair('预测偏差',w.dir)+pair('我说在乎',lines(w.said))+pair('时间实际去了',lines(w.did))+pair('曾以为',w.was)+pair('这周看到',w.saw));
+    for(const v of memories(m))add(civil(v.updated),'长期记忆 · '+v.category,prose(v.text));
     for(const v of memos(m))add(civil(v.updated||v.created),'备忘',prose(v.text));
     const sections=[...pages.keys()].sort().map(k=>'<section><h2>'+x(k||'未注明日期')+'</h2>'+pages.get(k).join('')+'</section>').join('');
     const range=[from||summary.from,to||summary.to].filter(Boolean).join(' 至 ');

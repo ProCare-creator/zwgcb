@@ -1,0 +1,18 @@
+.chat-composer .chat-pref .linkbtn{font-size:12px;min-height:32px;padding:0 6px}
+#chat-dialog:has(.mem-panel){max-height:84dvh;overflow:auto;overscroll-behavior:contain;padding:18px 20px 24px}
+.mem-panel{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.mem-panel header,.mem-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mem-panel h2,.mem-panel p{margin:0 0 8px}
+.mem-panel h3{margin:20px 0 8px;font-size:15px}
+.mem-panel .fine{line-height:1.65;font-size:13px}
+.mem-panel .linkbtn,.mem-refs .linkbtn{font-size:13px;min-height:38px}
+.mem-done{position:sticky;bottom:-24px;padding:10px 0 14px;background:var(--card);border-top:1px solid var(--line)}
+.mem-item{border-top:1px solid var(--line);padding:12px 0 4px}
+.mem-item b,.mem-item label,.mem-panel small{color:var(--ink-3);font-size:12px}
+.mem-item label{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.mem-item input[type=checkbox]{appearance:auto;width:18px;min-height:18px;accent-color:var(--accent);margin:0}
+.mem-panel textarea,.mem-panel select{width:100%;margin:6px 0 16px;font-size:16px}
+.mem-item p,.mem-body{white-space:pre-wrap}
+.mem-refs{margin:12px 0 0;color:var(--ink-3);font-size:12px}
+.mem-refs summary{cursor:pointer;line-height:32px}
+.mem-refs button,.mem-refs small{display:block}

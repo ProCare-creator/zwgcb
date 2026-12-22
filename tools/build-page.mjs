@@ -19,13 +19,13 @@ insert('/* PAGE_DECK */',await join(['page-cache.js','river-motion.js','pager.js
 insert('/* ACCOUNT_UI */',await join(['account-crypto.js','accounts.js']));
 insert('/* LOCAL_DOCUMENT_STORE */',await join(['storage.js','records-model.js','vault-codec.js','vault.js','account-sync.js','sync.js']));
 insert('/* JOURNAL_COMPONENTS */',await join(['decision.js','timeline-core.js','schedule-picker.js','timeline.js','memo.js','plan-time.js','flow-core.js','resume-time.js','action-state.js','chat-plan.js']));
-insert('/* AI_UI_START */',(await ui('claude-protocol.mjs')).split('export {')[0]+await join(['claude-history.js','claude-client.js','claude-center.js','ai.js','chat.js','claude-access.js']));
+insert('/* AI_UI_START */',(await ui('claude-protocol.mjs')).split('export {')[0]+await join(['claude-history.js','claude-client.js','claude-center.js','ai.js','chat.js','memory.js','claude-access.js']));
 insert('/* PLANNER */',(await ui('reschedule.js'))+'\n'+await ui('plans.js'));
 insert('/* FLOW */',await ui('flow.js'));
 insert('/* STREAM_WORLD */',await join(['world-model.js','world.js']));
 insert('/* RESTART */',await ui('restart.js'));
 insert('/* DESIGN_MODULE */',await join(['design.js','trip-history.js','review.js']));
-insert('/* AI_CSS_START */',await join(['timeline.css','schedule-picker.css','ai.css','chat.css']));
+insert('/* AI_CSS_START */',await join(['timeline.css','schedule-picker.css','ai.css','chat.css','memory.css']));
 insert('/* STAGE16_CSS */',await join(['plans.css','restart.css']));
 insert('/* DESIGN_STYLE */',await join(['vault.css','review.css','trip-history.css','design.css','release.css','pager.css','flow.css']));
 const mount=await read('river/mount.html');

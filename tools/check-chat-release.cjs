@@ -190,11 +190,15 @@ async function create(){
   await p.locator('[data-act=aiHypJump]').waitFor();await p.fill('#ai-question','未提交的探索测试草稿');
   check('admin consent, summary, explore, extraction, edited confirmation and hypothesis number');
   await go(p,'review');await p.click('#navOther');await p.click('#navList [data-r=chat]');
+  for(const name of ['open','on','manage','add'])await p.click('[data-mem="'+name+'"]');
+  await p.fill('#mem-text','长期记忆加密测试');await p.click('[data-mem=save]');
+  await p.waitForSelector('[data-mem=edit]');await click(p,'chatDialogClose');
   await click(p,'chatOptions');await p.locator('#chat-dialog [data-chat-hyps]').uncheck();
   await click(p,'chatChooseDate');await click(p,'aiConsentAccept');
   await p.fill('#chat-input','虚构测试对话');await click(p,'chatSend');
   await p.locator('.chat-message.assistant').filter({hasText:'保留消息正文'}).waitFor();
   await p.locator('[data-act=chatSend]').waitFor();
+  assert.equal(calls[3].body.memory[0].kind,'saved');
   assert.equal(calls[3].body.hyps,undefined);assert.equal(calls[3].body.messages[0].ctx.materials.preds[0].text,'会写十分钟');
   for(const key of ['1:0','1:1']){
     await p.click('[data-act=chatAdd][data-key="'+key+'"]');
@@ -205,7 +209,7 @@ async function create(){
   await p.fill('#chat-input','已有对话中未发出的文字');await click(p,'chatNew');await p.fill('#chat-input','独立的聊天草稿');
   await go(p,'records');await p.fill('#vault-pass',pw);await p.fill('#vault-repeat',pw);
   const file=await download(p,'create'),before=await snapshot(p);
-  assert.equal(file.subarray(0,4).toString(),'XLYS');assert.ok(!file.includes('虚构测试对话'));
+  assert.equal(file.subarray(0,4).toString(),'XLYS');assert.ok(!file.includes('虚构测试对话'));assert.ok(!file.includes('长期记忆加密测试'));
   assert.equal(before.cols.meta.counters.hypSeq,2);assert.equal(Object.keys(before.cols.hyps).length,2);
   const d=before.cols.days[day];
   assert.equal(d.ai.explores.length,1);assert.equal(d.preds.length,2);assert.equal(d.plan.length,1);assert.equal(d.plan[0].label,'复习小节');
@@ -217,7 +221,7 @@ async function create(){
   check('chat permission, selected context, suppressed hypothesis list, three cards, three drafts, encrypted download');
   await p.check('#vault-private');
   const html=(await download(p,'read')).toString();
-  assert.match(html,/虚构总结/);assert.match(html,/探索回复/);assert.match(html,/虚构测试对话/);
+  assert.match(html,/长期记忆加密测试/);assert.match(html,/虚构总结/);assert.match(html,/探索回复/);assert.match(html,/虚构测试对话/);
   assert.doesNotMatch(html,/TEST_THOUGHT|未提交的探索测试草稿|已有对话中未发出的文字|独立的聊天草稿|<hyp>/);
   await c.close();check('reading copy excludes unsent inputs and transient reasoning');
   return {file,before,savedHash};
@@ -235,6 +239,9 @@ async function recover({file,before,savedHash}){
   await p.reload({waitUntil:'domcontentloaded'});await p.locator('#vault-active').waitFor();
   assert.deepEqual(await snapshot(p),before);
   await go(p,savedHash.slice(1));
+  assert.match(await p.locator('[data-mem=open]').innerText(),/开启/);
+  await p.click('.mem-refs summary');await p.click('.mem-refs button');
+  assert.match(await p.locator('.mem-body').innerText(),/长期记忆加密测试/);await click(p,'chatDialogClose');
   assert.equal(await p.inputValue('#chat-input'),'已有对话中未发出的文字');
   assert.equal(await p.locator('[data-act=planUndo],[data-act=chatUndo]').count(),0);
   await click(p,'chatList');await p.locator('[data-act=chatOpen]').filter({hasText:'独立的聊天草稿'}).click();
@@ -280,11 +287,56 @@ async function oldChat(){
   check('legacy draft-only conversation migrated once, deletion tombstones prevent resurrection and old exploration reopens');
   await c.close();
 }
+async function memoryRoundtrip(){
+  const {p,c,calls}=await setup('admin','chat',{width:375,height:667});
+  const mem=async key=>{step='memory '+key;await p.locator('[data-mem="'+key+'"]:visible').first().click()};
+  const send=async(text,n=1)=>{
+    await p.fill('#chat-input',text);await click(p,'chatSend');
+    await p.waitForFunction(n=>document.querySelectorAll('.chat-message.assistant').length===n,n);
+    await act(p,'chatSend').waitFor();
+  };
+  await send('我的目标是每天练习钢琴。青竹读书会定在周三。');
+  await send('这周还想去看枫叶。',2);
+  assert.equal(calls.at(-1).body.messages.length,3);
+  await click(p,'chatNew');await send('青竹读书会是哪天');
+  assert.equal(calls.at(-1).body.memory,undefined);
+  await click(p,'chatNew');
+  await mem('open');await mem('on');await mem('manage');
+  assert.equal(await p.locator('[data-mem=review]').count(),1);
+  await mem('review');assert.equal(await p.inputValue('#mem-text'),'我的目标是每天练习钢琴');
+  await p.fill('#mem-text','每天练习钢琴半小时');await mem('save');await p.waitForSelector('[data-mem=edit]');
+  await click(p,'chatDialogClose');
+  const query='青竹读书会定在什么时候？';
+  await p.fill('#chat-input',query);await mem('open');
+  assert.match(await p.locator('.mem-panel').innerText(),/周三/);
+  assert.equal(await p.evaluate(()=>document.querySelector('#chat-dialog').scrollWidth<=document.querySelector('#chat-dialog').clientWidth),true);
+  await mem('done');await send(query);
+  const body=calls.at(-1).body;
+  assert.equal(body.messages.length,1);
+  assert.equal(body.memory[0].kind,'saved');assert.match(body.memory[0].text,/半小时/);
+  assert(body.memory.some(m=>m.kind==='user'&&m.text.includes('周三')));
+  assert(!JSON.stringify(body).includes('枫叶'));
+  await p.reload({waitUntil:'domcontentloaded'});
+  await p.click('.mem-refs summary');
+  await p.locator('.mem-refs button').nth(1).click();
+  await p.waitForSelector('.chat-cited');assert.match(await p.locator('.chat-cited').innerText(),/周三/);
+  await click(p,'chatNew');await p.fill('#chat-input',query);await mem('open');await mem('skip');await send(query);
+  assert.equal(calls.at(-1).body.memory,undefined);
+  const state=await snapshot(p);
+  const model=new Function(fs.readFileSync(path.join(root,'ui/records-model.js'),'utf8')+';return recordModel')();
+  assert(model.validate(state));assert.equal(model.stats(state).counts.长期记忆,1);
+  await mem('open');await mem('manage');await mem('edit');
+  p.once('dialog',d=>d.accept());await mem('remove');await p.waitForSelector('[data-mem=add]');
+  await p.locator('.mem-panel [data-mem=open]').click();await mem('off');await click(p,'chatDialogClose');
+  await click(p,'chatNew');await send(query);assert.equal(calls.at(-1).body.memory,undefined);
+  assert.equal(Object.keys((await snapshot(p)).cols.meta).filter(k=>k.startsWith('memory:')).length,0);
+  await c.close();check('memory opt-in, confirmation, preview, relevance, persisted source, skip, backup validation and deletion');
+}
 (async()=>{
   const chrome=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
   browser=await chromium.launch({headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined,args:['--mute-audio','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
   try{
-    await roleCheck(null);await roleCheck('user');await storageFaults();await planFollowup();
+    await roleCheck(null);await roleCheck('user');await storageFaults();await planFollowup();await memoryRoundtrip();
     const data=await create();await recover(data);await oldChat();assert.deepEqual(fail,[]);
     console.log(JSON.stringify({checks:evidence.length,bytes:data.file.length,errors:fail}));
   }catch(e){
