@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.6.1">
+<meta name="application-version" content="v7.7.0">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/galaxy-192.png">
@@ -841,7 +841,7 @@ function queueRefresh(changes){
   // A background reply updates only its conversation. Do not rebuild an
   // unrelated editor, timeline or checklist under a stationary finger.
   if(document.body.classList.contains('has-pager')&&changes?.every(([c,k])=>c==='meta'&&k.startsWith('chat:')))return;
-  if(changes?.length&&changes.every(([c,k])=>c==='meta'&&k==='world:v1'))return;
+  if(changes?.length&&changes.every(([c,k])=>c==='meta'&&(k==='world:v1'||k.startsWith('memory:'))))return;
   pages.invalidate();
   if(refreshQ)return;
   refreshQ=true;
@@ -2945,6 +2945,7 @@ async function saveReview(writes,source,andRemind=false,note='',deleting=false){
     ui.reviewSaving=false;
     $('#workspace').inert=false;
   }
+  if(!deleting&&source?.type==='day'&&typeof chatMemory!=='undefined')chatMemory.onReview(editor.key);
   notifySourceChange(deleting?source:null);
   if(deleting&&!await forgetReviewSource(source))note='已从本机记录删除，旧备份或草稿未能清理。';
   if(form!==editor){

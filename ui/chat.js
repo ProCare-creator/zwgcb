@@ -309,6 +309,7 @@ async function chatSend(text=chat.input,retry=false,op=''){
  const payload={messages:turns,...(hyps?{hyps}:{})},prefix=op==='continue'?old.content:'';
  if(prefix)claudeContinue(payload,prefix);
  const refs=retry?(prefix?old.generation.refs:null):typeof chatMemory==='undefined'?null:chatMemory.attach(payload,question);
+ const memoryGrant=!retry&&typeof chatMemory!=='undefined'?chatMemory.ticket():undefined;
  const d=aiNewDiagnostic('chat');
  if(turns.length>200||new TextEncoder().encode(JSON.stringify(payload)).length>256*1024){
   Object.assign(d,{result:'failed',code:'too_large',stage:'client',end:Date.now(),elapsed:Date.now()-d.start});claudeMark(d,'finish');
@@ -378,6 +379,7 @@ async function chatSend(text=chat.input,retry=false,op=''){
  if(d.result==='ok'){delete generation.hyps;delete generation.previous}
  try{
   await chatSave(doc);
+  if(memoryGrant!==undefined&&d.result==='ok')chatMemory.onChat(memoryGrant,doc,r.index-1,refs);
  }catch(e){
   const hint=chatStorageError(d,e,'after');claudeSave(d);
   if(d.result==='ok'){

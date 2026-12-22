@@ -1,9 +1,13 @@
 .chat-composer .chat-pref .linkbtn{font-size:12px;min-height:32px;padding:0 6px}
+.chat-pref [data-mem="open"]{display:inline-block;width:116px;white-space:nowrap;text-align:center}
 #chat-dialog:has(.mem-panel){max-height:84dvh;overflow:auto;overscroll-behavior:contain;padding:18px 20px 24px}
 .mem-panel{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
 .mem-panel header,.mem-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .mem-panel h2,.mem-panel p{margin:0 0 8px}
 .mem-panel h3{margin:20px 0 8px;font-size:15px}
+.mem-auto{border-block:1px solid var(--line);margin:12px 0;padding:8px 0}
+.mem-panel .mem-choice{display:flex;align-items:flex-start;gap:10px;white-space:pre-wrap;color:var(--ink);font-size:14px}
+.mem-choice input{flex:none}
 .mem-panel .fine{line-height:1.65;font-size:13px}
 .mem-panel .linkbtn,.mem-refs .linkbtn{font-size:13px;min-height:38px}
 .mem-done{position:sticky;bottom:-24px;padding:10px 0 14px;background:var(--card);border-top:1px solid var(--line)}

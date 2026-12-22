@@ -2,7 +2,7 @@
 const claudeLimits={
  site:30000,health:20000,headers:90000,idle:120000,firstSignal:150000,
  firstText:480000,progress:180000,heartbeat:15000,clientIdle:60000,
- chat:600000,explore:600000,summary:300000,hyps:300000,grace:45000,
+ chat:600000,explore:600000,summary:300000,hyps:300000,memory:120000,grace:45000,
  attempts:3,retryBudget:30000,errorBody:5000,backoff:600,jitter:250
 };
 const claudeUsage=['input_tokens','output_tokens','cache_read_input_tokens','cache_creation_input_tokens','cache_hit'];

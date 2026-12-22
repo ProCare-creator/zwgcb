@@ -46,6 +46,7 @@ function preconnect(e){
 // A lost response or a generic timeout provides no proof of non-acceptance.
 async function dispatch(o,client,emit){
  const {urls,body,headers,fetcher,mode,started,timeoutMs,idleMs,streamMs,parse,legacy}=o;
+ const structured=mode==='hyps'||mode==='memory';
  const deadline=started+(streamMs??limits[mode]);
  const origins=urls.map(u=>new URL(u).origin);
  let url=urls[0],waiting=0,waited,redirected=false,last,retained=false;
@@ -92,10 +93,10 @@ async function dispatch(o,client,emit){
       ['rate_limit_error','rate_limit_exceeded'].includes(problem?.error?.type||problem?.error?.code);
    }else{
     const type=response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
-    if(!response.body||type!==(mode==='hyps'?'application/json':'text/event-stream')){
+    if(!response.body||type!==(structured?'application/json':'text/event-stream')){
      cancelBody(response);throw failure('data_error');
     }
-    if(mode==='hyps'){
+    if(structured){
      arm(first+idleMs,'idle_timeout');
      const data=await readJSON(response,signal,131072,()=>arm(Date.now()+idleMs,'idle_timeout'));
      if(data.stop_reason==='max_tokens')throw failure('max_tokens');

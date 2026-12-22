@@ -80,6 +80,13 @@ const recordModel=(()=>{
     known(ctx,['date','materials'],'聊天附件');date(ctx.date);
     if(ctx.materials!==undefined)material(ctx.materials);
   }
+  function memoryVersion(v){
+    iso(v.updated);
+    ok(word(v.text)&&v.text.length<=180&&['目标','困惑','认知变化','行为规律','其他'].includes(v.category),'长期记忆');
+    if(v.source!==undefined)memoryRef(v.source,true);
+    if(v.auto!==undefined)ok(v.auto===true&&v.source,'自动记忆来源');
+    if(v.sourceDate!==undefined)date(v.sourceDate);
+  }
   function memoryRef(r,personal=false){
     known(r,['kind','key','index','stamp'],'记忆来源');
     ok(['user','assistant','saved','review','capture'].includes(r.kind)&&int(r.index)&&str(r.stamp)&&/^[a-z0-9]{1,7}$/.test(r.stamp),'记忆位置');
@@ -297,10 +304,13 @@ const recordModel=(()=>{
       if(k.startsWith('chat:'))conversation(k,v);
       else if(k==='world:v1')worldRecord(v);
       else if(k.startsWith('memory:')){
-        known(v,['id','text','category','updated','source','_t'],'长期记忆字段');
-        id(v.id);iso(v.updated);
-        ok(k==='memory:'+v.id&&word(v.text)&&v.text.length<=180&&['目标','困惑','认知变化','行为规律','其他'].includes(v.category),'长期记忆');
-        if(v.source!==undefined)memoryRef(v.source,true);
+        const fields=['text','category','updated','source','auto','sourceDate'];
+        known(v,['id','history','_t',...fields],'长期记忆字段');
+        id(v.id);ok(k==='memory:'+v.id,'长期记忆编号');memoryVersion(v);
+        if(v.history!==undefined){
+          ok(array(v.history,'记忆历史').length<=10,'记忆历史长度');
+          for(const h of v.history){known(h,fields,'记忆历史字段');memoryVersion(h)}
+        }
       }
       else if(k.startsWith('memo:')){
         ok(k==='memo:'+v.id&&str(v.text),'备忘录');id(v.id);
@@ -908,7 +918,7 @@ const recordModel=(()=>{
       add(arc.date,'对话存档',body);
     }
     for(const [d,w] of entries(weeks))add(d,'这一周的观察',pair('预测偏差',w.dir)+pair('我说在乎',lines(w.said))+pair('时间实际去了',lines(w.did))+pair('曾以为',w.was)+pair('这周看到',w.saw));
-    for(const v of memories(m))add(civil(v.updated),'长期记忆 · '+v.category,prose(v.text));
+    for(const v of memories(m))add(civil(v.updated),(v.auto?'AI 整理 · ':'长期记忆 · ')+v.category,prose(v.text));
     for(const v of memos(m))add(civil(v.updated||v.created),'备忘',prose(v.text));
     const sections=[...pages.keys()].sort().map(k=>'<section><h2>'+x(k||'未注明日期')+'</h2>'+pages.get(k).join('')+'</section>').join('');
     const range=[from||summary.from,to||summary.to].filter(Boolean).join(' 至 ');

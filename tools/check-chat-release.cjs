@@ -332,11 +332,68 @@ async function memoryRoundtrip(){
   assert.equal(Object.keys((await snapshot(p)).cols.meta).filter(k=>k.startsWith('memory:')).length,0);
   await c.close();check('memory opt-in, confirmation, preview, relevance, persisted source, skip, backup validation and deletion');
 }
+async function automaticMemory(){
+  const {p,c}=await setup('admin','chat',{width:375,height:667});
+  const requests=[];
+  let hold=false,release;
+  await p.route('**/api/memory',async r=>{
+    const body=r.request().postDataJSON();requests.push(body);
+    if(hold)await new Promise(done=>release=done);
+    const text=body.sources[0].text;
+    const change={text,source:1,category:'目标',target:body.existing.length&&text.includes('钢琴')?1:0};
+    await r.fulfill({json:{changes:[change]}}).catch(()=>{});
+  });
+  const mem=async key=>{step='auto '+key;await p.locator('[data-mem="'+key+'"]:visible').first().click()};
+  const notes=async()=>Object.entries((await snapshot(p)).cols.meta).filter(([k])=>k.startsWith('memory:')).map(([,m])=>m);
+  const until=async fn=>{for(let i=0;i<100;i++){if(await fn())return;await p.waitForTimeout(70)}throw Error('condition timed out '+step)};
+  const send=async text=>{
+    step=text;await p.fill('#chat-input',text);await click(p,'chatSend');
+    await p.waitForSelector('.chat-message.assistant');await act(p,'chatSend').waitFor();
+  };
+  const first='我想每天练钢琴半小时',second='现在改成每天练钢琴一小时';
+  await mem('open');await mem('on');await mem('explain');await mem('autoOn');await click(p,'chatDialogClose');
+  await send(first);await until(async()=>!!(await notes())[0]?.auto);
+  assert.equal(requests[0].sources.length,1);assert.equal(requests[0].sources[0].text,first);
+  assert(!JSON.stringify(requests).includes('保留消息正文'));
+  await click(p,'chatNew');await send(second);
+  await until(async()=>!!(await notes())[0]?.history?.length);
+  const [m]=await notes();assert.equal(m.text,second);assert.equal(m.history[0].text,first);
+  assert.equal((await notes()).length,1);
+  await p.reload({waitUntil:'domcontentloaded'});
+  await mem('open');await mem('manage');await mem('past');await mem('restore');await mem('save');await p.waitForSelector('[data-mem=edit]');
+  assert.equal((await notes())[0].text,first);assert(!(await notes())[0].auto);
+  await click(p,'chatDialogClose');await click(p,'chatNew');
+  await send('钢琴计划再变化');await until(()=>requests.length===3);assert.equal(requests[2].existing[0].editable,false);
+  await click(p,'chatNew');await p.fill('#chat-input','这条我只想聊聊');await mem('open');await p.check('[data-no-memory]');await mem('done');
+  await send('这条我只想聊聊，补充一句');assert.equal(requests.length,3);
+  await go(p,'review');await p.click('[data-act=open][data-type=min]');await p.fill('#f-q1','我希望每天早上跑步');await click(p,'saveMin');
+  await until(async()=>(await notes()).length===2);assert.equal(requests[3].sources[0].kind,'review');
+  const model=new Function(fs.readFileSync(path.join(root,'ui/records-model.js'),'utf8')+';return recordModel')();
+  const state=await snapshot(p);assert(model.validate(state));assert.equal(model.stats(state).counts.长期记忆,2);
+  assert((await notes()).some(x=>x.text===first));
+  await go(p,'chat');await mem('open');await mem('pick');await p.fill('#memory-filter','钢琴半小时');await p.locator('[data-select-memory]').first().check();
+  await mem('collect');await until(()=>requests.length===5);assert.equal(requests[4].sources.length,1);
+  await click(p,'chatDialogClose');await click(p,'chatNew');hold=true;await send('我想学习一项新技能');await until(()=>!!release);
+  await mem('open');await mem('autoOff');release();await click(p,'chatDialogClose');await click(p,'chatNew');await send('这一次不要自动整理');
+  assert.equal(requests.length,6);assert.equal((await notes()).length,2);
+  await go(p,'records');await p.fill('#vault-pass',pw);await p.fill('#vault-repeat',pw);
+  const file=await download(p,'create'),before=await snapshot(p);
+  assert(!file.includes(first)&&!file.includes(second));await c.close();
+  const other=await setup('admin','records'),device=other.p;
+  await device.setInputFiles('#vault-file',{name:'memory.stream',mimeType:'application/octet-stream',buffer:file});
+  await device.fill('#vault-unlock',pw);await device.click('#vault-check');await device.locator('#vault-preview').waitFor();
+  await device.click('#vault-restore');await device.click('#vault-switch');await device.locator('#vault-active:not([data-id="base"])').waitFor();
+  await device.reload({waitUntil:'domcontentloaded'});await device.locator('#vault-active').waitFor();
+  assert.deepEqual(await snapshot(device),before);
+  await go(device,'chat');await device.click('[data-mem=open]');await device.click('[data-mem=manage]');await device.click('[data-mem=past]');
+  assert.match(await device.locator('.mem-panel').innerText(),/钢琴一小时/);
+  assert.deepEqual(other.calls,[]);await other.c.close();check('automatic chat and review extraction, update, history, restore, manual lock, per-turn privacy, historical selection and cancellation');
+}
 (async()=>{
   const chrome=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
   browser=await chromium.launch({headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined,args:['--mute-audio','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
   try{
-    await roleCheck(null);await roleCheck('user');await storageFaults();await planFollowup();await memoryRoundtrip();
+    await roleCheck(null);await roleCheck('user');await storageFaults();await planFollowup();await memoryRoundtrip();await automaticMemory();
     const data=await create();await recover(data);await oldChat();assert.deepEqual(fail,[]);
     console.log(JSON.stringify({checks:evidence.length,bytes:data.file.length,errors:fail}));
   }catch(e){
