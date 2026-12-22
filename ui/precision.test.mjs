@@ -19,7 +19,7 @@ function world(){
   const a={id:'A',day,title:'学年设计',first:'整理输入输出'},b={id:'B',day,title:'课程笔记'};
   const S={days:{},meta:{planning:{tasks:[a,b]}}};
   const dialog={open:false,showModal(){this.open=true;},close(){this.open=false;}};
-  const fields={'#journal-dialog':dialog};
+  const fields={'#journal-dialog':dialog,'#workspace':{scrollTop:0}};
   const box={S,Date:Clock,mode:'idb',newId:()=>String(++i),getDay:k=>S.days[k]?plain(S.days[k]):{date:k},
     pad,ymd,hm:d=>pad(d.getHours())+':'+pad(d.getMinutes()),validDate:k=>!!k,
     addDays:(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return ymd(d);},
@@ -45,8 +45,8 @@ test('实时片段只占实际分钟，停止失败保留原计时，重试只�
   w.time('08:59');
   const html=w.tlBoard(w.S.days[day]);
   assert.match(html,/12 分钟/);
-  assert.match(html,/data-start="00:00" data-end="08:47"/);
-  assert.match(html,/top:658\.75px;height:15px/);
+  assert.match(html,/data-start="07:00" data-end="08:47"/);
+  assert.match(html,/top:133\.75px;height:15px/);
   assert.equal(w.rows().length,0);
   const timer=w.S.meta.timer;
   w.time('09:02');w.box.writeRows=async()=>{throw Error('磁盘已满')};
@@ -71,7 +71,7 @@ test('无计划立即开始、短时停止、提前与超时、午夜两侧分�
   w.time('14:11');await w.tlSwitch(null);
   w.time('23:55');await w.tlSwitch('c2','夜读');
   w.time(next+'T00:05');assert.match(w.tlBoard(w.S.days[day]),/23:55–.*24:00/);
-  w.box.sel=next;assert.match(w.tlBoard({}),/00:00–.*00:05/);
+  w.box.sel=next;w.TL_ACTIONS.tlEarly();assert.match(w.tlBoard({}),/00:00–.*00:05/);
   await w.tlSwitch(null);assert.equal(sum(w.rows(next)),300000);
 });
 test('连续五分钟不分列，真实重叠分列，重叠结束后恢复整列',()=>{
@@ -80,15 +80,59 @@ test('连续五分钟不分列，真实重叠分列，重叠结束后恢复整�
   assert.deepEqual(plain(layout.map(r=>r.columns)),[1,1,2,2,1]);
   assert.equal(layout[0].b,layout[1].a);
 });
-test('空白日和跨日都从零点画25个刻度；计划不消耗实际空档',()=>{
+test('时间轴默认从 07:00 到午夜，计划不消耗实际空档',()=>{
   const w=world();w.time('08:59');
   for(const data of [{},{plan:[{id:'p',start:'11:00',end:'13:00',cat:'c0'}]}]){
     const html=w.tlBoard(data);
-    assert.equal(html.match(/<time style=/g).length,25);
-    assert.match(html,/top:1800px">次日 00:00/);
-    assert.match(html,/data-start="00:00" data-end="08:59"/);
+    assert.equal(html.match(/<time style=/g).length,18);
+    assert.match(html,/top:0px">07:00/);
+    assert.match(html,/top:1275px">次日 00:00/);
+    assert.match(html,/data-start="07:00" data-end="08:59"/);
+    assert.match(html,/tl-now-line.*top:148\.75px/);
   }
   w.box.sel=next;assert.doesNotMatch(w.tlBoard({}),/tl-now-line|data-act="tlGap"/);
+});
+test('折叠凌晨只裁剪显示，跨 07:00 的记录保留原时间和时长',()=>{
+  const w=world();w.time('09:00');
+  const d={date:day,tl:[{id:'a',cat:'c1',start:'05:00',end:'07:00'},{id:'b',cat:'c1',start:'07:00',end:'07:30'}],
+    plan:[{id:'p',cat:'c1',start:'06:45',end:'07:15'}]};
+  const html=w.tlBoard(d);
+  assert.doesNotMatch(html,/data-row="a"|top:-/);
+  assert.match(html,/data-row="p" data-hour="7" style="top:0px;height:18\.75px/);
+  assert.match(html,/06:45–07:15/);
+  assert.match(html,/data-start="07:30" data-end="09:00"/);
+  w.TL_ACTIONS.tlEarly();
+  assert.match(w.tlBoard(d),/top:0px">00:00.*data-row="a"/);
+  assert.match(w.tlBoard({},undefined,next),/top:0px">07:00/);
+  w.TL_ACTIONS.tlEarly();
+  assert.equal(w.tlBoard(d),html);
+  assert.equal(w.tlLines(d,day).s.categories.get('c1'),150);
+});
+test('清晨计时不生成负坐标，跨 07:00 后从顶部继续画',async()=>{
+  const w=world();w.time('06:45');await w.tlSwitch('c1');
+  w.time('06:59');assert.doesNotMatch(w.tlBoard({}),/tl-now-line|tl-live|tl-gap|top:-/);
+  w.time('07:00');assert.match(w.tlBoard({}),/data-clipped="900000" style="top:0px;height:0px/);
+  w.time('07:08');assert.match(w.tlBoard({}),/data-clipped="900000" style="top:0px;height:10px/);
+  await w.tlSwitch(null);assert.equal(sum(w.rows()),23*60000);
+});
+test('刚过七点时，默认补记从可见的时间开始',()=>{
+  const w=world();w.time('07:10');w.TL_ACTIONS.tlNew();
+  assert.match(w.dialog.innerHTML,/value="07:00".*value="07:10"/);
+});
+test('快速选择只在弹层列出类别，带备注开始并能结束',async()=>{
+  const w=world();
+  const idle=w.box.tlAxis(day);
+  assert.match(idle,/tlChoose.*现在在做什么/);
+  assert.doesNotMatch(idle,/tl-cats|tlCategories|tlStart/);
+  assert.doesNotMatch(w.box.tlAxis(next),/tlChoose/);
+  w.TL_ACTIONS.tlChoose();
+  assert.match(w.dialog.innerHTML,/tlStart.*学习.*管理类别/);
+  w.fields['#tl-quick-note']={value:' 阅读 '};
+  await w.TL_ACTIONS.tlStart(startButton(''));
+  assert.equal(w.S.meta.timer.label,'阅读');assert.equal(w.dialog.open,false);
+  assert.match(w.box.tlAxis(day),/tl-elapsed.*tlStop/);
+  w.time('13:10');await w.TL_ACTIONS.tlStop();
+  assert.equal(sum(w.rows()),600000);
 });
 test('手动写入按提交瞬间检查秒级边界；原计时可正常切换',async()=>{
   const w=world();
@@ -126,7 +170,7 @@ test('正好午夜停止和启动，各自仅归属一个自然日',async()=>{
   w.time(next+'T00:00:00');await w.tlSwitch(null);
   assert.equal(w.rows().length,1);assert.equal(w.rows()[0].end,'24:00');
   assert.equal(w.rows(next).length,0);
-  await w.tlSwitch('c1','学习');w.box.sel=next;
+  await w.tlSwitch('c1','学习');w.box.sel=next;w.TL_ACTIONS.tlEarly();
   assert.match(w.tlBoard({}),/top:0px;height:0px/);
   w.time(next+'T00:07:00');await w.tlSwitch(null);
   assert.equal(w.rows(next).length,1);assert.equal(w.rows(next)[0].start,'00:00');
@@ -207,6 +251,7 @@ test('旧计时与旧记录仅在两段唯一匹配时解析，读取不改写�
   w.time(next+'T00:07');w.box.sel=next;
   const credit=(k,id)=>w.tlLines(w.S.days[k],k).s.byPlan.get(id);
   assert.equal(credit(next,'late'),7);
+  w.TL_ACTIONS.tlEarly();
   assert.match(w.tlBoard(w.S.days[next]),/计时中/);
   await w.tlSwitch(null);assert.equal(w.rows(next)[0].planId,'late');
   w.rows(next)[0].planId='early';

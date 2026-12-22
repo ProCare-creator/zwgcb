@@ -82,7 +82,7 @@ async function journalWrite(changes,check=[],consume=[]) {
 }
 
 const showJournalError = msg => {
-  if ($('#j-error')) {
+  if (journalDialog()?.open && $('#j-error')) {
     $('#j-error').textContent = msg;
   } else {
     toast(msg);
@@ -181,6 +181,8 @@ function tlReview(k, d) {
 }
 
 const tlScale=1.25;
+const tlMorning=7*60;
+const tlFirstMinute=date=>tlState.earlyDate===date?0:tlMorning;
 function tlPlanControls(row,state,attrs){
   const action=state?'<span class="tl-state">'+esc(state.split(' · ')[0])+'</span>':
     journalButton('tlFromPlan','开始',attrs+' aria-label="开始 '+esc(row.label||tlCat(row.cat).name)+'"','tl-inline');
@@ -225,11 +227,14 @@ function tlBoard(day,now=new Date(),selected=sel){
   const shortLine=short?'<p class="fine">短时投入合计 '+tlSpent(short)+'，明细见当天小结。</p>':'';
   const shifted=exceptional.map(r=>journalButton('tlEdit',tlRealLabel(r),dataAttr('id',r.id)+' data-kind="tl"','tl-shift')).join('');
   const horizon=tlHorizon(selected,now);
-  const scale=tlScale,top=t=>t*scale;
+  const from=tlFirstMinute(selected),scale=tlScale,top=t=>(t-from)*scale;
   function blocks(rows, kind) {
-    return tlLayout(rows).map(({r,lane,a,b,columns})=>{
+    // Clip only the drawing. Editing, elapsed time and summaries use the original interval.
+    const visible=rows.filter(r=>r.live?tlWallEnd(r)>=from*60000:tlWallEnd(r)>from*60000);
+    return tlLayout(visible).map(({r,lane,a:start,b,columns})=>{
+      const a=Math.max(from,start);
       const pos='top:'+top(a)+'px;height:'+((b-a)*scale)+'px;left:'+lane/columns*100+'%;width:'+100/columns+'%';
-      if(r.live)return '<div class="tl-live" style="'+pos+'">'+status+'</div>';
+      if(r.live)return '<div class="tl-live" data-clipped="'+Math.round((a-start)*60000)+'" style="'+pos+'">'+status+'</div>';
       const attrs=dataAttr('id',r.id)+' '+dataAttr('kind',kind);
       const plan=kind==='plan',state=plan?tlPlanState(r):'';
       const title=r.label||tlCat(r.cat).name,range=r.start+'–'+r.end;
@@ -241,21 +246,26 @@ function tlBoard(day,now=new Date(),selected=sel){
     }).join('');
   }
   const plansHTML=blocks(plans,'plan'),actualHTML=blocks(actual,'tl');
-  const gaps=tlGaps([...actual,...day.tlShort||[]],0,horizon);
+  const gaps=tlGaps([...actual,...day.tlShort||[]],from,horizon);
   const g=shifted||jump?'':gaps.map(([a,b])=>{
     const attrs=dataAttr('start',tlClock(a))+' '+dataAttr('end',tlClock(b))+
-      ' data-hour="'+Math.floor(a/60)+'" aria-label="补记 '+tlClock(a)+'–'+tlClock(b)+' 内的时段" style="top:'+top(a)+'px;height:'+top(b-a)+'px"';
+      ' data-hour="'+Math.floor(a/60)+'" aria-label="补记 '+tlClock(a)+'–'+tlClock(b)+' 内的时段" style="top:'+top(a)+'px;height:'+(b-a)*scale+'px"';
     return journalButton('tlGap',b-a<24?'':'＋ 补记',attrs,b-a<24?'tl-gap tl-tiny':'tl-gap');
   }).join('');
   let ticks='';
-  for(let n=0;n<=1440;n+=60){
+  for(let n=from;n<=1440;n+=60){
     ticks+='<time style="top:'+top(n)+'px">'+(n===1440?'次日 00:00':tlClock(n))+'</time>';
   }
-  const line=selected===today?'<div class="tl-now-line" aria-hidden="true" style="top:'+top(horizon)+'px"></div>':'';
-  const head='<div class="tl-columns"><span></span><b>计划</b><div><b>实际</b>'+
-    journalButton('tlNow','回到现在','','linkbtn')+'</div></div>';
-  return shifted+shortLine+(jump?status:'')+head+
-    '<div class="tl-chart" style="height:'+top(1440)+'px"><div class="tl-axis">'+ticks+'</div>'+
+  const line=selected===today&&horizon>=from?'<div class="tl-now-line" aria-hidden="true" style="top:'+top(horizon)+'px"></div>':'';
+  const early=[...plans,...actual].some(r=>tlMinute(r.start)<tlMorning);
+  const hint=from?'':'<p class="fine">凌晨 4 点前的活动归入 '+addDays(selected,-1)+' 的日计划</p>';
+  const head='<div class="tl-columns"><div>'+journalButton('tlEarly',from?'凌晨':'收起',
+    'aria-label="'+(from?'展开凌晨':'收起凌晨')+'" aria-expanded="'+!from+'"','tl-early'+(from&&early?' tl-has-early':''))+
+    journalButton('tlNewPlan','计划 ＋','aria-label="排计划"','tl-add')+'</div><div>'+
+    (selected<=today?journalButton('tlNew','实际 ＋','aria-label="补记时段"','tl-add'):'<b>实际</b>')+
+    journalButton('tlNow','现在','aria-label="回到现在"','tl-jump')+'</div></div>';
+  return hint+shifted+shortLine+(jump?status:'')+head+
+    '<div class="tl-chart" data-from="'+from+'" style="height:'+top(1440)+'px"><div class="tl-axis">'+ticks+'</div>'+
     '<div class="tl-track tl-plans">'+plansHTML+'</div><div class="tl-track tl-actual">'+g+actualHTML+'</div>'+line+
     '</div>';
 }
@@ -270,13 +280,14 @@ function tlOffset(root=document){
 }
 function tlRemember(){
   const offset=tlOffset();
-  tlReading=offset!==null&&offset<$('#workspace').clientHeight?offset:null;
+  tlReading=offset!==null&&offset<0
+    ?offset-Number($('.tl-chart').dataset.from)*tlScale:null;
 }
 function tlLocate(root=document){
   const chart=root.querySelector('.tl-chart');
   if(!chart)return;
   const target=root.querySelector('#day-shell').offsetHeight+root.querySelector('.tl-columns').offsetHeight+16+60*tlScale;
-  root.querySelector('#workspace').scrollTop+=tlOffset(root)+tlMinute(hm(new Date()))*tlScale-target;
+  root.querySelector('#workspace').scrollTop+=tlOffset(root)+(tlMinute(hm(new Date()))-Number(chart.dataset.from))*tlScale-target;
 }
 function tlRestore(event){
   tlSizeCards();
@@ -285,7 +296,7 @@ function tlRestore(event){
   tlLastCivilDay=ymd(new Date());
   tlLastLimit=weekLimit();
   const {samePage,reading}=event.detail;
-  const auto=tlSeek||(!samePage&&!reading&&sel===tlLastCivilDay);
+  const auto=tlSeek;
   tlSeek=false;
   const offset=tlReading;
   // The surface listener selects the scroll container during this event.
@@ -294,13 +305,14 @@ function tlRestore(event){
   if(!reading||samePage)requestAnimationFrame(()=>{
     if($('.tl-board')!==board)return;
     if(auto)tlLocate();
-    else if(samePage&&offset!==null)$('#workspace').scrollTop+=tlOffset()-offset;
+    else if(samePage&&offset!==null)$('#workspace').scrollTop+=tlOffset()-Number($('.tl-chart').dataset.from)*tlScale-offset;
   });
 }
 function tlBindTrack(){
   const track=$('.tl-plans');
   if(!track||track.onpointerdown)return;
   const actual=$('.tl-actual');
+  const from=Number(track.closest('.tl-chart').dataset.from);
   // Mobile browsers may retarget a touch to a nearby button. Do not
   // accept a backfill click that began in a live or future interval.
   let touchY=null;
@@ -315,7 +327,7 @@ function tlBindTrack(){
       e.stopPropagation();
       return;
     }
-    gap.dataset.minute=e.detail?Math.floor((y-track.getBoundingClientRect().top)/tlScale):tlMinute(gap.dataset.start);
+    gap.dataset.minute=e.detail?from+Math.round((y-track.getBoundingClientRect().top)/tlScale):tlMinute(gap.dataset.start);
   };
   let press=null;
   track.onpointerdown=e=>{
@@ -329,7 +341,7 @@ function tlBindTrack(){
     if(e.target!==track||!press||Math.abs($('#workspace').scrollTop-press[2])>3)return;
     press=null;
     const y=e.clientY-track.getBoundingClientRect().top;
-    if(y>=0&&y<1440*tlScale)tlEditor('plan',{start:tlClock(Math.min(1439,Math.round(y/tlScale)))});
+    if(y>=0&&y<(1440-from)*tlScale)tlEditor('plan',{start:tlClock(Math.min(1439,from+Math.round(y/tlScale)))});
   };
 }
 
@@ -408,7 +420,7 @@ function tlSizeCards(root=document){
         button=document.createElement('button');
         button.type='button';button.className='tl-near';
         button.dataset.act='tlHour';button.dataset.hour=hour;
-        button.style.top=(Number(hour)*60+14)*tlScale+'px';
+        button.style.top=(Number(hour)*60+14-Number(axis.parentElement.dataset.from))*tlScale+'px';
         axis.append(button);
       }
       button.textContent=count+'项';
@@ -418,7 +430,7 @@ function tlSizeCards(root=document){
   layout();
   if(!live)return;
   tlObserver=new ResizeObserver(layout);
-  for(const el of [header,board.querySelector('h2'),board.querySelector('.tl-chart')])tlObserver.observe(el);
+  for(const el of [header,board.querySelector('.tl-chart')])tlObserver.observe(el);
 }
 
 function tlSummaryHTML(d,selected=sel){
@@ -432,12 +444,29 @@ function vTimeline(selected=sel) {
   if(typeof planner!=='undefined'&&planner.flow)return planner.flow.calendar(selected,tlAxis);
   return tlAxis(selected);
 }
+function tlQuickBox(timer){
+  const label=timer?tlCat(timer.cat).name:'现在在做什么？';
+  const details=timer?[timer.label,timer.actionStep!==timer.label&&timer.actionStep].filter(Boolean).join(' · '):'';
+  const pick='<button type="button" class="tl-pick" data-act="tlChoose" aria-haspopup="dialog"'+
+    (timer?' style="--dot:'+tlTint(timer.cat)+'" aria-label="切换活动，当前'+esc(label)+'"':'')+'>'+
+    '<span>'+esc(label)+'</span>'+(timer?'<small class="tl-elapsed">'+tlElapsedText()+'</small>':'')+'</button>';
+  return '<section id="tl-now"><div class="tl-quick">'+pick+(timer?journalButton('tlStop','结束','','tl-stop'):'')+'</div>'+
+    (details?'<p class="fine">'+esc(details)+'</p>':'')+(timer?tlReviewControl(timer):'')+'</section>';
+}
+function tlChoose(){
+  const t=S.meta.timer,cats=tlCats();
+  const choices=cats.map(c=>journalButton('tlStart',c.name,dataAttr('cat',c.id)+' style="--dot:'+tlTint(c.id)+'"','tl-cat')).join('');
+  openJournalDialog('<div class="tl-chooser"><header><h2>'+(t?'切换活动':'现在在做什么？')+'</h2>'+
+    journalButton('jClose','关闭','','linkbtn')+'</header>'+
+    (cats.length?'<div class="tl-cats">'+choices+'</div><input id="tl-quick-note" maxlength="160" aria-label="新活动备注" placeholder="备注（选填）">':'')+
+    '<footer>'+journalButton('tlCategories','管理类别','','linkbtn')+(t?journalButton('tlRenameTimer','修改当前备注','','linkbtn'):'')+'</footer>'+
+    '<p id="j-error" role="alert"></p></div>');
+}
 function tlAxis(selected){
-  const today=ymd(new Date());
-  const d = getDay(selected), t = S.meta.timer;
-  const card = '<section id="tl-now" class="card"><span class="fine">'+(t?'正在做':'当前行动')+'</span><h2>' + (t ? esc(tlCat(t.cat).name) + ' <small class="tl-elapsed">本次共 ' + tlSpent(Math.max(0, Date.now() - Date.parse(t.startISO))) + '</small>' : '现在在做什么？') + '</h2>' + (t ? '<p>' + esc(t.label) + '</p>' + (t.actionStep&&t.actionStep!==t.label?'<p class="fine">这次先做　'+esc(t.actionStep)+'</p>':'') + tlReviewControl(t) + journalButton('tlStop', '结束') + ' ' + journalButton('tlRenameTimer', '改备注') : '') + '</section>';
-  const grid = selected === today ? '<div class="tl-cats">' + tlCats().map(c => '<div style="--tint:' + tlTint(c.id) + '">' + journalButton('tlStart', c.name, dataAttr('cat', c.id), 'tl-cat') + journalButton('tlStartNote', '…', dataAttr('cat', c.id) + ' aria-label="' + esc(c.name) + '备注"', 'tl-more') + '</div>').join('') + '</div>' : '';
-  return '<div class="tl-page">' + card + grid + '<div class="row">' + journalButton('tlNewPlan', '排计划') + (selected<=today?journalButton('tlNew', '补记时段'):'') + journalButton('tlCategories', '管理类别', '', 'linkbtn') + '</div><section class="card tl-board"><h2>时间线</h2>' + tlBoard(d,new Date(),selected) + '</section><section class="card" id="tl-summary">' + tlSummaryHTML(d,selected) + '</section></div>';
+  const now=new Date(),d=getDay(selected),t=S.meta.timer;
+  return '<div class="tl-page">'+(selected===ymd(now)||t?tlQuickBox(t):'')+
+    '<section class="card tl-board" aria-label="时间线">'+tlBoard(d,now,selected)+'</section>'+
+    '<section class="card" id="tl-summary">'+tlSummaryHTML(d,selected)+'</section></div>';
 }
 
 function tlTimeInput(k, label, val) {
@@ -450,8 +479,8 @@ function tlRecentGap(date,now){
   if(live)rows.push(live);
   const gaps=tlGaps(rows,0,tlHorizon(date,now));
   if(!gaps.length)return null;
-  const [a,b]=gaps[gaps.length-1];
-  return {start:tlClock(Math.max(a,b-30)),end:tlClock(b)};
+  const [a,b]=gaps[gaps.length-1],from=tlFirstMinute(date);
+  return {start:tlClock(Math.max(a,b-30,b>from?from:0)),end:tlClock(b)};
 }
 
 function tlEditor(kind, row = {}, selected=sel) {
@@ -806,11 +835,21 @@ function tlNote(cat, rename) {
 
 const TL_ACTIONS = {
   tlDetails,
+  tlChoose,
+  tlEarly(){
+    tlState.earlyDate=tlFirstMinute(sel)?sel:null;
+    $('#workspace').scrollTop=0;
+    render(true);
+  },
   tlHour:tlOpenHour,
   tlNow(){
-    const today=ymd(new Date());
-    if(sel===today)tlLocate();
-    else{tlSeek=true;changeDay(today);}
+    const now=new Date(),today=ymd(now);
+    const expand=tlMinute(hm(now))<tlFirstMinute(today);
+    if(expand)tlState.earlyDate=today;
+    if(sel===today&&!expand)return tlLocate();
+    tlSeek=true;
+    if(sel===today)render(true);
+    else changeDay(today);
   },
   jClose: jClose,
   tlCategories: tlCategories,
@@ -833,8 +872,7 @@ const TL_ACTIONS = {
     await journalWrite([ [ 'meta', 'tlcats', tlCats().filter(c => c.id !== e.dataset.cat) ] ]);
     tlCategories();
   },
-  tlStart: e => tlSwitch(e.dataset.cat, '', null, e.getBoundingClientRect()),
-  tlStartNote: e => tlNote(e.dataset.cat, false),
+  tlStart: e => tlSwitch(e.dataset.cat, $('#tl-quick-note')?.value.trim()||'', null, e.getBoundingClientRect()),
   tlRenameTimer: () => tlNote(S.meta.timer.cat, true),
   async tlNoteSave() {
     await journalWrite([ [ 'meta', 'timer', {
@@ -927,18 +965,17 @@ let tlLastMinute=Math.floor(Date.now()/60000),tlLastCivilDay,tlLastLimit;
 function tlTick(force=false){
   if(document.hidden||(!S.meta.timer&&route!=='tl'))return;
   const minute=Math.floor(Date.now()/60000),el=$('.tl-elapsed'),t=S.meta.timer;
-  if(el && route!=='tl'){
+  if(el){
     if(el.firstChild?.nodeType===3)el.firstChild.nodeValue=tlElapsedText();
     else el.textContent=tlElapsedText();
   }
-  if(el&&t&&route==='tl')el.textContent='本次共 '+tlSpent(Math.max(0,Date.now()-Date.parse(t.startISO)));
   if(el&&t&&route==='tl'){
     const counter=$('.tl-spent');
     if(counter&&!counter.dataset.until){
       const ms=Math.max(0,Date.now()-Number(counter.dataset.since));
       counter.textContent=counter.dataset.prefix+tlSpent(ms);
       const bar=$('.tl-live');
-      if(bar)bar.style.height=ms/60000*tlScale+'px';
+      if(bar)bar.style.height=Math.max(0,ms-Number(bar.dataset.clipped))/60000*tlScale+'px';
     }
   }
   if(!force&&(minute===tlLastMinute||document.body?.classList.contains('page-sliding')))return;
@@ -951,7 +988,7 @@ function tlTick(force=false){
     if(today!==tlLastCivilDay&&!journalDialog().open){
       if(sel===tlLastCivilDay&&!new URLSearchParams(location.hash.split('?')[1]).has('date')){
         sel=today;
-        tlSeek=true;
+        tlState.earlyDate=null;
       }
       render(true);
       return;
@@ -965,7 +1002,7 @@ function tlTick(force=false){
     const day=getDay(sel),board=$('.tl-board');
     const active=document.activeElement;
     const focused=board.contains(active)?active.dataset:null;
-    board.innerHTML='<h2>时间线</h2>'+tlBoard(day);
+    board.innerHTML=tlBoard(day);
     tlSizeCards();
     $('#tl-summary').innerHTML=tlSummaryHTML(day);
     if(focused)Array.from(board.querySelectorAll('[data-act]')).find(node=>node.getClientRects().length&&

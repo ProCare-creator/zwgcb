@@ -6,16 +6,39 @@
 .tl-page h2,.memo-head h1,#journal-dialog h2{margin:0 0 .4em;font-size:1.22rem}
 #tl-now p:empty{display:none}#tl-now .btn{display:inline-flex;width:auto;margin-right:6px}.tl-board{scroll-margin-top:80px}
 .tl-elapsed{font-weight:400;font-size:.85rem;color:var(--ink-2)}
-.tl-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
-.tl-cats>div{display:flex;border:1px solid var(--line);border-inline-start:3px solid var(--tint);border-radius:6px;background:var(--card)}
-.tl-cat,.tl-more,.tl-row-main,.tl-inline,.tl-gap{color:var(--ink);font:inherit;border:0;background:none;cursor:pointer;padding:4px;min-width:0}
-.tl-cat{flex:1;min-height:42px;font-weight:600}.tl-more{min-width:28px;color:var(--ink-2)}
+.fx-calendar:has(+.tl-page){padding-bottom:8px}
+.tl-quick,.tl-pick,.tl-chooser :is(header,footer){display:flex;align-items:center;gap:10px}
+.tl-page:has(#tl-now){row-gap:6px}
+.tl-quick{border:1px solid var(--line-strong);border-radius:14px;background:var(--accent-soft);padding-right:6px}
+.tl-cat,.tl-pick,.tl-stop,.tl-row-main,.tl-inline,.tl-gap{color:var(--ink);font:inherit;border:0;background:none;cursor:pointer;padding:4px;min-width:0}
+.tl-pick{flex:1;min-height:52px;text-align:left;padding:8px 14px;font-weight:550;border-radius:13px}
+.tl-pick span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-pick::after{content:'';width:7px;height:7px;flex:none;transform:translateY(-2px) rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;opacity:.7}
+.tl-pick:has(.tl-elapsed)::before,.tl-cat::before,.tl-has-early::after{content:'';display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--dot,var(--accent))}
+.tl-stop{flex:none;min-height:42px;padding:0 14px;background:var(--button,var(--accent));color:var(--on-button,var(--paper));border-radius:10px;font-size:14px}
+#tl-now p{margin:6px 2px 0}
+.tl-chooser :is(header,footer){justify-content:space-between}
+.tl-chooser .linkbtn{min-height:44px;padding:0 3px;font-size:14px}
+.tl-has-early::after{margin-left:3px;vertical-align:middle;width:6px;height:6px}
+.tl-chooser header{margin-bottom:12px}
+#journal-dialog .tl-chooser h2,#journal-dialog .tl-chooser p:empty{margin:0}
+.tl-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tl-cat{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:10px;min-height:46px;overflow-wrap:anywhere}
+.tl-cat:active,.tl-pick:active{background:var(--accent-soft)}
+.tl-chooser footer{margin-top:6px}
+#journal-dialog #tl-quick-note{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:16px;color:inherit;background:transparent}
 .tl-columns,.tl-chart{display:grid;grid-template-columns:34px 1fr 1fr;gap:4px}
 .tl-columns{position:sticky;top:calc(var(--tl-head,48px) + env(safe-area-inset-top,0px));z-index:5;background:var(--card);align-items:center;font-size:var(--fs-small);border-bottom:1px solid var(--line);margin-bottom:16px;min-height:42px}
 body.by-river .tl-columns{background:rgb(var(--tint))}
 body.by-river[data-leaf=journal] #workspace:has(.tl-page) #day-shell{background:rgb(var(--tint))}
 .tl-columns>div{display:flex;align-items:center;justify-content:space-between}
-.tl-columns .linkbtn{padding:4px;min-height:40px;font-size:var(--fs-cap)}
+.tl-columns>div:first-child{grid-column:1/3;justify-content:flex-start}
+.tl-columns button{background:none;border:0;padding:0 4px;min-height:44px;min-width:44px;cursor:pointer;font:inherit;color:var(--accent)}
+.tl-columns .tl-early,.tl-columns .tl-jump{font-size:13px;color:var(--ink-2)}
+.tl-columns .tl-early{text-align:left;padding-left:0}
+.tl-early[aria-expanded=false]:not(.tl-has-early)::after{content:'';display:inline-block;vertical-align:middle;width:5px;height:5px;margin:-4px 0 0 4px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.tl-columns .tl-jump{text-align:right;padding-right:0}
+.tl-columns .tl-add{font-size:15px;font-weight:600}
 .tl-chart{margin-bottom:26px;overflow-anchor:none}
 .tl-track{background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 75px);box-shadow:inset 0 -1px var(--line)}
 .tl-plans{cursor:crosshair;touch-action:pan-y pinch-zoom}

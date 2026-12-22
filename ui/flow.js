@@ -127,8 +127,7 @@ const flow=(()=>{
     const tabs='<div class="fx-tabs">'+join([['month','月'],['weekView','周'],['day','日计划'],['axis','时间轴'],['locations','地点']],([k,l])=>B(k,l,d,k===m?'on':''))+'</div>';
     const actions='<div class="fx-actions">'+go('add','＋ 临时添加',d)+B('pick','从任务堆选',d)+'</div>';
     const wrap=x=>'<div class="fx fx-calendar">'+tabs+x+'</div>';
-    if(m==='axis')return wrap(text('自然日 '+d+' · 凌晨 4 点前归入 '+addDays(d,-1))+
-      group('待排时间',join(todo.filter(t=>!slots(t).length),t=>B('slot',t.title,t.id))))+axis(d);
+    if(m==='axis')return wrap(group('待排时间',join(todo.filter(t=>!slots(t).length),t=>B('slot',t.title,t.id))))+axis(d);
     const summary=F.facts(d),counts=F.counts(items),done=counts.group('已完成').length;
     const duration=items.reduce((sum,t)=>sum+slots(t).reduce((n,s)=>n+s.minutes,0),0);
     const totals=text('共 '+items.length+' 件 · 已完成 '+done+' · '+counts.text+' · 实际 '+(summary.ms?tlSpent(summary.ms):'未记录')+F.explain(summary));
@@ -590,7 +589,11 @@ const flow=(()=>{
       if(a==='day'&&el.closest?.('.fx-tabs')&&uiState.mode==='axis'&&uiState.owner&&id===sel&&uiState.civil===sel)date=uiState.owner;
       else if(a==='day'&&uiState.mode==='axis'&&date===ymd(new Date())&&hm(new Date())<'04:00')date=d;
       if(a!=='weekView')uiState.picking='';uiState.mode=a;try{sessionStorage.setItem(scopedKey('calendar-mode'),a)}catch{}close();
-      if(a==='axis'){tlSeek=date===ymd(new Date());uiState.civil=date;uiState.owner=v?byId(b.tasks,byId(planTimeRows(date),v)?.taskId)?.day:null}
+      if(a==='axis'){
+        const slot=v&&byId(planTimeRows(date),v);
+        if(slot&&tlMinute(slot.start)<tlMorning)tlState.earlyDate=date;
+        uiState.civil=date;uiState.owner=slot?byId(b.tasks,slot.taskId)?.day:null;
+      }
       if(route!=='tl'){location.hash='tl?date='+date;return}
       if(sel!==date){sel=date;history.replaceState(null,'','#tl?date='+date)}
       render(true);$('#workspace').scrollTop=0;

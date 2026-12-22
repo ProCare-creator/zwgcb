@@ -116,7 +116,6 @@ function createPageCache(order,track){
       for(const el of workspace.querySelectorAll('[data-risks]'))el.open=!!reading.risks?.includes(el.dataset.risks);
       restore(workspace,reading);
     }
-    else if(name==='tl'&&date===dayFor(name))tlLocate(app);
     else workspace.scrollTop=0;
     if(name==='home')sizeJournalList(view.querySelector('#allItems'));
     page.reading={...reading,...position(workspace),date};
