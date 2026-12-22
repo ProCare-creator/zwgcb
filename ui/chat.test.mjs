@@ -6,6 +6,31 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const src=['claude-protocol.mjs','claude-history.js','claude-client.js','claude-center.js','ai.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8').split('export {')[0]).join('\n')+'\n'+readFileSync(new URL('./chat.js',import.meta.url),'utf8');
+test('failed question stays local, the diagnostic contains only safe fields and no model output section',async()=>{
+ for(const [name,message,reason] of [['QuotaExceededError','secret','quota'],['Error','另一个页面已更新记录','conflict'],['InvalidStateError','secret','closed'],['SecurityError','secret','blocked'],['Error','secret','unknown']]){
+  let calls=0;const b=setup(async()=>{calls++});b.mode='idb';
+  b.journalWrite=async()=>{throw Object.assign(Error(message),{name})};
+  await b.api.chatSend('用户私密问题');
+  assert.equal(calls,0);assert.equal(b.api.chat.input,'用户私密问题');assert.equal(b.api.chat.doc.messages.length,0);
+  const d=b.api.claudeHistory()[0],text=b.api.claudeReport(d);
+  assert.equal(d.saveReason,reason);assert.match(text,/未发送，未调用模型/);assert.match(text,/IndexedDB/);
+  assert.doesNotMatch(text,/secret|用户私密问题|项目要求强度/);
+ }
+});
+test('aborted local transaction retries once, failed final save retains response without second request',async()=>{
+ let calls=0,writes=0;const b=setup(async()=>{calls++;return stream(events('回复仍在'))});
+ const write=b.journalWrite;
+ b.journalWrite=async rows=>{
+  writes++;if(writes===1)throw Object.assign(Error('abort'),{name:'AbortError'});
+  if(writes===3)throw Object.assign(Error('space'),{name:'QuotaExceededError'});
+  return write(rows);
+ };
+ await b.api.chatSend('问题');
+ assert.equal(calls,1);assert.equal(writes,3);
+ const d=b.api.claudeHistory()[0];assert.equal(d.saveStep,'after');assert.equal(d.localRetry,true);
+ assert.equal(b.api.chat.doc.messages.at(-1).content,'回复仍在');
+ assert.match(b.api.claudeReport(d),/请求结束后保存对话/);
+});
 function setup(fetcher=async()=>{throw Error('unexpected fetch');}){
  let seq=12,id=0;const document=new EventTarget();document.visibilityState='visible';
  const S={days:{},hyps:{h12:{id:'h12',no:12,text:'在只写第一步时，我可能会更早开始。',ev:[{id:'old',note:'旧证据'}]}},meta:{}};

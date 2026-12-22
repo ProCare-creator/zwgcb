@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.4.2">
+<meta name="application-version" content="v7.5.0">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/galaxy-192.png">
@@ -908,7 +908,7 @@ function syncLabel(){
   };
   const link=box.querySelector('a');
   link.hidden=!!local||!issue;
-  link.onclick=()=>requestAnimationFrame(()=>$('#guest-sync')?.scrollIntoView({block:'center'}));
+  link.onclick=()=>requestAnimationFrame(()=>$('#account-sync,#guest-sync')?.scrollIntoView({block:'center'}));
 }
 function saveFile(filename, data){
   const type = /\.docx$/.test(filename) ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/json';

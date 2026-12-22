@@ -85,6 +85,14 @@ export async function accounts(req,e,readBody){
   const haveDocs=await stmt(e,"SELECT 1 FROM sqlite_schema WHERE type='table' AND name='docs'").first();
   const totals=haveDocs?'SELECT u.id,u.username,u.nickname,u.role,u.disabled,u.quota_bytes,u.created_at,u.last_seen,COUNT(d.k) AS doc_count,COALESCE(SUM(d.size),0) AS used_bytes FROM users u LEFT JOIN docs d ON d.user_id=u.id AND d.deleted=0 GROUP BY u.id ORDER BY u.created_at':'SELECT id,username,nickname,role,disabled,quota_bytes,created_at,last_seen,0 AS doc_count,0 AS used_bytes FROM users ORDER BY created_at';
  const [users,invites]=await e.VAULT.batch([stmt(e,totals),stmt(e,'SELECT id,expires_at,used_by,revoked FROM invites ORDER BY created_at DESC')]);
+ if(await stmt(e,"SELECT 1 FROM sqlite_schema WHERE type='table' AND name='journal_snapshots'").first()){
+  const totals=await stmt(e,'SELECT user_id,COUNT(*) AS copies,SUM(size) AS used FROM journal_snapshots GROUP BY user_id').all();
+  const byUser=new Map(totals.results.map(r=>[r.user_id,r]));
+  for(const row of users.results){
+   const r=byUser.get(row.id);
+   if(r){row.doc_count+=r.copies;row.used_bytes+=r.used}
+  }
+ }
  return reply({users:users.results,invites:invites.results,db_bytes:users.meta.size_after});
  }
  if(path==='admin/invite'){const code=random();await stmt(e,'INSERT INTO invites(code_hash,id,created_at,expires_at) VALUES(?,?,?,?)',await sha(code),crypto.randomUUID(),now,now+7*DAY).run();return reply({code});}

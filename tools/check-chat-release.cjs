@@ -30,6 +30,8 @@ async function setup(role,route='settings',viewport={width:412,height:860},legac
     if(u.origin!==origin){fail.push('external network attempted');return r.abort();}
     if(key==='/api/auth/me')return r.fulfill({status:user?200:401,json:{user}});
     if(key==='/api/claude/access')return r.fulfill({json:{accountId:user?.id??null,allowed:role==='admin'}});
+    if(key==='/api/journal'&&req.method()==='GET'&&user&&req.headers()['x-journal-owner']===user.id)
+      return r.fulfill({json:{owner:user.id,versions:[]}});
     if(key.startsWith('/api/')){
       const body=req.postDataJSON()||{};
       calls.push({key,body});
@@ -94,6 +96,40 @@ async function roleCheck(role){
   await p.waitForSelector('#claude-code');await p.keyboard.press('Escape');
   assert.equal(await p.locator('#chat-input,.ai-entry,.ai-page').count(),0);
   assert.deepEqual(calls,[]);check((role||'guest')+' can open the gate but cannot read or call AI');await c.close();
+}
+async function storageFaults(){
+ const {p,c,calls}=await setup('admin','chat',{width:375,height:667});
+ await p.fill('#chat-input','模拟本机保存失败');
+ await p.evaluate(()=>{
+  const tx=IDBDatabase.prototype.transaction;
+  IDBDatabase.prototype.transaction=function(names,mode,...args){
+   if(mode==='readwrite'&&Array.isArray(names)&&names.includes('docs')){
+    IDBDatabase.prototype.transaction=tx;
+    throw new DOMException('private','QuotaExceededError');
+   }
+   return tx.call(this,names,mode,...args);
+  };
+ });
+ await click(p,'chatSend');await p.waitForSelector('[data-act=chatCopyUnsaved]');
+ assert.deepEqual(calls,[]);assert.equal(await p.inputValue('#chat-input'),'模拟本机保存失败');
+ assert.match(await p.innerText('.chat-composer'),/未发送.*存储额度不足/);
+ await p.evaluate(()=>{
+  const tx=IDBDatabase.prototype.transaction;
+  IDBDatabase.prototype.transaction=function(names,mode,...args){
+   if(mode==='readwrite'&&Array.isArray(names)&&names.includes('docs')){
+    IDBDatabase.prototype.transaction=tx;
+    this.close();
+   }
+   return tx.call(this,names,mode,...args);
+  };
+ });
+ await click(p,'chatSend');
+ await p.waitForFunction(()=>document.querySelector('#chat-feed')?.textContent.includes('保留消息正文'));
+ await p.locator('[data-act=chatSend]').waitFor();
+ assert.deepEqual(calls.map(x=>x.key),['/api/chat']);
+ assert.equal(Object.keys((await snapshot(p)).cols.meta).filter(k=>k.startsWith('chat:')).length,1);
+ check('quota retains text and blocks sending, closed IDB reopens without duplicate chat requests');
+ await c.close();
 }
 async function create(){
   const {p,c,calls}=await setup('admin');
@@ -212,7 +248,7 @@ async function oldChat(){
   const chrome=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
   browser=await chromium.launch({headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined,args:['--mute-audio','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
   try{
-    await roleCheck(null);await roleCheck('user');
+    await roleCheck(null);await roleCheck('user');await storageFaults();
     const data=await create();await recover(data);await oldChat();assert.deepEqual(fail,[]);
     console.log(JSON.stringify({checks:evidence.length,bytes:data.file.length,errors:fail}));
   }catch(e){

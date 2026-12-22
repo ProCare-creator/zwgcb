@@ -26,6 +26,32 @@ function fixture(t){
  const api=async(path,b,c='',headers={})=>{const r=await createHandler()(new Request(env.ALLOWED_ORIGIN+'/api/'+path,{method:b===undefined?'GET':'POST',headers:{origin:env.ALLOWED_ORIGIN,'content-type':'application/json',Cookie:c,...headers},body:JSON.stringify(b)}),env);return {status:r.status,body:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0],retry:r.headers.get('retry-after')};};
  return {db,env,make,api};
 }
+test('account sync requires matching owner and session, atomic base, quota, bounded history and cascade',async t=>{
+ const {api,db,uc,ac,id}=await users(t);
+ db.exec(readFileSync(new URL('./migrations/0004_journal_sync.sql',import.meta.url),'utf8'));
+ const hdr={'x-journal-owner':id},send=(base,payload)=>api('journal',{base,payload},uc,hdr);
+ const data=Buffer.concat([Buffer.from('XLYS\x01'),randomBytes(420000)]).toString('base64');
+ assert.equal((await api('journal',undefined,'',hdr)).status,401);
+ assert.equal((await api('journal',undefined,ac,hdr)).status,403);
+ assert.equal((await api('journal',{base:0,payload:data},uc,{...hdr,origin:'https://wrong.invalid'})).status,403);
+ assert.equal((await send(0,'not encrypted')).status,400);
+ assert.equal((await send(0,data)).status,200);
+ assert.equal((await send(0,data)).status,409);
+ assert.equal((await api('journal?revision=1',undefined,uc,hdr)).body.payload,data);
+ db.exec("UPDATE users SET quota_bytes=1 WHERE role='user'");
+ assert.equal((await send(1,data)).body.error,'quota');
+ db.exec("UPDATE users SET quota_bytes=52428800 WHERE role='user'");
+ db.exec("CREATE TRIGGER fail_upload BEFORE INSERT ON journal_parts WHEN NEW.part=1 BEGIN SELECT RAISE(ABORT,'failure'); END;");
+ assert.equal((await send(1,data)).status,503);
+ db.exec('DROP TRIGGER fail_upload');
+ for(let i=1;i<4;i++)assert.equal((await send(i,data)).status,200);
+ assert.deepEqual((await api('journal',undefined,uc,hdr)).body.versions.map(v=>v.revision),[4,3,2]);
+ assert.equal((await api('journal?revision=1',undefined,uc,hdr)).status,404);
+ assert.equal(db.prepare('SELECT COUNT(*) n FROM journal_parts').get().n,6);
+ assert.equal((await api('admin/overview',undefined,ac)).body.users.find(u=>u.id===id).used_bytes,data.length*3);
+ db.prepare('DELETE FROM users WHERE id=?').run(id);
+ assert.equal(db.prepare('SELECT COUNT(*) n FROM journal_parts').get().n,0);
+});
 async function users(t){
  const f=fixture(t),{db,env,make,api}=f,admin=make('owner',enc(32));
  db.prepare('INSERT INTO invites(code_hash,id,created_at,expires_at) VALUES(?,?,?,?)').run(createHash('sha256').update(admin.invite).digest(), 'seed', Date.now(), Date.now()+60000);

@@ -50,7 +50,7 @@ async function openCompatibleFile(file,pass){
 
 // Only guest journals can opt into this transport. Authenticated journal keys,
 // local checkpoints, other editions and credential settings never enter a file.
-const deviceSync=(()=>{
+const deviceSync=accountUser?accountSync:(()=>{
   const fileName='zwgcb-data-v20.stream',legacyName='zwgcb-data.json',slot='guest-sync-v20';
   const defaults='未启用。访客可将当前这份记录加密后同步到自己的 GitHub 私有仓库。';
   let current=null,edit=false,busy=false,notice='',problem=false,remote=null,timer=null,pending=false,old=null;

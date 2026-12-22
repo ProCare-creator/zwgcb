@@ -12,6 +12,25 @@ const claudeNum=n=>Number.isSafeInteger(n)&&n>=0?n:undefined;
 const claudeEnum=(v,map)=>typeof v==='string'&&Object.hasOwn(map,v)?v:undefined;
 const claudeModel=v=>typeof v==='string'&&/^claude-(?:sonnet|opus|haiku)-\d{1,2}(?:[.-]\d{1,2})?(?:-\d{8})?$/.test(v)?v:undefined;
 const claudeId=v=>typeof v==='string'&&/^REQ-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v)?v:undefined;
+const saveHints={
+ quota:'浏览器存储额度不足。请保留页面，腾出空间，勿清除网站数据。',
+ conflict:'另一页或另一份记录已更新。请先复制输入，核对最新记录。',
+ identity:'当前账号发生变化。请保留输入并核对账号。',
+ blocked:'浏览器禁止写入。请检查本站的存储权限。',
+ closed:'数据库连接已失效。请先复制未保存内容，再重新打开原入口。',
+ abort:'保存事务已中止。请保留页面，稍后重试保存。',
+ data:'记录格式异常。请保留原内容和诊断信息。',
+ unknown:'未能确定保存失败的原因。请保留页面和输入。'
+};
+function chatStorageError(d,e,step){
+ const names={QuotaExceededError:'quota',SecurityError:'blocked',NotAllowedError:'blocked',
+  InvalidStateError:'closed',TransactionInactiveError:'closed',AbortError:'abort',DataCloneError:'data',DataError:'data'};
+ const reason=/账号已变化/.test(e?.message)?'identity':/另一个页面|已改变|已变更|两处更改/.test(e?.message)?'conflict':
+  Object.hasOwn(names,e?.name)?names[e.name]:'unknown';
+ d.saveStep=step;d.saveReason=reason;
+ d.saveStore=typeof mode!=='undefined'&&mode==='idb'?'IndexedDB':typeof mode!=='undefined'&&mode==='local'?'localStorage':'unknown';
+ return saveHints[reason];
+}
 function claudeSafe(d){
  if(d?.v!==1||!claudeId(d.id)||!claudeEnum(d.mode,claudeModes)||!claudeNum(d.start)||d.start>8640000000000000)return;
  const out={v:1,id:d.id,mode:d.mode,start:d.start,result:claudeEnum(d.result,claudeResults)||'unknown',
@@ -26,6 +45,11 @@ function claudeSafe(d){
   for(const k of ['n','status','ms','duration','delay','after','start','wait'])item[k]=claudeNum(a[k]);
   return item;
  });
+ if(['before','after'].includes(d.saveStep)&&claudeEnum(d.saveReason,saveHints)){
+  out.saveStep=d.saveStep;out.saveReason=d.saveReason;
+  out.saveStore=['IndexedDB','localStorage'].includes(d.saveStore)?d.saveStore:'unknown';
+ }
+ if(d.localRetry===true)out.localRetry=true;
  return out;
 }
 const claudeHistoryKey=mode=>['health','probe'].includes(mode)?'stream20-claude-tests-v1':'stream20-claude-history-v1';
@@ -83,5 +107,13 @@ function claudeReport(raw){
  ];
  const attempts=a.map(t=>['第 '+t.n+' 次',claudeNode(t.node)+' · HTTP '+(t.status??'未获取')+' · 上游首响应 '+claudeDuration(t.ms)+' · '+(t.code||claudeResults[d.result])+' · 耗时 '+claudeDuration(t.duration)+(t.delay!=null?' · 计划等待 '+claudeDuration(t.delay):'')+(t.wait!=null?' · 实际等待 '+claudeDuration(t.wait):'')+(t.after!=null?' · Retry-After '+claudeDuration(t.after):'')]);
  const timeline=d.events.map(e=>['+'+claudeDuration(e.ms),claudeEvents[e.name]+(e.n?' · 第 '+e.n+' 次 '+claudeNode(a[e.n-1]?.node):'')]);
+ if(d.code==='storage'||d.saveStep==='before'){
+  rows.splice(rows.findIndex(([k])=>k==='浏览器联网信号'));
+  rows.push(['请求发送','未发送，未调用模型'],['总耗时',claudeDuration(d.elapsed)]);
+ }
+ if(d.saveStep)rows.splice(rows.findIndex(([k])=>k==='结果')+1,0,
+  ['保存失败位置',d.saveStep==='before'?'发送前保存问题':'请求结束后保存对话'],['存储方式',d.saveStore],
+  ['保存错误',d.saveReason],['处理建议',saveHints[d.saveReason]]);
+ if(d.localRetry)rows.push(['本机自动重试','1 次，仅重试写入']);
  return [...rows,...attempts,...timeline].map(([k,v])=>k+'  '+(v??'未获取')).join('\n');
 }

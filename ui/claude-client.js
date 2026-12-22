@@ -8,6 +8,8 @@ function claudeStatus(r){
  return '<span class="fine" data-claude-status="'+r.diag.id+'">'+esc(claudeLabel(r))+'</span>';
 }
 function claudeProblem(d){
+ if(d.saveStep==='after')return '请求结束后未存好，请先保留内容。';
+ if(d.saveStep==='before')return '未发送。'+saveHints[d.saveReason];
  if(d.result==='unknown')return '未确认完成，请检查已收到的内容。';
  if(d.attempts?.length>1&&new Set(d.attempts.map(a=>a.node)).size===2&&d.attempts.every(a=>['unreachable','connect_timeout'].includes(a.code)))return '主备节点均未能建立连接，请稍后重试。';
  const note=d.partial&&d.result==='partial'&&d.code!=='max_tokens'?'已保留收到的内容。':'';

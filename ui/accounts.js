@@ -22,7 +22,7 @@ function accountCard(){
  const v=acct.view,n=accountUser;
  let h=n?'<p>当前账号：<b>'+esc(n.username)+'</b> '+esc(n.nickname||'')+'</p>':'<p>用邀请码注册，也可以不登录，继续只存本机。</p>';
  if(n){try{const raw=localStorage.getItem('zwgcb-kdf-ms');if(raw!==null&&/^\d+$/.test(raw))h+='<p id="ac-kdf-time" class="fine">这台设备计算一次密码用时 '+(Number(raw)/1000).toFixed(2)+' 秒</p>';}catch{}}
- h+='<p class="fine">账号与访客各有独立的本机记录。登录不会转移访客记录，账号服务也不会自动上传记录。请用「我的记录」备份。</p>';
+ h+='<p class="fine">访客和每个账号分别保存。登录不会转移访客记录。要在另一台设备恢复，请在下方开启账号同步。</p>';
  if(!v)h+=n?acctButton('password','修改密码')+acctButton('logout','退出登录')+(n.role==='admin'?acctButton('manage','管理账号和邀请码'):''):acctButton('login','登录')+acctButton('register','用邀请码注册')+acctButton('recover','忘记密码');
  else if(v==='receipt'){h+='<p>注册成功。这台设备计算一次密码用时 '+(acct.pending.p.ms/1000).toFixed(2)+' 秒。请抄下七组恢复码，离开后不会再显示。如果密码和恢复码都丢了，云端记录无法解开。</p><code id="ac-receipt">'+esc(acct.pending.code)+'</code><label><input type="checkbox" id="ac-ack">我已抄下恢复码</label>'+acctButton('ack','继续登录','disabled');}
  else if(v==='logout')h+='<p>保留记录退出后，同一浏览器重新登录仍可使用。本机有记录、保留副本或草稿时不能清除。</p>'+acctButton('keep','保留这台设备上的记录')+acctButton('clear','同时清除这台设备上的记录');

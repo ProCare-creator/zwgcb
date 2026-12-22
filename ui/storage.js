@@ -50,6 +50,25 @@ function openJournal(user=accountUser){
     r.onsuccess=()=>{const db=r.result;if(blocked)return db.close();db.onversionchange=()=>db.close();resolve(db)};
   });
 }
+// Reopen a closed handle only. Never create, migrate or seed a database here.
+async function reconnectJournal(){
+  if(mode!=='idb'||!disk.db||identityLife.signal.aborted)return false;
+  const prior=disk.db;
+  try{prior.transaction('control','readonly');return false}catch(e){if(e.name!=='InvalidStateError')return false}
+  const next=await new Promise((resolve,reject)=>{
+    const q=indexedDB.open(journalName(),1);let blocked=false;
+    q.onblocked=()=>{blocked=true;reject(Error('blocked'))};
+    q.onupgradeneeded=()=>q.transaction.abort();
+    q.onerror=()=>reject(q.error);
+    q.onsuccess=()=>blocked?q.result.close():resolve(q.result);
+  });
+  try{
+    const m=await requestValue(next.transaction('control','readonly').objectStore('control').get('primary'));
+    guard(m);
+    if(identityLife.signal.aborted||m.list[m.active].created!==disk.marker.list[disk.active].created||prior!==disk.db)return false;
+    next.onversionchange=()=>next.close();disk.db=next;return true;
+  }finally{if(disk.db!==next)next.close()}
+}
 const requestValue=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function atomic(names,write,fn){
   checkAccount();

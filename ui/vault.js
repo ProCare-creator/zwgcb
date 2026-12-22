@@ -140,8 +140,9 @@ const vault=(()=>{
       '<p>保存在这台设备的当前浏览器里。'+(location.protocol==='file:'?'你打开的是文件版。':'本机入口 '+esc(location.host)+'。')+'清除网站数据或更换浏览器后，需用备份找回。</p>'+
       (disk.notice?'<p class="warn">'+esc(disk.notice)+'</p>':'')+grid(s)+
       '<p class="fine" id="vault-log">'+log()+'</p></header>'+
+      block('找不到以前的记录？','<p>这里是'+(accountUser?'账号「'+esc(accountUser.username)+'」':'访客')+'的记录。先看下方「本机保留的其他记录」，再核对原来的账号、网址、浏览器和主屏幕入口。切换账号前请保留本机记录。不要清除网站数据。</p>'+(accountUser?'<a href="#settings">去设置检查账号同步</a>':'<a href="#settings">核对登录账号</a>'))+
       transferSection()+timerSection()+
-      block('带走完整记录','<p>登录和添加主屏幕都不会自动备份你的记录。请把备份另存一处，记住密码。忘记后无法找回。</p>'+
+      block('带走完整记录','<p>账号同步需要在设置中开启。也可将备份文件另存一处，记住备份密码。忘记后无法解开文件。</p>'+
       '<div class="vault-fields">'+pwd('pass','设置密码，至少 8 位')+pwd('repeat','再输入一次')+'</div>'+
       btn('create','创建完整备份')+'<p class="fine">仅备份文件加密。本机记录仍保存在浏览器中。</p>')+
       '<div id="vault-messages"><p id="vault-status" role="status"></p><p id="vault-error" role="alert"></p></div>'+
@@ -384,5 +385,15 @@ const vault=(()=>{
   window.addEventListener('storage',e=>{
     if(e.key===scopedKey('stream20-switch')){disk.notice='其他页面已切换记录，请刷新本页。';toast(disk.notice)}
   });
-  return {view,leave,pendingPause,receive};
+  async function previewCloud(data){
+    const tag=run;
+    if(busy||route!=='records'||!id('result'))throw Error('preview');
+    const local=await stableSnapshot();
+    if(busy||tag!==run||route!=='records'||!id('result'))throw Error('preview');
+    const preview=compare(local,data);
+    ticket={local,data};id('result').innerHTML=preview;
+    message('账号备份已解密核对。另存副本后还需确认切换，原记录会保留。');
+    reveal(id('preview'));
+  }
+  return {view,leave,pendingPause,receive,previewCloud};
 })();

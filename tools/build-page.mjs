@@ -17,7 +17,7 @@ insert('/* MOTION_RULES */',await ui('page-motion.js'));
 insert('/* ACCOUNT_BOOT */',await join(['account-boot.js','time-zone.js']));
 insert('/* PAGE_DECK */',await join(['page-cache.js','river-motion.js','pager.js']));
 insert('/* ACCOUNT_UI */',await join(['account-crypto.js','accounts.js']));
-insert('/* LOCAL_DOCUMENT_STORE */',await join(['storage.js','records-model.js','vault-codec.js','vault.js','sync.js']));
+insert('/* LOCAL_DOCUMENT_STORE */',await join(['storage.js','records-model.js','vault-codec.js','vault.js','account-sync.js','sync.js']));
 insert('/* JOURNAL_COMPONENTS */',await join(['decision.js','timeline-core.js','schedule-picker.js','timeline.js','memo.js','plan-time.js','flow-core.js','resume-time.js','action-state.js','chat-plan.js']));
 insert('/* AI_UI_START */',(await ui('claude-protocol.mjs')).split('export {')[0]+await join(['claude-history.js','claude-client.js','claude-center.js','ai.js','chat.js','claude-access.js']));
 insert('/* PLANNER */',(await ui('reschedule.js'))+'\n'+await ui('plans.js'));
