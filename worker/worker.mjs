@@ -1,4 +1,5 @@
 import {journalSync} from './journal-sync.mjs';
+import {world} from './world.mjs';
 import {claudeRelay} from './claude-relay.mjs';
 import {claudeLimits} from '../ui/claude-protocol.mjs';
 const LIMIT = 64 * 1024;
@@ -177,6 +178,7 @@ export function createHandler({fetcher=(...args)=>fetch(...args),timeoutMs=claud
     if(path.startsWith('/river/assets/video/'))return serveRiverVideo(request,env.ASSETS);
     if(path!=='/api'&&!path.startsWith('/api/'))return env.ASSETS.fetch(request);
     if(path==='/api/journal')return journalSync(request,env,readBody);
+    if(path.startsWith('/api/world/'))return world(request,env);
     if(path.startsWith('/api/auth/')||path.startsWith('/api/admin/'))return accounts(request,env,readBody);
     const mode=path==='/api/claude/access'?'access':path==='/api/claude/redeem'?'redeem':path==='/api/summary'?'summary':path==='/api/explore'?'explore':path==='/api/chat'?'chat':path==='/api/hyps'?'hyps':path==='/api/health'?'health':null;
     if(!mode)return error(404,'not_found');

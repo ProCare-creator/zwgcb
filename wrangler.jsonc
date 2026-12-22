@@ -6,6 +6,7 @@
   "compatibility_flags": ["enable_request_signal"],
   "workers_dev": false,
   "preview_urls": false,
+  "kv_namespaces": [{"binding":"WORLD","id":"c885dc13ff8c4c51a07b528019efe9a0"}],
   "d1_databases": [{
     "binding": "VAULT",
     "database_name": "zwgcb-vault",

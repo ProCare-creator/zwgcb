@@ -4,7 +4,8 @@
   "scripts": {
     "build:page": "node tools/build-page.mjs",
     "build": "node build.mjs",
-    "test:worker": "node --test worker/worker.test.mjs worker/claude-relay.test.mjs worker/hyps.test.mjs worker/chat.test.mjs worker/accounts.test.mjs worker/river-video.test.mjs",
+    "test:worker": "node --test worker/worker.test.mjs worker/claude-relay.test.mjs worker/hyps.test.mjs worker/chat.test.mjs worker/accounts.test.mjs worker/river-video.test.mjs worker/world.test.mjs",
+    "test:world": "node --test worker/world.test.mjs ui/world.test.mjs",
     "test:ui": "node --test ui/*.test.mjs"
   },
   "devDependencies": {

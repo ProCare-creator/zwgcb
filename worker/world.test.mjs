@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHandler} from './worker.mjs';
+import {sessionVault,adminCookie} from './session-fixture.mjs';
+
+const base='https://example.test',admin='fixture-admin';
+const CHUNK=2*1024*1024;
+const handle=createHandler(),hash='1'.repeat(64),data=Buffer.alloc(CHUNK*2+105);
+for(let i=0;i<data.length;i++)data[i]=i%199;
+const kinds=['portrait','landscape','audio','poster','widePoster'];
+const media='/api/world/media/TEST-01/portrait/'+hash,catalog='/api/world/catalog';
+function fixture(){
+ const doc={owner:admin,schema:1,revision:'x',scenes:[{id:'TEST-01',seconds:41,
+  files:Object.fromEntries(kinds.map(k=>[k,{size:data.length,h:hash}]))}]};
+ const reads=[];
+ const env={VAULT:sessionVault,ALLOWED_ORIGIN:base,WORLD:{async get(k){
+  reads.push(k);
+  if(k==='catalog-v1')return doc;
+  if(!k.startsWith('m1-'+hash+'-'))throw Error('Invalid path');
+  const pos=Number(k.split('-')[2])*CHUNK;
+  return Uint8Array.from(data.subarray(pos,pos+CHUNK)).buffer;
+ }}};
+ const req=(url=media,headers={},method='GET')=>handle(new Request(base+url,{method,headers:{
+  cookie:adminCookie,'x-journal-owner':admin,...headers}}),env);
+ return {doc,reads,env,req};
+}
+test('No public, stale, cross-origin, non-owner or non-admin media or catalog',async()=>{
+ const {req,env,reads,doc}=fixture();
+ for(const path of [catalog,media,media.replace('portrait','audio'),media.replace('portrait','poster')]){
+  for(const method of ['GET','HEAD']){
+   for(const [headers,status] of [[{cookie:''},401],[{cookie:'__Host-zw='+'e'.repeat(43)},401],[{origin:'https://elsewhere.test'},403],[{'sec-fetch-site':'cross-site'},403]]){
+    const r=await req(path,headers,method);
+    assert.equal(r.status,status);assert.match(r.headers.get('cache-control'),/no-store/);
+    assert.equal(await r.text(),'');
+   }
+  }
+ }
+ assert.equal((await req(catalog,{'x-journal-owner':'older'})).status,403);
+ assert.equal((await req(media,{},'POST')).status,405);
+ assert.deepEqual(reads,[]);
+ doc.owner='another';
+ assert.equal((await req(media)).status,403);
+ assert.equal((await req(catalog)).status,403);
+ assert.deepEqual(reads,['catalog-v1','catalog-v1']);
+ doc.owner=admin;
+ env.VAULT={prepare:()=>({bind:()=>({first:async()=>({id:admin,role:'user',last_seen:Date.now()})})})};
+ assert.equal((await req(media)).status,403);
+ assert.equal((await req(catalog)).status,403);
+ assert.equal(reads.length,2);
+});
+test('Only listed immutable media and fields are published',async()=>{
+ const {req,env,reads,doc}=fixture();
+ doc.scenes[0].internal='not for the client';
+ const r=await req(catalog),body=await r.json();
+ assert.equal(r.status,200);assert.equal(body.owner,undefined);
+ assert.equal(body.scenes[0].internal,undefined);assert.equal(body.scenes[0].files,undefined);
+ assert.equal(body.scenes[0].media.portrait,media);
+ for(const path of [media+'?x=1',media.replace('TEST','OTHER'),media.replace(hash,'2'.repeat(64)),media.replace('portrait','other'),'/api/world/private']){
+  assert.equal((await req(path)).status,404);
+ }
+ for(const [kind,type] of Object.entries({portrait:'video/mp4',landscape:'video/mp4',audio:'audio/mp4',poster:'image/jpeg',widePoster:'image/jpeg'})){
+  const h=await req(media.replace('portrait',kind),{},'HEAD');
+  assert.equal(h.headers.get('content-type'),type);
+  assert.equal(h.headers.get('content-length'),String(data.length));
+  assert.equal(h.headers.get('cross-origin-resource-policy'),'same-origin');
+  assert.equal(await h.text(),'');
+ }
+ assert(reads.every(k=>k==='catalog-v1'));
+ env.WORLD.get=async k=>k==='catalog-v1'?doc:null;
+ assert.equal((await req(media)).status,503);
+ delete env.WORLD;
+ assert.equal((await req(media)).status,503);
+});
+test('Safari probe, suffix, chunk boundary, seek, full length and invalid ranges',async()=>{
+ const {req,reads}=fixture();
+ for(const [range,start,end] of [['0-1',0,1],['-18',data.length-18,data.length-1],[(CHUNK-7)+'-'+(CHUNK+7),CHUNK-7,CHUNK+7],[(2*CHUNK)+'-',CHUNK*2,data.length-1],['10-99999999',10,data.length-1]]){
+  reads.length=0;
+  const r=await req(media,{range:'bytes='+range});
+  assert.equal(r.status,206);assert.equal(r.headers.get('content-range'),'bytes '+start+'-'+end+'/'+data.length);
+  assert.equal(+r.headers.get('content-length'),end-start+1);
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()),data.subarray(start,end+1));
+  assert.equal(reads.length,2+Math.floor(end/CHUNK)-Math.floor(start/CHUNK));
+ }
+ for(const range of ['bytes=3-2','bytes=0-2,5-7','bytes=-0','bytes=-','bytes='+data.length+'-']){
+  const r=await req(media,{range});assert.equal(r.status,416);
+  assert.equal(r.headers.get('content-range'),'bytes */'+data.length);
+ }
+ for(const headers of [{},{range:'bytes=15-20','if-range':'"old"'}]){
+  const r=await req(media,headers);assert.equal(r.status,200);
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()),data);
+ }
+});

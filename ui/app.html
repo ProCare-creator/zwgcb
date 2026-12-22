@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.5.2">
+<meta name="application-version" content="v7.6.0">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/galaxy-192.png">
@@ -841,6 +841,7 @@ function queueRefresh(changes){
   // A background reply updates only its conversation. Do not rebuild an
   // unrelated editor, timeline or checklist under a stationary finger.
   if(document.body.classList.contains('has-pager')&&changes?.every(([c,k])=>c==='meta'&&k.startsWith('chat:')))return;
+  if(changes?.length&&changes.every(([c,k])=>c==='meta'&&k==='world:v1'))return;
   pages.invalidate();
   if(refreshQ)return;
   refreshQ=true;
@@ -931,11 +932,15 @@ function saveFile(filename, data){
   }
   return Promise.resolve(download());
 }
+/* STREAM_WORLD */
 async function init(){
   dlNs = { save:({ filename, data }) => saveFile(filename, data) };
   await startJournal();
   if(!ready)return;
   if(!vault.receive())void startDeviceSync();
+  if(accountHost&&accountUser?.role==='admin'){
+    try{mountWorld()}catch{console.warn('遇见世界暂不可用，现有记录不受影响。')}
+  }
   if(initialTarget&&location.hash===initialSource&&!challenge){
     history.pushState(null,'',initialTarget);
     openClaude(initialTarget,initialSource);
@@ -1384,6 +1389,8 @@ function capCardHTML(c, k, opts){
   if (c.fact) kv.push(['发生', c.fact]);
   if (c.body && c.body.length) kv.push(['身体', c.body.join(' · ')]);
   if (c.did) kv.push(['我做了', c.did]);
+  const visit=typeof c.id==='string'&&c.id.startsWith('world-')&&accountUser?.role==='admin'&&
+    S.meta['world:v1']?.visits.find(v=>v.id===c.id.slice(6)&&v.day===k);
   if (c.wanted) kv.push(['想做没做', c.wanted]);
   return '<article class="cap' + (ui.fresh === c.id ? ' fresh' : '') + '">'
     + '<div class="cap-top"><span class="mono">' + (opts.date ? mdShort(k) + ' ' : '') + hm(c.at) + '</span>'
@@ -1394,6 +1401,7 @@ function capCardHTML(c, k, opts){
     + (c.quote ? '<div class="quote">' + esc(c.quote) + '</div>' : '')
     + (kv.length ? '<dl class="kv">' + kv.map(x => '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>').join('') + '</dl>' : '')
     + (c.care ? '<div class="care">碰到了我在乎的：<b>' + esc(c.care) + '</b></div>' : '')
+    + (visit?'<button type="button" class="linkbtn world-link" data-world-link="'+esc(visit.id)+'">重看「'+esc(visit.name)+'」 ›</button>':'')
     + (opts.actions !== false ? '<div class="row">' + (!c.done ? '<span class="pending">还没理清</span>' : '') + '<button type="button" class="linkbtn" data-act="editCap" data-key="' + k + '" data-id="' + c.id + '">' + (c.done ? '修改' : '接着理清') + '</button>' + evLink(k, c) + '</div>' : '')
     + '</article>';
 }

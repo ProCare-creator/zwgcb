@@ -13,7 +13,7 @@
     const fmt=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
     const range=(el,n)=>{el.value=n;el.style.setProperty('--value',(100*n/el.max)+'%');};
     const stateNames={off:'未开启',loading:'正在载入',playing:'播放中',paused:'暂停',error:'载入失败，可重试'};
-    let scene,photo,warningTimer,background=false;
+    let scene,photo,warningTimer,background=false,worldActive=false;
     const view=new g.StreamView($('photo'),media.images,v=>{
       photo=v;
       if(v.mode==='missing') message('本季画面不可用，请检查本地文件或离线缓存');
@@ -201,7 +201,7 @@
       if(shell.classList.contains('river-quiet'))quiet(false);
       if(mode!=='nature'&&shell.contains(document.activeElement))document.activeElement.blur();
       shell.dataset.mode=mode;
-      view.visible(mode!=='other');
+      view.visible(mode!=='other'&&!worldActive);
       shell.inert=mode!=='nature';
       shell.setAttribute('aria-hidden',String(shell.inert));
       notify('mode',mode);
@@ -210,7 +210,12 @@
       if(background===value)return;
       background=value;
       if(value){clock.hidden(true);view.rest();audio?.setHidden(true);prefs.save();}
-      else{clock.hidden(false);audio?.setHidden(false);}
+      else{clock.hidden(false);audio?.setHidden(worldActive);}
+    }
+    function setWorldActive(value){
+      worldActive=!!value;
+      view.visible(!worldActive&&shell.dataset.mode!=='other');
+      audio?.setHidden(background||worldActive);
     }
     function destroy(){
       life.abort();clearTimeout(warningTimer);clock.destroy();view.destroy();audio?.destroy();
@@ -267,7 +272,7 @@
     g.stream={
       clock,view,audio,prefs,config:cfg,get scene(){return scene;},
       get mode(){return shell.dataset.mode;},get isQuiet(){return shell.classList.contains('river-quiet');},
-      quiet,setMode,toggleSound:toggleAudio,openSettings:()=>setPanel(),debug:()=>setPanel(true),destroy
+      quiet,setMode,setWorldActive,toggleSound:toggleAudio,openSettings:()=>setPanel(),debug:()=>setPanel(true),destroy
     };
     setMode(document.body.dataset.space);
     clock.tick();soundState(getAudio());

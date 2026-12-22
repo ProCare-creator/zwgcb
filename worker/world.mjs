@@ -1,0 +1,100 @@
+import {accountSession,withRenewal} from './accounts.mjs';
+
+// The catalog exists only in the private binding. An immutable filename alone
+// never grants access. Recheck the account and current catalog on every range.
+const CHUNK=2*1024*1024;
+const types={portrait:'video/mp4',landscape:'video/mp4',poster:'image/jpeg',widePoster:'image/jpeg',audio:'audio/mp4'};
+const fileRoute=/^\/api\/world\/media\/([A-Z0-9-]{3,42})\/(portrait|landscape|poster|widePoster|audio)\/([a-f0-9]{64})$/;
+const policy={
+ 'Cache-Control':'private, no-store, no-transform',
+ 'Cross-Origin-Resource-Policy':'same-origin',
+ 'X-Content-Type-Options':'nosniff',
+ 'Referrer-Policy':'no-referrer',
+ 'Vary':'Cookie, Origin'
+};
+function selectRange(request,size,etag){
+ const h=request.headers.get('range');
+ const cond=request.headers.get('if-range');
+ if(request.method==='HEAD'||!h||cond&&cond!==etag)return {start:0,end:size-1,status:200};
+ const m=/^bytes=(\d*)-(\d*)$/i.exec(h.trim());
+ if(!m||!m[1]&&!m[2])return null;
+ const start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]));
+ const end=m[1]&&m[2]?Math.min(size-1,Number(m[2])):size-1;
+ return start>=size||end<start?null:{start,end,status:206};
+}
+async function deliver(store,request,asset,kind){
+ const {size,h}=asset;
+ if(!Number.isSafeInteger(size)||size<=0||size>10*1024*1024)throw Error('byte length');
+ const etag='"'+h+'"';
+ const headers=new Headers({...policy,'Content-Type':types[kind],'Accept-Ranges':'bytes','ETag':etag});
+ const r=selectRange(request,size,etag);
+ if(!r){
+  headers.set('Content-Range','bytes */'+size);
+  return new Response(null,{status:416,headers});
+ }
+ const {start,end,status}=r,length=end-start+1;
+ headers.set('Content-Length',String(length));
+ if(status===206)headers.set('Content-Range','bytes '+start+'-'+end+'/'+size);
+ if(request.method==='HEAD')return new Response(null,{headers});
+ const first=Math.floor(start/CHUNK),last=Math.floor(end/CHUNK);
+ const part=async i=>{
+  const buf=await store.get('m1-'+h+'-'+i,{type:'arrayBuffer',cacheTtl:86400});
+  const offset=i*CHUNK;
+  if(!buf||buf.byteLength!==Math.min(CHUNK,size-offset))throw Error('media unavailable');
+  return new Uint8Array(buf).subarray(Math.max(0,start-offset),end-offset+1);
+ };
+ const firstBytes=await part(first);
+ if(first===last)return new Response(firstBytes,{status,headers});
+ // FixedLengthStream preserves byte counts for seeking on Safari. Only keep
+ // the current part live, and stop reading KV as soon as the client leaves.
+ const {readable,writable}=typeof FixedLengthStream==='function'
+  ?new FixedLengthStream(length):new TransformStream();
+ const writer=writable.getWriter();
+ void (async()=>{
+  try{
+   await writer.write(firstBytes);
+   for(let i=first+1;i<=last;i++){
+    if(request.signal.aborted)throw Error('closed');
+    await writer.write(await part(i));
+   }
+   await writer.close();
+  }catch{await writer.abort(new Error('media interrupted')).catch(()=>{})}
+ })();
+ return new Response(readable,{status,headers});
+}
+export async function world(request,env){
+ const deny=status=>new Response(null,{status,headers:policy});
+ try{
+  if(!['GET','HEAD'].includes(request.method))return deny(405);
+  const url=new URL(request.url),origin=request.headers.get('origin');
+  if(!env.ALLOWED_ORIGIN||url.origin!==env.ALLOWED_ORIGIN||origin!==null&&origin!==env.ALLOWED_ORIGIN||
+    request.headers.get('sec-fetch-site')==='cross-site')return deny(403);
+  const catalog=url.pathname==='/api/world/catalog',match=fileRoute.exec(url.pathname);
+  if(url.search||!catalog&&!match)return deny(404);
+  const session=await accountSession(request,env);
+  if(!session)return deny(401);
+  const {user}=session;
+  if(user.role!=='admin'||!user.id||catalog&&request.headers.get('x-journal-owner')!==user.id)return deny(403);
+  if(!env.WORLD)return deny(503);
+  const doc=await env.WORLD.get('catalog-v1','json');
+  if(doc?.schema!==1||!Array.isArray(doc.scenes)||!doc.scenes.length||doc.scenes.length>150)return deny(503);
+  if(doc.owner!==user.id)return deny(403);
+  if(catalog){
+   const scenes=doc.scenes.map(s=>{
+    const {id,rev,name,region,seconds,lines,group,pace,tags,source,mark}=s;
+    const media=Object.fromEntries(Object.keys(types).map(kind=>{
+     const asset=s.files[kind];
+     if(!/^[a-f0-9]{64}$/.test(asset.h))throw Error('unpublished');
+     return [kind,'/api/world/media/'+id+'/'+kind+'/'+asset.h];
+    }));
+    return {id,rev,name,region,seconds,lines,group,pace,tags,source,mark,media};
+   });
+   const response=request.method==='HEAD'?new Response(null,{headers:policy}):
+    Response.json({schema:1,revision:doc.revision,scenes},{headers:policy});
+   return withRenewal(response,session);
+  }
+  const [,id,kind,h]=match,item=doc.scenes.find(x=>x.id===id);
+  if(!item||item.files[kind]?.h!==h)return deny(404);
+  return withRenewal(await deliver(env.WORLD,request,item.files[kind],kind),session);
+ }catch{return deny(503)}
+}

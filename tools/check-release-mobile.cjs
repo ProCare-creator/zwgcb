@@ -13,6 +13,11 @@ const inspect=async(p,selector)=>{
  assert.equal(b.overflow,0,selector);assert(b.hit,selector+' '+JSON.stringify(b));return b;
 };
 const state=p=>p.locator('[data-pack=check]').first().getAttribute('aria-checked');
+async function openChecklist(p){
+  await p.waitForSelector('#view[data-view="home"] :is([data-flow=pack],[data-pack=check])');
+  if(!await p.locator('[data-pack=check]').first().isVisible())await p.locator('[data-flow=pack]').first().tap();
+  await p.waitForSelector('#view[data-view="home"] [data-pack="check"]');
+}
 (async()=>{
  const app=live?null:await server(),url=live?'https://zwgcb.cn':app.origin,b=await browser();
  try{
@@ -27,8 +32,8 @@ const state=p=>p.locator('[data-pack=check]').first().getAttribute('aria-checked
   const first=await p.goto(url+'/',{waitUntil:'domcontentloaded',timeout:45000});
   const report={w,h,status:first.status(),entry:sha(await first.body())};
   assert.equal(report.entry,sha(fs.readFileSync(path.join(dist,'index.html'))));
-  await p.waitForSelector('#view[data-view="home"] [data-pack="check"]');
-  assert.equal(await p.locator('meta[name=application-version]').getAttribute('content'),'v7.4.0');
+  await openChecklist(p);
+  assert.equal(await p.locator('meta[name=application-version]').getAttribute('content'),'v7.6.0');
   report.ready=await p.evaluate(()=>Math.round(performance.now()));
   report.tabCount=await p.locator('nav.tabs .in > *').count();assert.equal(report.tabCount,5);
   report.hit=await inspect(p,'[data-pack=check]');
@@ -49,7 +54,7 @@ const state=p=>p.locator('[data-pack=check]').first().getAttribute('aria-checked
     await p.tap('#soundToday');
     await p.waitForFunction(()=>navigator.serviceWorker.controller);
     await c.setOffline(true);const reopen=await p.reload({waitUntil:'domcontentloaded'});
-    await p.waitForSelector('[data-pack=check]');assert(reopen.fromServiceWorker());assert.notEqual(await state(p),prev);
+    await openChecklist(p);assert(reopen.fromServiceWorker());assert.notEqual(await state(p),prev);
     report.offline=true;await c.setOffline(false);
     await p.locator('[data-pack=check]').first().tap();await p.waitForFunction(a=>document.querySelector('[data-pack=check]')?.getAttribute('aria-checked')===a,prev);
   }

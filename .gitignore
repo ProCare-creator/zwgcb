@@ -3,3 +3,9 @@ node_modules/
 .wrangler/
 .dev.vars*
 .env*
+.world-local/
+*.mp4
+!river/assets/video/*.mp4
+*.m4a
+*.stream
+*.zip

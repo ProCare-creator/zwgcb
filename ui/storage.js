@@ -342,7 +342,10 @@ function updateDeletions(changes,before,del,d,m){
       const forms=d[LS_DRAFT]||{},design=d['stream20-design-draft'],x=d['stream20-inputs'];
       if(type==='event')delete forms['event:'+id];
       if(type==='chat')delete forms['chat:'+id];
-      if(type==='cap'){delete forms['capture:'+id];delete forms['event:new|'+id]}
+      if(type==='cap'){
+        delete forms['capture:'+id];delete forms['event:new|'+id];
+        if(id.slice(11).startsWith('world-'))delete forms['world:'+id.slice(17)];
+      }
       if(type==='day')for(const k of ['evening:','min:'])delete forms[k+id.slice(0,10)];
       if(type==='hyp'&&x?.hypOpen?.id===id)delete x.hypOpen;
       if(design?.sources?.some(s=>s.type===type&&s.id===id))detachInput(design);
@@ -404,6 +407,9 @@ function writeRows(rows,old,check=[],consume=[]){
     }
     if(removed.length){
       for(const k of [LS_DRAFT,'stream20-design-draft','stream20-inputs']){if(k in d)disk.inputs[k]=d[k];else delete disk.inputs[k]}
+      for(const {type,id} of removed)if(type==='cap'&&id.slice(11).startsWith('world-')){
+        const field='world:'+id.slice(17);delete drafts[field];delete draftBasis[field];
+      }
       disk.marker.privacy=m.privacy;
     }
     disk.marker.list=m.list;

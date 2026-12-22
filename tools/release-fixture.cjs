@@ -59,6 +59,10 @@ async function server({code,model,port=0}={}){
  app.close=()=>{s.close();s.closeAllConnections();db.close()};
  app.invite=()=>{const code=random();db.prepare('INSERT INTO invites(code_hash,id,created_at,expires_at) VALUES(?,?,?,?)').run(createHash('sha256').update(code).digest(),random(),Date.now(),Date.now()+600000);return code};
  app.promote=()=>db.exec("UPDATE users SET role='admin' WHERE username='observer'");
+ app.installWorld=({library,parts})=>{
+  const {id}=db.prepare("SELECT id FROM users WHERE username='observer' AND role='admin'").get();
+  env.WORLD={get:async key=>key==='catalog-v1'?{...library,owner:id}:parts.has(key)?Uint8Array.from(parts.get(key)).buffer:null};
+ };
  return app;
 }
 const watch=(p,log)=>{

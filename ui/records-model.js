@@ -231,6 +231,28 @@ const recordModel=(()=>{
     }
   }
 
+  function worldRecord(w){
+    const title='遇见世界';
+    known(w,['_t','visits','stars','background'],title);
+    const visits=new Set(),scenes=new Set(),daily=new Set(),byDay=new Map();
+    for(const v of array(w.visits,title)){
+      known(v,['id','scene','kind','day','time','at','name','region','rev','group','pace','tags','line'],title);
+      ok(str(v.id)&&/^[a-z0-9]{4,64}$/.test(v.id)&&!visits.has(v.id),title);
+      visits.add(v.id);
+      ok(str(v.scene)&&/^[A-Z0-9-]{3,42}$/.test(v.scene)&&int(v.rev)&&v.rev>0,title);
+      scenes.add(v.scene);
+      date(v.day);iso(v.at);ok(time(v.time)&&['daily','free'].includes(v.kind),title);
+      if(v.kind==='daily'){
+        const key=v.day+'|'+v.scene;
+        ok(!daily.has(key)&&(byDay.get(v.day)||0)<3,title);
+        daily.add(key);byDay.set(v.day,(byDay.get(v.day)||0)+1);
+      }
+      ok(array(v.tags,title).length<=12&&[v.name,v.region,v.group,v.pace,v.line,...v.tags].every(t=>word(t)&&t.length<=160),title);
+    }
+    const stars=array(w.stars,title);
+    ok(stars.every(k=>scenes.has(k))&&new Set(stars).size===stars.length,title);
+    ok(w.background===null||visits.has(w.background),title);
+  }
   function validate(snap){
     safeTree(snap);
     known(snap,['cols','del','drafts'],'备份内容');
@@ -263,6 +285,7 @@ const recordModel=(()=>{
     const categories=['planning','checklist:v1','interruptions','actionSteps','timer','pendingTimer','tripHistory','reflows','tlcats','tlcatsUpdated','counters'];
     for(const [k,v] of entries(m)){
       if(k.startsWith('chat:'))conversation(k,v);
+      else if(k==='world:v1')worldRecord(v);
       else if(k.startsWith('memo:')){
         ok(k==='memo:'+v.id&&str(v.text),'备忘录');id(v.id);
         if(v.created)iso(v.created);if(v.updated)iso(v.updated);
@@ -618,6 +641,11 @@ const recordModel=(()=>{
     known(drafts,['drafts-v1','plan-drafts','interrupt-draft','quick-draft','flow-draft','design-draft','inputs'].map(k=>'stream20-'+k),'草稿类别');
     for(const d of values(drafts))ok(obj(d),'草稿内容');
     for(const [k,d] of entries(drafts['stream20-drafts-v1']||{})){
+      if(k.startsWith('world:')){
+        known(d,['text'],'风景手记草稿');
+        ok(str(d.text)&&d.text.length<=6000&&m['world:v1']?.visits.some(v=>v.id===k.slice(6)),'风景手记草稿');
+        continue;
+      }
       if(k.startsWith('chat:')){
         ok(!has(del,'meta/'+k),'已删除的聊天草稿');
         chatDraft(k,d,m[k]);continue;
@@ -670,6 +698,7 @@ const recordModel=(()=>{
     for(const x of trips){add(x.day);add(x.endedDay);}
     add(list?.trip?.day);add(list?.outing?.day);add(list?.packDay);
     for(const x of notes){add(civil(x.created));add(civil(x.updated));}
+    for(const v of m['world:v1']?.visits||[])add(v.day);
     const chats=conversations(m),summaries=values(days).filter(x=>x.ai?.summary).length;
     const explores=values(days).reduce((n,x)=>n+(x.ai?.explores?.length||0),0);
     for(const c of chats){
@@ -685,6 +714,7 @@ const recordModel=(()=>{
       出行历史:trips.length,...(plan.flowVersion?{来源任务:(plan.sources||[]).length,固定规则:(plan.rules||[]).length}:{}),未完成计划:tasks.filter(x=>!x.done&&!x.cancelled&&!x.held&&!x.forward).length,未提交草稿:draftCount(drafts),
       周复盘:documents.weeks,对话归档:documents.archives,随手记:caps,备忘录:notes.length,实际时段:actual,中断记录:logs.length,调整记录:flows.length,
       // Keep byte-for-byte statistics for existing phase-20 encrypted files.
+      ...(m['world:v1']?{遇见世界:m['world:v1'].visits.length,收藏风景:m['world:v1'].stars.length}:{}),
       ...(chats.length?{聊天对话:chats.length,聊天消息:chats.reduce((n,x)=>n+x.messages.length,0)}:{}),
       ...(summaries?{AI总结:summaries}:{}),...(explores?{AI探索:explores}:{})},documents};
   }
@@ -734,6 +764,11 @@ const recordModel=(()=>{
         byDate.get(day).push(turn(message));
       }
       for(const [day,parts] of byDate)add(day,within(start)?'聊天 · '+c.title:'聊天 · 续',parts.join(''));
+    }
+    const world=m['world:v1'];
+    if(world)for(const v of world.visits){
+      const flags=[world.stars.includes(v.scene)&&'已收藏',world.background===v.id&&'当前背景',v.kind==='free'&&'自由体验'].filter(Boolean);
+      add(v.day,'遇见世界 · '+v.name,pair(v.time,v.region)+prose(v.line)+prose(flags.join(' · ')));
     }
     const tasks=new Map((book.tasks||[]).map(t=>[t.id,t]));
     const dirs=new Map((book.directions||[]).map(x=>[x.id,x]));

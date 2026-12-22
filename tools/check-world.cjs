@@ -1,0 +1,192 @@
+// Full local integration, no production account or online media. Run with the private release folder as argv[2].
+const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./release-fixture.cjs');
+(async()=>{
+ const {prepareLibrary}=await import('./world-library.mjs');
+ const pkg=await prepareLibrary(process.argv[2],{count:12});
+ const app=await server(),b=await browser(),errors=[],pass=random(),shots=process.env.WORLD_SHOTS,sw=!!process.env.WORLD_SW;
+ let p;
+ async function page(){
+  const context=await b.newContext({...viewport(375,559),serviceWorkers:process.env.WORLD_SW?'allow':'block'});
+  const out=await context.newPage();watch(out,errors);
+  out.setDefaultTimeout(18000);
+  await context.route('**/*',r=>new URL(r.request().url()).origin===app.origin?r.continue():r.abort());
+  await out.goto(app.origin+'/#settings');
+  return out;
+ }
+ const show=async sel=>p.locator(sel).first().waitFor({state:'visible'});
+ const gone=async sel=>p.locator(sel).first().waitFor({state:'hidden'});
+ const tap=async sel=>p.locator(sel).first().tap();
+ const account=cmd=>tap('[data-account="'+cmd+'"]');
+ const cloud=cmd=>tap('[data-cloud="'+cmd+'"]:enabled');
+ const route=async key=>{await p.evaluate(k=>location.hash=k,key);await p.waitForSelector('#view[data-view="'+key+'"]')};
+ const shot=async name=>{
+  if(!shots)return;
+  await p.waitForTimeout(450);
+  await p.screenshot({path:path.join(shots,'world-'+name+'.jpg'),type:'jpeg',quality:90});
+ };
+ async function login(create=false){
+  await account(create?'register':'login');
+  if(create){await p.fill('#ac-invite',app.invite());await p.fill('#ac-confirm',pass)}
+  await p.fill('#ac-user','observer');await p.fill('#ac-pass',pass);await account('submit');
+  if(create){await p.check('#ac-ack');await account('ack')}
+  await show('[data-account=logout]');
+ }
+ const enter=async()=>{await tap('#breathe');await show('#river-shell[data-mode=nature] #world-meet')};
+ const ready=async()=>{
+  await p.waitForFunction(()=>document.querySelector('#world-stage video.ww-shown')?.readyState>=2);
+  await show('#world-view');
+  await p.waitForFunction(()=>!window.stream.isQuiet&&!document.querySelector('#world-back').disabled);
+ };
+ const title=()=>p.textContent('#world-name');
+ const sceneVideo=()=>p.locator('#world-stage video.ww-shown');
+ const waitWidth=async w=>p.waitForFunction(w=>document.querySelector('#world-stage video.ww-shown')?.videoWidth===w,w);
+ const act=async(ids)=>{for(const id of ids)await tap('#world-'+id)};
+ try{
+  if(process.env.PREVIOUS_SITE)app.dir=path.resolve(process.env.PREVIOUS_SITE);
+  p=await page();
+  await show('[data-account=register]');
+  assert.equal(await p.locator('#world-home').count(),0);
+  await login(true);
+  assert.equal(await p.locator('#world-home').count(),0);
+  assert(!app.api.some(([url])=>url.startsWith('/api/world/')));
+  await route('capture');await p.fill('#f-fact','旧日的测试记录');await tap('[data-act=saveCap]');
+  await p.waitForFunction(()=>document.querySelector('#view').textContent.includes('旧日的测试记录'));
+  console.log('PASS guest and ordinary accounts do not mount, load or receive the library');
+  await route('settings');app.promote();app.installWorld(pkg);app.dir=dist;
+  if(sw){
+   await p.waitForFunction(()=>navigator.serviceWorker?.controller);
+   await p.goto(app.origin+'/api/update#settings');
+   await p.waitForSelector('meta[name=application-version][content="v7.6.0"]',{state:'attached',timeout:45000});
+   await p.waitForFunction(async()=>!!navigator.serviceWorker.controller&&(await caches.keys()).some(k=>k.startsWith('zwgcb-shell-v7.6.0-')));
+   console.log('PASS installed shell updated via production update route');
+  }else await p.reload();
+  await show('#account-sync');await show('[data-account=logout]');
+  await p.waitForSelector('#world-home',{state:'attached'});
+  await route('capture');assert.match(await p.innerText('#view'),/旧日的测试记录/);
+  assert.equal(await p.locator('meta[name=application-version]').getAttribute('content'),'v7.6.0');
+  await route('settings');await cloud('enable');await show('[data-cloud=view-1]');
+  await route('home');await enter();
+  await shot('home');
+  if(process.env.WORLD_LAYOUT)await require('./world-layout.cjs')(p,pkg.library.scenes,'home');
+  console.log('PASS first launch and upgrade, existing entry retained, no video download before selection');
+  assert(!app.api.some(([url])=>url.startsWith('/api/world/media/')));
+  const left=await p.textContent('#world-count');
+  await p.route('**/api/world/media/**',async r=>{await new Promise(d=>setTimeout(d,1400));await r.abort().catch(()=>{})});
+  await tap('#world-meet');await tap('#world-cancel');await gone('#world-loading');
+  await p.unroute('**/api/world/media/**');
+  assert.equal(await p.textContent('#world-count'),left);
+  await p.route('**/api/world/media/**',r=>r.abort());
+  await tap('#world-meet');await show('#world-notice');
+  assert.equal(await p.textContent('#world-count'),left);
+  await p.unroute('**/api/world/media/**');
+  await p.evaluate(()=>{
+   const play=HTMLMediaElement.prototype.play;
+   HTMLMediaElement.prototype.play=function(){
+    if(!this.closest('#world-stage'))return play.call(this);
+    HTMLMediaElement.prototype.play=play;
+    return Promise.reject(new DOMException('Test requires a tap','NotAllowedError'));
+   };
+  });
+  await tap('#world-meet');await show('#world-play-now');
+  assert.equal(await p.textContent('#world-count'),left);
+  await tap('#world-play-now');await ready();
+  console.log('PASS browser autoplay refusal and manual start, cancellation and failed media cost zero visits');
+  const firstTitle=await title();
+  assert(firstTitle);
+  await waitWidth(900);await shot('scene');
+  if(process.env.WORLD_LAYOUT)await require('./world-layout.cjs')(p,pkg.library.scenes,'scene');
+  await tap('#world-sound');
+  await p.waitForFunction(()=>document.querySelector('#world-sound')?.getAttribute('aria-pressed')==='true');
+  await p.waitForFunction(()=>{
+   const a=document.getElementById('world-soundtrack'),v=document.querySelector('#world-stage video.ww-shown');
+   return !a.paused&&a.currentTime>.1&&Math.abs(a.currentTime-v.currentTime)<.45;
+  });
+  assert(app.api.some(([url,status])=>url.includes('/audio/')&&[200,206].includes(status)));
+  await tap('#world-sound');await tap('#world-toggle');assert(await sceneVideo().evaluate(v=>v.paused));
+  await tap('#world-fit');await tap('#world-fit');
+  await p.locator('#world-seek').evaluate(el=>{el.value='9';el.dispatchEvent(new Event('input',{bubbles:true}))});
+  await p.setViewportSize({width:667,height:325});await waitWidth(1280);
+  assert(Math.abs(await sceneVideo().evaluate(v=>v.currentTime)-9)<.5);
+  await shot('landscape');
+  await p.setViewportSize({width:375,height:559});await waitWidth(900);
+  await p.touchscreen.tap(146,195);await gone('#world-name');await p.touchscreen.tap(146,195);await show('#world-name');
+  console.log('PASS failure retains quota, real audio, orientation preserves position, tap to hide/show');
+  await tap('#world-like');await show('#world-like[aria-pressed=true]');
+  await tap('#world-memo');const msg='记住眼前的风和水。';
+  await p.fill('#world-memo-text',msg);await shot('memo');await tap('#world-dismiss');await gone('#world-sheet');
+  await tap('#world-memo');assert.equal(await p.inputValue('#world-memo-text'),msg);
+  await tap('#world-save');await gone('#world-sheet');
+  await tap('#world-pin');await show('#world-pin[aria-pressed=true]');
+  await tap('#world-trail');await shot('history');assert.equal(await p.locator('[data-play]').count(),1);
+  await tap('[data-filter=stars]');assert.equal(await p.locator('[data-play]').count(),1);
+  await tap('[data-play]');await ready();assert.equal(await title(),firstTitle);
+  await tap('#returnToday');await p.waitForSelector('body[data-space=today] #world-stage img.ww-shown',{state:'attached'});
+  await route('capture');assert.match(await p.innerText('#view'),new RegExp(msg));
+  await tap('[data-cap-ref*="|world-"] .cap-compact');
+  await tap('[data-world-link]');await ready();assert.equal(await title(),firstTitle);
+  await tap('#returnToday');await show('#view[data-view=capture]');
+  await route('settings');
+  // A visible previous revision does not imply that the last write made it to the remote head.
+  if(process.env.WORLD_SYNC_MANUAL)await cloud('run');
+  await p.waitForFunction(()=>/已加密同步至|已核对，内容一致/.test(document.querySelector('#account-sync')?.textContent)&&
+    document.querySelector('#account-sync [data-cloud^=view-]:not([data-cloud=view-1])'));
+  console.log('PASS one visit, star, draft, linked journal capture, background, encrypted synchronization');
+  const original=p;
+  p=await page();await login();await show('#account-sync');
+  await show('[data-cloud^=view-]');await tap('[data-cloud^=view-]');await show('#vault-preview');
+  assert.match(await p.innerText('#vault-preview'),/遇见世界/);
+  assert.match(await p.innerText('#vault-preview'),/收藏风景/);
+  await tap('#vault-restore');await tap('#vault-switch');await show('#vault-active:not([data-id=base])');
+  await route('home');await tap('#breathe');await ready();
+  assert.equal(await title(),firstTitle);
+  await show('#world-like[aria-pressed=true]');await show('#world-pin[aria-pressed=true]');
+  await tap('#world-memo');assert.equal(await p.inputValue('#world-memo-text'),msg);await tap('#world-dismiss');
+  console.log('PASS new-device restoration includes exact scene, star, background and note');
+  await p.context().close();p=original;
+  await route('home');await tap('#breathe');await ready();
+  await tap('#world-pin');await show('#world-pin[aria-pressed=false]');
+  await act(['options','free','dismiss']);await gone('#world-sheet');
+  const names=new Set();
+  for(let i=0;i<12;i++){
+   const seen=app.api.length;
+   await tap('#world-again');
+   await p.waitForFunction(()=>document.querySelector('#world-time').textContent.includes('自由体验')&&document.querySelector('#river-shell').classList.contains('river-quiet'));
+   await p.touchscreen.tap(146,195);await ready();await waitWidth(900);
+   assert(app.api.slice(seen).some(([k,s])=>k.includes('/portrait/')&&[200,206].includes(s)));
+   names.add(await title());
+  }
+  assert.equal(names.size,12);
+  if(sw){
+   const cached=await p.evaluate(async()=>Promise.all((await caches.keys()).map(async k=>(await (await caches.open(k)).keys()).map(r=>r.url))));
+   assert(!cached.flat().some(url=>url.includes('/api/world/')));
+   console.log('PASS no private files or catalog entries in application caches');
+  }
+  await tap('#world-trail');await tap('[data-filter=all]');
+  assert.equal(await p.locator('[data-play]').count(),13);
+  console.log('PASS 12 consecutive real files without repetition; replay and rotation created no extra visits');
+  await tap('#world-dismiss');await tap('#world-back');await show('#world-meet');await tap('#returnToday');
+  await tap('#breathe');await tap('#world-footprints');await tap('[data-play]');await ready();
+  const drag=await p.context().newCDPSession(p);
+  const touch=(type,y)=>drag.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:122,y}]});
+  await touch('touchStart',268);
+  for(let i=0;i<=10;i++)await touch('touchMove',260-i*21);
+  await touch('touchEnd',50);
+  await p.waitForFunction(()=>document.body.dataset.space==='today');
+  await p.waitForTimeout(800);
+  console.log('PASS original swipe up to return to the journal');
+  await route('settings');await p.waitForTimeout(350);await account('logout');
+  await account('keep');await show('[data-account=login]');
+  assert.equal(await p.locator('#world-home').count(),0);
+  assert.equal((await p.request.get(app.origin+'/api/world/catalog')).status(),401);
+  console.log('PASS logout removes the private controls and denies future requests');
+  assert.deepEqual(errors,[]);assert.deepEqual(app.bad,[]);
+  console.log('PASS no page exceptions or local server failures');
+ }catch(e){
+  console.error('Failure at',p?.url(),errors,app.bad,app.api.slice(-6).map(([url,status])=>[url.slice(0,26),status]));
+  if(p&&!p.isClosed()){
+   await shot('failure').catch(()=>{});
+   console.error(await p.evaluate(()=>({space:document.body.dataset.space,visible:document.body.innerText.slice(-490)})).catch(()=>{}));
+  }
+  throw e;
+ }finally{await b.close();app.close()}
+})().catch(e=>{console.error(e.message,e.stack?.split('\n').slice(-3));process.exitCode=1});
