@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 (async()=>{
  const {prepareLibrary,hash}=await import('./world-library.mjs');
- const {library,parts}=await prepareLibrary(process.argv[2],{count:12});
+ const {library,parts}=await prepareLibrary(process.argv[2]);
  const origin='https://test.invalid';
  const {buildSync}=require(process.env.ESBUILD_PATH||'esbuild');
  const bundle=buildSync({entryPoints:[path.join(__dirname,'../worker/worker.mjs')],bundle:true,format:'esm',write:false});
@@ -24,7 +24,7 @@ const path=require('node:path');
   const get=(url,headers={},method='GET')=>mf.dispatchFetch(origin+url,{method,headers:{cookie:'__Host-zw='+token,'x-journal-owner':owner,...headers}});
   const list=await get('/api/world/catalog');
   assert.equal(list.status,200);
-  const {scenes}=await list.json();assert.equal(scenes.length,12);
+  const {scenes}=await list.json();assert.equal(scenes.length,library.scenes.length);
   const scene=scenes[0];
   for(const kind of ['portrait','landscape','poster','widePoster','audio']){
    const asset=library.scenes[0].files[kind],url=scene.media[kind],chunks=[];

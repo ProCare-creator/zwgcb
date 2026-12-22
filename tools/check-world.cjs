@@ -2,11 +2,15 @@
 const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./release-fixture.cjs');
 (async()=>{
  const {prepareLibrary}=await import('./world-library.mjs');
- const pkg=await prepareLibrary(process.argv[2],{count:12});
+ const {release}=await import('../worker/release.mjs');
+ const pkg=await prepareLibrary(process.argv[2]),count=pkg.library.scenes.length;
+ assert(count>=11);
  const app=await server(),b=await browser(),errors=[],pass=random(),shots=process.env.WORLD_SHOTS,sw=!!process.env.WORLD_SW;
  let p;
  async function page(){
-  const context=await b.newContext({...viewport(375,559),serviceWorkers:process.env.WORLD_SW?'allow':'block'});
+  // Keep the live clock outside the 04:00–08:00 interval on every run.
+  const hour=(new Date().getUTCHours()+8)%24;
+  const context=await b.newContext({...viewport(375,559),timezoneId:hour>=3&&hour<8?'UTC':'Asia/Shanghai',serviceWorkers:process.env.WORLD_SW?'allow':'block'});
   const out=await context.newPage();watch(out,errors);
   out.setDefaultTimeout(18000);
   await context.route('**/*',r=>new URL(r.request().url()).origin===app.origin?r.continue():r.abort());
@@ -56,23 +60,29 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   if(sw){
    await p.waitForFunction(()=>navigator.serviceWorker?.controller);
    await p.goto(app.origin+'/api/update#settings');
-   await p.waitForSelector('meta[name=application-version][content="v7.6.0"]',{state:'attached',timeout:45000});
-   await p.waitForFunction(async()=>!!navigator.serviceWorker.controller&&(await caches.keys()).some(k=>k.startsWith('zwgcb-shell-v7.6.0-')));
+   await p.waitForSelector('meta[name=application-version][content="'+release.version+'"]',{state:'attached',timeout:45000});
+   await p.waitForFunction(async version=>!!navigator.serviceWorker.controller&&(await caches.keys()).some(k=>k.startsWith('zwgcb-shell-'+version+'-')),release.version);
    console.log('PASS installed shell updated via production update route');
   }else await p.reload();
   await show('#account-sync');await show('[data-account=logout]');
   await p.waitForSelector('#world-home',{state:'attached'});
   await route('capture');assert.match(await p.innerText('#view'),/旧日的测试记录/);
-  assert.equal(await p.locator('meta[name=application-version]').getAttribute('content'),'v7.6.0');
+  assert.equal(await p.locator('meta[name=application-version]').getAttribute('content'),release.version);
   await route('settings');await cloud('enable');await show('[data-cloud=view-1]');
-  await route('home');await enter();
+  await route('home');await show('#world-invite');await shot('invite');
+  assert(!app.api.some(([url])=>url.startsWith('/api/world/media/')));
+  const hand=await p.getAttribute('#world-invite','data-count');
+  await tap('#world-invite');await show('.ww-deck');await tap('#world-cancel');await gone('.ww-deck');
+  await tap('#returnToday');await show('#world-invite');
+  assert.equal(await p.getAttribute('#world-invite','data-count'),hand);
+  await enter();
   await shot('home');
   if(process.env.WORLD_LAYOUT)await require('./world-layout.cjs')(p,pkg.library.scenes,'home');
   console.log('PASS first launch and upgrade, existing entry retained, no video download before selection');
-  assert(!app.api.some(([url])=>url.startsWith('/api/world/media/')));
+  assert(!app.api.some(([url])=>url.includes('/audio/')));
   const left=await p.textContent('#world-count');
   await p.route('**/api/world/media/**',async r=>{await new Promise(d=>setTimeout(d,1400));await r.abort().catch(()=>{})});
-  await tap('#world-meet');await tap('#world-cancel');await gone('#world-loading');
+  await tap('#world-meet');await show('.ww-deck');await tap('#world-cancel');await gone('#world-loading');await gone('.ww-deck');
   await p.unroute('**/api/world/media/**');
   assert.equal(await p.textContent('#world-count'),left);
   await p.route('**/api/world/media/**',r=>r.abort());
@@ -87,12 +97,28 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
     return Promise.reject(new DOMException('Test requires a tap','NotAllowedError'));
    };
   });
-  await tap('#world-meet');await show('#world-play-now');
+  await tap('#world-meet');await show('.ww-skip');
+  const chosen=await p.textContent('.ww-chosen strong');
+  assert.equal(await p.locator('.ww-print').count(),11);
+  assert.equal(new Set(await p.locator('.ww-print:not(.ww-chosen) img').evaluateAll(nodes=>nodes.map(n=>n.src))).size,10);
+  await shot('shuffle');await shot('deal');await shot('draw');
+  await show('.ww-intro>span');
+  const intro=await p.textContent('.ww-intro>span');
+  assert(intro);
+  await shot('intro');
+  assert(await p.locator('#world-stage video').evaluate(v=>v.paused&&v.currentTime===0));
+  assert(await p.locator('.ww-intro>span').evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   return Math.abs(rect.left+rect.width/2-innerWidth/2)<1&&Math.abs(rect.top+rect.height/2-innerHeight/2)<1;
+  }));
+  assert.equal(await p.textContent('#world-count'),left);
+  await show('#world-play-now');
   assert.equal(await p.textContent('#world-count'),left);
   await tap('#world-play-now');await ready();
   console.log('PASS browser autoplay refusal and manual start, cancellation and failed media cost zero visits');
   const firstTitle=await title();
-  assert(firstTitle);
+  assert.equal(firstTitle,chosen);await gone('.ww-deck');
+  assert.equal(await p.textContent('#world-line'),intro);
   await waitWidth(900);await shot('scene');
   if(process.env.WORLD_LAYOUT)await require('./world-layout.cjs')(p,pkg.library.scenes,'scene');
   await tap('#world-sound');
@@ -147,23 +173,23 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   await tap('#world-pin');await show('#world-pin[aria-pressed=false]');
   await act(['options','free','dismiss']);await gone('#world-sheet');
   const names=new Set();
-  for(let i=0;i<12;i++){
+  for(let i=0;i<count;i++){
    const seen=app.api.length;
-   await tap('#world-again');
+   await tap('#world-again');await tap('.ww-skip');
    await p.waitForFunction(()=>document.querySelector('#world-time').textContent.includes('自由体验')&&document.querySelector('#river-shell').classList.contains('river-quiet'));
    await p.touchscreen.tap(146,195);await ready();await waitWidth(900);
    assert(app.api.slice(seen).some(([k,s])=>k.includes('/portrait/')&&[200,206].includes(s)));
    names.add(await title());
   }
-  assert.equal(names.size,12);
+  assert.equal(names.size,count);
   if(sw){
    const cached=await p.evaluate(async()=>Promise.all((await caches.keys()).map(async k=>(await (await caches.open(k)).keys()).map(r=>r.url))));
    assert(!cached.flat().some(url=>url.includes('/api/world/')));
    console.log('PASS no private files or catalog entries in application caches');
   }
   await tap('#world-trail');await tap('[data-filter=all]');
-  assert.equal(await p.locator('[data-play]').count(),13);
-  console.log('PASS 12 consecutive real files without repetition; replay and rotation created no extra visits');
+  assert.equal(await p.locator('[data-play]').count(),count+1);
+  console.log('PASS',count,'consecutive real files without repetition; replay and rotation created no extra visits');
   await tap('#world-dismiss');await tap('#world-back');await show('#world-meet');await tap('#returnToday');
   await tap('#breathe');await tap('#world-footprints');await tap('[data-play]');await ready();
   const drag=await p.context().newCDPSession(p);
@@ -176,7 +202,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   console.log('PASS original swipe up to return to the journal');
   await route('settings');await p.waitForTimeout(350);await account('logout');
   await account('keep');await show('[data-account=login]');
-  assert.equal(await p.locator('#world-home').count(),0);
+  assert.equal(await p.locator('#world-home,#world-invite').count(),0);
   assert.equal((await p.request.get(app.origin+'/api/world/catalog')).status(),401);
   console.log('PASS logout removes the private controls and denies future requests');
   assert.deepEqual(errors,[]);assert.deepEqual(app.bad,[]);

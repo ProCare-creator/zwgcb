@@ -18,11 +18,13 @@ const worldModel=(()=>{
   }
   return input.scenes;
  }
- // The main journal day starts at 04:00 in the user's selected time zone.
+ const refreshTimes=['08:00','12:00','22:00'];
+ // dayKey already assigns midnight–03:59 to the previous journal day.
  function balance(state,{day,time}){
-  const grant=time<'04:00'||time>='18:00'?3:time>='12:00'?2:1;
+  const grant=time<'04:00'?refreshTimes.length:refreshTimes.filter(t=>time>=t).length;
   const seen=state.visits.filter(v=>v.day===day&&v.kind==='daily').map(v=>v.scene);
-  return {left:Math.max(0,grant-seen.length),seen,next:grant===1?'12:00':grant===2?'18:00':'明天 04:00'};
+  const next=refreshTimes.find(t=>time<t)||'明天 '+refreshTimes[0];
+  return {left:Math.max(0,grant-seen.length),seen,next};
  }
  function choose(list,state,now,free=false,random=Math.random){
   const {left,seen}=balance(state,now);
@@ -46,13 +48,16 @@ const worldModel=(()=>{
   let p=random()*weights.reduce((a,b)=>a+b,0);
   return pool.find((s,i)=>(p-=weights[i])<0)||pool.at(-1);
  }
- function arrive(s,state,now,id,free=false,random=Math.random){
-  const {left,seen}=balance(state,now);
-  if(!free&&(!left||seen.includes(s.id)))return null;
+ function pickLine(s,state,random=Math.random){
   const previous=state.visits.find(v=>v.scene===s.id);
   const options=s.lines.filter(t=>t!==previous?.line),lines=options.length?options:s.lines;
+  return lines[Math.floor(random()*lines.length)];
+ }
+ function arrive(s,state,now,id,free=false,line=pickLine(s,state)){
+  const {left,seen}=balance(state,now);
+  if(!free&&(!left||seen.includes(s.id)))return null;
   const v={id,scene:s.id,rev:s.rev,kind:free?'free':'daily',day:now.day,time:now.time,at:now.at,
-   name:s.name,region:s.region,group:s.group,pace:s.pace,tags:s.tags.slice(),line:lines[Math.floor(random()*lines.length)]};
+   name:s.name,region:s.region,group:s.group,pace:s.pace,tags:s.tags.slice(),line};
   return {...state,visits:[v,...state.visits]};
  }
  const toggleStar=(state,v)=>({...state,stars:state.stars.includes(v.scene)?
@@ -63,5 +68,5 @@ const worldModel=(()=>{
   if(filter==='stars')return state.stars.map(id=>state.visits.find(v=>v.scene===id)).filter(Boolean);
   return state.visits;
  }
- return {empty,catalog,balance,choose,arrive,toggleStar,pin,history};
+ return {empty,catalog,balance,choose,pickLine,arrive,toggleStar,pin,history,refreshTimes};
 })();

@@ -22,7 +22,7 @@ insert('/* JOURNAL_COMPONENTS */',await join(['decision.js','timeline-core.js','
 insert('/* AI_UI_START */',(await ui('claude-protocol.mjs')).split('export {')[0]+await join(['claude-history.js','claude-client.js','claude-center.js','ai-clock.js','ai.js','chat.js','memory.js','claude-access.js']));
 insert('/* PLANNER */',(await ui('reschedule.js'))+'\n'+await ui('plans.js'));
 insert('/* FLOW */',await ui('flow.js'));
-insert('/* STREAM_WORLD */',await join(['world-model.js','world.js']));
+insert('/* STREAM_WORLD */',await join(['world-model.js','world-draw.js','world.js']));
 insert('/* RESTART */',await ui('restart.js'));
 insert('/* DESIGN_MODULE */',await join(['design.js','trip-history.js','review.js']));
 insert('/* AI_CSS_START */',await join(['timeline.css','schedule-picker.css','ai.css','chat.css','memory.css']));
@@ -34,7 +34,7 @@ if(streams.length!==11)throw Error('River scripts missing');
 insert('<!-- STREAM_MOUNT -->',mount.slice(0,streams[0].index));
 const styles=[...html.slice(0,html.indexOf("</head>")).matchAll(/<style>([\s\S]*?)<\/style>/g)];
 if(styles.length!==2)throw Error('Expected two stylesheet sections');
-const css=[styles[0][1],await join(['today.css','outing.css']),await read('river/stream.css'),await read('river/settings.css'),await read('surface.css'),styles[1][1],await ui('world.css')].join('\n');
+const css=[styles[0][1],await join(['today.css','outing.css']),await read('river/stream.css'),await read('river/settings.css'),await read('surface.css'),styles[1][1],await join(['world.css','world-draw.css'])].join('\n');
 html=html.replace(/<link rel="stylesheet"[^>]+>/g,'');
 insert(styles[0][0],'<link rel="stylesheet" href="today.css">');
 insert(styles[1][0],'');
