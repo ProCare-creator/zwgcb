@@ -4,6 +4,7 @@
   color:var(--ink);background:var(--card);border-radius:var(--r-sheet) var(--r-sheet) 0 0;
   box-shadow:var(--sh-sheet);font-variant-numeric:tabular-nums
 }
+#schedule-picker:has(.pick-pair){--card:var(--paper)}
 #schedule-picker[open]{display:flex;flex-direction:column}
 #schedule-picker::backdrop{background:#101c1766}
 #schedule-picker :is(header,footer){flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px}
@@ -27,12 +28,13 @@
 #schedule-picker .pick-month button{font-size:1.5rem;min-height:44px}
 #schedule-picker .pick-content [aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:600}
 #schedule-picker .pick-grid button{width:100%;min-height:max(40px,2.15em);border-radius:var(--r-pill)}
+#journal-dialog input[data-schedule=time]{font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
 #journal-dialog input[data-schedule]{cursor:pointer;padding-inline:4px;text-align:center}
 @media(max-height:420px){#schedule-picker :is(header,footer){padding-block-start:4px}#schedule-picker header{padding-block-end:4px}}
 
 .pick-pair{grid-template-columns:76px 18px 76px;justify-content:center;margin:0 auto 16px}
-.pick-pair span{font:500 30px/1 var(--f-mono)}
-#schedule-picker .pick-pair :is(button,input){width:100%;min-width:0;min-height:0;height:54px;margin:0;font:500 36px/1 var(--f-mono);text-align:center;border-radius:12px}
+.pick-pair span{font:500 30px/1 var(--time-font);font-variant-numeric:lining-nums tabular-nums}
+#schedule-picker .pick-pair :is(button,input){width:100%;min-width:0;min-height:0;height:54px;margin:0;font:500 36px/1 var(--time-font);font-variant-numeric:lining-nums tabular-nums;text-align:center;border-radius:12px}
 #schedule-picker .pick-pair [aria-pressed=true]{color:var(--accent);background:var(--accent-soft)}
 .pick-dial{
   --face:color-mix(in srgb,var(--accent-soft) 76%,var(--card));
@@ -50,7 +52,7 @@
 .pick-tick{height:48%;width:1px;margin-left:-.5px;background:none;border-top:4px solid var(--ink-3);opacity:.65}
 #schedule-picker .pick-dial button{
   position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:13%;aspect-ratio:1;
-  min-height:0;font:500 clamp(14px,6cqi,19px)/1 var(--f-mono);touch-action:none
+  min-height:0;font:500 clamp(14px,6cqi,19px)/1 var(--time-font);font-variant-numeric:lining-nums tabular-nums;touch-action:none
 }
 #schedule-picker .pick-dial .inner{font-size:clamp(12px,5cqi,16px);color:var(--ink-2);background:var(--face)}
 #schedule-picker .pick-dial [aria-pressed=true]{background:var(--accent);color:var(--on-accent)}

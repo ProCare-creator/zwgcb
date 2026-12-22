@@ -101,7 +101,7 @@ body[data-light=night] .leaf form :is(input,textarea,select){color-scheme:dark}
 .leaf.action-page .leaf-first{margin:18px 0 8px;font-size:clamp(18px,4.9vw,22px)}
 .leaf .leaf-check{margin-top:22px;color:var(--button);display:flex;align-items:center;gap:10px}
 .leaf .leaf-sum,.leaf .leaf-tiny{margin-right:15px}
-.leaf .tl-elapsed{display:flex;width:max-content;color:var(--text);font:400 40px/1.25 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;margin:12px 0}
+.leaf .tl-elapsed{display:flex;width:max-content;color:var(--text);font:400 40px/1.25 var(--time-font);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em;margin:12px 0}
 .leaf .leaf-foot .leaf-primary:only-child{margin-left:auto}
 @media(max-height:690px){
  .leaf .leaf-scroll{padding-top:15px}

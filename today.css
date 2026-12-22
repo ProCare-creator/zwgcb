@@ -536,7 +536,7 @@ body.summary-open #app{padding-bottom:calc(55vh + 96px);padding-bottom:calc(55dv
 .settings-stack .fine,.settings-stack .muted{font-size:var(--fs-small)}
 .settings-stack .btn{min-height:44px}
 .zone-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#zone-now{font-variant-numeric:tabular-nums;color:var(--accent);font-size:var(--fs-small)}
+#zone-now{font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums;color:var(--accent);font-size:var(--fs-small)}
 #zone-choice{display:block;box-sizing:border-box;min-height:44px;width:100%;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--card);color:inherit;font:inherit;font-size:16px}
 .settings-stack .steps{font-size:var(--fs-small);padding-left:var(--s-5)}
 .settings-stack .steps li{margin:var(--s-2) 0}
@@ -691,7 +691,8 @@ body.by-river .tl-chart{--card:var(--paper)}
 .tl-live .tl-progress b{display:inline}
 .tl-live-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tl-live .tl-progress{background:var(--card);border-radius:var(--r-sm);padding:4px}
-.tl-live .tl-spent{line-height:1.35}
+.tl-live .tl-spent{line-height:1.35;word-break:keep-all;text-wrap:balance}
+@media(max-width:350px){.tl-live .tl-spent{font-size:11px;word-spacing:-.08em}}
 #journal-dialog #j-error:not(:empty){color:var(--pen);font-size:var(--fs-small);line-height:1.5}
 .tl-axis time:last-child{line-height:1.5}
 .tl-board:has(.tl-live) .tl-chart{margin-bottom:8rem}
@@ -702,7 +703,7 @@ body.by-river .tl-chart{--card:var(--paper)}
 .tl-columns{grid-template-columns:34px repeat(2,minmax(0,1fr))}
 .tl-live{position:absolute;min-height:2px;background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--card);border-inline-start:4px solid var(--accent);box-shadow:inset 0 -2px var(--accent)}
 .tl-chart{position:relative}.tl-axis,.tl-track{position:relative;min-width:0;border-right:1px solid var(--line)}
-.tl-axis time{width:34px;position:absolute;transform:translateY(-50%);font:10px monospace;color:var(--ink-2)}
+.tl-axis time{width:34px;position:absolute;transform:translateY(-50%);font-size:11px;color:var(--ink-2)}
 .tl-block,.tl-gap{position:absolute;box-sizing:border-box;width:100%;font-size:var(--fs-small)}
 .tl-block{border-radius:var(--r-sm);transform-origin:top left;background:color-mix(in srgb,var(--tint) 9%,var(--card));box-shadow:inset 0 0 0 1px var(--tint)}
 .tl-block.tl{background:color-mix(in srgb,var(--tint) 24%,var(--card));box-shadow:inset 3px 0 var(--tint)}
@@ -715,7 +716,10 @@ body.by-river .tl-chart{--card:var(--paper)}
 .tl-inline{font-weight:600;min-width:2.5em;background:var(--accent-soft);border-radius:var(--r-sm)}
 .tl-timespan .tl-body{padding-top:3px}
 .tl-long .tl-body{padding-top:6px;row-gap:3px}
-.tl-body time{font-variant-numeric:tabular-nums}
+.tl-elapsed,.tl-axis time,.tl-body :is(time,small),.tl-progress small,.tl-entry time,
+.tl-missing .tl-inline,.tl-board .tl-shift,.tl-title+p,.plan-table time,#tl-summary :is(p,strong),#tl-owner{
+ font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums
+}
 .tl-body :is(.tl-inline,.tl-state){grid-row:1;grid-column:2}
 .tl-body :is(time,small,.tl-chat){display:none;grid-column:1/-1;font-size:var(--fs-cap);color:var(--ink-2);line-height:1.5}
 .tl-timespan .tl-body time,.tl-long .tl-body small{display:block;white-space:nowrap}
@@ -755,7 +759,7 @@ body.memo-writing .top,body.memo-writing .tabs{display:none}
 body.memo-writing .memo-editor{min-height:80dvh;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .memo-editor header{position:sticky;top:0;background:var(--paper);z-index:1;padding-block:8px}
 #memo-text{display:block;width:100%;resize:none;overflow:hidden;border:0;background:transparent;padding:14px 2px;font:inherit;line-height:1.8}
-.plan-table>div{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}.plan-table time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.plan-table>div{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}.plan-table time{white-space:nowrap}
 
 .tl-shift{display:block;text-align:left;border:1px solid var(--line);padding:10px;background:none;color:var(--ink);font:inherit;min-height:44px;width:100%;margin-bottom:8px}
 .tl-shift,#tl-now p,#tl-summary p{overflow-wrap:anywhere}
@@ -766,6 +770,7 @@ body.memo-writing .memo-editor{min-height:80dvh;padding-bottom:calc(64px + env(s
   color:var(--ink);background:var(--card);border-radius:var(--r-sheet) var(--r-sheet) 0 0;
   box-shadow:var(--sh-sheet);font-variant-numeric:tabular-nums
 }
+#schedule-picker:has(.pick-pair){--card:var(--paper)}
 #schedule-picker[open]{display:flex;flex-direction:column}
 #schedule-picker::backdrop{background:#101c1766}
 #schedule-picker :is(header,footer){flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px}
@@ -789,12 +794,13 @@ body.memo-writing .memo-editor{min-height:80dvh;padding-bottom:calc(64px + env(s
 #schedule-picker .pick-month button{font-size:1.5rem;min-height:44px}
 #schedule-picker .pick-content [aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:600}
 #schedule-picker .pick-grid button{width:100%;min-height:max(40px,2.15em);border-radius:var(--r-pill)}
+#journal-dialog input[data-schedule=time]{font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
 #journal-dialog input[data-schedule]{cursor:pointer;padding-inline:4px;text-align:center}
 @media(max-height:420px){#schedule-picker :is(header,footer){padding-block-start:4px}#schedule-picker header{padding-block-end:4px}}
 
 .pick-pair{grid-template-columns:76px 18px 76px;justify-content:center;margin:0 auto 16px}
-.pick-pair span{font:500 30px/1 var(--f-mono)}
-#schedule-picker .pick-pair :is(button,input){width:100%;min-width:0;min-height:0;height:54px;margin:0;font:500 36px/1 var(--f-mono);text-align:center;border-radius:12px}
+.pick-pair span{font:500 30px/1 var(--time-font);font-variant-numeric:lining-nums tabular-nums}
+#schedule-picker .pick-pair :is(button,input){width:100%;min-width:0;min-height:0;height:54px;margin:0;font:500 36px/1 var(--time-font);font-variant-numeric:lining-nums tabular-nums;text-align:center;border-radius:12px}
 #schedule-picker .pick-pair [aria-pressed=true]{color:var(--accent);background:var(--accent-soft)}
 .pick-dial{
   --face:color-mix(in srgb,var(--accent-soft) 76%,var(--card));
@@ -812,7 +818,7 @@ body.memo-writing .memo-editor{min-height:80dvh;padding-bottom:calc(64px + env(s
 .pick-tick{height:48%;width:1px;margin-left:-.5px;background:none;border-top:4px solid var(--ink-3);opacity:.65}
 #schedule-picker .pick-dial button{
   position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:13%;aspect-ratio:1;
-  min-height:0;font:500 clamp(14px,6cqi,19px)/1 var(--f-mono);touch-action:none
+  min-height:0;font:500 clamp(14px,6cqi,19px)/1 var(--time-font);font-variant-numeric:lining-nums tabular-nums;touch-action:none
 }
 #schedule-picker .pick-dial .inner{font-size:clamp(12px,5cqi,16px);color:var(--ink-2);background:var(--face)}
 #schedule-picker .pick-dial [aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
@@ -1402,6 +1408,7 @@ body[data-space=deep] #view .pack .pack-simple:has(.pack-how) .pack-skip{display
 @font-face{font-family:BrookSong;src:url('fonts/title.woff') format('woff');font-weight:400 650;font-display:swap}
 body{
  --brook-serif:BrookSong,'Songti SC','Noto Serif CJK SC',STSong,SimSun,serif;
+ --time-font:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
  --brook-sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft Yahei UI','Microsoft YaHei','Noto Sans CJK SC',sans-serif;
  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
  --river-ease:cubic-bezier(.2,.7,.22,1);--river-time:.42s;
@@ -1477,6 +1484,10 @@ body.by-river[data-space=nature] :is(#toast,#undo-toast){display:none!important}
 body[data-space=nature] #todaySky{opacity:0}
 #localTime{position:relative;width:clamp(118px,34vw,151px);color:inherit;isolation:isolate}
 #localTime::before{content:"";position:absolute;inset:-58% -37%;background:radial-gradient(ellipse closest-side,#0c181184,rgba(10,20,11,.26) 52%,transparent);z-index:-1}
+#river-engine input[type=time]{font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
+#localDigits text,#river-digits text{
+ font:400 86px var(--time-font);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em
+}
 #localDigits{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 3px #07110eba) drop-shadow(0 0 1px #121d1080)}
 #localDate{display:flex;align-items:center;justify-content:center;margin-top:11px;font:500 clamp(13px,3.55vw,15px)/1.35 var(--brook-serif);letter-spacing:.082em;white-space:nowrap;text-shadow:0 1px 4px #0a140ce0,0 0 5px #122315d9,0 0 1px #10170b}
 #localDate i{width:2.5px;height:2.5px;background:currentColor;border-radius:50%;margin:0 .57em}
@@ -1515,7 +1526,7 @@ body.by-river:not([data-space=deep],.river-from-deep) #foldList,body:is([data-sp
 #view .pack-sheet>header{min-height:var(--intro);padding-top:6px;flex:none;gap:16px;justify-content:initial;touch-action:none}
 #view .pack h1{color:var(--text);font:550 clamp(22px,6.1vw,26px)/1.28 var(--brook-serif);letter-spacing:.055em}
 #view .pack-remaining{display:flex;gap:4px;align-items:baseline;font-size:13px;color:var(--soft);white-space:nowrap}
-#view .pack-remaining b{font:500 18px/1.1 Georgia,serif;font-variant-numeric:lining-nums;color:var(--spice)}
+#view .pack-remaining b{font:500 18px/1.1 var(--time-font);font-variant-numeric:lining-nums tabular-nums;color:var(--spice)}
 #view .pack-edit{font-size:14px;gap:5px;color:var(--soft);font-weight:450;letter-spacing:.05em;margin-left:auto}
 #view .pack-edit svg{width:16px;height:16px;stroke-width:1.65}
 #view .pack-progress{height:1px;flex:none;background:var(--rule);border-radius:0}
@@ -1851,7 +1862,7 @@ body[data-light=night] .leaf form :is(input,textarea,select){color-scheme:dark}
 .leaf.action-page .leaf-first{margin:18px 0 8px;font-size:clamp(18px,4.9vw,22px)}
 .leaf .leaf-check{margin-top:22px;color:var(--button);display:flex;align-items:center;gap:10px}
 .leaf .leaf-sum,.leaf .leaf-tiny{margin-right:15px}
-.leaf .tl-elapsed{display:flex;width:max-content;color:var(--text);font:400 40px/1.25 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;margin:12px 0}
+.leaf .tl-elapsed{display:flex;width:max-content;color:var(--text);font:400 40px/1.25 var(--time-font);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em;margin:12px 0}
 .leaf .leaf-foot .leaf-primary:only-child{margin-left:auto}
 @media(max-height:690px){
  .leaf .leaf-scroll{padding-top:15px}
@@ -1961,7 +1972,7 @@ body.by-river[data-space=nature] #view .restart-link,body.by-river[data-space=de
 .leaf.rejoin-page .leaf-caption{margin-bottom:2px}
 .leaf.rejoin-page .return-title{font:450 16px/1.6 var(--brook-sans);letter-spacing:.03em;color:var(--soft)}
 .leaf .return-words{font:550 clamp(21px,5.9vw,25px)/1.64 var(--brook-serif);letter-spacing:.035em;margin:20px 0 14px;text-wrap:balance;white-space:pre-wrap;overflow-wrap:anywhere}
-.leaf .return-facts a{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.leaf .return-facts a{color:var(--soft);font-size:14px;font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
 .leaf .original-task summary{font-size:14px}
 .leaf .original-task[open] summary svg{transform:rotate(180deg)}
 .leaf .original-task div{display:grid;grid-template-columns:5em 1fr;gap:8px;margin-bottom:10px;font-size:15px}
@@ -1985,7 +1996,7 @@ body[data-light=night] #restart-page :is(input,textarea,select){color-scheme:dar
 #restart-page :is(.pause-question,.start-question){display:block;font:550 clamp(21px,5.7vw,26px)/1.5 var(--brook-serif);letter-spacing:.02em;margin:0 0 14px;color:var(--text)}
 #restart-page textarea{font:450 18px/34px var(--brook-sans);letter-spacing:.02em;display:block;padding:4px 0;background:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px) 0 4px;border:0;border-radius:0;outline:none}
 #restart-page textarea:focus{outline:none;box-shadow:inset 0 -1px 0 var(--button)}
-#restart-page .pause-moment{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+#restart-page .pause-moment{font-size:14px;color:var(--soft);font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
 #restart-page .leaf-foot{gap:9px}
 #restart-page .leaf-foot button{white-space:nowrap}
 #restart-page .leaf-foot .leaf-primary{margin-left:auto}
@@ -1995,7 +2006,7 @@ body[data-light=night] #restart-page :is(input,textarea,select){color-scheme:dar
 #restart-page .room{display:flex;gap:14px;align-items:center;justify-content:space-between;min-height:70px}
 #restart-page .room-now{display:flex;flex-direction:column;flex:none}
 #restart-page .room span,#restart-page .flow-line p{font-size:13px;letter-spacing:.04em;color:var(--soft);font-weight:450}
-#restart-page .room-now time{font:400 clamp(35px,9.4vw,43px)/1.25 Georgia,serif;letter-spacing:.035em;font-variant-numeric:lining-nums tabular-nums}
+#restart-page .room-now time{font:400 clamp(35px,9.4vw,43px)/1.25 var(--time-font);letter-spacing:.01em;font-variant-numeric:lining-nums tabular-nums}
 #restart-page .next-fixed{border-left:1px solid var(--rule);padding-left:18px;line-height:1.6;min-width:48%;max-width:60%}
 #restart-page .next-fixed b{display:block;font-size:16px;font-weight:500;letter-spacing:.015em;margin-top:6px;overflow-wrap:anywhere}
 #restart-page .open-gap{font-size:15px;color:var(--soft);margin-top:8px}
@@ -2024,7 +2035,7 @@ body[data-light=night] #restart-page :is(input,textarea,select){color-scheme:dar
 #restart-page .flow-fields{margin-top:10px}
 #restart-page .flow-fields label{font-size:14px;font-weight:450}
 #restart-page .fixed-times>div{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--edge);font-size:15px}
-#restart-page .fixed-times time,.delta-time{font:400 15px/1.5 var(--brook-sans);font-variant-numeric:tabular-nums}
+#restart-page .fixed-times time,.delta-time{font:400 15px/1.5 var(--time-font);font-variant-numeric:lining-nums tabular-nums}
 #restart-page .fixed-times small,.delta-time span,.delta-time small{font-size:13px;color:var(--soft)}
 #restart-page .delta-row strong{font-size:16px;font-weight:550}
 #restart-page .delta-time{justify-content:start;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
@@ -2102,7 +2113,7 @@ body.by-river.keyboard-open[data-panel=pause] .pause-task,body.by-river.keyboard
 #restart-page[data-panel=compare] article{padding:7px 0}
 #restart-page .leaf-scroll{scroll-padding-bottom:18px}
 
-#restart-page .time-pair{white-space:nowrap;font-variant-numeric:tabular-nums}
+#restart-page .time-pair{white-space:nowrap;font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
 
 .vault{max-width:640px;margin:0 auto;padding:0 2px 24px;line-height:1.6;overflow-wrap:anywhere}
 .vault p{margin:7px 0 11px}
@@ -2662,7 +2673,7 @@ body.by-river.river-pulling #river-photo::after{opacity:calc(1 - var(--reveal))}
 .fx-due{border-left:3px solid var(--spice);padding-inline:10px!important}
 .fx-due [data-state="已逾期"] p{color:var(--spice)}
 .fx-due .fx-row{padding-block:4px}
-.fx-invest{font-variant-numeric:tabular-nums}
+.fx-invest,.fx .fx-remind button,.leaf.fx .fx-remind button{font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
 .fx-form #j-error{color:var(--spice)}
 .fx-form .fx-preview{position:sticky;bottom:54px;background:rgb(var(--tint));padding:6px 0}
 .fx-form h2{font-size:21px;white-space:normal;overflow-wrap:anywhere}.fx-form .fx-row{align-items:start}
@@ -2718,7 +2729,7 @@ body.by-river #journal-dialog .fx-bottom{position:sticky;bottom:0;background:rgb
 .fx.action-page .leaf-scroll{padding-top:6px}
 .fx.action-page .leaf-scroll h3{margin:3px 0;color:var(--soft);font:500 14px/1.6 var(--brook-sans)}
 .fx.action-page .leaf-scroll h1{display:block;overflow:visible;letter-spacing:.02em}
-.fx.action-page a.tl-elapsed{font-variant-numeric:tabular-nums;color:var(--text)}
+.fx.action-page a.tl-elapsed{color:var(--text)}
 .fx .fx-due,.pack .fx-due{margin:10px 0;padding-block:3px}
 .fx-due details[data-risks]{padding:0;border:none}
 .fx-due details[data-risks] summary{padding:6px 0;font-size:14px;line-height:1.65;overflow-wrap:anywhere}

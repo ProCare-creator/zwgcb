@@ -2,6 +2,7 @@
 @font-face{font-family:BrookSong;src:url('fonts/title.woff') format('woff');font-weight:400 650;font-display:swap}
 body{
  --brook-serif:BrookSong,'Songti SC','Noto Serif CJK SC',STSong,SimSun,serif;
+ --time-font:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
  --brook-sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft Yahei UI','Microsoft YaHei','Noto Sans CJK SC',sans-serif;
  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
  --river-ease:cubic-bezier(.2,.7,.22,1);--river-time:.42s;
@@ -77,6 +78,10 @@ body.by-river[data-space=nature] :is(#toast,#undo-toast){display:none!important}
 body[data-space=nature] #todaySky{opacity:0}
 #localTime{position:relative;width:clamp(118px,34vw,151px);color:inherit;isolation:isolate}
 #localTime::before{content:"";position:absolute;inset:-58% -37%;background:radial-gradient(ellipse closest-side,#0c181184,rgba(10,20,11,.26) 52%,transparent);z-index:-1}
+#river-engine input[type=time]{font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
+#localDigits text,#river-digits text{
+ font:400 86px var(--time-font);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em
+}
 #localDigits{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 3px #07110eba) drop-shadow(0 0 1px #121d1080)}
 #localDate{display:flex;align-items:center;justify-content:center;margin-top:11px;font:500 clamp(13px,3.55vw,15px)/1.35 var(--brook-serif);letter-spacing:.082em;white-space:nowrap;text-shadow:0 1px 4px #0a140ce0,0 0 5px #122315d9,0 0 1px #10170b}
 #localDate i{width:2.5px;height:2.5px;background:currentColor;border-radius:50%;margin:0 .57em}
@@ -115,7 +120,7 @@ body.by-river:not([data-space=deep],.river-from-deep) #foldList,body:is([data-sp
 #view .pack-sheet>header{min-height:var(--intro);padding-top:6px;flex:none;gap:16px;justify-content:initial;touch-action:none}
 #view .pack h1{color:var(--text);font:550 clamp(22px,6.1vw,26px)/1.28 var(--brook-serif);letter-spacing:.055em}
 #view .pack-remaining{display:flex;gap:4px;align-items:baseline;font-size:13px;color:var(--soft);white-space:nowrap}
-#view .pack-remaining b{font:500 18px/1.1 Georgia,serif;font-variant-numeric:lining-nums;color:var(--spice)}
+#view .pack-remaining b{font:500 18px/1.1 var(--time-font);font-variant-numeric:lining-nums tabular-nums;color:var(--spice)}
 #view .pack-edit{font-size:14px;gap:5px;color:var(--soft);font-weight:450;letter-spacing:.05em;margin-left:auto}
 #view .pack-edit svg{width:16px;height:16px;stroke-width:1.65}
 #view .pack-progress{height:1px;flex:none;background:var(--rule);border-radius:0}

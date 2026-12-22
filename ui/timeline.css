@@ -28,7 +28,8 @@ body.by-river .tl-chart{--card:var(--paper)}
 .tl-live .tl-progress b{display:inline}
 .tl-live-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tl-live .tl-progress{background:var(--card);border-radius:var(--r-sm);padding:4px}
-.tl-live .tl-spent{line-height:1.35}
+.tl-live .tl-spent{line-height:1.35;word-break:keep-all;text-wrap:balance}
+@media(max-width:350px){.tl-live .tl-spent{font-size:11px;word-spacing:-.08em}}
 #journal-dialog #j-error:not(:empty){color:var(--pen);font-size:var(--fs-small);line-height:1.5}
 .tl-axis time:last-child{line-height:1.5}
 .tl-board:has(.tl-live) .tl-chart{margin-bottom:8rem}
@@ -39,7 +40,7 @@ body.by-river .tl-chart{--card:var(--paper)}
 .tl-columns{grid-template-columns:34px repeat(2,minmax(0,1fr))}
 .tl-live{position:absolute;min-height:2px;background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--card);border-inline-start:4px solid var(--accent);box-shadow:inset 0 -2px var(--accent)}
 .tl-chart{position:relative}.tl-axis,.tl-track{position:relative;min-width:0;border-right:1px solid var(--line)}
-.tl-axis time{width:34px;position:absolute;transform:translateY(-50%);font:10px monospace;color:var(--ink-2)}
+.tl-axis time{width:34px;position:absolute;transform:translateY(-50%);font-size:11px;color:var(--ink-2)}
 .tl-block,.tl-gap{position:absolute;box-sizing:border-box;width:100%;font-size:var(--fs-small)}
 .tl-block{border-radius:var(--r-sm);transform-origin:top left;background:color-mix(in srgb,var(--tint) 9%,var(--card));box-shadow:inset 0 0 0 1px var(--tint)}
 .tl-block.tl{background:color-mix(in srgb,var(--tint) 24%,var(--card));box-shadow:inset 3px 0 var(--tint)}
@@ -52,7 +53,10 @@ body.by-river .tl-chart{--card:var(--paper)}
 .tl-inline{font-weight:600;min-width:2.5em;background:var(--accent-soft);border-radius:var(--r-sm)}
 .tl-timespan .tl-body{padding-top:3px}
 .tl-long .tl-body{padding-top:6px;row-gap:3px}
-.tl-body time{font-variant-numeric:tabular-nums}
+.tl-elapsed,.tl-axis time,.tl-body :is(time,small),.tl-progress small,.tl-entry time,
+.tl-missing .tl-inline,.tl-board .tl-shift,.tl-title+p,.plan-table time,#tl-summary :is(p,strong),#tl-owner{
+ font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums
+}
 .tl-body :is(.tl-inline,.tl-state){grid-row:1;grid-column:2}
 .tl-body :is(time,small,.tl-chat){display:none;grid-column:1/-1;font-size:var(--fs-cap);color:var(--ink-2);line-height:1.5}
 .tl-timespan .tl-body time,.tl-long .tl-body small{display:block;white-space:nowrap}
@@ -92,7 +96,7 @@ body.memo-writing .top,body.memo-writing .tabs{display:none}
 body.memo-writing .memo-editor{min-height:80dvh;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .memo-editor header{position:sticky;top:0;background:var(--paper);z-index:1;padding-block:8px}
 #memo-text{display:block;width:100%;resize:none;overflow:hidden;border:0;background:transparent;padding:14px 2px;font:inherit;line-height:1.8}
-.plan-table>div{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}.plan-table time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.plan-table>div{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}.plan-table time{white-space:nowrap}
 
 .tl-shift{display:block;text-align:left;border:1px solid var(--line);padding:10px;background:none;color:var(--ink);font:inherit;min-height:44px;width:100%;margin-bottom:8px}
 .tl-shift,#tl-now p,#tl-summary p{overflow-wrap:anywhere}

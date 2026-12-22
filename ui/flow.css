@@ -31,7 +31,7 @@
 .fx-due{border-left:3px solid var(--spice);padding-inline:10px!important}
 .fx-due [data-state="已逾期"] p{color:var(--spice)}
 .fx-due .fx-row{padding-block:4px}
-.fx-invest{font-variant-numeric:tabular-nums}
+.fx-invest,.fx .fx-remind button,.leaf.fx .fx-remind button{font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
 .fx-form #j-error{color:var(--spice)}
 .fx-form .fx-preview{position:sticky;bottom:54px;background:rgb(var(--tint));padding:6px 0}
 .fx-form h2{font-size:21px;white-space:normal;overflow-wrap:anywhere}.fx-form .fx-row{align-items:start}
@@ -87,7 +87,7 @@ body.by-river #journal-dialog .fx-bottom{position:sticky;bottom:0;background:rgb
 .fx.action-page .leaf-scroll{padding-top:6px}
 .fx.action-page .leaf-scroll h3{margin:3px 0;color:var(--soft);font:500 14px/1.6 var(--brook-sans)}
 .fx.action-page .leaf-scroll h1{display:block;overflow:visible;letter-spacing:.02em}
-.fx.action-page a.tl-elapsed{font-variant-numeric:tabular-nums;color:var(--text)}
+.fx.action-page a.tl-elapsed{color:var(--text)}
 .fx .fx-due,.pack .fx-due{margin:10px 0;padding-block:3px}
 .fx-due details[data-risks]{padding:0;border:none}
 .fx-due details[data-risks] summary{padding:6px 0;font-size:14px;line-height:1.65;overflow-wrap:anywhere}

@@ -22,7 +22,7 @@ body.by-river[data-space=nature] #view .restart-link,body.by-river[data-space=de
 .leaf.rejoin-page .leaf-caption{margin-bottom:2px}
 .leaf.rejoin-page .return-title{font:450 16px/1.6 var(--brook-sans);letter-spacing:.03em;color:var(--soft)}
 .leaf .return-words{font:550 clamp(21px,5.9vw,25px)/1.64 var(--brook-serif);letter-spacing:.035em;margin:20px 0 14px;text-wrap:balance;white-space:pre-wrap;overflow-wrap:anywhere}
-.leaf .return-facts a{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.leaf .return-facts a{color:var(--soft);font-size:14px;font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
 .leaf .original-task summary{font-size:14px}
 .leaf .original-task[open] summary svg{transform:rotate(180deg)}
 .leaf .original-task div{display:grid;grid-template-columns:5em 1fr;gap:8px;margin-bottom:10px;font-size:15px}
@@ -46,7 +46,7 @@ body[data-light=night] #restart-page :is(input,textarea,select){color-scheme:dar
 #restart-page :is(.pause-question,.start-question){display:block;font:550 clamp(21px,5.7vw,26px)/1.5 var(--brook-serif);letter-spacing:.02em;margin:0 0 14px;color:var(--text)}
 #restart-page textarea{font:450 18px/34px var(--brook-sans);letter-spacing:.02em;display:block;padding:4px 0;background:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px) 0 4px;border:0;border-radius:0;outline:none}
 #restart-page textarea:focus{outline:none;box-shadow:inset 0 -1px 0 var(--button)}
-#restart-page .pause-moment{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+#restart-page .pause-moment{font-size:14px;color:var(--soft);font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
 #restart-page .leaf-foot{gap:9px}
 #restart-page .leaf-foot button{white-space:nowrap}
 #restart-page .leaf-foot .leaf-primary{margin-left:auto}
@@ -56,7 +56,7 @@ body[data-light=night] #restart-page :is(input,textarea,select){color-scheme:dar
 #restart-page .room{display:flex;gap:14px;align-items:center;justify-content:space-between;min-height:70px}
 #restart-page .room-now{display:flex;flex-direction:column;flex:none}
 #restart-page .room span,#restart-page .flow-line p{font-size:13px;letter-spacing:.04em;color:var(--soft);font-weight:450}
-#restart-page .room-now time{font:400 clamp(35px,9.4vw,43px)/1.25 Georgia,serif;letter-spacing:.035em;font-variant-numeric:lining-nums tabular-nums}
+#restart-page .room-now time{font:400 clamp(35px,9.4vw,43px)/1.25 var(--time-font);letter-spacing:.01em;font-variant-numeric:lining-nums tabular-nums}
 #restart-page .next-fixed{border-left:1px solid var(--rule);padding-left:18px;line-height:1.6;min-width:48%;max-width:60%}
 #restart-page .next-fixed b{display:block;font-size:16px;font-weight:500;letter-spacing:.015em;margin-top:6px;overflow-wrap:anywhere}
 #restart-page .open-gap{font-size:15px;color:var(--soft);margin-top:8px}
@@ -85,7 +85,7 @@ body[data-light=night] #restart-page :is(input,textarea,select){color-scheme:dar
 #restart-page .flow-fields{margin-top:10px}
 #restart-page .flow-fields label{font-size:14px;font-weight:450}
 #restart-page .fixed-times>div{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--edge);font-size:15px}
-#restart-page .fixed-times time,.delta-time{font:400 15px/1.5 var(--brook-sans);font-variant-numeric:tabular-nums}
+#restart-page .fixed-times time,.delta-time{font:400 15px/1.5 var(--time-font);font-variant-numeric:lining-nums tabular-nums}
 #restart-page .fixed-times small,.delta-time span,.delta-time small{font-size:13px;color:var(--soft)}
 #restart-page .delta-row strong{font-size:16px;font-weight:550}
 #restart-page .delta-time{justify-content:start;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
@@ -163,4 +163,4 @@ body.by-river.keyboard-open[data-panel=pause] .pause-task,body.by-river.keyboard
 #restart-page[data-panel=compare] article{padding:7px 0}
 #restart-page .leaf-scroll{scroll-padding-bottom:18px}
 
-#restart-page .time-pair{white-space:nowrap;font-variant-numeric:tabular-nums}
+#restart-page .time-pair{white-space:nowrap;font-family:var(--time-font);font-variant-numeric:lining-nums tabular-nums}
