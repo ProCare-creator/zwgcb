@@ -319,6 +319,7 @@ async function aiSaveExplore(){
  // Retain the previous draft until a separately typed follow-up is safely handed off.
  const consume=s.input?[]:[[LS_DRAFT,'ai-explore:'+s.date]];
  try{await aiStoreDay(day,consume);}catch{s.exploreError='这次探索没存成功，请先保留草稿。';aiRender();return false;}
+ if(typeof chatMemory!=='undefined')chatMemory.additional('explore',day.date,day.ai.explores.indexOf(record));
  const unsent=s.input;aiResetRound(s,unsent);toast('这次探索已收进当天记录。');aiRender();return true;
 }
 function aiResetRound(s,input=''){Object.assign(s,{messages:[],input,materials:null,selection:null,contextSummary:'',roundId:newId(),roundModel:'',retry:null,tokens:0,exploreError:'',exploreNotice:'',consent:null});aiSaveDraft(s);}

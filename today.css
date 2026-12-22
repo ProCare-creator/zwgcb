@@ -928,6 +928,10 @@ body nav.tabs #navList a[hidden],.tabs a[hidden]{display:none!important}
 .mem-panel header,.mem-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .mem-panel h2,.mem-panel p{margin:0 0 8px}
 .mem-panel h3{margin:20px 0 8px;font-size:15px}
+.mem-topic h4{font-weight:600;font-size:15px;margin:16px 0 6px;color:var(--ink)}
+.mem-counts{padding:14px;margin:16px 0;border-radius:12px;background:var(--paper);line-height:1.8}
+.mem-counts b{font-size:17px}
+.mem-counts progress{width:100%;display:block;accent-color:var(--accent);margin:12px 0}
 .mem-auto{border-block:1px solid var(--line);margin:12px 0;padding:8px 0}
 .mem-panel .mem-choice{display:flex;align-items:flex-start;gap:10px;white-space:pre-wrap;color:var(--ink);font-size:14px}
 .mem-choice input{flex:none}

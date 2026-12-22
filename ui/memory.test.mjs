@@ -46,3 +46,20 @@ test('historical context has a bounded window around matches and only sends the 
   assert.throws(()=>validate({messages,memory},'chat'));
  }
 });
+test('full history covers personal sources and splits long Unicode passages without gaps',()=>{
+ const S={meta:{},events:{e:{date:'2026-12-11',title:'单件原话'}},weeks:{'2026-12-07':{saw:'这一周的新发现'}},days:{'2026-12-11':{caps:[{fact:'随手记内容'}],ai:{explores:[{messages:[{role:'user',content:'我的探索记录'},{role:'assistant',content:'AI 推测'}]}]}}}};
+ const make=new Function('S','document','window','chatDocs','eventText','aiReviewText','captureVisible',
+  src.replace('return {entry,refresh','return {plan,allRecords,fragments,entry,refresh')+';return chatMemory');
+ const target={addEventListener(){}};
+ const api=make(S,target,target,()=>[],e=>e.title,()=> '每日复盘原话',()=>true);
+ const records=api.allRecords();
+ assert.deepEqual(new Set(records.map(x=>x.ref.kind)),new Set(['review','capture','week','explore','event']));
+ assert(!JSON.stringify(records).includes('AI 推测'));
+ const text='文'.repeat(3999)+'🎹'+'结尾'.repeat(4002);
+ const r={...records[0],text};
+ const parts=api.fragments(r);assert.equal(parts.map(p=>p.text).join(''),text);
+ assert(parts.every(p=>p.text.isWellFormed()&&p.text.length<=4000));
+ const all=api.plan([r]);assert(all.batches.length>=2);
+ S.meta['recall:v1']={done:all.batches[0].map(p=>p.token)};
+ assert.equal(api.plan([r]).finished,all.batches[0].length);
+});

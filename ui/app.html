@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.7.0">
+<meta name="application-version" content="v7.8.0">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/galaxy-192.png">
@@ -841,7 +841,7 @@ function queueRefresh(changes){
   // A background reply updates only its conversation. Do not rebuild an
   // unrelated editor, timeline or checklist under a stationary finger.
   if(document.body.classList.contains('has-pager')&&changes?.every(([c,k])=>c==='meta'&&k.startsWith('chat:')))return;
-  if(changes?.length&&changes.every(([c,k])=>c==='meta'&&(k==='world:v1'||k.startsWith('memory:'))))return;
+  if(changes?.length&&changes.every(([c,k])=>c==='meta'&&(k==='world:v1'||k==='recall:v1'||k.startsWith('memory:'))))return;
   pages.invalidate();
   if(refreshQ)return;
   refreshQ=true;
@@ -2946,6 +2946,7 @@ async function saveReview(writes,source,andRemind=false,note='',deleting=false){
     $('#workspace').inert=false;
   }
   if(!deleting&&source?.type==='day'&&typeof chatMemory!=='undefined')chatMemory.onReview(editor.key);
+  if(!deleting&&source?.type==='event'&&typeof chatMemory!=='undefined')chatMemory.additional('event',source.id);
   notifySourceChange(deleting?source:null);
   if(deleting&&!await forgetReviewSource(source))note='已从本机记录删除，旧备份或草稿未能清理。';
   if(form!==editor){
@@ -3138,6 +3139,7 @@ const A = {
     try {
       await journalWrite([['days',k,d],...evOps],[],[[LS_DRAFT,savedForm.type+':'+savedForm.key]]);
       delete drafts[savedForm.type + ':' + savedForm.key]; saveDrafts();
+      if(typeof chatMemory!=='undefined')chatMemory.additional('capture',k,d.caps.findIndex(item=>item.id===id));
       if (!editing) countCaptureUse();
       ui.capSaving = false;
       if (form === savedForm){
@@ -3159,6 +3161,7 @@ const A = {
     try{
       await journalWrite([['weeks',k,data]],[],[[LS_DRAFT,'week:'+k]]);
       if(form===editor){delete drafts['week:'+k];saveDrafts();form.dirty=false;render();}
+      if(typeof chatMemory!=='undefined')chatMemory.additional('week',k);
       toast('已保存周复盘。');
     }catch(e){toast(e.message||'未能保存周复盘，文字还在。');}
     finally{ui.reviewSaving=false;}

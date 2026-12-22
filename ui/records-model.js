@@ -86,12 +86,15 @@ const recordModel=(()=>{
     if(v.source!==undefined)memoryRef(v.source,true);
     if(v.auto!==undefined)ok(v.auto===true&&v.source,'自动记忆来源');
     if(v.sourceDate!==undefined)date(v.sourceDate);
+    if(v.sourceOffset!==undefined)ok(int(v.sourceOffset)&&v.source,'记忆原句位置');
+    if(v.topic!==undefined)ok(word(v.topic)&&v.topic.length<=24,'记忆主题');
+    if(v.aliases!==undefined)ok(strings(v.aliases,'主题搜索词')&&v.aliases.length<=6&&v.aliases.every(a=>word(a)&&a.length<=20),'主题搜索词');
   }
   function memoryRef(r,personal=false){
     known(r,['kind','key','index','stamp'],'记忆来源');
-    ok(['user','assistant','saved','review','capture'].includes(r.kind)&&int(r.index)&&str(r.stamp)&&/^[a-z0-9]{1,7}$/.test(r.stamp),'记忆位置');
-    if(personal)ok(['user','review','capture'].includes(r.kind),'记忆原文');
-    if(['review','capture'].includes(r.kind))date(r.key);else id(r.key);
+    ok(['user','assistant','saved','review','capture','week','event','explore'].includes(r.kind)&&int(r.index)&&str(r.stamp)&&/^[a-z0-9]{1,7}$/.test(r.stamp),'记忆位置');
+    if(personal)ok(['user','review','capture','week','event','explore'].includes(r.kind),'记忆原文');
+    if(['review','capture','week','explore'].includes(r.kind))date(r.key);else id(r.key);
   }
   function generation(g,chat=false,nested=false){
     known(g,['id','state','previous','version','contributors','lastFailure','stopReason',...(chat?['base','hyps','refs']:[])],'回复恢复字段');
@@ -120,9 +123,10 @@ const recordModel=(()=>{
     for(const h of array(g.hyps??[],'原假设')){known(h,['no','text'],'原假设');ok(int(h.no)&&str(h.text),'原假设')}
   }
   function message(msg,chat=false){
-    known(msg,chat?['role','content','at','ctx','partial','stopReason','generation','sourceId']:['role','content','stopReason','partial','generation'],'对话字段');
+    known(msg,chat?['role','content','at','ctx','partial','stopReason','generation','sourceId','noRecall']:['role','content','stopReason','partial','generation'],'对话字段');
     ok(['user','assistant'].includes(msg.role)&&str(msg.content),'对话文字及角色');
     if(msg.at!=null)iso(msg.at);
+    if(msg.noRecall!==undefined)ok(msg.role==='user'&&msg.noRecall===true,'跳过记忆');
     if(msg.sourceId!=null){ok(msg.role==='user','来源问题');id(msg.sourceId)}
     if(msg.ctx!=null){ok(msg.role==='user','聊天材料归属');attachment(msg.ctx);}
     if(msg.generation!=null){
@@ -303,8 +307,12 @@ const recordModel=(()=>{
     for(const [k,v] of entries(m)){
       if(k.startsWith('chat:'))conversation(k,v);
       else if(k==='world:v1')worldRecord(v);
+      else if(k==='recall:v1'){
+        known(v,['done','_t'],'记忆整理进度');
+        ok(strings(v.done,'记忆整理进度')&&v.done.every(x=>/^[a-z0-9]{1,7}:[a-z0-9]{1,7}:[a-z0-9]{1,7}$/.test(x)),'记忆进度编号');
+      }
       else if(k.startsWith('memory:')){
-        const fields=['text','category','updated','source','auto','sourceDate'];
+        const fields=['text','category','updated','source','auto','sourceDate','topic','aliases','sourceOffset'];
         known(v,['id','history','_t',...fields],'长期记忆字段');
         id(v.id);ok(k==='memory:'+v.id,'长期记忆编号');memoryVersion(v);
         if(v.history!==undefined){

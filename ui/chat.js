@@ -309,6 +309,7 @@ async function chatSend(text=chat.input,retry=false,op=''){
  const payload={messages:turns,...(hyps?{hyps}:{})},prefix=op==='continue'?old.content:'';
  if(prefix)claudeContinue(payload,prefix);
  const refs=retry?(prefix?old.generation.refs:null):typeof chatMemory==='undefined'?null:chatMemory.attach(payload,question);
+ if(!retry&&typeof chatMemory!=='undefined'&&chatMemory.skipTurn())user.noRecall=true;
  const memoryGrant=!retry&&typeof chatMemory!=='undefined'?chatMemory.ticket():undefined;
  const d=aiNewDiagnostic('chat');
  if(turns.length>200||new TextEncoder().encode(JSON.stringify(payload)).length>256*1024){

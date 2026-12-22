@@ -40,3 +40,17 @@ test('memory endpoint enforces identity and rate limits, returns only parsed cha
  assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'no-store');
  assert.deepEqual(await res.json(),{changes:[{source:1,target:1,category:'目标',text:item.text}]});assert.equal(count,1);
 });
+test('topic memory carries only verified prior words and searches by related phrases',()=>{
+ const earlier={date:'2026-11-20',kind:'week',text:'我以前以为上台紧张只是没有准备好'};
+ const current={date:'2026-12-10',kind:'event',text:'今天发现我在意听众的评价'};
+ const clean=memoryInput({topics:true,sources:[earlier,current,{...current,kind:'explore'}],existing:[]});
+ const change={source:2,target:0,category:'认知变化',topic:'公开表达',aliases:['上台焦虑','不敢演讲'],text:'演讲时我在意听众评价',quote:'我在意听众的评价',
+  earlier:[{source:1,quote:'上台紧张只是没有准备好'},{source:1,quote:'凭空捏造的原文'},{source:2,quote:'在意听众的评价'}]};
+ const [r]=parseMemory(model([change]),clean).changes;
+ assert.equal(r.offset,current.text.indexOf(change.quote));assert.deepEqual(r.aliases,change.aliases);
+ assert.deepEqual(r.earlier,[{source:1,text:change.earlier[0].quote,offset:earlier.text.indexOf(change.earlier[0].quote)}]);
+ assert.throws(()=>parseMemory(model([{...change,aliases:['x'.repeat(24)]}]),clean));
+ assert.throws(()=>parseMemory(model([{...change,topic:''}]),clean));
+ const body=upstreamBody(env,'memory',clean);
+ assert.match(body.system[0].text,/aliases/);assert.equal(body.stream,false);
+});

@@ -372,10 +372,10 @@ async function automaticMemory(){
   const state=await snapshot(p);assert(model.validate(state));assert.equal(model.stats(state).counts.长期记忆,2);
   assert((await notes()).some(x=>x.text===first));
   await go(p,'chat');await mem('open');await mem('pick');await p.fill('#memory-filter','钢琴半小时');await p.locator('[data-select-memory]').first().check();
-  await mem('collect');await until(()=>requests.length===5);assert.equal(requests[4].sources.length,1);
+  await mem('collect');await p.locator('#memory-status').filter({hasText:'已整理过'}).waitFor();assert.equal(requests.length,4);
   await click(p,'chatDialogClose');await click(p,'chatNew');hold=true;await send('我想学习一项新技能');await until(()=>!!release);
   await mem('open');await mem('autoOff');release();await click(p,'chatDialogClose');await click(p,'chatNew');await send('这一次不要自动整理');
-  assert.equal(requests.length,6);assert.equal((await notes()).length,2);
+  assert.equal(requests.length,5);assert.equal((await notes()).length,2);
   await go(p,'records');await p.fill('#vault-pass',pw);await p.fill('#vault-repeat',pw);
   const file=await download(p,'create'),before=await snapshot(p);
   assert(!file.includes(first)&&!file.includes(second));await c.close();
@@ -389,11 +389,45 @@ async function automaticMemory(){
   assert.match(await device.locator('.mem-panel').innerText(),/钢琴一小时/);
   assert.deepEqual(other.calls,[]);await other.c.close();check('automatic chat and review extraction, update, history, restore, manual lock, per-turn privacy, historical selection and cancellation');
 }
+async function bulkMemory(){
+  const at=day+'T02:00:00.000Z',long='我希望学会平静面对结果。'+'随笔'.repeat(6320)+'结尾要开始演讲';
+  const doc={id:'bulk',title:'历史',created:at,updated:at,cards:{},messages:[
+    {role:'user',content:long,at},{role:'assistant',content:'助手内容禁止发送',at},
+    {role:'user',content:'这是不能用于整理的原文',at,noRecall:true},{role:'assistant',content:'收到',at}]};
+  const {p,c}=await setup('admin','chat',{width:375,height:667},{'data-v1':{days:{},meta:{'chat:bulk':doc}}});
+  const requests=[];
+  await p.route('**/api/memory',async r=>{
+    const body=r.request().postDataJSON();requests.push(body);
+    const end=body.sources.at(-1).text.endsWith('结尾要开始演讲');
+    const change={source:body.sources.length,target:end?1:0,category:'目标',offset:end?body.sources[0].text.indexOf('结尾'):0,topic:'公开表达',aliases:['怕上台','开口紧张'],text:end?'我想开始演讲':'我希望学会平静面对结果'};
+    await r.fulfill({json:{changes:[change]}});
+  });
+  const mem=async key=>{step='bulk '+key;await p.locator('[data-mem="'+key+'"]:visible').first().click()};
+  await mem('open');await mem('on');await mem('explain');await mem('autoOn');await mem('bulk');
+  assert.match(await p.locator('.mem-counts').innerText(),/待整理 4 段/);
+  await mem('start');await p.waitForSelector('.mem-counts progress[value="3"]');await mem('pause');
+  assert.equal(requests.length,1);
+  await p.reload({waitUntil:'domcontentloaded'});await mem('open');await mem('bulk');
+  assert.match(await p.locator('.mem-counts').innerText(),/待整理 1 段/);
+  await mem('start');await p.waitForSelector('.mem-topic');await p.locator('#memory-status').filter({hasText:'历史整理完成'}).waitFor();
+  assert.equal(requests.length,2);
+  assert.equal(requests.flatMap(b=>b.sources).map(r=>r.text).join(''),long);
+  assert(requests.every(b=>b.topics&&b.sources.every(x=>x.text.length<=4000)));
+  assert.equal(requests[1].existing.length,1);
+  assert.match(await p.locator('.mem-topic').innerText(),/公开表达/);
+  const state=await snapshot(p);
+  const model=new Function(fs.readFileSync(path.join(root,'ui/records-model.js'),'utf8')+';return recordModel')();
+  assert(model.validate(state));assert.equal(state.cols.meta['recall:v1'].done.length,4);
+  await mem('bulk');assert.equal(await p.locator('[data-mem=start]').count(),0);
+  await click(p,'chatDialogClose');await p.fill('#chat-input','我为什么会怕上台？');await mem('open');
+  assert.match(await p.locator('.mem-panel').innerText(),/我的原话/);assert.match(await p.locator('.mem-panel').innerText(),/结尾要开始演讲/);
+  await c.close();check('long history: all characters, stop, resume after reload, exclude private data, merge topics, recall by alias and skip completed');
+}
 (async()=>{
   const chrome=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
   browser=await chromium.launch({headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined,args:['--mute-audio','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
   try{
-    await roleCheck(null);await roleCheck('user');await storageFaults();await planFollowup();await memoryRoundtrip();await automaticMemory();
+    await roleCheck(null);await roleCheck('user');await storageFaults();await planFollowup();await memoryRoundtrip();await automaticMemory();await bulkMemory();
     const data=await create();await recover(data);await oldChat();assert.deepEqual(fail,[]);
     console.log(JSON.stringify({checks:evidence.length,bytes:data.file.length,errors:fail}));
   }catch(e){

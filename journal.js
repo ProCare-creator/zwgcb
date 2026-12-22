@@ -168,19 +168,21 @@ l(!s(Object.prototype,n)&&n!=="prototype"&&n.length<=4096&&!/[\x00-\x1f<>]/.test
 ;for(const e of["time","fact","quote","care"])if(e in n)l(r(n[e]),"随手记材料")}for(const n of d(t?e.hyps:e.hyps??[],"假设材料")){f(n,["no","text","sup","con"],"假设材料")
 ;l(r(n.text)&&c(n.no)&&["sup","con"].every(e=>!(e in n)||c(n[e])),"假设材料")}}function j(e){f(e,["date","materials"],"聊天附件");m(e.date);if(e.materials!==undefined)M(e.materials)}function q(e){h(e.updated)
 ;l(o(e.text)&&e.text.length<=180&&["目标","困惑","认知变化","行为规律","其他"].includes(e.category),"长期记忆");if(e.source!==undefined)C(e.source,true);if(e.auto!==undefined)l(e.auto===true&&e.source,"自动记忆来源")
-;if(e.sourceDate!==undefined)m(e.sourceDate)}function C(e,t=false){f(e,["kind","key","index","stamp"],"记忆来源")
-;l(["user","assistant","saved","review","capture"].includes(e.kind)&&c(e.index)&&r(e.stamp)&&/^[a-z0-9]{1,7}$/.test(e.stamp),"记忆位置");if(t)l(["user","review","capture"].includes(e.kind),"记忆原文")
-;if(["review","capture"].includes(e.kind))m(e.key);else b(e.key)}function T(e,chat=false,t=false){
+;if(e.sourceDate!==undefined)m(e.sourceDate);if(e.sourceOffset!==undefined)l(c(e.sourceOffset)&&e.source,"记忆原句位置");if(e.topic!==undefined)l(o(e.topic)&&e.topic.length<=24,"记忆主题")
+;if(e.aliases!==undefined)l(u(e.aliases,"主题搜索词")&&e.aliases.length<=6&&e.aliases.every(e=>o(e)&&e.length<=20),"主题搜索词")}function C(e,t=false){f(e,["kind","key","index","stamp"],"记忆来源")
+;l(["user","assistant","saved","review","capture","week","event","explore"].includes(e.kind)&&c(e.index)&&r(e.stamp)&&/^[a-z0-9]{1,7}$/.test(e.stamp),"记忆位置")
+;if(t)l(["user","review","capture","week","event","explore"].includes(e.kind),"记忆原文");if(["review","capture","week","explore"].includes(e.kind))m(e.key);else b(e.key)}function T(e,chat=false,t=false){
 f(e,["id","state","previous","version","contributors","lastFailure","stopReason",...chat?["base","hyps","refs"]:[]],"回复恢复字段");b(e.id)
 ;l(["unknown","ok","failed","partial","stopped"].includes(e.state),"回复状态");if(e.refs!==undefined){l(d(e.refs,"记忆来源").length<=11,"记忆来源数量");for(const t of e.refs)C(t)}if(e.base!=null)b(e.base)
 ;for(const t of["version","lastFailure"])if(e[t]!=null)b(e[t]);if(e.stopReason!=null)l(r(e.stopReason),"回复结束原因");if(e.contributors!=null){l(d(e.contributors,"续写请求").length<=29,"续写请求数量")
 ;e.contributors.forEach(b)}if(e.previous!=null){l(!t,"嵌套原回答");if(!r(e.previous)){const t=e.previous;f(t,["text","generation","stopReason",...chat?["at","cards"]:[]],"原回答")
 ;l(r(t.text)&&(!t.stopReason||r(t.stopReason)),"原回答内容");if(t.at!=null)h(t.at);T(t.generation,chat,true);if(t.cards!=null)_(t.cards)}}for(const t of d(e.hyps??[],"原假设")){f(t,["no","text"],"原假设")
 ;l(c(t.no)&&r(t.text),"原假设")}}function L(e,chat=false){
-f(e,chat?["role","content","at","ctx","partial","stopReason","generation","sourceId"]:["role","content","stopReason","partial","generation"],"对话字段")
-;l(["user","assistant"].includes(e.role)&&r(e.content),"对话文字及角色");if(e.at!=null)h(e.at);if(e.sourceId!=null){l(e.role==="user","来源问题");b(e.sourceId)}if(e.ctx!=null){l(e.role==="user","聊天材料归属")
-;j(e.ctx)}if(e.generation!=null){l(e.role==="assistant","回复归属");T(e.generation,chat)}if(e.partial!=null)l(typeof e.partial==="boolean","回复完成状态");if(e.stopReason!=null)l(r(e.stopReason),"回复结束原因")}
-function N(e,t){f(t,["id","title","created","updated","messages","cards","sources","_t"],"聊天记录字段");b(t.id);l(e==="chat:"+t.id&&r(t.title),"聊天标题和编号");h(t.created);h(t.updated)
+f(e,chat?["role","content","at","ctx","partial","stopReason","generation","sourceId","noRecall"]:["role","content","stopReason","partial","generation"],"对话字段")
+;l(["user","assistant"].includes(e.role)&&r(e.content),"对话文字及角色");if(e.at!=null)h(e.at);if(e.noRecall!==undefined)l(e.role==="user"&&e.noRecall===true,"跳过记忆");if(e.sourceId!=null){
+l(e.role==="user","来源问题");b(e.sourceId)}if(e.ctx!=null){l(e.role==="user","聊天材料归属");j(e.ctx)}if(e.generation!=null){l(e.role==="assistant","回复归属");T(e.generation,chat)}
+if(e.partial!=null)l(typeof e.partial==="boolean","回复完成状态");if(e.stopReason!=null)l(r(e.stopReason),"回复结束原因")}function N(e,t){
+f(t,["id","title","created","updated","messages","cards","sources","_t"],"聊天记录字段");b(t.id);l(e==="chat:"+t.id&&r(t.title),"聊天标题和编号");h(t.created);h(t.updated)
 ;for(const e of d(t.messages,"聊天消息"))L(e,true);if(t.cards!=null)_(t.cards,t.messages);if(t.sources!=null){const e=new Map,n=new Set;for(const n of t.messages)if(n.sourceId){
 l(!e.has(n.sourceId),"来源问题编号");e.set(n.sourceId,n.content)}for(const a of x(t.sources,"聊天历史来源").values()){
 f(a,["id","questionId","question","answer","state","at","request","version","stopReason","links"],"聊天历史来源");b(a.questionId);l(o(a.answer)&&o(a.question)&&e.get(a.questionId)===a.question,"来源问题与回答")
@@ -219,9 +221,11 @@ const t=n.indexOf("/"),i=n.slice(0,t),r=n.slice(t+1);l(t>0&&(e.includes(i)||i===
 const J=F.planning||{},U=F["checklist:v1"],W=F.tripHistory?.trips||[];const K=J.tasks||[],V=x(K,"计划任务"),Y=x(J.focuses||[],"周重点"),$=x(J.directions||[],"长期方向");const X=e=>I(V,e,"计划任务")
 ;const Z=new Set,G=new Set,Q=new Set,ee=new Set,te=new Set;const ne=e=>{if(e)l(s(L,e)||s(g,"hyps/"+e),"假设关联")}
 ;const ae=["planning","checklist:v1","interruptions","actionSteps","timer","pendingTimer","tripHistory","reflows","tlcats","tlcatsUpdated","counters"];for(const[e,n]of t(F)){
-if(e.startsWith("chat:"))N(e,n);else if(e==="world:v1")B(n);else if(e.startsWith("memory:")){const t=["text","category","updated","source","auto","sourceDate"];f(n,["id","history","_t",...t],"长期记忆字段")
-;b(n.id);l(e==="memory:"+n.id,"长期记忆编号");q(n);if(n.history!==undefined){l(d(n.history,"记忆历史").length<=10,"记忆历史长度");for(const e of n.history){f(e,t,"记忆历史字段");q(e)}}}else if(e.startsWith("memo:")){
-l(e==="memo:"+n.id&&r(n.text),"备忘录");b(n.id);if(n.created)h(n.created);if(n.updated)h(n.updated)}else if(e.startsWith("checkNote:")){l(r(n.text),"检查反馈");te.add(e)}else l(ae.includes(e),"未知记录类别")
+if(e.startsWith("chat:"))N(e,n);else if(e==="world:v1")B(n);else if(e==="recall:v1"){f(n,["done","_t"],"记忆整理进度")
+;l(u(n.done,"记忆整理进度")&&n.done.every(e=>/^[a-z0-9]{1,7}:[a-z0-9]{1,7}:[a-z0-9]{1,7}$/.test(e)),"记忆进度编号")}else if(e.startsWith("memory:")){
+const t=["text","category","updated","source","auto","sourceDate","topic","aliases","sourceOffset"];f(n,["id","history","_t",...t],"长期记忆字段");b(n.id);l(e==="memory:"+n.id,"长期记忆编号");q(n)
+;if(n.history!==undefined){l(d(n.history,"记忆历史").length<=10,"记忆历史长度");for(const e of n.history){f(e,t,"记忆历史字段");q(e)}}}else if(e.startsWith("memo:")){l(e==="memo:"+n.id&&r(n.text),"备忘录");b(n.id)
+;if(n.created)h(n.created);if(n.updated)h(n.updated)}else if(e.startsWith("checkNote:")){l(r(n.text),"检查反馈");te.add(e)}else l(ae.includes(e),"未知记录类别")
 ;if(e!=="checklist:v1")l(n.schema===undefined,"记录结构版本");if(n.version!==undefined)l(["planning","actionSteps"].includes(e)&&n.version===1,"业务版本")}if(F.planning){
 f(J,["_t","version","tasks","directions","focuses","primary","moves","home","prepared","sources","rules","here","choice","flowVersion"],"计划字段或版本");l(Array.isArray(J.tasks),"计划清单")
 ;if(J.flowVersion!==undefined){l(J.flowVersion===1,"行动版本");if(s(J,"sources")||s(J,"rules")||K.some(e=>e.rule||e.source)){
@@ -565,20 +569,20 @@ document.addEventListener("click",e=>{const t=e.target.closest?.("[data-github]"
 if(c)return"";if(d)return"云端与本机内容不同，已暂停覆盖。请核对两份记录。";if(s&&s.edition!==Ae.active)return"已切换记录，同步暂停。切回原记录后可继续。";return l&&navigator.onLine?"同步暂停。"+o:""}return{card:w,label:g,start:N,schedule:L,issue:_}
 })();const Mt=()=>Ot.card();const At=()=>Ot.start();function jt(e,t,n){return ao([[e,t,n]]).catch(e=>{le(e.message===Me?Me:"本机写入失败，请检查存储空间。");throw e})}function qt(e,t){return jt(e,t,undefined)}
 let Ct=false;function Tt(e){if(document.body.classList.contains("has-pager")&&e?.every(([e,t])=>e==="meta"&&t.startsWith("chat:")))return
-;if(e?.length&&e.every(([e,t])=>e==="meta"&&(t==="world:v1"||t.startsWith("memory:"))))return;np.invalidate();if(Ct)return;Ct=true;queueMicrotask(()=>{Ct=false;if(!np.deferRefresh())refresh()})}
-let Lt=JSON.parse(JSON.stringify(be));function Nt(){try{pt.setItem(N,JSON.stringify(be));Lt=Z(be);return true}catch{return false}}function _t(){Nt()}async function Rt(e){const{type:t,id:n}=e
-;Nf.forget(e);for(const e of t==="event"?["event:"+n]:t==="day"?["min:"+n.slice(0,10),"evening:"+n.slice(0,10)]:[]){delete be[e];delete Lt[e]}return true}function Pt(e){try{
-y.setItem("stream20-source-change",JSON.stringify({nonce:X(),removed:e,epoch:Ae.epoch}))}catch{}}window.addEventListener("storage",e=>{if(e.key!==h("stream20-source-change")||!e.newValue)return;let t
-;try{const n=JSON.parse(e.newValue);if(n.epoch!==Ae.epoch)return;t=n.removed}catch{return}if(!t||!pe||!es(t))return;const{type:n,id:a}=t,s=n==="day"?a.slice(0,10):a
-;const i=n==="event"?["event"]:n==="day"?["min","evening"]:[];if(n==="event")delete S.events[a];if(n==="hyp"){delete S.hyps[a];if(we.hypOpen?.id===a)we.hypOpen=null}if(n==="day")S.days[s].evening=null
-;for(const e of i){delete be[e+":"+s];delete Lt[e+":"+s]}if(ve?.key===s&&i.includes(ve.type))ve=null;Nf.forget(t);np.invalidate();render()});function refresh(){
-if(ye==="records"&&_("#vault-active"))return;Ht();if(ye==="memo"&&ac.doc&&_("#memo-text"))return;if(!ve||!ve.dirty){if(ye!=="hyps"||!we.hypOpen&&!we.hypNew)render()}}function Ht(){
-const e=_("#save-warning"),t=Ot.issue();const n=Ae.errors.size>0||Ae.writeError;const a=Ae.writeError===Me||Ae.errors.size&&Ae.inputConflict
-;const s=n?a?"其他页面已更新。请先复制未保存的输入，再刷新核对。":"本机写入失败。请保留页面，检查存储空间后重试。":t;const i=e.querySelector("span");if(i.textContent!==s)i.textContent=s;e.hidden=!s;const r=e.querySelector("button")
-;const o=Ae.errors.size||ac.dirty;r.hidden=!n;r.textContent=o?"重试保存":"查看处理方法";r.onclick=()=>{if(!o){i.textContent=a?"请保留当前页面，先复制输入到安全位置，再刷新核对最新版本。":"请保留当前页面，腾出设备空间并允许网站存储，再用原保存按钮重试。不要清除网站数据。";return}
-for(const e of Ae.errors)if(Ce.includes(e))ft(e,Ae.inputs[e]);if(ac.dirty)void pc().catch(e=>le(e.message))};const c=e.querySelector("a");c.hidden=!!n||!t
-;c.onclick=()=>requestAnimationFrame(()=>_("#account-sync,#guest-sync")?.scrollIntoView({block:"center"}))}function zt(e,t){
-const n=/\.docx$/.test(e)?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":"application/json";const a=t instanceof Blob?t:new Blob([t],{type:n});const s=()=>{
+;if(e?.length&&e.every(([e,t])=>e==="meta"&&(t==="world:v1"||t==="recall:v1"||t.startsWith("memory:"))))return;np.invalidate();if(Ct)return;Ct=true;queueMicrotask(()=>{Ct=false
+;if(!np.deferRefresh())refresh()})}let Lt=JSON.parse(JSON.stringify(be));function Nt(){try{pt.setItem(N,JSON.stringify(be));Lt=Z(be);return true}catch{return false}}function _t(){Nt()}
+async function Rt(e){const{type:t,id:n}=e;Nf.forget(e);for(const e of t==="event"?["event:"+n]:t==="day"?["min:"+n.slice(0,10),"evening:"+n.slice(0,10)]:[]){delete be[e];delete Lt[e]}return true}
+function Pt(e){try{y.setItem("stream20-source-change",JSON.stringify({nonce:X(),removed:e,epoch:Ae.epoch}))}catch{}}window.addEventListener("storage",e=>{
+if(e.key!==h("stream20-source-change")||!e.newValue)return;let t;try{const n=JSON.parse(e.newValue);if(n.epoch!==Ae.epoch)return;t=n.removed}catch{return}if(!t||!pe||!es(t))return
+;const{type:n,id:a}=t,s=n==="day"?a.slice(0,10):a;const i=n==="event"?["event"]:n==="day"?["min","evening"]:[];if(n==="event")delete S.events[a];if(n==="hyp"){delete S.hyps[a]
+;if(we.hypOpen?.id===a)we.hypOpen=null}if(n==="day")S.days[s].evening=null;for(const e of i){delete be[e+":"+s];delete Lt[e+":"+s]}if(ve?.key===s&&i.includes(ve.type))ve=null;Nf.forget(t)
+;np.invalidate();render()});function refresh(){if(ye==="records"&&_("#vault-active"))return;Ht();if(ye==="memo"&&ac.doc&&_("#memo-text"))return;if(!ve||!ve.dirty){
+if(ye!=="hyps"||!we.hypOpen&&!we.hypNew)render()}}function Ht(){const e=_("#save-warning"),t=Ot.issue();const n=Ae.errors.size>0||Ae.writeError
+;const a=Ae.writeError===Me||Ae.errors.size&&Ae.inputConflict;const s=n?a?"其他页面已更新。请先复制未保存的输入，再刷新核对。":"本机写入失败。请保留页面，检查存储空间后重试。":t;const i=e.querySelector("span");if(i.textContent!==s)i.textContent=s
+;e.hidden=!s;const r=e.querySelector("button");const o=Ae.errors.size||ac.dirty;r.hidden=!n;r.textContent=o?"重试保存":"查看处理方法";r.onclick=()=>{if(!o){
+i.textContent=a?"请保留当前页面，先复制输入到安全位置，再刷新核对最新版本。":"请保留当前页面，腾出设备空间并允许网站存储，再用原保存按钮重试。不要清除网站数据。";return}for(const e of Ae.errors)if(Ce.includes(e))ft(e,Ae.inputs[e])
+;if(ac.dirty)void pc().catch(e=>le(e.message))};const c=e.querySelector("a");c.hidden=!!n||!t;c.onclick=()=>requestAnimationFrame(()=>_("#account-sync,#guest-sync")?.scrollIntoView({block:"center"}))}
+function zt(e,t){const n=/\.docx$/.test(e)?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":"application/json";const a=t instanceof Blob?t:new Blob([t],{type:n});const s=()=>{
 const t=URL.createObjectURL(a),n=document.createElement("a");n.href=t;n.download=e;document.body.appendChild(n);n.click();setTimeout(()=>{URL.revokeObjectURL(t);n.remove()},4e3);return{status:"saved"}
 };let i=null;try{i=new File([a],e,{type:n})}catch(e){}const r=!!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);let o=false;if(r&&i&&navigator.share&&navigator.canShare){try{
 o=navigator.canShare({files:[i]})}catch(e){}}if(o){return navigator.share({files:[i],title:e}).then(()=>({status:"saved"}),e=>{if(e&&e.name==="AbortError")throw{code:"declined"};return s()})}
@@ -2093,9 +2097,10 @@ if(f.result==="ok")h.state="unknown";t.summaryPreview=y.text;t.summaryUnsaved=!a
 ;h.state="unknown";t.messages.at(-1).partial=true}t.exploreNotice=n?"草稿已存 · "+K(new Date):"草稿未存成功，请先保留页面。"}if(ai.request===y)ai.request=null;if(Kl(y)&&ye==="ai")Md()}async function Xd(){const e=fd()
 ;if(ai.request)return false;if(!e.messages.some(e=>e.role==="assistant")){e.exploreError="还没有可保存的回复。";Md();return false}const t=Q(e.date),n=t.ai||{},a=n.explores||[]
 ;const s=vd(e.roundId,e.roundModel,e.messages,a);t.ai={...n,explores:a.includes(s)?a:[...a,s]};const i=e.input?[]:[[N,"ai-explore:"+e.date]];try{await Ud(t,i)}catch{e.exploreError="这次探索没存成功，请先保留草稿。"
-;Md();return false}const r=e.input;Zd(e,r);le("这次探索已收进当天记录。");Md();return true}function Zd(e,t=""){Object.assign(e,{messages:[],input:t,materials:null,selection:null,contextSummary:"",roundId:X(),
-roundModel:"",retry:null,tokens:0,exploreError:"",exploreNotice:"",consent:null});wd(e)}function Gd(){const e=_("#ai-confirm");if(e.open)e.close();ai.confirm=null}function Qd(){const e=fd()
-;if(ai.request)return;if(!e.messages.length&&!e.input){Zd(e);Md();return}const t=e.messages.some(e=>e.role==="assistant");ai.confirm={newRound:true};const n=_("#ai-confirm")
+;Md();return false}if(typeof yf!=="undefined")yf.additional("explore",t.date,t.ai.explores.indexOf(s));const r=e.input;Zd(e,r);le("这次探索已收进当天记录。");Md();return true}function Zd(e,t=""){Object.assign(e,{
+messages:[],input:t,materials:null,selection:null,contextSummary:"",roundId:X(),roundModel:"",retry:null,tokens:0,exploreError:"",exploreNotice:"",consent:null});wd(e)}function Gd(){
+const e=_("#ai-confirm");if(e.open)e.close();ai.confirm=null}function Qd(){const e=fd();if(ai.request)return;if(!e.messages.length&&!e.input){Zd(e);Md();return}
+const t=e.messages.some(e=>e.role==="assistant");ai.confirm={newRound:true};const n=_("#ai-confirm")
 ;n.innerHTML='<h2 id="ai-confirm-title">先收好这一轮？</h2><p class="fine">'+(t?"保存后可在“之前的探索”里阅读；新一轮会重新选择材料。":"还没收到回复，输入已保存在本机草稿。可以继续这一轮，或放下它重新开始。")+'</p><div class="ai-dialog-actions"><button type="button" class="btn" data-act="aiSaveAndNew"'+(t?"":" disabled")+'>保存并开新一轮</button><button type="button" class="btn ghost" data-act="aiDiscardRound">不保存，开新一轮</button><button type="button" class="linkbtn" data-act="aiConsentCancel">继续这一轮</button></div>'
 ;n.showModal()}const eu={aiHypExtract(e){iu(e.dataset.chat)},aiHypEdit(e){lu(e)},aiHypCancel(e){const t=cu(e);if(t&&!t.saving){delete t.edit;Md()}},aiHypAdd(e){du(e)},aiHypJump(e){we.hypFilter="all"
 ;ai.jumpHyp=e.dataset.id;if(location.hash==="#hyps")Md();else location.hash="#hyps"},aiHypSource(e){const t=S.hyps[e.dataset.id]?.src;if(t?.type==="ai"){
@@ -2233,12 +2238,12 @@ if(s!=="restore")await Uu("",true,s)}async function Uu(e=chat.input,t=false,n=""
 ;if(!t&&!s)return;const i=n?a.messages.at(-1):null,r=a.messages.length-(i?1:0);const l=t?a.messages[r-1]:{role:"user",content:s,at:(new Date).toISOString(),...chat.attachment?{ctx:Z(chat.attachment)
 }:{}};if(l?.role!=="user")return;const d=(t?a.messages.slice(0,r):[...a.messages,l]).map(e=>({role:e.role,content:e.content,...e.role==="user"&&e.ctx?{ctx:{date:e.ctx.date,materials:e.ctx.materials}
 }:{}})).filter(e=>e.content.trim());const u=i?i.generation.hyps:$s.chatHyps===false?undefined:Object.values(S.hyps).map(e=>({no:e.no,text:ae(e)}));const f={messages:d,...u?{hyps:u}:{}
-},p=n==="continue"?i.content:"";if(p)Vl(f,p);const m=t?p?i.generation.refs:null:typeof yf==="undefined"?null:yf.attach(f,s);const h=!t&&typeof yf!=="undefined"?yf.ticket():undefined;const y=ql("chat")
-;if(d.length>200||(new TextEncoder).encode(JSON.stringify(f)).length>256*1024){Object.assign(y,{result:"failed",code:"too_large",stage:"client",end:Date.now(),elapsed:Date.now()-y.start})
-;jl(y,"finish");chat.error="这次对话太长了，开一个新对话继续";chat.errorId=y.id;render(true);return}const g=a.title,v=chat.input,w=chat.attachment;if(!t){a.messages.push(l)
-;if(a.title==="新对话")a.title=[...s].slice(0,20).join("")}chat.error="";chat.errorId=null;chat.follow=true;chat.unsaved=null;history.replaceState(null,"","#chat?id="+encodeURIComponent(a.id))
-;const b=chat.request={doc:a,owner:c?.id,prior:i,index:t?r:a.messages.length,diag:y,ctl:new AbortController,prefix:p,text:p,thinking:"",start:performance.now(),lastDraft:performance.now(),
-preparing:true};try{try{await Au(a)}catch(e){const t=e?.name==="InvalidStateError"&&typeof Ke==="function"&&await Ke()
+},p=n==="continue"?i.content:"";if(p)Vl(f,p);const m=t?p?i.generation.refs:null:typeof yf==="undefined"?null:yf.attach(f,s);if(!t&&typeof yf!=="undefined"&&yf.skipTurn())l.noRecall=true
+;const h=!t&&typeof yf!=="undefined"?yf.ticket():undefined;const y=ql("chat");if(d.length>200||(new TextEncoder).encode(JSON.stringify(f)).length>256*1024){Object.assign(y,{result:"failed",
+code:"too_large",stage:"client",end:Date.now(),elapsed:Date.now()-y.start});jl(y,"finish");chat.error="这次对话太长了，开一个新对话继续";chat.errorId=y.id;render(true);return}
+const g=a.title,v=chat.input,w=chat.attachment;if(!t){a.messages.push(l);if(a.title==="新对话")a.title=[...s].slice(0,20).join("")}chat.error="";chat.errorId=null;chat.follow=true;chat.unsaved=null
+;history.replaceState(null,"","#chat?id="+encodeURIComponent(a.id));const b=chat.request={doc:a,owner:c?.id,prior:i,index:t?r:a.messages.length,diag:y,ctl:new AbortController,prefix:p,text:p,
+thinking:"",start:performance.now(),lastDraft:performance.now(),preparing:true};try{try{await Au(a)}catch(e){const t=e?.name==="InvalidStateError"&&typeof Ke==="function"&&await Ke()
 ;if(e?.name!=="AbortError"&&!t||!Kl(b)||chat.request!==b||b.ctl.signal.aborted)throw e;y.localRetry=true;await Au(a)}}catch(e){if(!Kl(b)||chat.request!==b){if(chat.request===b)chat.request=null;return
 }const n=Sl(y,e,"before");Object.assign(y,{result:"failed",code:"storage",stage:"client",end:Date.now(),elapsed:Date.now()-y.start});jl(y,"finish");if(!t){a.messages.pop();a.title=g
 ;if(chat.doc===a&&!chat.input&&!v)chat.input=s}chat.request=null;Mu(a);if(chat.doc===a){chat.errorId=y.id;chat.error="未发送。"+n;chat.unsaved={doc:a,id:y.id,text:l.content}}if(ye==="chat")render(true)
@@ -2350,7 +2355,7 @@ if(e.target.dataset.chatEdit)chat.edits.set(chat.doc.id+":"+e.target.dataset.cha
 ;document.addEventListener("change",e=>{if(e.target.hasAttribute("data-chat-hyps")){$s.chatHyps=e.target.checked;ba()}});document.addEventListener("keydown",e=>{
 if(e.target.id==="chat-input"&&(e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!e.isComposing){e.preventDefault();Uu()}});document.addEventListener("toggle",e=>{if(e.target.dataset.thought!==undefined){
 const t=+e.target.dataset.thought,n=chat.request?.index===t?chat.request:chat.thoughts.get(chat.doc.id+":"+t);if(n)n.open=e.target.open}},true);window.addEventListener("pagehide",()=>{
-if(!chat.request&&chat.input)Mu()});const yf=(()=>{const e={user:"我的原话",assistant:"AI 回答",review:"复盘",capture:"随手记",saved:"长期记忆"}
+if(!chat.request&&chat.input)Mu()});const yf=(()=>{const e={user:"我的原话",assistant:"AI 回答",review:"复盘",capture:"随手记",week:"周复盘",event:"单件复盘",explore:"AI 探索原话",saved:"长期记忆"}
 ;const t=[["认知变化",/以前以为|我意识到|我发现|我才明白|原来我|现在明白|现在觉得|我不再/],["困惑",/我.*(纠结|困惑|不明白|不知道|拿不准|担心|想不通|卡在|害怕)|为什么我/],["行为规律",/我.*(总是|常常|每次|往往|经常|习惯|反复|容易|一旦)|每当|每次.*我/],["目标",/我的目标|我想要|我希望|我打算|我计划|我准备|我决定|我想坚持|我想学|我想每天|我要坚持|我的长期/],["其他",null]]
 ;const n="stream20-chat-recall";function a(){try{return y.getItem(n)==="on"}catch{return false}}
 const s=()=>Object.keys(S.meta).filter(e=>e.startsWith("memory:")).map(e=>S.meta[e]).sort((e,t)=>t.updated.localeCompare(e.updated));function i(e){let t=2166136261
@@ -2358,94 +2363,133 @@ const s=()=>Object.keys(S.meta).filter(e=>e.startsWith("memory:")).map(e=>S.meta
 function l(e,t){const n=e?.messages[t];if(!n||n.partial||n.generation&&n.generation.state!=="ok"||n.role==="user"&&e.messages[t+1]?.role!=="assistant")return
 ;const a=n.role==="user"?n.content:qu(n.content,true).parts.filter(e=>e.type==="text").map(e=>e.text).join("\n");return r(n.role,e.id,t,B(new Date(n.at||e.updated)),a)}function d(e,t){
 const n=S.days[e];if(!n)return;if(t<0)return r("review",e,0,e,md(n));const a=n.caps?.[t];if(a&&ti(e,a))return r("capture",e,t,e,[a.fact,a.quote,a.care].filter(Boolean).join(" · "))}function u(e){
-return r("saved",e.id,0,B(new Date(e.updated)),(e.auto?"AI 整理 · ":"")+e.category+" · "+e.text)}function f(e){const{kind:t,key:n,index:a}=e
-;const s=t==="saved"?S.meta["memory:"+n]&&u(S.meta["memory:"+n]):t==="review"||t==="capture"?d(n,t==="review"?-1:a):l(S.meta["chat:"+n],a);if(s&&s.ref.kind===t&&s.ref.stamp===e.stamp)return s}
-const p=new WeakMap;function*m(e,t){for(const n of hu()){if(n.id===e)continue;if(!p.has(n))p.set(n,new Map);const a=p.get(n);for(let e=n.messages.length-1;e>=0;e--){
-if(t&&n.messages[e].role!=="user")continue;if(!a.has(e))a.set(e,l(n,e));const s=a.get(e);if(s?.text)yield s}}for(const e of Object.keys(S.days).sort().reverse()){const t=d(e,-1);if(t?.text)yield t
-;for(let t=(S.days[e].caps?.length||0)-1;t>=0;t--){const n=d(e,t);if(n?.text)yield n}}}function g(){const e=s().flatMap(e=>[e,...e.history||[]]),n=new Set(e.map(e=>e.text)),a=[]
-;for(const s of m(null,true)){if(e.some(e=>e.source?.stamp===s.ref.stamp&&e.source.key===s.ref.key))continue;for(let e of s.text.split(/[。！？!?\n；]/)){e=e.trim()
+return r("saved",e.id,0,B(new Date(e.updated)),(e.auto?"AI 整理 · ":"")+e.category+" · "+e.text)}function f(e,t,n=0){if(e==="event"){const n=S.events?.[t];if(n)return r(e,t,0,n.date,or({...n,Dres:null
+}))}if(e==="week"){const n=S.weeks?.[t];if(!n)return
+;const a=[["预测偏差",n.dir],["我说在乎",n.said],["时间实际去了",n.did],["曾以为",n.was],["这周看到",n.saw]].map(([e,t])=>[e,Array.isArray(t)?t.filter(Boolean).join("、"):t]).filter(([,e])=>e).map(e=>e.join("：")).join("\n")
+;return r(e,t,0,t,a)}if(e==="explore"){const a=S.days[t]?.ai?.explores?.[n];if(a)return r(e,t,n,t,a.messages.filter(e=>e.role==="user"&&!e.partial).map(e=>e.content).join("\n"))}}function p(e){
+const{kind:t,key:n}=e;return t==="user"?["meta","chat:"+n]:t==="event"?["events",n]:t==="week"?["weeks",n]:["days",n]}function m(e,t){
+const n=[e.topic,...e.aliases||[]].filter(Boolean).join(" ").toLowerCase();return t.reduce((e,t)=>e+(n.includes(t)?Math.min(t.length,8):0),0)}function g(e){
+const t=[...new Set(e.flatMap(e=>x(e.text)))].slice(0,180);return s().map(e=>({m:e,score:m(e,t)+I(u(e),t).score})).sort((e,t)=>t.score-e.score).slice(0,12).map(e=>e.m)}function v(e){
+const{kind:t,key:n,index:a}=e
+;const s=t==="saved"?S.meta["memory:"+n]&&u(S.meta["memory:"+n]):["week","event","explore"].includes(t)?f(t,n,a):t==="review"||t==="capture"?d(n,t==="review"?-1:a):l(S.meta["chat:"+n],a)
+;if(s&&s.ref.kind===t&&s.ref.stamp===e.stamp)return s}const w=new WeakMap;function*b(e,t){for(const n of hu()){if(n.id===e)continue;if(!w.has(n))w.set(n,new Map);const a=w.get(n)
+;for(let e=n.messages.length-1;e>=0;e--){if(t&&(n.messages[e].role!=="user"||n.messages[e].noRecall))continue;if(!a.has(e))a.set(e,l(n,e));const s=a.get(e);if(s?.text)yield s}}
+for(const e of Object.keys(S.days).sort().reverse()){for(let t=(S.days[e].ai?.explores?.length||0)-1;t>=0;t--){const n=f("explore",e,t);if(n?.text)yield n}const t=d(e,-1);if(t?.text)yield t
+;for(let t=(S.days[e].caps?.length||0)-1;t>=0;t--){const n=d(e,t);if(n?.text)yield n}}for(const e of Object.keys(S.weeks||{})){const t=f("week",e);if(t?.text)yield t}
+for(const e of Object.keys(S.events||{})){const t=f("event",e);if(t?.text)yield t}}function k(){const e=s().flatMap(e=>[e,...e.history||[]]),n=new Set(e.map(e=>e.text)),a=[]
+;for(const s of b(null,true)){if(e.some(e=>e.source?.stamp===s.ref.stamp&&e.source.key===s.ref.key))continue;for(let e of s.text.split(/[。！？!?\n；]/)){e=e.trim()
 ;if(s.ref.kind==="review")e=e.replace(/^[^：]{1,10}：/,"").trim();if(e.length<5||e.length>180||n.has(e))continue;const i=t.find(([,t])=>t?.test(e));if(!i)continue;n.add(e);a.push({text:e,category:i[0],
-source:s.ref,date:s.date})}}return a.sort((e,t)=>t.date.localeCompare(e.date)).slice(0,12)}function v(e){
+source:s.ref,date:s.date})}}return a.sort((e,t)=>t.date.localeCompare(e.date)).slice(0,12)}function x(e){
 const t=e.toLowerCase().slice(0,600).replace(/\d{4}-\d\d-\d\d|之前|以前|昨天|前天|上次|上回|最近|刚才|聊过|聊了|还记得|记得|说过|提到|关于|什么|我们|我的|你能|帮我|一下|可以|有没有|当时|告诉我|复盘|聊天|如何|怎么|为什么|这个|那个|问题|记录|继续|还记|总结|内容|哪些|对话|随手记|[的吗呢呀啊了]/g," ")
 ;const n=new Set;for(const e of t.match(/[a-z0-9_+#.-]+|[\u3400-\u9fff]+/g)||[]){if(!/^[\u3400-\u9fff]/.test(e)){if(e.length>1&&/[a-z0-9]/.test(e))n.add(e);continue}
-if(e.length>=3&&e.length<=24)n.add(e);for(let t=1;t<e.length;t++)n.add(e.slice(t-1,t+1))}return[...n].slice(0,60)}function w(e,t){const n=e.text.toLowerCase();let a=0,s=-1,i=0;for(const e of t){
-const t=n.indexOf(e);if(t>=0){a+=Math.min(e.length,8);if(e.length>i){s=t;i=e.length}}}let r=Math.max(0,s-72);if(/[\uDC00-\uDFFF]/.test(e.text.charAt(r)))r--;let o=r+300
-;if(/[\uD800-\uDBFF]/.test(e.text.charAt(o-1)))o--;return{...e,score:a*(e.ref.kind==="assistant"?.75:1),text:(r?"…":"")+e.text.slice(r,o)+(o<n.length?"…":"")}}function b(e){
-const t=v(e),n=(e,t)=>t.score-e.score||t.date.localeCompare(e.date);const a=s().map(e=>w(u(e),t)).sort(n).slice(0,6);if(!e.trim())return a;const i=/上次|之前|前天|昨天|最近|上回|以前|聊过|聊了|说过|刚才|记得/.test(e)
-;const r=/昨天/.test(e)?U(J(),-1):/前天/.test(e)?U(J(),-2):e.match(/\d{4}-\d\d-\d\d/)?.[0];const o=[],c=new Set;const l=!t.length&&(i||r);if(!t.length&&!l)return a;for(const n of m(chat.doc?.id,false)){
-if(r&&n.date!==r)continue;const a=w(n,t);if(!a.score&&!l)continue;if(!a.score&&/复盘|随手记/.test(e)&&!["review","capture"].includes(n.ref.kind))continue
-;if(!a.score&&/聊|说过|对话/.test(e)&&!["user","assistant"].includes(n.ref.kind))continue;if(!a.score&&/我说|我上次说/.test(e)&&n.ref.kind!=="user")continue;o.push(a)}const d=[];for(const e of o.sort(n)){
-if(c.has(e.text)||a.some(t=>t.text.endsWith(" · "+e.text)))continue;c.add(e.text);d.push(e);if(d.length===5)break}return a.concat(d)}
-const k=(e,t,n="",a="linkbtn")=>'<button type="button" class="'+a+'" data-act="chatMemory" data-mem="'+e+'" data-key="'+R(String(n))+'">'+R(t)+"</button>"
-;const x=(e,t)=>k("source",t,JSON.stringify(e));const I=t=>t.date+" · "+e[t.ref.kind];const E=()=>_("#chat-dialog");let D=null,O,M,j=[],q=false;function C(){D=null;clearTimeout(O)}function T(e){
-if(!a())return[];if(!D||D.id!==chat.doc.id||D.q!==e){D={id:chat.doc.id,q:e,items:b(e),skip:new Set,privateTurn:D?.id===chat.doc.id&&D.privateTurn}}
-return D.items.filter((e,t)=>!D.skip.has(t)&&f(e.ref))}function refresh(){clearTimeout(O);const e=_('[data-mem="open"]');if(!e)return;if(!a()){C();e.textContent="开启跨对话记忆";return}
-if(!e.textContent.startsWith("记忆"))e.textContent="记忆 · 查看";O=setTimeout(()=>{if(!e.isConnected||!a())return;const t=T(chat.input.trim());const n=t.length?"记忆 · 将带上 "+t.length+" 条":"记忆 · 本次 0 条"
-;if(e.textContent!==n)e.textContent=n},240)}function L(e,t){const n=T(t);if(!n.length)return;e.memory=n.map(({ref:e,date:t,text:n})=>({kind:e.kind,date:t,text:n}));return n.map(e=>e.ref)}function N(){
-return k("open",a()?"记忆 · 查看":"开启跨对话记忆")}function P(e){if(!e?.refs?.length)return"";return'<details class="mem-refs"><summary>本次参考来源 · '+e.refs.length+"</summary>"+e.refs.map((e,t)=>{const n=f(e)
-;return n?x(e,"〔"+(t+1)+"〕"+I(n)):"<small>〔"+(t+1)+"〕原文已更改或移除</small>"}).join("")+"</details>"}function H(e,t){const n=E()
+if(e.length>=3&&e.length<=24)n.add(e);for(let t=1;t<e.length;t++)n.add(e.slice(t-1,t+1))}return[...n].slice(0,60)}function I(e,t,n){const a=e.text.toLowerCase();let s=0,i=-1,r=0;for(const e of t){
+const t=a.indexOf(e);if(t>=0){s+=Math.min(e.length,8);if(e.length>r){i=t;r=e.length}}}if(n&&n.score>s&&n.offset!=null&&n.offset<e.text.length)i=n.offset;let o=Math.max(0,i-72)
+;if(/[\uDC00-\uDFFF]/.test(e.text.charAt(o)))o--;let c=o+300;if(/[\uD800-\uDBFF]/.test(e.text.charAt(c-1)))c--;return{...e,score:s*(e.ref.kind==="assistant"?.75:1),
+text:(o?"…":"")+e.text.slice(o,c)+(c<a.length?"…":"")}}function E(e){const t=x(e),n=(e,t)=>t.score-e.score||t.date.localeCompare(e.date)
+;const a=new Map,i=e=>JSON.stringify([e.kind,e.key,e.index,e.stamp]);const r=s().map(e=>{const n=I(u(e),t),s=m(e,t);n.score+=s;if(n.score)for(const t of[e,...e.history||[]]){if(!t.source)continue
+;const s=i(t.source),r=n.score*(t===e?.9:.6);if((a.get(s)?.score||0)<r)a.set(s,{score:r,offset:t.sourceOffset})}return n}).sort(n).slice(0,6);if(!e.trim())return r
+;const o=/上次|之前|前天|昨天|最近|上回|以前|聊过|聊了|说过|刚才|记得/.test(e);const c=/昨天/.test(e)?U(J(),-1):/前天/.test(e)?U(J(),-2):e.match(/\d{4}-\d\d-\d\d/)?.[0];const l=[],d=new Set;const f=!t.length&&(o||c)
+;if(!t.length&&!f)return r;for(const n of b(chat.doc?.id,false)){if(!pe()&&["event","week","explore"].includes(n.ref.kind))continue;if(c&&n.date!==c)continue;const s=a.get(i(n.ref)),r=I(n,t,s)
+;r.score+=s?.score||0;if(!r.score&&!f)continue;if(!r.score&&/复盘|随手记/.test(e)&&!["review","capture","week","event"].includes(n.ref.kind))continue
+;if(!r.score&&/聊|说过|对话/.test(e)&&!["user","assistant","explore"].includes(n.ref.kind))continue;if(!r.score&&/我说|我上次说/.test(e)&&n.ref.kind!=="user")continue;l.push(r)}const p=[]
+;for(const e of l.sort(n)){if(d.has(e.text)||r.some(t=>t.text.endsWith(" · "+e.text)))continue;d.add(e.text);p.push(e);if(p.length===5)break}return r.concat(p)}
+const D=(e,t,n="",a="linkbtn")=>'<button type="button" class="'+a+'" data-act="chatMemory" data-mem="'+e+'" data-key="'+R(String(n))+'">'+R(t)+"</button>"
+;const O=(e,t)=>D("source",t,JSON.stringify(e));const M=t=>t.date+" · "+e[t.ref.kind];const j=()=>_("#chat-dialog");let q=null,C,T,L=[],N=false;function P(){q=null;clearTimeout(C)}function H(e){
+if(!a())return[];if(!q||q.id!==chat.doc.id||q.q!==e){q={id:chat.doc.id,q:e,items:E(e),skip:new Set,privateTurn:q?.id===chat.doc.id&&q.privateTurn}}
+return q.items.filter((e,t)=>!q.skip.has(t)&&v(e.ref))}function refresh(){clearTimeout(C);const e=_('[data-mem="open"]');if(!e)return;if(!a()){P();e.textContent="开启跨对话记忆";return}
+if(!e.textContent.startsWith("记忆"))e.textContent="记忆 · 查看";C=setTimeout(()=>{if(!e.isConnected||!a())return;const t=H(chat.input.trim());const n=t.length?"记忆 · 将带上 "+t.length+" 条":"记忆 · 本次 0 条"
+;if(e.textContent!==n)e.textContent=n},240)}function z(e,t){const n=H(t);if(!n.length)return;e.memory=n.map(({ref:e,date:t,text:n})=>({kind:e.kind,date:t,text:n}));return n.map(e=>e.ref)}function F(){
+return D("open",a()?"记忆 · 查看":"开启跨对话记忆")}function W(e){if(!e?.refs?.length)return"";return'<details class="mem-refs"><summary>本次参考来源 · '+e.refs.length+"</summary>"+e.refs.map((e,t)=>{const n=v(e)
+;return n?O(e,"〔"+(t+1)+"〕"+M(n)):"<small>〔"+(t+1)+"〕原文已更改或移除</small>"}).join("")+"</details>"}function K(e,t){const n=j()
 ;n.innerHTML='<div class="mem-panel"><header class="row"><h2>'+e+'</h2><button class="icon-button" type="button" aria-label="关闭" data-act="chatDialogClose">×</button></header>'+t+"</div>"
-;if(!n.open)n.showModal();n.scrollTop=0}function z(){const e=a(),t=s().length
-;let n='<p class="fine">当前对话会保留上下文。开启后，每次提问会自动向 Claude 发送最多 6 条长期记忆和 5 段相关的历史对话、复盘或随手记。关闭后，已有回答仍保留。</p>'+'<div class="mem-row">'+k(e?"off":"on",e?"关闭跨对话记忆":"同意并开启","",e?"linkbtn":"btn sm")+k("manage","长期记忆 · "+t+" ›")+"</div>"
-;if(e){T(chat.input.trim());n+=de();if(W())n+='<label class="chat-toggle"><input type="checkbox" data-no-memory'+(D.privateTurn?" checked":"")+">这条消息不用于自动整理</label>"
+;if(!n.open)n.showModal();n.scrollTop=0}function V(){const e=a(),t=s().length
+;let n='<p class="fine">当前对话会保留上下文。开启后，每次提问会自动向 Claude 发送最多 6 条长期记忆和 5 段相关的历史对话、复盘或随手记。关闭后，已有回答仍保留。</p>'+'<div class="mem-row">'+D(e?"off":"on",e?"关闭跨对话记忆":"同意并开启","",e?"linkbtn":"btn sm")+D("manage","长期记忆 · "+t+" ›")+"</div>"
+;if(e){H(chat.input.trim());n+=je();if($())n+='<label class="chat-toggle"><input type="checkbox" data-no-memory'+(q.privateTurn?" checked":"")+">这条消息不用于自动整理</label>"
 ;n+='<h3>下一条消息</h3><p class="fine">可取消勾选。修改问题后会按关键词和日期重新选择。</p>'
-;if(!D.items.length)n+="<p>"+(chat.input.trim()?"没有找到相关内容。":"先在聊天框里写下问题，就能在这里预览。")+"</p>";else n+=D.items.map((e,t)=>!f(e.ref)?"":'<div class="mem-item"><label><input type="checkbox" data-recall="'+t+'"'+(D.skip.has(t)?"":" checked")+"><span>"+R(I(e))+"</span></label><p>"+R(e.text)+"</p></div>").join("")+'<div class="mem-row mem-done">'+k("skip","本次全不带")+k("done","完成","","btn sm")+"</div>"
-}H("跨对话记忆",n)}const F="stream20-chat-auto-memory";function W(){try{return a()&&y.getItem(F)==="on"}catch{return false}}let K=0,V=Promise.resolve(),Y,$="",Z=[],G
-;const Q=e=>e.normalize("NFKC").toLowerCase().replace(/[\s，。,.!?！？、：:]+/g,"");function ee(e){if(!e?.id)return{};const{id:t,_t:n,history:a=[],...s}=e;return{history:[s,...a].slice(0,10)}}
-function te(e){$=e;const t=_("#memory-status");if(t)t.textContent=e}function ne(){K++;Y?.abort();te("")}function ae(){return dd&&W()&&!o.signal.aborted}function se(){if(ae()&&!D?.privateTurn)return K}
-function ie(e,t,n,a){try{if(e!==K||!ae())return;const s=l(S.meta["chat:"+t.id],n);if(s)ce([s],a?.filter(e=>e.kind==="saved")||[])}catch{te("整理失败，聊天已保留。")}}function re(e){if(!ae())return;try{
-const t=d(e,-1);if(t?.text)ce([t])}catch{te("整理失败，复盘已保留。")}}function oe(e){const t=e.text.slice(0,4e3).trim()
-;if(t.length<4||/不要记住|别记住|不要保存|不要记忆|别保存|密码|验证码|银行卡号|身份证号|密钥|api[ _-]?key|sk-[a-z0-9-]{12,}|\d{11,}/i.test(t))return;return{...e,text:t}}function ce(e,n){e=e.map(oe).filter(Boolean);if(!e.length){
-te("本次内容过短或有隐私提示，已跳过。");return}const a=K,i=Ae.active,r=Ae.epoch,o=c?.id;const l=()=>a===K&&ae()&&i===Ae.active&&r===Ae.epoch&&o===c?.id;const d=()=>e.every(e=>f(e.ref));V=V.then(async()=>{
-if(!l()||!d())return;const a=n?n.map(e=>f(e)&&S.meta["memory:"+e.key]).filter(Boolean):s().slice(0,12);const i={sources:e.map(({ref:e,date:t,text:n})=>({kind:e.kind,date:t,text:n})),
-existing:a.map(e=>({category:e.category,text:e.text,date:e.sourceDate||B(new Date(e.updated)),editable:e.auto===true}))};const r=Y=new AbortController;te("AI 正在整理记忆…");const o=await ud("/api/memory",{
-method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},signal:AbortSignal.any([r.signal,AbortSignal.timeout(125e3)]),body:JSON.stringify(i)});if(!o.ok)throw Error("memory")
-;const{changes:c}=await o.json();if(!l())return;if(!d()||a.some(e=>S.meta["memory:"+e.id]!==e)){te("原文或记忆已变化，本次没有写入。");return}if(!Array.isArray(c)||c.length>3)throw Error("format")
-;const u=[],p=new Set(s().map(e=>Q(e.text))),m=new Set;for(const n of c){
+;if(!q.items.length)n+="<p>"+(chat.input.trim()?"没有找到相关内容。":"先在聊天框里写下问题，就能在这里预览。")+"</p>";else n+=q.items.map((e,t)=>!v(e.ref)?"":'<div class="mem-item"><label><input type="checkbox" data-recall="'+t+'"'+(q.skip.has(t)?"":" checked")+"><span>"+R(M(e))+"</span></label><p>"+R(e.text)+"</p></div>").join("")+'<div class="mem-row mem-done">'+D("skip","本次全不带")+D("done","完成","","btn sm")+"</div>"
+}K("跨对话记忆",n)}const Y="stream20-chat-auto-memory";function $(){try{return a()&&["on","topics"].includes(y.getItem(Y))}catch{return false}}let Z=0,G=Promise.resolve(),Q,ee="",te=[],ne
+;const ae=e=>e.normalize("NFKC").toLowerCase().replace(/[\s，。,.!?！？、：:]+/g,"");function se(e){if(!e?.id)return{};const{id:t,_t:n,history:a=[],...s}=e;return{history:[s,...a].slice(0,10)}}
+function ie(e){ee=e;const t=_("#memory-status");if(t)t.textContent=e}function re(){Ie();ke=null;Z++;Q?.abort();ie("")}function oe(){return dd&&$()&&!o.signal.aborted}function ce(){
+return!!q?.privateTurn}function de(){if(oe()&&!q?.privateTurn)return Z}function ue(e,t,n,a){try{if(e!==Z||!oe())return;const s=l(S.meta["chat:"+t.id],n);if(!pe()&&s?.text.length>4e3){
+ie("请升级自动记忆以处理长文。");return}if(s)Oe([s],a?.filter(e=>e.kind==="saved")||[])}catch{ie("整理失败，聊天已保留。")}}function fe(e){if(!oe())return;try{const t=d(e,-1);if(!pe()&&t?.text.length>4e3){ie("请升级自动记忆以处理长文。")
+;return}if(t?.text)Oe([t])}catch{ie("整理失败，复盘已保留。")}}function pe(){try{return $()&&y.getItem(Y)==="topics"}catch{return false}}function me(e,t,n=0){if(!pe()||!oe())return;try{
+const a=e==="capture"?d(t,n):f(e,t,n);if(a?.text)Oe([a])}catch{ie("原记录已保存，记忆可稍后整理。")}}function he(e){const t=e.text.trim()
+;if(t.length<4||/不要记住|别记住|不要保存|不要记忆|别保存|密码|验证码|银行卡号|身份证号|密钥|api[ _-]?key|sk-[a-z0-9-]{12,}|\d{11,}/i.test(t))return;return{...e,text:t}}function ge(e){const t=[];let n=0
+;const{key:a,index:s,kind:r,stamp:o}=e.ref,c=i(JSON.stringify([r,a,s]));while(n<e.text.length){let a=Math.min(n+4e3,e.text.length);if(a<e.text.length){
+const t=e.text.slice(n+3e3,a).search(/[。！？\n][^。！？\n]*$/);if(t>=0)a=n+3e3+t+1;if(/[\uDC00-\uDFFF]/.test(e.text.charAt(a)))a--;if(e.text.length-a<8)a-=12;if(/[\uDC00-\uDFFF]/.test(e.text.charAt(a)))a--
+}const s=e.text.slice(n,a);if(s.trim())t.push({...e,text:s,start:n,token:c+":"+o+":"+n.toString(36)});n=a}return t}function ve(e){const t=new Set(S.meta["recall:v1"]?.done||[]),n=[]
+;let a=0,s=0,i=0,r=[],o=0;for(const c of e){const e=he(c);if(!e){a++;continue}for(const a of ge(e)){s++;if(t.has(a.token)){i++;continue}if(o+a.text.length>12e3||r.length>=10){n.push(r);r=[];o=0}
+r.push(a);o+=a.text.length}}if(r.length)n.push(r);return{batches:n,total:s,finished:i,skipped:a}}function we(){const e=[...b(null,true)].reverse();return e.sort((e,t)=>e.date.localeCompare(t.date))}
+let be=null,ke=null;function xe(){if(be)return Se();ke=ve(we());const{batches:e,total:t,finished:n,skipped:a}=ke
+;K("整理全部历史","<p>只整理你写的内容，包括聊天、每日和每周复盘、单件复盘、随手记及已保存的 AI 探索。</p>"+'<div class="mem-counts"><b>待整理 '+(t-n)+" 段</b><br>已完成 "+n+" 段 · 跳过 "+a+" 条<br>预计调用 Claude "+e.length+" 次</div>"+'<p class="fine">长文分段读完。已标记不整理、过短或含部分敏感提示的内容会跳过。旧版没有保留单次跳过标记，历史中仍可能包含私人内容。</p>'+'<p class="fine">开始后会分批发送原文和最多 12 条相关记忆给 Claude，消耗 AI 额度。每批进度随记录保存。请保持应用打开，退出后从这里继续。</p>'+'<div class="mem-row">'+D("manage","返回")+(e.length?D("start",n?"继续整理":"开始全部整理","","btn sm"):"<b>全部已完成</b>")+"</div>")
+}function Se(){const{finished:e,total:t,added:n}=be
+;K("正在整理历史",'<div class="mem-counts"><b>'+e+" / "+t+' 段</b><progress max="'+t+'" value="'+e+'"></progress>本次已新增或更新 '+n+" 条记忆</div>"+'<p class="fine">可关闭此面板继续使用。请保持应用打开，离开后可以接着整理。</p><div class="mem-row">'+D("pause","暂停整理")+D("done","收起","","btn sm")+"</div>")
+}function Ie(){if(!be)return;be.stop=true;be.wake?.();if(be.active)Q?.abort();be=null;ie("已暂停，完成的批次已保存。")}function Ee(e){if(be!==e)return;const t=j().open&&j().querySelector("[data-mem=pause]")
+;if(e.finished>=e.total){be=null;ie("历史整理完成，本次新增或更新 "+e.added+" 条记忆。");if(t)Re()}else{ie("正在整理历史 · "+e.finished+" / "+e.total+" 段");if(t)Se()}}async function De(e){
+if(!e?.batches.length||be||!pe()||!oe())return;ke=null;be=e;e.added=0;const t=Ae.active,n=Ae.epoch,a=Z;Ee(e);Se();try{for(const s of e.batches){
+if(e.stop||a!==Z||!oe()||!pe()||t!==Ae.active||n!==Ae.epoch)throw Error("paused");const i=Date.now();const r=await Me(s,null,e);if(e.stop)return;e.finished+=s.length;e.added+=r;Ee(e);if(be===e){
+const t=Math.max(200,8e3-(Date.now()-i));await new Promise(n=>{const a=setTimeout(n,t);e.wake=()=>{clearTimeout(a);n()}})}}}catch{if(be!==e)return;be=null;ie("整理中断。已完成的进度已保留，请稍后继续。")
+;if(j().open&&j().querySelector("[data-mem=pause]"))Re()}}function Oe(e,t){const{batches:n,skipped:a}=ve(e);if(!n.length){ie(a?"内容过短或有隐私提示，已跳过。":"这些记录已整理过。");return}const s=Z,i=Ae.active,r=Ae.epoch
+;async function o(){for(const e of n){if(s!==Z||!oe()||i!==Ae.active||r!==Ae.epoch)return;await Me(e,t,null)}}o().catch(()=>{if(s===Z)ie("自动整理未完成，原记录已保留。可从历史记录继续。")})}function Me(e,n,a){
+const i=Z,r=Ae.active,o=Ae.epoch,l=c?.id;function d(){if(a?.stop||i!==Z||!oe()||r!==Ae.active||o!==Ae.epoch||l!==c?.id||!e.every(e=>v(e.ref)))throw Error("changed")}const u=G.then(async()=>{d()
+;const r=S.meta["recall:v1"];const o=new Set(r?.done||[]);e=e.filter(e=>!o.has(e.token));if(!e.length)return 0;const c=n?n.map(e=>v(e)&&S.meta["memory:"+e.key]).filter(Boolean):g(e);const l={
+topics:true,sources:e.map(({ref:e,date:t,text:n})=>({kind:e.kind,date:t,text:n})),existing:c.map(e=>({category:e.category,text:e.text,date:e.sourceDate||B(new Date(e.updated)),editable:e.auto===true,
+topic:e.topic}))};const u=Q=new AbortController;if(a)a.active=true;else ie("AI 正在整理记忆…");const f=await ud("/api/memory",{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},
+signal:AbortSignal.any([u.signal,AbortSignal.timeout(125e3)]),body:JSON.stringify(l)});if(!f.ok)throw Error("memory");const{changes:m}=await f.json();d()
+;if(r!==S.meta["recall:v1"]||c.some(e=>S.meta["memory:"+e.id]!==e))throw Error("changed");if(!Array.isArray(m)||m.length>10)throw Error("format");const h=[],y=new Set(s().map(e=>ae(e.text))),w=new Set
+;for(const n of m){
 if(!Number.isInteger(n.source)||!Number.isInteger(n.target)||n.target<0||typeof n.text!=="string"||!n.text.trim()||n.text.length>180||!t.some(([e])=>e===n.category))throw Error("format")
-;const s=e[n.source-1],i=a[n.target-1];if(!s||n.target&&(!i?.auto||m.has(n.target)||s.date<i.sourceDate))continue;const r=Q(n.text);if(!r||p.has(r))continue;p.add(r);m.add(n.target);const o=i?.id||X()
-;const c={id:o,text:n.text.trim(),category:n.category,source:s.ref,sourceDate:s.date,updated:(new Date).toISOString(),auto:true,...ee(i)};u.push(["meta","memory:"+o,c])}if(!u.length){
-te("这次没有需要新增或更新的记忆。");return}const h=new Map;for(const t of e){const[e,n]=t.ref.kind==="user"?["meta","chat:"+t.ref.key]:["days",t.ref.key];h.set(e+n,[e,n,S[e][n]])}await ao(u,[...h.values()])
-;if(!l())return;te("本次已保存 "+u.length+" 条记忆。");if(!D?.q&&!D?.privateTurn&&!E().open)C();refresh();if(E().open&&E().querySelector("[data-mem=add]")&&!q)ge()
-;if(ye==="chat"&&!E().open)le("AI 已整理 "+u.length+" 条长期记忆")}).catch(()=>{if(l())te("自动整理未完成，原记录已保留。可从历史记录重新选择。")})}function de(){if(!a())return'<p class="fine">请先开启跨对话记忆，再启用 AI 自动整理。</p>'
-;return'<section class="mem-auto"><div class="mem-row"><b>AI 自动记忆</b>'+k(W()?"autoOff":"explain",W()?"关闭":"了解并开启")+"</div>"+(W()?'<p class="fine">新聊天和每日复盘保存后自动整理。手动编辑可锁定内容。</p>'+k("pick","从历史记录整理 ›"):'<p class="fine">自动提取、合并和更新，保留最近 10 个旧版本。</p>')+'<p id="memory-status" class="fine" role="status">'+R($)+"</p></section>"
-}function ue(){
-H("开启 AI 自动记忆？","<p>每次聊天完成或保存每日复盘后，这台设备会额外调用一次 Claude，整理你刚写的内容，最多 4000 字。不会自动发送旧对话、附件或 AI 回答。</p>"+"<p>聊天时只对照本次带上的长期记忆。复盘或手动整理时，会对照最近 12 条长期记忆。新记忆会自动保存并用于后续聊天，可能有误，请定期核对。</p>"+'<p class="fine">可关闭自动整理，或在发送前选择本次不整理。已保存内容和最近 10 个旧版本随加密备份保留。</p><div class="mem-row">'+k("manage","返回")+k("autoOn","同意并开启","","btn sm")+"</div>")
-}function fe(){Z=[...m(null,true)].map(oe).filter(Boolean).sort((e,t)=>t.date.localeCompare(e.date))
-;H("选择历史记录",'<p class="fine">只发送勾选的原文和最近 12 条长期记忆。每次最多 10 段、合计 12000 字。敏感提示和过短内容已跳过。</p>'+'<input id="memory-filter" type="search" placeholder="搜索日期或原话"><div id="memory-rows"></div>'+'<div class="mem-row mem-done">'+k("manage","返回")+k("collect","发送并整理","","btn sm")+'</div><p id="mem-error" role="status"></p>')
-;pe("")}function pe(e){const t=[];for(const[n,a]of Z.entries()){if(!a.checked&&!(a.date+" "+a.text).toLowerCase().includes(e.trim().toLowerCase()))continue;if(!a.checked&&t.length>=25)continue
-;t.push('<label class="mem-item mem-choice"><input type="checkbox" data-select-memory="'+n+'"'+(a.checked?" checked":"")+"><span>"+R(I(a))+"<br>"+R(a.text)+"</span></label>")}
-_("#memory-rows").innerHTML=t.join("")||"<p>没有匹配的记录。</p>"}function me(){if(!ae())return ge();const e=Z.filter(e=>e.checked);if(!e.length||e.length>10||e.reduce((e,t)=>e+t.text.length,0)>12e3){
-_("#mem-error").textContent="请选择 1 到 10 段，合计不超过 12000 字。";return}Z=[];ce(e);ge()}function he(e){G=e
-;H("修改历史",'<p class="fine">保留最近 10 个旧版本。恢复的内容由你确认，AI 不再自动覆盖。</p>'+e.history.map((e,t)=>'<div class="mem-item"><b>'+R(B(new Date(e.updated)))+" · "+e.category+" · "+(e.auto?"AI 整理":"手动保存")+"</b><p>"+R(e.text)+'</p><div class="mem-row">'+(e.source?x(e.source,"查看原文"):"")+k("restore","恢复此版",t)+"</div></div>").join("")+k("manage","返回"))
-}function ge(){j=g()
-;const e=(e,t)=>'<div class="mem-item"><b>'+e.category+(e.id?e.auto?" · AI 整理":" · 已锁定":"")+"</b><p>"+R(e.text)+'</p><div class="mem-row">'+(e.source?x(e.source,"查看原文"):"<small>手动添加</small>")+(e.history?.length?k("past","历史",e.id):"")+(e.id?k("edit","编辑",e.id):k("review","确认内容",t))+"</div></div>"
+;const a=e[n.source-1],s=c[n.target-1];if(!a||n.target&&(!s?.auto||w.has(n.target)||a.date<(s.sourceDate||B(new Date(s.updated)))))continue;const i=ae(n.text);if(!i||y.has(i))continue;y.add(i)
+;w.add(n.target);const r=s?.id||X();const o={id:r,text:n.text.trim(),category:n.category,source:a.ref,sourceDate:a.date,updated:(new Date).toISOString(),auto:true,...se(s)};if(n.topic!==undefined){
+if(typeof n.topic!=="string"||!n.topic.trim()||n.topic.length>24||!Array.isArray(n.aliases)||n.aliases.length>6||n.aliases.some(e=>typeof e!=="string"||!e.trim()||e.length>20))throw Error("topic")
+;o.topic=n.topic;o.aliases=n.aliases}if(Number.isInteger(n.offset)&&n.offset>=0&&n.offset<a.text.length)o.sourceOffset=a.start+n.offset;for(const t of n.earlier||[]){const n=e[t.source-1]
+;if(!n||!Number.isInteger(t.offset)||t.offset<0||!n.text.startsWith(t.text,t.offset)||n.date>a.date)continue;if((o.history||[]).some(e=>ae(e.text)===ae(t.text)))continue;const s={category:o.category,
+updated:o.updated,sourceDate:n.date,auto:true,source:n.ref,sourceOffset:n.start+t.offset,text:t.text};if(o.topic)s.topic=o.topic;o.history=[s,...o.history||[]].slice(0,10)}
+h.push(["meta","memory:"+r,o])}const b=new Map;for(const t of e){const[e,n]=p(t.ref);b.set(e+n,[e,n,S[e][n]]);o.add(t.token)}const k=h.length;h.push(["meta","recall:v1",{done:[...o]}])
+;await ao(h,[...b.values()]);if(i!==Z||a?.stop)return k;if(!a)ie(k?"本次已保存 "+k+" 条记忆。":"这次没有需要新增或更新的记忆。");if(k){if(!q?.q&&!q?.privateTurn&&!j().open)P();refresh()
+;if(j().open&&j().querySelector("[data-mem=add]")&&!N)Re();if(!a&&ye==="chat"&&!j().open)le("AI 已整理 "+k+" 条长期记忆")}return k}).finally(()=>{if(a)a.active=false});G=u.catch(()=>{});return u}
+function je(){if(!a())return'<p class="fine">请先开启跨对话记忆，再启用 AI 自动整理。</p>'
+;return'<section class="mem-auto"><div class="mem-row"><b>AI 自动记忆</b>'+D($()?"autoOff":"explain",$()?"关闭":"了解并开启")+"</div>"+($()?'<p class="fine">'+(pe()?"聊天、复盘、随手记和探索保存后自动整理。":"已启用聊天和每日复盘。升级后可整理全部历史。")+"</p>"+'<div class="mem-row">'+(pe()?D("bulk",be?"查看进度":"整理全部历史","","btn sm"):D("explain","升级自动记忆","","btn sm"))+D("pick","自己选择 ›")+"</div>":'<p class="fine">自动提取、合并和更新，保留最近 10 个旧版本。</p>')+'<p id="memory-status" class="fine" role="status">'+R(ee)+"</p></section>"
+}function qe(){
+K("开启 AI 自动记忆？","<p>这台设备会将新聊天中的原话、每日和每周复盘、单件复盘、随手记和已保存探索中的原话交给 Claude 整理。长文分批处理，会额外消耗 AI 额度。全部历史需要另行启动。</p>"+"<p>聊天时只对照本次带上的长期记忆。整理其他记录时，会对照最多 12 条相关记忆。新记忆会自动保存并用于后续聊天，可能有误，请定期核对。</p>"+'<p class="fine">可关闭自动整理，或在发送前选择本次不整理。已保存内容和最近 10 个旧版本随加密备份保留。</p><div class="mem-row">'+D("manage","返回")+D("autoOn","同意并开启","","btn sm")+"</div>")
+}function Ce(){te=[...b(null,true)].map(he).filter(Boolean).sort((e,t)=>t.date.localeCompare(e.date))
+;K("选择历史记录",'<p class="fine">只发送勾选的原文和最多 12 条相关记忆，长文自动分批。敏感提示和过短内容已跳过。</p>'+'<input id="memory-filter" type="search" placeholder="搜索日期或原话"><div id="memory-rows"></div>'+'<div class="mem-row mem-done">'+D("manage","返回")+D("collect","发送并整理","","btn sm")+'</div><p id="mem-error" role="status"></p>')
+;Te("")}function Te(e){const t=[];for(const[n,a]of te.entries()){if(!a.checked&&!(a.date+" "+a.text).toLowerCase().includes(e.trim().toLowerCase()))continue;if(!a.checked&&t.length>=25)continue
+;t.push('<label class="mem-item mem-choice"><input type="checkbox" data-select-memory="'+n+'"'+(a.checked?" checked":"")+"><span>"+R(M(a))+"<br>"+R(a.text)+"</span></label>")}
+_("#memory-rows").innerHTML=t.join("")||"<p>没有匹配的记录。</p>"}function Le(){if(!oe())return Re();const e=te.filter(e=>e.checked);if(!e.length||e.length>10){_("#mem-error").textContent="请选择 1 到 10 条。"
+;return}te=[];Oe(e);Re()}function Ne(e){ne=e
+;K("变化记录",'<div class="mem-counts"><b>'+R(e.topic||e.category)+"</b> · 当前<p>"+R(e.text)+'</p></div><p class="fine">保留最近 10 个旧版本。恢复的内容由你确认，AI 不再自动覆盖。</p>'+e.history.map((e,t)=>'<div class="mem-item"><b>'+R(e.sourceDate||B(new Date(e.updated)))+" · "+e.category+" · "+(e.auto?"AI 整理":"手动保存")+"</b><p>"+R(e.text)+'</p><div class="mem-row">'+(e.source?O(e.source,"查看原文"):"")+D("restore","恢复此版",t)+"</div></div>").join("")+D("manage","返回"))
+}function _e(e,t){const n=new Map;for(const t of e){const e=t.topic||t.category;if(!n.has(e))n.set(e,[]);n.get(e).push(t)}
+return[...n].map(([e,n])=>'<section class="mem-topic"><h4>'+R(e)+"</h4>"+n.map(t).join("")+"</section>").join("")}function Re(){L=k()
+;const e=(e,t)=>'<div class="mem-item"><b>'+R(e.sourceDate?e.sourceDate+" · ":"")+e.category+(e.id?e.auto?" · AI 整理":" · 已锁定":"")+"</b><p>"+R(e.text)+'</p><div class="mem-row">'+(e.source?O(e.source,"查看原文"):"<small>手动添加</small>")+(e.history?.length?D("past","历史",e.id):"")+(e.id?D("edit","编辑",e.id):D("review","确认内容",t))+"</div></div>"
 ;const t=s()
-;H("长期记忆",'<p class="fine">记忆和修改历史随加密备份保存。关闭功能或删除原对话后，记忆仍会保留，可单独删除。</p><div class="mem-row">'+k("open","‹ 返回")+k("add","＋ 添加记忆")+"</div>"+de()+"<h3>已保存 · "+t.length+"</h3>"+t.map(e).join("")+"<h3>原话候选 · "+j.length+'</h3><p class="fine">从你的原话中挑选，最多显示最近 12 条。未经确认的内容不会作为长期记忆使用。</p>'+j.map(e).join(""))
-}function ve(e,n){M={base:e,restore:n};e=n||e
-;H(n?"恢复记忆":e.id?"编辑记忆":"确认记忆",'<p class="fine">手动保存后，AI 不会自动改动这条记忆。</p><label>分类<select id="mem-category">'+t.map(([t])=>"<option"+(t===e.category?" selected":"")+">"+t+"</option>").join("")+"</select></label>"+'<label>记住这句话<textarea id="mem-text" maxlength="180" rows="4" placeholder="例如，我想每天读书半小时。">'+R(e.text)+"</textarea></label>"+'<div class="mem-row">'+k("manage","取消")+(e.id?k("remove","删除"):"")+k("save","确认保存","","btn sm")+'</div><p id="mem-error" role="status"></p>')
-}async function we(e){const t=M?.base,n=M?.restore||t;if(!t||q)return;const a=_("#mem-text").value.trim(),s=_("#mem-category").value,i=_("#mem-error");if(!e&&(!a||a.length>180)){
+;K("长期记忆",'<p class="fine">记忆和修改历史随加密备份保存。关闭功能或删除原对话后，记忆仍会保留，可单独删除。</p><div class="mem-row">'+D("open","‹ 返回")+D("add","＋ 添加记忆")+"</div>"+je()+"<h3>已保存 · "+t.length+"</h3>"+_e(t,e)+"<h3>原话候选 · "+L.length+'</h3><p class="fine">从你的原话中挑选，最多显示最近 12 条。未经确认的内容不会作为长期记忆使用。</p>'+L.map(e).join(""))
+}function Pe(e,n){T={base:e,restore:n};e=n||e
+;K(n?"恢复记忆":e.id?"编辑记忆":"确认记忆",'<p class="fine">手动保存后，AI 不会自动改动这条记忆。</p><label>分类<select id="mem-category">'+t.map(([t])=>"<option"+(t===e.category?" selected":"")+">"+t+"</option>").join("")+"</select></label>"+'<label>主题<input id="mem-topic" maxlength="24" placeholder="例如，开始任务时的顾虑" value="'+R(e.topic||"")+'"></label><label>记住这句话<textarea id="mem-text" maxlength="180" rows="4" placeholder="例如，我想每天读书半小时。">'+R(e.text)+"</textarea></label>"+'<div class="mem-row">'+D("manage","取消")+(e.id?D("remove","删除"):"")+D("save","确认保存","","btn sm")+'</div><p id="mem-error" role="status"></p>')
+}async function He(e){const t=T?.base,n=T?.restore||t;if(!t||N)return;const a=_("#mem-text").value.trim(),s=_("#mem-category").value,i=_("#mem-error");if(!e&&(!a||a.length>180)){
 i.textContent="请填写 1 到 180 个字。";return}if(e&&!confirm("删除这条记忆及修改历史？原始记录和已有备份仍保留。"))return;const r=t.id||X(),o="memory:"+r;if(t.id&&S.meta[o]!==t){i.textContent="记忆已变化，请返回重新查看。";return}const c={id:r,
-text:a,category:s,updated:(new Date).toISOString(),...ee(t),...n.source?{source:n.source}:{}};q=true;try{await ao([e?["meta",o]:["meta",o,c]]);if(!D?.q&&!D?.privateTurn)C();refresh()
-;if(i.isConnected&&E().open)ge()}catch{i.textContent="没有保存成功，请保留内容后重试。"}finally{q=false}}function be(e){if(!dd||!Bf()||o.signal.aborted||ye!=="chat"||q)return;const t=e.dataset.mem,a=e.dataset.key
-;if(t==="explain")return ue();if(t==="autoOn"||t==="autoOff"){try{y.setItem(F,t==="autoOn"?"on":"off")}catch{le("记忆设置未保存。");return}ne();ge();return}if(t==="pick")return fe()
-;if(t==="collect")return me();if(t==="past")return he(S.meta["memory:"+a]);if(t==="restore")return ve(G,G.history[Number(a)]);if(t==="source"){const e=JSON.parse(a),t=f(e);if(!t){le("原文已更改或移除。")
-;return}if(["user","assistant"].includes(e.kind)){E().close();location.hash="#chat?id="+encodeURIComponent(e.key)+"&msg="+e.index+"&recall=1"}else{
-const n=e.kind==="saved"&&S.meta["memory:"+e.key]?.source;H(I(t),'<p class="mem-body">'+R(t.text)+"</p>"+(n?x(n,"查看原文"):""))}return}if(t==="on"||t==="off"){if(t==="off")ne();try{
-if(t==="off")y.setItem(F,"off");y.setItem(n,t)}catch{le("记忆设置未保存。");return}C();refresh();z();return}if(t==="manage")return ge();if(t==="edit")return ve(S.meta["memory:"+a]);if(t==="add")return ve({
-text:"",category:"其他"});if(t==="review")return ve(j[Number(a)]);if(t==="save"||t==="remove")return we(t==="remove");if(t==="skip"&&D){D.privateTurn=true;D.items.forEach((e,t)=>D.skip.add(t))}
-if(t==="done"||t==="skip"){E().close();refresh();return}z()}document.addEventListener("input",e=>{if(e.target.id==="memory-filter")pe(e.target.value)});document.addEventListener("change",e=>{
-if(e.target.dataset.selectMemory!==undefined){Z[Number(e.target.dataset.selectMemory)].checked=e.target.checked;return}if(D&&e.target.dataset.noMemory!==undefined){D.privateTurn=e.target.checked
-;return}if(!D||e.target.dataset.recall===undefined)return;D.skip[e.target.checked?"delete":"add"](Number(e.target.dataset.recall));refresh()});window.addEventListener("storage",e=>{
-if(e.key!==h(n)&&e.key!==h(F)&&e.key!==null)return;ne();if(!a())C();refresh();if(E()?.open&&E().querySelector(".mem-auto"))z()});return{entry:N,refresh:refresh,attach:L,reset:C,sources:P,handle:be,
-ticket:se,onChat:ie,onReview:re}})();const gf=e=>/^#(?:ai|chat)(?:$|\?)/.test(e);const vf=_("#claude-access"),wf=_("#claude-code"),bf=_("#claude-error");let kf=null;function xf(e){dd=e
-;document.documentElement.classList.toggle("journal-no-ai",!e)}function Sf(){if(!kf)return;const{controller:e,focus:t}=kf;kf=null;e.abort();_("#claude-wait").hidden=true;vf.close();wf.value=""
-;bf.textContent="";t?.focus({preventScroll:true})}function If(){if(!kf)return;const{source:e}=kf;Sf();history.replaceState(null,"",e)}function Ef(e){const t=location.hash;if(kf){const e=kf;Sf()
-;if(t===e.source||!t&&e.source==="#home")return true}if(!gf(t))return false;const n=e?.oldURL?new URL(e.oldURL).hash||"#home":t;Df(t,n);return true}function Df(e,t){history.replaceState({claudeFrom:t
-},"",e);const n=document.activeElement===document.body?_("#navOther"):document.activeElement;kf={dest:e,source:t,focus:n,controller:new AbortController,busy:false};void Of(kf)}async function Of(e,t){
-if(e.busy)return;e.busy=true;bf.textContent="";const n=_("#claude-ok");n.disabled=true;wf.readOnly=true;if(!vf.open)_("#claude-wait").hidden=false;try{const a=await g(e.controller.signal,t)
-;if(kf!==e||location.hash!==e.dest)return;if(!a&&t!==undefined)throw Error("unavailable");xf(a);if(a){Sf();history.replaceState(null,"",location.href);queueMicrotask(Zf);return}wf.hidden=false
-;_("#claude-hint").textContent="输入邀请码，开启对话";n.textContent="确认"}catch(a){if(kf!==e)return;if(a.message==="secure_site_required"){wf.hidden=true
+text:a,category:s,updated:(new Date).toISOString(),...se(t),...n.source?{source:n.source}:{}};const l=_("#mem-topic").value.trim();if(l)c.topic=l;if(n.text===a&&n.aliases)c.aliases=n.aliases
+;if(n.sourceOffset!=null)c.sourceOffset=n.sourceOffset;if(n.sourceDate)c.sourceDate=n.sourceDate;N=true;try{await ao([e?["meta",o]:["meta",o,c]]);if(!q?.q&&!q?.privateTurn)P();refresh()
+;if(i.isConnected&&j().open)Re()}catch{i.textContent="没有保存成功，请保留内容后重试。"}finally{N=false}}function ze(e){if(!dd||!Bf()||o.signal.aborted||ye!=="chat"||N)return;const t=e.dataset.mem,a=e.dataset.key
+;if(t==="bulk"&&pe())return xe();if(t==="start")return De(ke);if(t==="pause"){Ie();Re();return}if(t==="explain")return qe();if(t==="autoOn"||t==="autoOff"){try{y.setItem(Y,t==="autoOn"?"topics":"off")
+}catch{le("记忆设置未保存。");return}re();Re();return}if(t==="pick")return Ce();if(t==="collect")return Le();if(t==="past")return Ne(S.meta["memory:"+a]);if(t==="restore")return Pe(ne,ne.history[Number(a)])
+;if(t==="source"){const e=JSON.parse(a),t=v(e);if(!t){le("原文已更改或移除。");return}if(["user","assistant"].includes(e.kind)){j().close()
+;location.hash="#chat?id="+encodeURIComponent(e.key)+"&msg="+e.index+"&recall=1"}else{const n=e.kind==="saved"&&S.meta["memory:"+e.key]?.source
+;K(M(t),'<p class="mem-body">'+R(t.text)+"</p>"+(n?O(n,"查看原文"):""))}return}if(t==="on"||t==="off"){if(t==="off")re();try{if(t==="off")y.setItem(Y,"off");y.setItem(n,t)}catch{le("记忆设置未保存。");return}P()
+;refresh();V();return}if(t==="manage")return Re();if(t==="edit")return Pe(S.meta["memory:"+a]);if(t==="add")return Pe({text:"",category:"其他"});if(t==="review")return Pe(L[Number(a)])
+;if(t==="save"||t==="remove")return He(t==="remove");if(t==="skip"&&q){q.privateTurn=true;q.items.forEach((e,t)=>q.skip.add(t))}if(t==="done"||t==="skip"){j().close();refresh();return}V()}
+document.addEventListener("input",e=>{if(e.target.id==="memory-filter")Te(e.target.value)});document.addEventListener("change",e=>{if(e.target.dataset.selectMemory!==undefined){
+te[Number(e.target.dataset.selectMemory)].checked=e.target.checked;return}if(q&&e.target.dataset.noMemory!==undefined){q.privateTurn=e.target.checked;return}
+if(!q||e.target.dataset.recall===undefined)return;q.skip[e.target.checked?"delete":"add"](Number(e.target.dataset.recall));refresh()});window.addEventListener("storage",e=>{
+if(e.key!==h(n)&&e.key!==h(Y)&&e.key!==null)return;re();if(!a())P();refresh();if(j()?.open&&j().querySelector(".mem-auto"))V()});return{entry:F,refresh:refresh,attach:z,reset:P,sources:W,handle:ze,
+ticket:de,onChat:ue,onReview:fe,additional:me,skipTurn:ce}})();const gf=e=>/^#(?:ai|chat)(?:$|\?)/.test(e);const vf=_("#claude-access"),wf=_("#claude-code"),bf=_("#claude-error");let kf=null
+;function xf(e){dd=e;document.documentElement.classList.toggle("journal-no-ai",!e)}function Sf(){if(!kf)return;const{controller:e,focus:t}=kf;kf=null;e.abort();_("#claude-wait").hidden=true;vf.close()
+;wf.value="";bf.textContent="";t?.focus({preventScroll:true})}function If(){if(!kf)return;const{source:e}=kf;Sf();history.replaceState(null,"",e)}function Ef(e){const t=location.hash;if(kf){const e=kf
+;Sf();if(t===e.source||!t&&e.source==="#home")return true}if(!gf(t))return false;const n=e?.oldURL?new URL(e.oldURL).hash||"#home":t;Df(t,n);return true}function Df(e,t){history.replaceState({
+claudeFrom:t},"",e);const n=document.activeElement===document.body?_("#navOther"):document.activeElement;kf={dest:e,source:t,focus:n,controller:new AbortController,busy:false};void Of(kf)}
+async function Of(e,t){if(e.busy)return;e.busy=true;bf.textContent="";const n=_("#claude-ok");n.disabled=true;wf.readOnly=true;if(!vf.open)_("#claude-wait").hidden=false;try{
+const a=await g(e.controller.signal,t);if(kf!==e||location.hash!==e.dest)return;if(!a&&t!==undefined)throw Error("unavailable");xf(a);if(a){Sf();history.replaceState(null,"",location.href)
+;queueMicrotask(Zf);return}wf.hidden=false;_("#claude-hint").textContent="输入邀请码，开启对话";n.textContent="确认"}catch(a){if(kf!==e)return;if(a.message==="secure_site_required"){wf.hidden=true
 ;_("#claude-hint").textContent="Claude 需要在 HTTPS 正式站打开。新标签页与当前页面的本地记录分开保存，原记录仍在这里。";n.textContent="打开正式站";return}const s={invalid_invite:"邀请码不正确，请重新输入",invite_unconfigured:"服务尚未配置邀请码，请联系管理员。",
 rate_limited:"尝试过多，请在 15 分钟后重试。",no_session:"登录已失效，请到账号设置重新登录。",identity_changed:"当前账号已变化，请刷新页面。",accounts_unavailable:"授权服务暂不可用，请稍后再试。"}[a.message];bf.textContent=s||"暂时无法确认权限，请检查网络后重试。"
 ;if(t===undefined){wf.hidden=true;_("#claude-hint").textContent="未能确认使用权限";n.textContent="重试"}}finally{if(kf===e){_("#claude-wait").hidden=true;e.busy=false;n.disabled=false;wf.readOnly=false
@@ -3162,16 +3206,16 @@ if(p.length||m.length)w+="<h3>假设、证据与提醒</h3>";for(const t of p){w
 function Ff(e){const t=J();return e>t?"eve":e===t?"morning":"late"}async function Jf(e,t,n=false,a="",s=false){if(!ve||we.reviewSaving||ve.data._reviewConflict||!Bf())return
 ;const i=ve,r=i.type+":"+i.key;we.reviewSaving=true;_("#workspace").inert=true;try{await ao(e,[],[[N,r]])}catch(e){if(ve===i&&ve.dirty)ws()
 ;le(e.message?.includes("另一个页面")?e.message:"复盘保存失败，文字还在，请重试。");return}finally{we.reviewSaving=false;_("#workspace").inert=false}if(!s&&t?.type==="day"&&typeof yf!=="undefined")yf.onReview(i.key)
-;Pt(s?t:null);if(s&&!await Rt(t))a="已从本机记录删除，旧备份或草稿未能清理。";if(ve!==i){if(be[r]===i.data){delete be[r];Nt()}return}ss();we.skipOpen=false;we.deleteReview=null;if(t.type==="day")ge=t.id.slice(0,10)
-;render();window.scrollTo(0,0);if(!n){le(a||"复盘已保存。");return}try{await Nf.start(t)}catch{le("复盘已保存，可从原文重新打开提醒预览。")}}const A={remind(){
-if(!ve||we.reviewSaving||!["evening","event","min"].includes(ve.type))return;if(!ve.dirty){const e=ve.type==="event"?{type:"event",id:ve.key}:{type:"day",id:S.days[ve.key]?.evening?.sourceId||ve.key}
-;if(es(e)&&!be[ve.type+":"+ve.key]){ss();render();return Nf.start(e)}}return A[ps[ve.type]](true)},savedRemind(e){if(we.reviewSaving)return;const{type:t,id:n}=e.dataset,a={type:t,id:n}
-;if(!es(a))return le("原记录已删除。");if(ve?.dirty&&ss(true)===false)return;return Nf.start(a)},reviewDesigns(e){if(ve?.dirty&&ss(true)===false)return;return Nf.week(e.dataset.key)},loadReviewDraft(){
-if(ve)as(ve.type,ve.key)},discardOldReview(){if(!ve)return;const{type:e,key:t}=ve;ss();if(e==="event"&&!S.events[t])return render();as(e,t)},askDeleteDay(){we.deleteReview=ve.key;render()},
-cancelDeleteDay(){we.deleteReview=null;render()},deleteDayReview(){if(!ve||we.deleteReview!==ve.key)return;const e=ve.key,t=Q(e);if(!t.evening)return;const n=t.evening.sourceId||e;t.evening=null
-;return Jf([["days",e,t]],{type:"day",id:n},false,"当天复盘已删除。",true)},theme(e){$s.theme=e.dataset.v;ba();ka($s.theme);render()},monthFinish(e){const t=!we.open.has("month:finish");Li("month:finish",t)
-;e.setAttribute("aria-expanded",String(t));_("#month-finish").hidden=!t},monthInfo(e){const t=!we.open.has("month:info");Li("month:info",t);e.setAttribute("aria-expanded",String(t))
-;_("#month-info").hidden=!t},summaryClose(){Ua()},dismissReminder(e){const t=J(),n=$s.predDismiss;$s.predDismiss={date:t,
+;if(!s&&t?.type==="event"&&typeof yf!=="undefined")yf.additional("event",t.id);Pt(s?t:null);if(s&&!await Rt(t))a="已从本机记录删除，旧备份或草稿未能清理。";if(ve!==i){if(be[r]===i.data){delete be[r];Nt()}return}ss()
+;we.skipOpen=false;we.deleteReview=null;if(t.type==="day")ge=t.id.slice(0,10);render();window.scrollTo(0,0);if(!n){le(a||"复盘已保存。");return}try{await Nf.start(t)}catch{le("复盘已保存，可从原文重新打开提醒预览。")}}
+const A={remind(){if(!ve||we.reviewSaving||!["evening","event","min"].includes(ve.type))return;if(!ve.dirty){const e=ve.type==="event"?{type:"event",id:ve.key}:{type:"day",
+id:S.days[ve.key]?.evening?.sourceId||ve.key};if(es(e)&&!be[ve.type+":"+ve.key]){ss();render();return Nf.start(e)}}return A[ps[ve.type]](true)},savedRemind(e){if(we.reviewSaving)return
+;const{type:t,id:n}=e.dataset,a={type:t,id:n};if(!es(a))return le("原记录已删除。");if(ve?.dirty&&ss(true)===false)return;return Nf.start(a)},reviewDesigns(e){if(ve?.dirty&&ss(true)===false)return
+;return Nf.week(e.dataset.key)},loadReviewDraft(){if(ve)as(ve.type,ve.key)},discardOldReview(){if(!ve)return;const{type:e,key:t}=ve;ss();if(e==="event"&&!S.events[t])return render();as(e,t)},
+askDeleteDay(){we.deleteReview=ve.key;render()},cancelDeleteDay(){we.deleteReview=null;render()},deleteDayReview(){if(!ve||we.deleteReview!==ve.key)return;const e=ve.key,t=Q(e);if(!t.evening)return
+;const n=t.evening.sourceId||e;t.evening=null;return Jf([["days",e,t]],{type:"day",id:n},false,"当天复盘已删除。",true)},theme(e){$s.theme=e.dataset.v;ba();ka($s.theme);render()},monthFinish(e){
+const t=!we.open.has("month:finish");Li("month:finish",t);e.setAttribute("aria-expanded",String(t));_("#month-finish").hidden=!t},monthInfo(e){const t=!we.open.has("month:info");Li("month:info",t)
+;e.setAttribute("aria-expanded",String(t));_("#month-info").hidden=!t},summaryClose(){Ua()},dismissReminder(e){const t=J(),n=$s.predDismiss;$s.predDismiss={date:t,
 types:Array.from(new Set((n&&n.date===t&&Array.isArray(n.types)?n.types:[]).concat(e.dataset.v)))};ba();render()},reviewExcerpt(e){const t="excerpt:"+e.dataset.key,n=!we.open.has(t);Li(t,n)
 ;_("#review-excerpt").classList.toggle("expanded",n);e.textContent=n?"收起摘录":"展开摘录";e.setAttribute("aria-expanded",String(n))},reviewMenu(e){const t=_("#day-actions");t.dataset.key=e.dataset.key
 ;t.dataset.from="review";t.showModal()},summaryMenu(){if(!we.moreDay)return;const e=_("#day-actions");e.dataset.key=we.moreDay;e.dataset.from="summary";e.showModal()},hypMenu(e){$a(e.dataset.id)},
@@ -3212,54 +3256,55 @@ type:"day",id:r.sourceId},e===true,Vf(r.D))},skipOpen(){we.skipOpen=!we.skipOpen
 ;const n=J(),a=t?ve.key.split("|")[0]:ge>n?n:ge,s=t?ve.key.split("|")[1]:X();const i=Q(a),r=i.caps.find(e=>e.id===s);const o={...r,id:s,at:r?r.at:zf(a,e.time),fact:(e.fact||"").trim(),emos:e.emos||[],
 inten:e.inten||0,quote:(e.quote||"").trim(),body:e.body||[],did:(e.did||"").trim(),wanted:(e.wanted||"").trim(),care:(e.care||"").trim(),tags:e.tags||[],hyp:e.hyp&&S.hyps[e.hyp]?e.hyp:null,
 hypKind:e.hypKind==="con"?"con":"sup"};o.done=!!(o.quote||o.care);i.caps=r?i.caps.map(e=>e.id===s?o:e):i.caps.concat([o]);const c=yn(a,o,r);const l=ve;we.capSaving=true
-;const d=_('[data-act="saveCap"]');if(d){d.disabled=true;d.textContent="正在保存…"}try{await ao([["days",a,i],...c],[],[[N,l.type+":"+l.key]]);delete be[l.type+":"+l.key];Nt();if(!t)Xs()
-;we.capSaving=false;if(ve===l){ve=null;we.fresh=s;ye="capture";ge=a;if(location.hash!=="#capture")history.replaceState(null,"","#capture");gi();render();const e=_("#f-fact");if(e){e.focus({
-preventScroll:true});mi()}}le(o.hyp?"记下了，也给 "+an(S.hyps[o.hyp])+" 记了一条"+(o.hypKind==="con"?"反例":"支持")+"。":"记下了。")}catch(e){we.capSaving=false;if(ve===l)render();le("这次没存好，内容还在，请稍后再试。")}},editCap(e){
+;const d=_('[data-act="saveCap"]');if(d){d.disabled=true;d.textContent="正在保存…"}try{await ao([["days",a,i],...c],[],[[N,l.type+":"+l.key]]);delete be[l.type+":"+l.key];Nt()
+;if(typeof yf!=="undefined")yf.additional("capture",a,i.caps.findIndex(e=>e.id===s));if(!t)Xs();we.capSaving=false;if(ve===l){ve=null;we.fresh=s;ye="capture";ge=a
+;if(location.hash!=="#capture")history.replaceState(null,"","#capture");gi();render();const e=_("#f-fact");if(e){e.focus({preventScroll:true});mi()}}
+le(o.hyp?"记下了，也给 "+an(S.hyps[o.hyp])+" 记了一条"+(o.hypKind==="con"?"反例":"支持")+"。":"记下了。")}catch(e){we.capSaving=false;if(ve===l)render();le("这次没存好，内容还在，请稍后再试。")}},editCap(e){
 const t=e.dataset.key,n=S.days[t],a=n&&n.caps.find(t=>t.id===e.dataset.id);if(!a)return;ve=null;ye="capture";if(location.hash!=="#capture")history.replaceState(null,"","#capture")
 ;const s="capture:"+t+"|"+a.id;ve={type:"capture",key:t+"|"+a.id,data:be[s]?Z(be[s]):Object.assign(Z(a),{more:true}),dirty:false};render();window.scrollTo(0,0)},delCap(){
 if(!ve||ve.type!=="capture"||ve.key==="new")return;const e=ve.key.split("|");wi(e[0],e[1])},async saveWeek(){if(!Bf()||!ve||we.reviewSaving)return;const e=ve.key,t=ve,n=Z(ve.data)
-;n.at=(new Date).toISOString();we.reviewSaving=true;try{await ao([["weeks",e,n]],[],[[N,"week:"+e]]);if(ve===t){delete be["week:"+e];Nt();ve.dirty=false;render()}le("已保存周复盘。")}catch(e){
-le(e.message||"未能保存周复盘，文字还在。")}finally{we.reviewSaving=false}},weekNav(e){ws();const t=U(ve.key,+e.dataset.v);we.weekKey=t;ve=null;render()},goWeek(e){we.weekKey=e.dataset.key;ve=null
-;if(location.hash==="#week"){ye="week";render()}else location.hash="#week"},hypNew(){we.hypNew||={};render();_("#hn-sit")?.focus()},hypNewCancel(){we.hypNew=false;Sn();render()},async hypNewSave(){
-const e=_("#hn-sit").value.trim(),t=_("#hn-rea").value.trim(),n=_("#hn-ev").value.trim();if(!e||!t)return le("情境和反应都要写。");const a=cn({no:on(),sit:e,rea:t,ev:n?[{date:J(),kind:"sup",note:n,str:"strong"
-}]:[]});return Dn([["hyps",a.id,a],["meta","counters",{...S.meta.counters,hypSeq:a.no}]],()=>{we.hypNew=false;we.hypFilter="test"},"加进清单了，编号 "+an(a)+"。")},hypAct(e){Ya(false);const{id:t,v:n}=e.dataset
-;if(we.hypOpen?.id!==t||we.hypOpen.act!==n){if(En())return;we.hypOpen={id:t,act:n,str:"strong"}}render();const a=Array.from(document.querySelectorAll("[data-hyp-id]")).find(e=>e.dataset.hypId===t)
-;(_("#hx-note")||_("#hx-text")||_("#ex-note")||a?.querySelector('.inline [data-act="hypClose"]'))?.focus()},hypStr(e){if(we.hypOpen)we.hypOpen.str=e.dataset.v;Sn();render();_("#hx-note")?.focus()},
-hypClose(){if(we.hypOpen?.ei!=null&&En())return;we.hypOpen=null;Sn();render()},evEdit(e){if(we.hypOpen?.ei!=null&&En())return;const t=we.hypOpen,n=t&&S.hyps[t.id],a=+e.dataset.i,s=n&&(n.ev||[])[a]
-;if(!s)return;t.ei=a;t.del=null;t.fp=JSON.stringify(s);t.draft={date:s.date||J(),kind:s.kind==="con"?"con":"sup",str:s.str==="weak"?"weak":"strong",note:un(s)};render();const i=_("#ex-note")
-;if(i)i.focus()},evPick(e){bn();const t=we.hypOpen;if(!t||!t.draft)return;t.draft[e.dataset.f]=e.dataset.v;Sn();render()},evDelAsk(e){if(we.hypOpen?.ei!=null&&En())return
-;const t=we.hypOpen,n=t&&S.hyps[t.id],a=+e.dataset.i,s=n&&(n.ev||[])[a];if(!s)return;t.del=a;t.ei=null;t.fp=JSON.stringify(s);render()},evCancel(){const e=we.hypOpen;if(e){e.ei=null;e.del=null
-;delete e.draft;delete e.fp}Sn();render()},async evSave(){if(!Bf())return;bn();const e=we.hypOpen;if(!e||e.ei==null)return;const t=e.draft||{};if(!/^\d{4}-\d{2}-\d{2}$/.test(t.date||"")){le("日期没填好。")
-;return}const n=kn(e.ei);if(!n)return;const{o:a,h:s,cur:i}=n,r=a.ei;if(t.date!==i.date&&t.date>J()){le("日期不能是以后的日子。");return}const o=Object.assign({},i,{date:t.date,kind:t.kind==="con"?"con":"sup",
-str:t.str==="weak"?"weak":"strong",note:(t.note||"").trim()});if(typeof i.src==="string"&&i.src.startsWith("review:")){if(o.note.trim()===un(i).trim())o.note=i.note;else delete o.src}
-if(JSON.stringify(o)===JSON.stringify(i)){a.ei=null;render();le("没有改动。");return}if(i.src?.startsWith("arc:"))delete o.src;s.ev=s.ev.slice();s.ev[r]=o;s.updated=(new Date).toISOString()
-;const c=[["hyps",s.id,s]],l=gn(i);if(l&&l.cap.hyp===s.id&&o.kind!==i.kind){const e=Z(S.days[l.k]);e.caps=e.caps.map(e=>e.id===l.id?Object.assign({},e,{hypKind:o.kind}):e);c.push(["days",l.k,e])}
-return Dn(c,()=>{a.ei=null;delete a.draft;delete a.fp},"改好了。")},async evDel(){if(!Bf())return;const e=we.hypOpen;if(!e||e.del==null)return;const t=kn(e.del);if(!t)return;const{o:n,h:a,cur:s}=t,i=n.del
-;a.ev=a.ev.filter((e,t)=>t!==i);a.updated=(new Date).toISOString();const r=[["hyps",a.id,a]],o=gn(s);if(o&&o.cap.hyp===a.id){const e=Z(S.days[o.k])
-;e.caps=e.caps.map(e=>e.id===o.id?Object.assign({},e,{hyp:null}):e);r.push(["days",o.k,e])}return Dn(r,()=>{n.del=null;delete n.fp;if(!a.ev.length)we.hypOpen=null},"删掉了这条证据。")},async hypEv(e){
-const t=Z(S.hyps[e.dataset.id]);if(!t)return;const n=_("#hx-note").value.trim(),a=we.hypOpen?.str==="weak"?"weak":"strong",s=e.dataset.v;t.ev=(t.ev||[]).concat([{date:J(),kind:s,note:n,str:a}])
-;t.updated=(new Date).toISOString();return Dn([["hyps",t.id,t]],()=>{we.hypOpen=null},s==="con"?"反例记下了。":"支持证据已保存。")},async hypStatus(e){Ya();if(En())return;const t=Z(S.hyps[e.dataset.id])
-;if(!t)return;t.status=e.dataset.v;t.updated=(new Date).toISOString();return Dn([["hyps",t.id,t]],()=>{we.hypOpen=null})},async hypRevise(e){if(!Bf())return;const t=Z(S.hyps[e.dataset.id])
-;if(!t)return;const n=(_("#hx-text").value||"").trim();if(!n){le("改写后的版本不能是空的。");return}if(Tn(n,ae(t))){le("还没改动。");return}const a=J();ln(t,a);t.text=n;t.sit=null;t.rea=null;t.ev=[];t.revisedOn=a
-;t.verBy=null;t.status="test";t.updated=(new Date).toISOString();t.reviewRevision=X();return Dn([["hyps",t.id,t]],()=>{Pt();we.hypOpen=null},an(t)+" 已改写，原文保留在历史中。")},async hypDel(e){
-const t=e.dataset.id;return Dn([["hyps",t]],async()=>{we.hypOpen=null;const e={type:"hyp",id:t};Pt(e);if(!await Rt(e))le("已删除，旧备份未能清理。")})},logOpen(e){
-we.logOpen=we.logOpen===e.dataset.key?null:e.dataset.key;render()},copy(e){const t=e.dataset.key;Ki((Bi(t)||"【复盘日 "+t+" "+$(t)+"】\n今天还没有记录。")+"\n\n"+Fi()+"\n\n"+Ji+"\n"+Wi)},copyAll(){
-const e=en().filter(e=>e<=J()).sort();Ki(e.map(Bi).filter(Boolean).join("\n\n")+"\n\n"+Fi())},closeCopy(){we.copy=null;render()},newEvent(){as("event","new")
-;if(ve&&ve.type==="event"&&!S.events[ve.key]&&!ve.data.capRef&&ge<=J()){ve.data.date=ge;render()}},selDay(e){Rs(U(ge,+e.dataset.v))},selToday(){Rs(Hs())},calToggle(){we.cal=!we.cal
-;we.calMonth=ge.slice(0,7);render()},calMonth(e){const t=+e.dataset.v;if(e.dataset.mode==="pick"){we.calMonth=ra(we.calMonth||ge.slice(0,7),t);render()
-;const e=_('#day-picker [data-act="calMonth"][data-v="'+t+'"]');if(e&&!e.disabled)e.focus({preventScroll:true});ca("#day-picker .calendar-grid, #day-picker .calhead > span",t);return}Wa(t)},
-calPick(e){const t=e.dataset.key;if(e.dataset.mode==="pick"){we.cal=false;if(t===ge)render();else Rs(t);_("#day-label").focus({preventScroll:true});return}Ja(t)},goDay(e){const t=e.dataset.key
-;ge=t>U(J(),1)?J():t;we.cal=false;const n="#"+e.dataset.v;if(location.hash===n)Xf();else location.hash=n},eventFromCap(e){const t=Gt(e.dataset.key,e.dataset.id)
-;as("event",t?t.id:"new|"+e.dataset.key+"|"+e.dataset.id)},editEvent(e){as("event",e.dataset.id)},evCap(e){const t=e.dataset.v.split("|");nn(ve.data,t[0],t[1]);ve.dirty=true
-;be[ve.type+":"+ve.key]=ve.data;_t();render()},delEventAsk(){ve.data._del=true;render()},delEventNo(){ve.data._del=false;render()},async delEvent(){if(!ve||ve.type!=="event"||!S.events[ve.key])return
-;const e=ve.key,t=[["events",e]],n=tn(S.events[e].capRef);if(n?.c.reviewId===e){const e=Q(n.k);delete e.caps.find(e=>e.id===n.c.id).reviewId;t.push(["days",n.k,e])}return Jf(t,{type:"event",id:e
-},false,"已删除单件复盘。",true)},async saveEvent(e=false){if(!Bf())return;const t=Z(ve.data),n=J(),a=S.events[ve.key]||null;const s=(t.title||"").trim(),i=(t.facts||"").trim();if(!s&&!i){le("至少写一句是什么事。")
-;return}const r=a?a.id:X(),o=(new Date).toISOString();let c=/^\d{4}-\d{2}-\d{2}$/.test(t.date||"")?t.date:n;if(c>n)c=n;const l=[];const d=a&&a.Dres&&a.Dres.op!=="none"?a.Dres:Wf(c,t.D,l)
-;const u=e=>(e||"").trim();const f={...a,reviewRevision:X(),id:r,date:c,created:a?a.created:o,updated:o,capRef:t.capRef||null,title:s||i.slice(0,30),facts:i,quote:u(t.quote),emos:t.emos||[],
-inten:t.inten||0,body:t.body||[],expect:u(t.expect),gap:u(t.gap),fork:u(t.fork),alt:u(t.alt),why:u(t.why),care:u(t.care),friend:u(t.friend),nextIf:u(t.nextIf),nextThen:u(t.nextThen),after:t.after||"",
-D:t.D,Dres:d};f.done=!!(f.fork||f.care||f.nextThen||d&&d.op!=="none");if(!a&&f.capRef){const e=tn(f.capRef);if(e){if(Gt(e.k,e.c.id))return le("这条随手记已有复盘，请打开原文。");const t=Q(e.k)
-;t.caps.find(t=>t.id===e.c.id).reviewId=r;l.push(["days",e.k,t])}}return Jf([["events",r,f],...l],{type:"event",id:r},e===true,Vf(d))},async wordEvent(e){const t=S.events[e.dataset.id];if(!t)return
-;if(!ke){le("这里不能保存文件，可以先用「复制给 Claude」把文字留下来。");return}let n;try{n=pr(rr(t))}catch(e){le("生成 Word 时出错了，先用「复制给 Claude」把文字留下来。");return}
+;n.at=(new Date).toISOString();we.reviewSaving=true;try{await ao([["weeks",e,n]],[],[[N,"week:"+e]]);if(ve===t){delete be["week:"+e];Nt();ve.dirty=false;render()}
+if(typeof yf!=="undefined")yf.additional("week",e);le("已保存周复盘。")}catch(e){le(e.message||"未能保存周复盘，文字还在。")}finally{we.reviewSaving=false}},weekNav(e){ws();const t=U(ve.key,+e.dataset.v);we.weekKey=t
+;ve=null;render()},goWeek(e){we.weekKey=e.dataset.key;ve=null;if(location.hash==="#week"){ye="week";render()}else location.hash="#week"},hypNew(){we.hypNew||={};render();_("#hn-sit")?.focus()},
+hypNewCancel(){we.hypNew=false;Sn();render()},async hypNewSave(){const e=_("#hn-sit").value.trim(),t=_("#hn-rea").value.trim(),n=_("#hn-ev").value.trim();if(!e||!t)return le("情境和反应都要写。");const a=cn({
+no:on(),sit:e,rea:t,ev:n?[{date:J(),kind:"sup",note:n,str:"strong"}]:[]});return Dn([["hyps",a.id,a],["meta","counters",{...S.meta.counters,hypSeq:a.no}]],()=>{we.hypNew=false;we.hypFilter="test"
+},"加进清单了，编号 "+an(a)+"。")},hypAct(e){Ya(false);const{id:t,v:n}=e.dataset;if(we.hypOpen?.id!==t||we.hypOpen.act!==n){if(En())return;we.hypOpen={id:t,act:n,str:"strong"}}render()
+;const a=Array.from(document.querySelectorAll("[data-hyp-id]")).find(e=>e.dataset.hypId===t);(_("#hx-note")||_("#hx-text")||_("#ex-note")||a?.querySelector('.inline [data-act="hypClose"]'))?.focus()},
+hypStr(e){if(we.hypOpen)we.hypOpen.str=e.dataset.v;Sn();render();_("#hx-note")?.focus()},hypClose(){if(we.hypOpen?.ei!=null&&En())return;we.hypOpen=null;Sn();render()},evEdit(e){
+if(we.hypOpen?.ei!=null&&En())return;const t=we.hypOpen,n=t&&S.hyps[t.id],a=+e.dataset.i,s=n&&(n.ev||[])[a];if(!s)return;t.ei=a;t.del=null;t.fp=JSON.stringify(s);t.draft={date:s.date||J(),
+kind:s.kind==="con"?"con":"sup",str:s.str==="weak"?"weak":"strong",note:un(s)};render();const i=_("#ex-note");if(i)i.focus()},evPick(e){bn();const t=we.hypOpen;if(!t||!t.draft)return
+;t.draft[e.dataset.f]=e.dataset.v;Sn();render()},evDelAsk(e){if(we.hypOpen?.ei!=null&&En())return;const t=we.hypOpen,n=t&&S.hyps[t.id],a=+e.dataset.i,s=n&&(n.ev||[])[a];if(!s)return;t.del=a;t.ei=null
+;t.fp=JSON.stringify(s);render()},evCancel(){const e=we.hypOpen;if(e){e.ei=null;e.del=null;delete e.draft;delete e.fp}Sn();render()},async evSave(){if(!Bf())return;bn();const e=we.hypOpen
+;if(!e||e.ei==null)return;const t=e.draft||{};if(!/^\d{4}-\d{2}-\d{2}$/.test(t.date||"")){le("日期没填好。");return}const n=kn(e.ei);if(!n)return;const{o:a,h:s,cur:i}=n,r=a.ei
+;if(t.date!==i.date&&t.date>J()){le("日期不能是以后的日子。");return}const o=Object.assign({},i,{date:t.date,kind:t.kind==="con"?"con":"sup",str:t.str==="weak"?"weak":"strong",note:(t.note||"").trim()})
+;if(typeof i.src==="string"&&i.src.startsWith("review:")){if(o.note.trim()===un(i).trim())o.note=i.note;else delete o.src}if(JSON.stringify(o)===JSON.stringify(i)){a.ei=null;render();le("没有改动。")
+;return}if(i.src?.startsWith("arc:"))delete o.src;s.ev=s.ev.slice();s.ev[r]=o;s.updated=(new Date).toISOString();const c=[["hyps",s.id,s]],l=gn(i);if(l&&l.cap.hyp===s.id&&o.kind!==i.kind){
+const e=Z(S.days[l.k]);e.caps=e.caps.map(e=>e.id===l.id?Object.assign({},e,{hypKind:o.kind}):e);c.push(["days",l.k,e])}return Dn(c,()=>{a.ei=null;delete a.draft;delete a.fp},"改好了。")},async evDel(){
+if(!Bf())return;const e=we.hypOpen;if(!e||e.del==null)return;const t=kn(e.del);if(!t)return;const{o:n,h:a,cur:s}=t,i=n.del;a.ev=a.ev.filter((e,t)=>t!==i);a.updated=(new Date).toISOString()
+;const r=[["hyps",a.id,a]],o=gn(s);if(o&&o.cap.hyp===a.id){const e=Z(S.days[o.k]);e.caps=e.caps.map(e=>e.id===o.id?Object.assign({},e,{hyp:null}):e);r.push(["days",o.k,e])}return Dn(r,()=>{n.del=null
+;delete n.fp;if(!a.ev.length)we.hypOpen=null},"删掉了这条证据。")},async hypEv(e){const t=Z(S.hyps[e.dataset.id]);if(!t)return
+;const n=_("#hx-note").value.trim(),a=we.hypOpen?.str==="weak"?"weak":"strong",s=e.dataset.v;t.ev=(t.ev||[]).concat([{date:J(),kind:s,note:n,str:a}]);t.updated=(new Date).toISOString()
+;return Dn([["hyps",t.id,t]],()=>{we.hypOpen=null},s==="con"?"反例记下了。":"支持证据已保存。")},async hypStatus(e){Ya();if(En())return;const t=Z(S.hyps[e.dataset.id]);if(!t)return;t.status=e.dataset.v
+;t.updated=(new Date).toISOString();return Dn([["hyps",t.id,t]],()=>{we.hypOpen=null})},async hypRevise(e){if(!Bf())return;const t=Z(S.hyps[e.dataset.id]);if(!t)return
+;const n=(_("#hx-text").value||"").trim();if(!n){le("改写后的版本不能是空的。");return}if(Tn(n,ae(t))){le("还没改动。");return}const a=J();ln(t,a);t.text=n;t.sit=null;t.rea=null;t.ev=[];t.revisedOn=a;t.verBy=null
+;t.status="test";t.updated=(new Date).toISOString();t.reviewRevision=X();return Dn([["hyps",t.id,t]],()=>{Pt();we.hypOpen=null},an(t)+" 已改写，原文保留在历史中。")},async hypDel(e){const t=e.dataset.id
+;return Dn([["hyps",t]],async()=>{we.hypOpen=null;const e={type:"hyp",id:t};Pt(e);if(!await Rt(e))le("已删除，旧备份未能清理。")})},logOpen(e){we.logOpen=we.logOpen===e.dataset.key?null:e.dataset.key;render()},
+copy(e){const t=e.dataset.key;Ki((Bi(t)||"【复盘日 "+t+" "+$(t)+"】\n今天还没有记录。")+"\n\n"+Fi()+"\n\n"+Ji+"\n"+Wi)},copyAll(){const e=en().filter(e=>e<=J()).sort()
+;Ki(e.map(Bi).filter(Boolean).join("\n\n")+"\n\n"+Fi())},closeCopy(){we.copy=null;render()},newEvent(){as("event","new");if(ve&&ve.type==="event"&&!S.events[ve.key]&&!ve.data.capRef&&ge<=J()){
+ve.data.date=ge;render()}},selDay(e){Rs(U(ge,+e.dataset.v))},selToday(){Rs(Hs())},calToggle(){we.cal=!we.cal;we.calMonth=ge.slice(0,7);render()},calMonth(e){const t=+e.dataset.v
+;if(e.dataset.mode==="pick"){we.calMonth=ra(we.calMonth||ge.slice(0,7),t);render();const e=_('#day-picker [data-act="calMonth"][data-v="'+t+'"]');if(e&&!e.disabled)e.focus({preventScroll:true})
+;ca("#day-picker .calendar-grid, #day-picker .calhead > span",t);return}Wa(t)},calPick(e){const t=e.dataset.key;if(e.dataset.mode==="pick"){we.cal=false;if(t===ge)render();else Rs(t)
+;_("#day-label").focus({preventScroll:true});return}Ja(t)},goDay(e){const t=e.dataset.key;ge=t>U(J(),1)?J():t;we.cal=false;const n="#"+e.dataset.v;if(location.hash===n)Xf();else location.hash=n},
+eventFromCap(e){const t=Gt(e.dataset.key,e.dataset.id);as("event",t?t.id:"new|"+e.dataset.key+"|"+e.dataset.id)},editEvent(e){as("event",e.dataset.id)},evCap(e){const t=e.dataset.v.split("|")
+;nn(ve.data,t[0],t[1]);ve.dirty=true;be[ve.type+":"+ve.key]=ve.data;_t();render()},delEventAsk(){ve.data._del=true;render()},delEventNo(){ve.data._del=false;render()},async delEvent(){
+if(!ve||ve.type!=="event"||!S.events[ve.key])return;const e=ve.key,t=[["events",e]],n=tn(S.events[e].capRef);if(n?.c.reviewId===e){const e=Q(n.k);delete e.caps.find(e=>e.id===n.c.id).reviewId
+;t.push(["days",n.k,e])}return Jf(t,{type:"event",id:e},false,"已删除单件复盘。",true)},async saveEvent(e=false){if(!Bf())return;const t=Z(ve.data),n=J(),a=S.events[ve.key]||null
+;const s=(t.title||"").trim(),i=(t.facts||"").trim();if(!s&&!i){le("至少写一句是什么事。");return}const r=a?a.id:X(),o=(new Date).toISOString();let c=/^\d{4}-\d{2}-\d{2}$/.test(t.date||"")?t.date:n;if(c>n)c=n
+;const l=[];const d=a&&a.Dres&&a.Dres.op!=="none"?a.Dres:Wf(c,t.D,l);const u=e=>(e||"").trim();const f={...a,reviewRevision:X(),id:r,date:c,created:a?a.created:o,updated:o,capRef:t.capRef||null,
+title:s||i.slice(0,30),facts:i,quote:u(t.quote),emos:t.emos||[],inten:t.inten||0,body:t.body||[],expect:u(t.expect),gap:u(t.gap),fork:u(t.fork),alt:u(t.alt),why:u(t.why),care:u(t.care),
+friend:u(t.friend),nextIf:u(t.nextIf),nextThen:u(t.nextThen),after:t.after||"",D:t.D,Dres:d};f.done=!!(f.fork||f.care||f.nextThen||d&&d.op!=="none");if(!a&&f.capRef){const e=tn(f.capRef);if(e){
+if(Gt(e.k,e.c.id))return le("这条随手记已有复盘，请打开原文。");const t=Q(e.k);t.caps.find(t=>t.id===e.c.id).reviewId=r;l.push(["days",e.k,t])}}return Jf([["events",r,f],...l],{type:"event",id:r},e===true,Vf(d))},
+async wordEvent(e){const t=S.events[e.dataset.id];if(!t)return;if(!ke){le("这里不能保存文件，可以先用「复制给 Claude」把文字留下来。");return}let n;try{n=pr(rr(t))}catch(e){le("生成 Word 时出错了，先用「复制给 Claude」把文字留下来。");return}
 const a=String(t.title||"").replace(/[\\\/:*?"<>|\s]+/g,"").slice(0,14);try{await ke.save({filename:"单件复盘-"+t.date+(a?"-"+a:"")+".docx",data:n});le("Word 保存好了。")}catch(e){
 if(e&&e.code==="declined")return;le("没保存成功，可以先用「复制给 Claude」把文字留下来。")}},copyEvent(e){const t=S.events[e.dataset.id];if(t)Ki(or(t)+"\n\n"+Fi()+"\n\n"+cr+"\n"+Wi)},async wordDay(e){if(!ke){
 le("这里不能保存文件，可以先用「复制给 Claude」把文字留下来。");return}const t=e.dataset.key;let n;try{n=pr(tr(t))}catch(e){le("生成 Word 时出错了，先用「复制给 Claude」把文字留下来。");return}try{await ke.save({filename:"复盘-"+t+".docx",data:n})
