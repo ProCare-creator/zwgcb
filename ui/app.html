@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.8.0">
+<meta name="application-version" content="v7.8.1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/galaxy-192.png">
@@ -1781,7 +1781,7 @@ document.addEventListener('change',e=>{
 });
 function vSettings(){
   const theme=['light','dark'].includes(uiPrefs.theme)?uiPrefs.theme:'system';
-  return copyBox()+'<h1 class="h">设置</h1><div class="settings-stack">'+accountCard()+zoneCard()+claudeSettings()+dataCard()+syncCard()+aiSettings()+chatSettings()+'<section class="card"><h2 class="stage">显示</h2><div class="theme-options" role="group" aria-label="主题">'+[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([v,label])=>'<button type="button" data-act="theme" data-v="'+v+'" aria-pressed="'+(theme===v)+'">'+label+'</button>').join('')+'</div></section><section class="card"><h2 class="stage">关于</h2><p class="fine">自我观察本 · <span class="mono">'+APP_VERSION+'</span></p><p class="fine">溪流之上 · 记录保存在当前浏览器。换设备前请导出完整备份并重新检查文件。</p></section></div>';
+  return copyBox()+'<h1 class="h">设置</h1><div class="settings-stack">'+accountCard()+zoneCard()+(typeof aiClock==='undefined'?'':aiClock.card())+claudeSettings()+dataCard()+syncCard()+aiSettings()+chatSettings()+'<section class="card"><h2 class="stage">显示</h2><div class="theme-options" role="group" aria-label="主题">'+[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([v,label])=>'<button type="button" data-act="theme" data-v="'+v+'" aria-pressed="'+(theme===v)+'">'+label+'</button>').join('')+'</div></section><section class="card"><h2 class="stage">关于</h2><p class="fine">自我观察本 · <span class="mono">'+APP_VERSION+'</span></p><p class="fine">溪流之上 · 记录保存在当前浏览器。换设备前请导出完整备份并重新检查文件。</p></section></div>';
 }
 
 /* ---------- forms ---------- */

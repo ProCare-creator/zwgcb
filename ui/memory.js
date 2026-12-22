@@ -131,6 +131,10 @@ const chatMemory=(()=>{
   let end=start+300;if(/[\uD800-\uDBFF]/.test(r.text.charAt(end-1)))end--;
   return {...r,score:score*(r.ref.kind==='assistant'?0.75:1),text:(start?'…':'')+r.text.slice(start,end)+(end<text.length?'…':'')};
  }
+ function referenceDay(){
+  const t=typeof aiClock!=='undefined'&&aiClock.pending();
+  return t?(t.clock<'04:00'?addDays(t.date,-1):t.date):dayKey();
+ }
  function lookup(q){
   const tokens=terms(q),order=(a,b)=>b.score-a.score||b.date.localeCompare(a.date);
   const links=new Map(),refKey=r=>JSON.stringify([r.kind,r.key,r.index,r.stamp]);
@@ -146,7 +150,7 @@ const chatMemory=(()=>{
   }).sort(order).slice(0,6);
   if(!q.trim())return pins;
   const recent=/上次|之前|前天|昨天|最近|上回|以前|聊过|聊了|说过|刚才|记得/.test(q);
-  const when=/昨天/.test(q)?addDays(dayKey(),-1):/前天/.test(q)?addDays(dayKey(),-2):q.match(/\d{4}-\d\d-\d\d/)?.[0];
+  const when=/昨天/.test(q)?addDays(referenceDay(),-1):/前天/.test(q)?addDays(referenceDay(),-2):q.match(/\d{4}-\d\d-\d\d/)?.[0];
   const hits=[],seen=new Set();
   const general=!tokens.length&&(recent||when);
   if(!tokens.length&&!general)return pins;
@@ -176,8 +180,14 @@ const chatMemory=(()=>{
  function reset(){preview=null;clearTimeout(timer)}
  function select(q){
   if(!enabled())return [];
-  if(!preview||preview.id!==chat.doc.id||preview.q!==q){
-   preview={id:chat.doc.id,q,items:lookup(q),skip:new Set(),privateTurn:preview?.id===chat.doc.id&&preview.privateTurn};
+  const base=/昨天|前天/.test(q)?referenceDay():'';
+  if(!preview||preview.id!==chat.doc.id||preview.q!==q||preview.base!==base){
+   const prior=preview?.id===chat.doc.id?preview:null;
+   preview={id:chat.doc.id,q,base,items:lookup(q),skip:new Set(),privateTurn:prior?.privateTurn};
+   if(prior?.q===q&&prior.skip.size){
+    const kept=new Set(prior.items.filter((_,i)=>!prior.skip.has(i)).map(r=>JSON.stringify(r.ref)));
+    preview.items.forEach((r,i)=>{if(!kept.has(JSON.stringify(r.ref)))preview.skip.add(i)});
+   }
   }
   return preview.items.filter((r,i)=>!preview.skip.has(i)&&resolve(r.ref));
  }

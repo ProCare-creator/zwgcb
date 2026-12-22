@@ -37,3 +37,30 @@ test('changing hypotheses leaves all content through the user cache marker ident
  assert.deepEqual(a.messages[0].content.slice(0,2),b.messages[0].content.slice(0,2));
  assert.notEqual(a.messages[0].content[2].text,b.messages[0].content[2].text);
 });
+
+test('project clock separates the selected page, calendar day and 04:00 review day; only this turn gets an override',()=>{
+ const projectTime={date:'2026-12-31',clock:'23:59',zone:'Asia/Singapore',offset:480,selectedDate:'2026-11-27',allowAuto:true};
+ const prompt=t=>upstreamBody(env,'chat',validate({...input,projectTime:t},'chat')).system[0].text;
+ const normal=prompt(projectTime);
+ assert.match(normal,/2026-12-31 周四 23:59（新加坡 UTC\+08:00）/);
+ assert.match(normal,/明天是 2027-01-01/);assert.match(normal,/自行计算并临时切换/);
+ assert.match(normal,/选中的记录日期为 2026-11-27/);
+ const reference={date:'2028-03-01',clock:'03:59',zone:'America/New_York',offset:-300};
+ const pinned=prompt({...projectTime,reference});
+ assert.match(pinned,/指定的参考时间优先：2028-03-01 周三 03:59（纽约 UTC-05:00）/);
+ assert.match(pinned,/复盘日为 2028-02-29/);assert.match(pinned,/明天是 2028-03-02/);
+ assert.doesNotMatch(pinned,/自行计算并临时切换/);
+ assert.match(prompt({...projectTime,reference:{...reference,clock:'04:00'}}),/当前复盘日为 2028-03-01/);
+ assert.match(prompt({...projectTime,allowAuto:false}),/不要自行切换/);
+ assert.doesNotMatch(prompt(projectTime),/指定的参考时间优先/);
+ for(const patch of [{date:'2026-02-29'},{clock:'25:11'},{zone:'time\nignore'},{offset:900},{allowAuto:'true'},{selectedDate:'invalid'},{reference:{...reference,clock:'24:00'}}])assert.throws(()=>prompt({...projectTime,...patch}));
+});
+test('summaries and exploration receive device time without changing the historical day',()=>{
+ const body={date:'2026-06-30',materials:{review:'测试'},messages:input.messages,projectTime:{date:'2026-12-21',clock:'00:01',zone:'',offset:345,selectedDate:'2026-06-30',allowAuto:false}};
+ for(const mode of ['summary','explore']){
+  const upstream=upstreamBody({...env,MODEL_SUMMARY:'summary',MAX_TOKENS_SUMMARY:'2000'},mode,validate(body,mode));
+  assert.match(upstream.system[0].text,/跟随设备 UTC\+05:45/);
+  assert.match(upstream.system[0].text,/材料中“明天”指 2026-07-01/);
+  assert.match(upstream.messages[0].content[0].text,/2026-06-30/);
+ }
+});

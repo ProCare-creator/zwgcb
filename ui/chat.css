@@ -21,3 +21,20 @@ body nav.tabs #navList a[hidden],.tabs a[hidden]{display:none!important}
 .chat-origin h3{font-size:var(--fs-body);margin:20px 0 6px}
 .chat-origin .ai-prose{white-space:pre-wrap}
 .chat-origin .row{margin-top:20px;justify-content:space-between;flex-wrap:wrap}
+
+.ai-time-summary,.ai-time-once,.ai-time-panel header,.ai-time-panel>.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ai-time-summary{margin:12px 0 4px;flex-wrap:wrap}
+.ai-time-summary strong{font-size:16px;font-weight:600}
+.ai-time-summary .fine{margin:4px 0}
+.ai-time-summary .linkbtn,.ai-time-once .linkbtn{min-height:36px;font-size:13px;white-space:normal;text-align:left}
+.ai-time-once{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 8px;padding:2px 10px}
+.ai-time-once button:last-child{flex:none}
+#chat-dialog:has(.ai-time-panel),#chat-dialog:has(.ai-time-summary){background:var(--paper);max-height:84dvh;overflow:auto;overscroll-behavior:contain}
+.ai-time-panel p{margin:6px 0;line-height:1.55}
+.ai-time-panel h2{margin:0}
+.ai-time-panel fieldset{border:none;padding:0;margin:16px 0 0;min-width:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px}
+.ai-time-panel legend{padding:0;margin-bottom:10px;font-weight:600}
+.ai-time-panel label{min-width:0;font-size:14px}
+#chat-dialog .ai-time-panel input:not([type=checkbox]){min-width:0;max-width:100%;margin:4px 0;padding:8px;font-size:16px;min-height:44px}
+.ai-time-panel .row{margin-top:12px;flex-wrap:wrap}
+.ai-time-panel .chat-toggle{margin-top:14px}

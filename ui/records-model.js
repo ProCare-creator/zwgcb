@@ -123,9 +123,15 @@ const recordModel=(()=>{
     for(const h of array(g.hyps??[],'原假设')){known(h,['no','text'],'原假设');ok(int(h.no)&&str(h.text),'原假设')}
   }
   function message(msg,chat=false){
-    known(msg,chat?['role','content','at','ctx','partial','stopReason','generation','sourceId','noRecall']:['role','content','stopReason','partial','generation'],'对话字段');
+    known(msg,chat?['role','content','at','ctx','partial','stopReason','generation','sourceId','noRecall','timeRef']:['role','content','stopReason','partial','generation','timeRef'],'对话字段');
     ok(['user','assistant'].includes(msg.role)&&str(msg.content),'对话文字及角色');
     if(msg.at!=null)iso(msg.at);
+    if(msg.timeRef!==undefined){
+      const ref=msg.timeRef;
+      known(ref,['date','clock','zone','offset'],'提问参考时间');
+      date(ref.date);
+      ok(msg.role==='user'&&time(ref.clock)&&str(ref.zone)&&/^[A-Za-z_/]*$/.test(ref.zone)&&ref.zone.length<=64&&Number.isInteger(ref.offset)&&ref.offset>=-720&&ref.offset<=840,'提问参考时间');
+    }
     if(msg.noRecall!==undefined)ok(msg.role==='user'&&msg.noRecall===true,'跳过记忆');
     if(msg.sourceId!=null){ok(msg.role==='user','来源问题');id(msg.sourceId)}
     if(msg.ctx!=null){ok(msg.role==='user','聊天材料归属');attachment(msg.ctx);}

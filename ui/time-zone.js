@@ -66,6 +66,12 @@ function createStreamZone(storage) {
     const second=wall-actual;
     return offset(second)===actual?second:first;
   }
-  return {options,choose,parts,face,instant,offset,get selected(){return selected;},
+  // Snapshot the very same minute the journal displays. For device mode the
+  // UTC offset is enough. Do not send the device's region or location.
+  function forAI(selectedDate,ms=Date.now()){
+    const {date,clock}=parts(ms);
+    return {date,clock,zone:selected,offset:offset(ms)/60000,selectedDate:selectedDate||date};
+  }
+  return {options,choose,parts,face,instant,offset,forAI,get selected(){return selected;},
     get zone(){return selected||Intl.DateTimeFormat().resolvedOptions().timeZone;}};
 }

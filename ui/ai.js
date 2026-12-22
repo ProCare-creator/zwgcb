@@ -125,7 +125,7 @@ function aiExploreView(s){
  if(s.tokens>=30000||s.messages.length>=58)h+='<p class="ai-error">这轮内容已经很长了。先保存，再开新一轮继续探索。</p>';
  if(s.exploreNotice)h+='<p class="fine" role="status">'+esc(s.exploreNotice)+'</p>';
  h+=aiErrorHTML(s,'explore');
- h+='<div class="ai-composer"><label class="sr-only" for="ai-question">继续探索</label><textarea id="ai-question" rows="2" placeholder="写下你的想法，或一个还没想清楚的问题…"'+(r?' disabled':'')+'>'+esc(s.input)+'</textarea><div class="ai-compose-tools"><span class="fine">仅本机草稿</span><button type="button" class="btn" data-act="'+(r?'aiStop':'aiSend')+'"'+(!r&&(ai.request||!navigator.onLine)?' disabled':'')+'>'+(r?'停止':s.retry&&!s.input?'重试这次追问':'发送')+'</button></div></div>'+aiMaterialLine(s);
+ h+='<div class="ai-composer">'+(typeof aiClock==='undefined'?'':aiClock.chip())+'<label class="sr-only" for="ai-question">继续探索</label><textarea id="ai-question" rows="2" placeholder="写下你的想法，或一个还没想清楚的问题…"'+(r?' disabled':'')+'>'+esc(s.input)+'</textarea><div class="ai-compose-tools"><span class="fine">仅本机草稿</span><button type="button" class="btn" data-act="'+(r?'aiStop':'aiSend')+'"'+(!r&&(ai.request||!navigator.onLine)?' disabled':'')+'>'+(r?'停止':s.retry&&!s.input?'重试这次追问':'发送')+'</button></div></div>'+aiMaterialLine(s);
  if(s.messages.length)h+='<div class="ai-round-actions"><button type="button" class="btn ghost" data-act="aiSaveExplore"'+(ai.request?' disabled':'')+'>保存这次探索</button>'+aiHypButton(s.roundId,s.messages.filter(m=>m.role==='assistant').length>=2)+'<button type="button" class="linkbtn" data-act="aiNewRound"'+(ai.request?' disabled':'')+'>开新一轮</button></div>'+aiHypCards(s.roundId);
  const historyHTML=history.length?history.slice().reverse().map((x,i)=>'<article class="ai-history-item" data-chat-id="'+esc(x.id)+'"><div class="row"><span class="fine">'+md(s.date)+' · '+hm(x.at)+' · '+x.messages.filter(m=>m.role==='user').length+' 次追问</span>'+aiHypButton(x.id,true)+'<button type="button" class="linkbtn" data-act="aiDeleteExplore" data-id="'+esc(x.id)+'">删除</button></div>'+aiHypCards(x.id)+x.messages.map((m,j)=>'<div class="ai-message '+m.role+'"><span class="ai-eyebrow">'+(m.role==='user'?'我':'Claude')+'</span>'+aiTextSlot('ai-history-'+i+'-'+j,m.content)+aiTruncation(m)+claudeSources(m.generation)+'</div>').join('')+'</article>').join(''):'<p class="fine">保存后，这一轮会收进当天记录。</p>';
  return h+foldHTML('ai:history:'+s.date,'ai-history','之前的探索（'+history.length+'）',historyHTML,{close:'收起之前的探索（'+history.length+'）',className:'ai-history'})+'</section>';
@@ -147,7 +147,7 @@ function aiShowConsent(mode=null,chat=null){
  if(mode==='hyps'){aiHypConsentDialog(chat);return;}
  const s=mode==='chat'?{date:chat.date}:aiSession(),ctx=mode==='chat'?{selection:aiSelection(),materials:aiMaterials(s.date,aiSelection())}:aiComposeContext(s),g=aiGroups(s.date),locked=!!s.materials;
  ai.confirm={mode,selection:clone(ctx.selection),...(mode==='chat'?{chatDate:s.date}:{})};const dialog=$('#ai-confirm');
- dialog.innerHTML='<header class="row"><div><p class="ai-eyebrow">'+md(s.date)+' · 仅这一天</p><h2 id="ai-confirm-title">这次发给 Claude 的内容</h2></div><button type="button" class="icon-button" data-act="aiConsentCancel" aria-label="关闭发送确认">×</button></header><p class="fine">'+(mode==='chat'?'所选材料会保留在这段对话中，后续消息也会带上。':'由你选择；本机其他日期的记录不会发送。')+'</p><div class="ai-checklist">'+AI_GROUPS.map(([key,label])=>'<label><input type="checkbox" data-ai-check="'+key+'"'+(ctx.selection[key]?' checked':'')+(locked||!g[key].length?' disabled':'')+'><span>'+label+'</span><small>'+(!g[key].length?'无记录':Array.isArray(g[key])?g[key].length+' 条':'已写')+'</small></label>').join('')+'</div>'+(locked?'<p class="fine">这轮材料已固定。保存后开新一轮，才能更换材料。</p>':'')+'<details class="ai-preview"><summary>查看实际发送的文字</summary><div id="ai-material-preview" class="ai-prose"></div></details><p class="ai-error" id="ai-consent-error" role="status"></p><button type="button" class="btn" data-act="aiConsentAccept">'+(mode==='chat'?'确认带到下一条消息':mode?'确认并发送':'保存选择')+'</button>';
+ dialog.innerHTML='<header class="row"><div><p class="ai-eyebrow">'+md(s.date)+' · 仅这一天</p><h2 id="ai-confirm-title">这次发给 Claude 的内容</h2></div><button type="button" class="icon-button" data-act="aiConsentCancel" aria-label="关闭发送确认">×</button></header><p class="fine">发送时会带上项目时间。'+(mode==='chat'?'所选材料会保留在这段对话中，后续消息也会带上。':'由你选择；本机其他日期的记录不会发送。')+'</p><div class="ai-checklist">'+AI_GROUPS.map(([key,label])=>'<label><input type="checkbox" data-ai-check="'+key+'"'+(ctx.selection[key]?' checked':'')+(locked||!g[key].length?' disabled':'')+'><span>'+label+'</span><small>'+(!g[key].length?'无记录':Array.isArray(g[key])?g[key].length+' 条':'已写')+'</small></label>').join('')+'</div>'+(locked?'<p class="fine">这轮材料已固定。保存后开新一轮，才能更换材料。</p>':'')+'<details class="ai-preview"><summary>查看实际发送的文字</summary><div id="ai-material-preview" class="ai-prose"></div></details><p class="ai-error" id="ai-consent-error" role="status"></p><button type="button" class="btn" data-act="aiConsentAccept">'+(mode==='chat'?'确认带到下一条消息':mode?'确认并发送':'保存选择')+'</button>';
  aiPreviewConsent();dialog.showModal();
 }
 function aiPreviewConsent(){if(ai.confirm.chatDate){$('#ai-material-preview').textContent=JSON.stringify({date:ai.confirm.chatDate,materials:aiMaterials(ai.confirm.chatDate,ai.confirm.selection)},null,2);return;}const s=aiSession(),m=s.materials||aiMaterials(s.date,ai.confirm.selection);let text=JSON.stringify({date:s.date,materials:m},null,2);if(ai.confirm.mode==='explore')text+='\n\n已有总结：\n'+(s.materials?s.contextSummary:((S.days[s.date]||{}).ai?.summary?.text||''))+'\n\n本轮对话：\n'+s.messages.map(x=>(x.role==='user'?'我':'Claude')+'：'+x.content).join('\n\n')+'\n\n我：'+(s.input||s.retry?.question||'');$('#ai-material-preview').textContent=text;}
@@ -232,6 +232,8 @@ async function aiRun(mode,s,ctx,recovery){
   payload.messages=[...baseMessages.filter(m=>m.content.trim()).map(m=>({role:m.role,content:m.content})),{role:'user',content:question}];
   if(prefix)claudeContinue(payload,prefix);
  }else if(prefix)payload.continueFrom=prefix;
+ const previousRef=recovery&&!summary?s.messages.filter(m=>m.role==='user').at(-1)?.timeRef:null;
+ const timeRef=typeof aiClock!=='undefined'?aiClock.prepare(payload,s.date,!summary&&!recovery,previousRef):null;
  const d=aiNewDiagnostic(mode);
  s[mode+'Id']=d.id;s[mode+'Error']='';s[mode+'Notice']='';
  if(new TextEncoder().encode(JSON.stringify(payload)).length>65536||payload.messages?.length>60){
@@ -246,7 +248,8 @@ async function aiRun(mode,s,ctx,recovery){
  const r=ai.request={mode,session:s,owner:accountUser?.id,basis:JSON.stringify(S.days[s.date]?.ai?.summary),ctl:new AbortController(),diag:d,generation,prefix,text:prefix,thinking:'',start:performance.now()};
  if(!summary){
   s.materials=clone(ctx.materials);s.selection=clone(ctx.selection);s.contextSummary=payload.summary;
-  s.messages=[...baseMessages,{role:'user',content:question}];if(!recovery)s.input='';s.retry=null;
+  if(timeRef&&!recovery)aiClock.consume(timeRef);
+  s.messages=[...baseMessages,{role:'user',content:question,...(timeRef?{timeRef:payload.projectTime.reference}:{})}];if(!recovery)s.input='';s.retry=null;
  }else s.summaryPreview=null;
  r.flush=()=>{
   if(ai.request!==r||!claudeCurrent(r))return false;

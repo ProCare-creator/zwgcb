@@ -423,11 +423,43 @@ async function bulkMemory(){
   assert.match(await p.locator('.mem-panel').innerText(),/我的原话/);assert.match(await p.locator('.mem-panel').innerText(),/结尾要开始演讲/);
   await c.close();check('long history: all characters, stop, resume after reload, exclude private data, merge topics, recall by alias and skip completed');
 }
+async function projectClock(){
+  const {p,c,calls}=await setup('admin','settings',{width:375,height:667});
+  step='select project time';
+  await p.selectOption('#zone-choice','America/Los_Angeles');
+  await p.locator('#ai-time-settings [data-act=clockEdit]').click();
+  assert.match(await p.locator('.ai-time-panel [data-clock-now]').innerText(),/2026-11-23 18:05/);
+  assert(await p.isChecked('#ai-time-auto'));
+  await p.fill('#ai-time-date','2026-03-08');await p.fill('#ai-time-clock','02:30');await click(p,'clockApply');
+  assert.match(await p.innerText('#ai-time-error'),/没有这个时刻/);
+  await p.fill('#ai-time-date','2026-07-01');await p.fill('#ai-time-clock','01:29');await click(p,'clockApply');
+  assert.equal(await p.inputValue('#zone-choice'),'America/Los_Angeles');
+  await go(p,'chat');
+  assert.match(await p.innerText('.ai-time-once'),/2026-07-01 01:29/);
+  const send=async(text,n)=>{
+    await p.fill('#chat-input',text);await click(p,'chatSend');
+    await p.waitForFunction(n=>document.querySelectorAll('.chat-message.assistant').length===n,n);await act(p,'chatSend').waitFor();
+    return calls.at(-1).body.projectTime;
+  };
+  const t=await send('现在的日期和时间是几点？',1);
+  assert.equal(t.date,'2026-11-23');assert.equal(t.clock,'18:05');assert.equal(t.offset,-480);
+  assert.deepEqual(t.reference,{date:'2026-07-01',clock:'01:29',zone:'America/Los_Angeles',offset:-420});
+  assert.equal(await p.locator('.ai-time-once').count(),0);
+  assert.match(await p.innerText('.chat-message.user .chat-context'),/01:29/);
+  await p.clock.setFixedTime(new Date('2026-11-24T10:12:00+08:00'));
+  const next=await send('假设现在是明天下午三点',2);assert.equal(next.reference,undefined);assert(next.allowAuto);assert.equal(next.clock,'18:12');
+  await click(p,'chatOptions');await click(p,'clockEdit');await p.uncheck('#ai-time-auto');await click(p,'clockFollow');
+  assert.equal((await send('现在呢',3)).allowAuto,false);
+  const state=await snapshot(p);
+  const model=new Function(fs.readFileSync(path.join(root,'ui/records-model.js'),'utf8')+';return recordModel')();
+  assert(model.validate(state));
+  await c.close();check('project zone vs device, skipped DST hour, temporary reference, updated clock and auto switch');
+}
 (async()=>{
   const chrome=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
   browser=await chromium.launch({headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined,args:['--mute-audio','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
   try{
-    await roleCheck(null);await roleCheck('user');await storageFaults();await planFollowup();await memoryRoundtrip();await automaticMemory();await bulkMemory();
+    await roleCheck(null);await roleCheck('user');await storageFaults();await planFollowup();await memoryRoundtrip();await automaticMemory();await bulkMemory();await projectClock();
     const data=await create();await recover(data);await oldChat();assert.deepEqual(fail,[]);
     console.log(JSON.stringify({checks:evidence.length,bytes:data.file.length,errors:fail}));
   }catch(e){

@@ -76,3 +76,16 @@ test('跨时区后按计时开始地拆分午夜，夏令时当天按真实经�
     assert.equal(rows[2].row.end,'00:15');
   }
 });
+
+test('AI uses one snapshot from the project clock including device follow and DST',()=>{
+ const {zone}=fixture();
+ for(const choice of zone.options.keys()){
+  zone.choose(choice);
+  for(const ms of [Date.parse('2026-11-01T05:30:00Z'),Date.parse('2026-11-01T06:30:00Z')]){
+   const t=zone.forAI('2026-02-15',ms);
+   assert.equal(t.date,zone.parts(ms).date);assert.equal(t.clock,zone.parts(ms).clock);
+   assert.equal(t.zone,choice);assert.equal(t.selectedDate,'2026-02-15');
+   assert.equal(Date.parse(t.date+'T'+t.clock+'Z')-t.offset*60000,ms);
+  }
+ }
+});

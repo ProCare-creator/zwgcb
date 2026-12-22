@@ -40,18 +40,19 @@ if(!e)throw Error("secure_site_required");m();if(!r){const e=await fetch("/api/a
 }}const o=e=>String(e).padStart(2,"0");function c(e=Date.now(),t=i){const n=new Date(e);if(!t||!Number.isFinite(+n))return{date:n.getFullYear()+"-"+o(n.getMonth()+1)+"-"+o(n.getDate()),
 clock:o(n.getHours())+":"+o(n.getMinutes())};const a={};for(const e of s(t).formatToParts(n))a[e.type]=e.value;return{date:a.year+"-"+a.month+"-"+a.day,clock:a.hour+":"+a.minute}}
 function l(e=new Date){const{date:t,clock:n}=c(e);return{realDate:i?new Date(t+"T12:00"):e,realTime:n}}function d(e){const{date:t,clock:n}=c(e);return Date.parse(t+"T"+n+"Z")-Math.floor(e/6e4)*6e4}
-function u(e){if(!i)return+new Date(e);const t=Date.parse(e+"Z");if(!Number.isFinite(t))return NaN;const n=d(t-864e5);const a=t-n;const s=d(a);if(s===n)return a;const r=t-s;return d(r)===s?r:a}return{
-options:n,choose:r,parts:c,face:l,instant:u,offset:d,get selected(){return i},get zone(){return i||Intl.DateTimeFormat().resolvedOptions().timeZone}}}const b={avoid:"最可能拖着不做的事",change:"最有可能做出改变的事",
-emotion:"最可能让我情绪起伏的",specific:"具体预测"};const k={morning:"当天写",late:"当天写",eve:"前晚出题",chat:"聊天加入"};const x={hit:"对",miss:"落空",half:"一半"}
-;const I=["焦虑","烦躁","委屈","失落","羞愧","愤怒","紧张","无力","不耐烦","兴奋","被认可","平静"];const E=["胸闷","肩颈紧","心跳快","胃里发紧","脸发热","坐不住","想逃开","没力气","呼吸浅","放松"];const D=["预测落空","不像自己","拖延","冲突","纠结","高光"]
-;const O=["太累","忘了","不想面对","没时间","其他"];const M=["充实","好好","努力","认真","尽量","高效","顺利","不错","加油","开心","积极","争取","适当","多一点","少一点","状态好"];const j=["情绪最强的一刻","最不像自己的一刻","最有劲的一刻","别的时刻"]
-;const q="review-archive/v1";const C=true;const T=document.querySelector("meta[name=application-version]").content;const L="stream20-data-v1",N="stream20-drafts-v1"
-;const _=e=>document.querySelector(e);const R=e=>String(e==null?"":e).replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]));const P=e=>String(e).padStart(2,"0")
-;const H=window.StreamZone=w(y);if(H.selected)window.dispatchEvent(new Event("stream:zone"));const z=e=>e.getFullYear()+"-"+P(e.getMonth()+1)+"-"+P(e.getDate());const B=e=>H.parts(e).date;const F=e=>{
+function u(e){if(!i)return+new Date(e);const t=Date.parse(e+"Z");if(!Number.isFinite(t))return NaN;const n=d(t-864e5);const a=t-n;const s=d(a);if(s===n)return a;const r=t-s;return d(r)===s?r:a}
+function f(e,t=Date.now()){const{date:n,clock:a}=c(t);return{date:n,clock:a,zone:i,offset:d(t)/6e4,selectedDate:e||n}}return{options:n,choose:r,parts:c,face:l,instant:u,offset:d,forAI:f,
+get selected(){return i},get zone(){return i||Intl.DateTimeFormat().resolvedOptions().timeZone}}}const b={avoid:"最可能拖着不做的事",change:"最有可能做出改变的事",emotion:"最可能让我情绪起伏的",specific:"具体预测"};const k={
+morning:"当天写",late:"当天写",eve:"前晚出题",chat:"聊天加入"};const x={hit:"对",miss:"落空",half:"一半"};const I=["焦虑","烦躁","委屈","失落","羞愧","愤怒","紧张","无力","不耐烦","兴奋","被认可","平静"]
+;const E=["胸闷","肩颈紧","心跳快","胃里发紧","脸发热","坐不住","想逃开","没力气","呼吸浅","放松"];const D=["预测落空","不像自己","拖延","冲突","纠结","高光"];const O=["太累","忘了","不想面对","没时间","其他"]
+;const M=["充实","好好","努力","认真","尽量","高效","顺利","不错","加油","开心","积极","争取","适当","多一点","少一点","状态好"];const j=["情绪最强的一刻","最不像自己的一刻","最有劲的一刻","别的时刻"];const C="review-archive/v1";const q=true
+;const T=document.querySelector("meta[name=application-version]").content;const L="stream20-data-v1",N="stream20-drafts-v1";const _=e=>document.querySelector(e)
+;const R=e=>String(e==null?"":e).replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]));const P=e=>String(e).padStart(2,"0");const H=window.StreamZone=w(y)
+;if(H.selected)window.dispatchEvent(new Event("stream:zone"));const z=e=>e.getFullYear()+"-"+P(e.getMonth()+1)+"-"+P(e.getDate());const B=e=>H.parts(e).date;const F=e=>{
 const t=e.split("-").map(Number);return new Date(t[0],t[1]-1,t[2])};const J=e=>{const{date:t,clock:n}=H.parts(e);return n<"04:00"?U(t,-1):t};const U=(e,t)=>{const n=F(e);n.setDate(n.getDate()+t)
 ;return z(n)};const W=e=>{const t=F(e);t.setDate(t.getDate()-(t.getDay()+6)%7);return z(t)};const K=e=>H.parts(e).clock;const V=e=>{const t=e.split("-");return+t[1]+"月"+ +t[2]+"日"};const Y=e=>{
-const t=e.split("-");return t[1]+"·"+t[2]};const $=e=>"周"+"日一二三四五六"[F(e).getDay()];const X=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7)
-;const Z=e=>e==null?e:JSON.parse(JSON.stringify(e));const G=e=>({date:e,preds:[],caps:[],evening:null,skip:null});const Q=e=>Z(S.days[e])||G(e)
+const t=e.split("-");return t[1]+"·"+t[2]};const $=e=>"周"+"日一二三四五六"[F(e).getDay()];const Z=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7)
+;const X=e=>e==null?e:JSON.parse(JSON.stringify(e));const G=e=>({date:e,preds:[],caps:[],evening:null,skip:null});const Q=e=>X(S.days[e])||G(e)
 ;const ee=e=>String(e.sit||"").trim().replace(/(的时候|时候|时)$/,"");const te=e=>String(e.rea||"").trim().replace(/^(我可能会|可能会)/,"");const ne=(e,t)=>"在"+ee({sit:e})+"时，我可能会"+te({rea:t})
 ;const ae=e=>e&&e.text&&String(e.text).trim()||ne(e&&e.sit,e&&e.rea);const se=e=>typeof e==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e)&&z(F(e))===e;const ie=(e,t)=>{e=String(e||"")
 ;return e.length>t?e.slice(0,t)+"…":e};function re(e,t,n){const a=t.split(".");if(a.some(e=>Object.hasOwn(Object.prototype,e)||e==="prototype"))return;let s=e;for(let e=0;e<a.length-1;e++){
@@ -62,8 +63,8 @@ meta:{}};const ue=["days","hyps","weeks","events","archives","meta"];let fe="ini
 skipOpen:false,logOpen:null,hypOpen:null,hypNew:false,copy:null,fresh:null,weekKey:null,arcDel:null,cal:false,calMonth:null,moreMonth:null,moreDay:null,syncEdit:false,syncErr:null,syncOff:false,
 syncChecking:false};let be={};let ke=null;let xe=null;let Se=Promise.resolve();const Ie="stream20-idb-primary",Ee="stream20-del";const De=(e=c)=>e?"zwgcb-v20-u-"+e.id:"zwgcb-v20"
 ;const Oe=()=>c?"zwgcb-u-"+c.id:"zwgcb";const Me="另一个页面已更新记录，请保留输入，刷新后重试。";const Ae={db:null,persistent:"未申请",notice:"",active:"base",epoch:0,del:{},inputs:{},pending:new Set,errors:new Set}
-;const je=(e,t)=>JSON.stringify(e)===JSON.stringify(t);function qe(){return Object.fromEntries(ue.map(e=>[e,Object.create(null)]))}
-const Ce=[N,...["plan-drafts","interrupt-draft","quick-draft","flow-draft","design-draft","inputs"].map(e=>"stream20-"+e)];const Te=(e,t)=>e==="base"?t:[e,t];const Le=(e,t,n)=>e==="base"?[t,n]:[e,t,n]
+;const je=(e,t)=>JSON.stringify(e)===JSON.stringify(t);function Ce(){return Object.fromEntries(ue.map(e=>[e,Object.create(null)]))}
+const qe=[N,...["plan-drafts","interrupt-draft","quick-draft","flow-draft","design-draft","inputs"].map(e=>"stream20-"+e)];const Te=(e,t)=>e==="base"?t:[e,t];const Le=(e,t,n)=>e==="base"?[t,n]:[e,t,n]
 ;const Ne=e=>e==="base"?"docs":"editions";const _e=()=>({format:20,active:"base",rev:0,epoch:0,list:{base:{label:"最初的记录",created:Date.now()}}});const Re=()=>{throw Error("记录结构无法确认，已暂停写入。")}
 ;const Pe=e=>{if(![20,21].includes(e?.format)||!e.list?.[e.active]||!Number.isSafeInteger(e.rev)||!Number.isSafeInteger(e.epoch))Re()};const He=(e,t)=>{m();Pe(e)
 ;if(e.active!==Ae.active||e.epoch!==Ae.epoch||t&&e.rev!==t.rev)throw Error(Me)};const ze=()=>h("stream20-pending-"+Ae.epoch);let Be;function Fe(){if(typeof Ht==="function"&&pe)Ht()
@@ -79,11 +80,11 @@ const n=await Ve(t.transaction("control","readonly").objectStore("control").get(
 const Ve=e=>new Promise((t,n)=>{e.onsuccess=()=>t(e.result);e.onerror=()=>n(e.error)});async function Ye(e,t,n){m();const a=Ae.db.transaction(e,t?"readwrite":"readonly",t?{durability:"strict"
 }:undefined);const s=new Promise((e,t)=>{a.oncomplete=()=>e();a.onabort=()=>t(a.error||Error("写入中止"))});s.catch(()=>{});try{const e=a.objectStore("control");const i=await Ve(e.get("primary"))
 ;const r=await n(a,e,i);if(t)m();await s;return r}catch(e){try{a.abort()}catch{}await s.catch(()=>{});throw e}}function $e(e,t,n,a){const s=e.objectStore(Ne(n))
-;for(const e of ue)for(const[t,i]of Object.entries(a.cols[e]))s.put(i,Le(n,e,t));for(const e of["del","drafts"])t.put(a[e],Te(n,e))}async function Xe(e,t,n){
+;for(const e of ue)for(const[t,i]of Object.entries(a.cols[e]))s.put(i,Le(n,e,t));for(const e of["del","drafts"])t.put(a[e],Te(n,e))}async function Ze(e,t,n){
 const a=e.objectStore(Ne(n)),s=n==="base"?undefined:IDBKeyRange.bound([n],[n,[]]);const[i,r,o,c]=await Promise.all([a.getAllKeys(s),a.getAll(s),t.get(Te(n,"del")),t.get(Te(n,"drafts"))].map(Ve))
-;const l=qe();if(!o||!c||i.length!==r.length)Re();i.forEach((e,t)=>{const[a,s]=e.slice(-2);if(!ue.includes(a)||typeof s!=="string"||e.length!==(n==="base"?2:3))Re();l[a][s]=r[t]});return{cols:l,del:o,
-drafts:c}}const Ze=["zwgcb-data-v1","zwgcb-del","zwgcb-drafts-v1","zwgcb-idb-primary"];const Ge=()=>Ze.map(e=>y.getItem(e));const Qe=e=>e&&typeof e==="object"&&!Array.isArray(e)
-;function et(e,t={},n={}){const a=qe();if(!Qe(e)||Object.keys(e).some(e=>!ue.includes(e)&&!["app","savedAt","exportedAt"].includes(e))||!Qe(t)||!Qe(n))Re();for(const[e,n]of Object.entries(t)){
+;const l=Ce();if(!o||!c||i.length!==r.length)Re();i.forEach((e,t)=>{const[a,s]=e.slice(-2);if(!ue.includes(a)||typeof s!=="string"||e.length!==(n==="base"?2:3))Re();l[a][s]=r[t]});return{cols:l,del:o,
+drafts:c}}const Xe=["zwgcb-data-v1","zwgcb-del","zwgcb-drafts-v1","zwgcb-idb-primary"];const Ge=()=>Xe.map(e=>y.getItem(e));const Qe=e=>e&&typeof e==="object"&&!Array.isArray(e)
+;function et(e,t={},n={}){const a=Ce();if(!Qe(e)||Object.keys(e).some(e=>!ue.includes(e)&&!["app","savedAt","exportedAt"].includes(e))||!Qe(t)||!Qe(n))Re();for(const[e,n]of Object.entries(t)){
 if(!ue.includes(e.split("/")[0])||!Number.isSafeInteger(n)||n<=0)Re()}for(const n of ue){if(n in e&&!Qe(e[n]))Re();for(const[s,i]of Object.entries(e[n]||{})){
 if(!s||Object.hasOwn(Object.prototype,s)||!Qe(i)&&!(n==="meta"&&s==="tlcats"&&Array.isArray(i)))Re();if(t[n+"/"+s]&&t[n+"/"+s]>=(i._t||s==="tlcats"&&e[n].tlcatsUpdated?._t||0))continue
 ;delete t[n+"/"+s];a[n][s]=i}}const s=a.meta["checklist:v1"]
@@ -93,7 +94,7 @@ if(!s||Object.hasOwn(Object.prototype,s)||!Qe(i)&&!(n==="meta"&&s==="tlcats"&&Ar
 ;const r={cols:a,del:t,drafts:i};st(r);return r}function tt(e){return et(JSON.parse(e??"{}"),JSON.parse(y.getItem(Ee)??"{}"),JSON.parse(y.getItem(N)??"{}"))}function nt(){return new Promise((e,t)=>{
 const n=indexedDB.open(Oe(),1);let a=false,s=false;n.onupgradeneeded=e=>{a=e.oldVersion===0;n.transaction.abort()};n.onerror=s=>{s.preventDefault();a?e(null):t(n.error)};n.onblocked=()=>{s=true
 ;t(Error("blocked"))};n.onsuccess=()=>{const a=n.result;if(s)return a.close();try{const n=a.transaction(["docs","control"],"readonly"),s=n.objectStore("control"),i=n.objectStore("docs")
-;const r=s.get("primary"),o=s.get("accountKeys"),c=i.getAllKeys(),l=i.getAll();n.onabort=()=>{a.close();t(n.error||Error("旧库读取中止"))};n.oncomplete=()=>{a.close();try{const t=qe()
+;const r=s.get("primary"),o=s.get("accountKeys"),c=i.getAllKeys(),l=i.getAll();n.onabort=()=>{a.close();t(n.error||Error("旧库读取中止"))};n.oncomplete=()=>{a.close();try{const t=Ce()
 ;if(!r.result&&c.result.length)Re();if(r.result&&(!Qe(r.result)||r.result.format!==undefined))Re();for(const[e,n]of c.result.entries()){
 if(!Array.isArray(n)||n.length!==2||!ue.includes(n[0])||typeof n[1]!=="string")Re();t[n[0]][n[1]]=l.result[e]}e({rows:t,primary:!!r.result,keys:o.result,hash:r.result?.hash})}catch(e){t(e)}}}catch(e){
 a.close();t(e)}}})}function at(e,t){const[n,a,s,i]=e;if(i==="1"&&!t?.primary)Re();return et(t?.primary?t.rows:JSON.parse(n??"{}"),JSON.parse(a??"{}"),JSON.parse(s??"{}"))}function st(e){
@@ -101,9 +102,9 @@ const{cols:t,drafts:n}=e;const a=n[N]||{};for(const e in a)if(e.startsWith("even
 ;if(s?.sources?.some(({type:e,id:n})=>{if(e==="day"){const e=t.days[n.slice(0,10)]?.evening;return!e||(e.sourceId||n.slice(0,10))!==n}return!t[e==="hyp"?"hyps":"events"][n]}))it(s)}function it(e){
 if(!e.id&&!e.customName)e.name="";e.sources=[];delete e.basis;e.removed=true}async function rt(t,n){const a=await Ye("control",false,(e,t,n)=>!!n);Ae.foundPrimary=a;let s,i,r;if(!a){if(t)Re();i=Ge()
 ;s=e?await nt():null;if(n!==null&&s?.primary)Re();r=n!==null?tt(n):at(i,s)}return Ye(["control","docs","editions"],true,async(e,t,a)=>{if(a){Ae.foundPrimary=true;Pe(a);return{m:a,
-snap:await Xe(e,t,a.active)}}if(!r||await Ve(e.objectStore("docs").count())||await Ve(e.objectStore("editions").count()))Re();a=_e()
+snap:await Ze(e,t,a.active)}}if(!r||await Ve(e.objectStore("docs").count())||await Ve(e.objectStore("editions").count()))Re();a=_e()
 ;if(s?.primary||i.some(e=>e!==null))a.previous=s?.primary?"idb":"local";if(c&&s?.keys&&!await Ve(t.get("accountKeys"))){const{dek:e,mack:n}=s.keys
-;if(e?.extractable!==false||n?.extractable!==false||e.algorithm.name!=="AES-GCM"||n.algorithm.name!=="HMAC")Re();t.put({dek:e,mack:n},"accountKeys")}$e(e,t,"base",r);const o=await Xe(e,t,"base")
+;if(e?.extractable!==false||n?.extractable!==false||e.algorithm.name!=="AES-GCM"||n.algorithm.name!=="HMAC")Re();t.put({dek:e,mack:n},"accountKeys")}$e(e,t,"base",r);const o=await Ze(e,t,"base")
 ;if(!ot(r,o)||n!==y.getItem(L)||!je(i,Ge()))Re();t.put(a,"primary");return{m:a,snap:o,migrated:true}})}function ot(e,t){
 return je(e.del,t.del)&&je(e.drafts,t.drafts)&&ue.every(n=>Object.keys(e.cols[n]).length===Object.keys(t.cols[n]).length&&Object.entries(e.cols[n]).every(([e,a])=>je(a,t.cols[n][e])))}function ct(e){
 if(e===null&&fe==="local"&&Ae.local!==null)Re();const t=JSON.parse(e??"{}");if(!t?._local)return{m:_e(),snap:tt(e),other:{}};const{m:n,del:a,drafts:s,other:i}=t._local;Pe(n)
@@ -115,9 +116,9 @@ let e=true,t,n;try{m();e=y.getItem(Ie)==="1";t=y.getItem(L);if(!e&&t&&JSON.parse
 ;if(e||s||i||a.name==="VersionError"||a.message==="blocked"){Ae.notice="本机数据库暂时打不开。请关闭其他页面并刷新重试。请保留浏览器数据，也可以在新环境恢复备份。";render();return}try{m();if(!navigator.locks)Re();if(t===null){
 await navigator.locks.request(h("stream20-local"),()=>{if(y.getItem(Ie)==="1")Re();t=y.getItem(L);if(t!==null)return;const e=at(Ge(),null),n=_e();t=JSON.stringify({...e.cols,_local:{m:n,del:e.del,
 drafts:e.drafts,other:{}}});y.setItem(L,t)})}n=ct(t);Ae.local=t;fe="local";Ae.notice="正在使用容量较小的本机备用存储。建议尽早备份。"}catch{Ae.notice="旧格式记录无法读取。原数据已保留，暂未开放写入，请检查浏览器存储后重试。";render();return}}m()
-;const{snap:a,m:s}=n;S=a.cols;Object.assign(Ae,{active:s.active,epoch:s.epoch,del:a.del,inputs:a.drafts,marker:s});be=Z(Ae.inputs[N]||{});Lt=Z(be);const r=Ae.inputs["stream20-inputs"]
-;if(r?.hypNew)we.hypNew=Z(r.hypNew);if(r?.hypOpen&&S.hyps[r.hypOpen.id]){we.hypOpen=Z(r.hypOpen);we.hypFilter="all"}document.dispatchEvent(new Event("stream20:loaded"));pe=true;refresh();await hn()}
-function ut(e){He(e);if(e.privacy!==Ae.marker.privacy)throw Error(Me)}function ft(e,t){if(!pe||!Ce.includes(e))throw Error("草稿暂不可用");const n=Ae.failedInputs?.has(e)?Ae.failedInputs.get(e):Ae.inputs[e]
+;const{snap:a,m:s}=n;S=a.cols;Object.assign(Ae,{active:s.active,epoch:s.epoch,del:a.del,inputs:a.drafts,marker:s});be=X(Ae.inputs[N]||{});Lt=X(be);const r=Ae.inputs["stream20-inputs"]
+;if(r?.hypNew)we.hypNew=X(r.hypNew);if(r?.hypOpen&&S.hyps[r.hypOpen.id]){we.hypOpen=X(r.hypOpen);we.hypFilter="all"}document.dispatchEvent(new Event("stream20:loaded"));pe=true;refresh();await hn()}
+function ut(e){He(e);if(e.privacy!==Ae.marker.privacy)throw Error(Me)}function ft(e,t){if(!pe||!qe.includes(e))throw Error("草稿暂不可用");const n=Ae.failedInputs?.has(e)?Ae.failedInputs.get(e):Ae.inputs[e]
 ;if(je(n,t)&&!Ae.errors.has(e))return;const a=(a,s,i)=>{ut(a);if(!je(s[e],n)&&!je(s[e],t)){if(t===undefined)return;throw Error(Me)}if(t===undefined)delete s[e];else s[e]=t;a.rev++;if(i){
 i.put(s,Te(Ae.active,"drafts"));i.put(a,"primary")}};const s=fe==="idb"?Ye("control",true,async(e,t,n)=>a(n,await Ve(t.get(Te(Ae.active,"drafts"))),t)):lt(({m:e,snap:t})=>a(e,t.drafts))
 ;if(t===undefined)delete Ae.inputs[e];else Ae.inputs[e]=t;Ue(s.then(()=>{Ae.errors.delete(e);Ae.failedInputs?.delete(e)},t=>{Ae.inputConflict=t.message===Me;Ae.errors.add(e);Ae.failedInputs??=new Map
@@ -146,7 +147,7 @@ Ae.marker.privacy=a.privacy}Ae.marker.list=a.list},e=>{Ae.writeError=e.message||
 ;if(ac.dirty)await pc();while(Ae.pending.size)await Promise.all([...Ae.pending]);await Je()
 ;if(gt()||Ae.errors.size||ei.size||we.reviewSaving||we.hypSaving||to.busy||!mn)throw Error("还有未完成的保存，请先处理或重试。");if(fe==="local"){const t=y.getItem(L);if(t!==Ae.local)throw Error(Me)
 ;const{m:n,snap:a,other:s}=ct(t);He(n);return{m:n,snap:e===n.active?a:s[e],created:(new Date).toISOString()}}return Ye(["control",Ne(e)],false,async(t,n,a)=>{He(a);const s=(new Date).toISOString()
-;return{m:a,snap:await Xe(t,n,e),created:s}})}function gt(){return typeof ai!=="undefined"&&(ai.request||ai.hypRequest)||typeof chat!=="undefined"&&(chat.request||chat.busy?.size||chat.queues?.size)}
+;return{m:a,snap:await Ze(t,n,e),created:s}})}function gt(){return typeof ai!=="undefined"&&(ai.request||ai.hypRequest)||typeof chat!=="undefined"&&(chat.request||chat.busy?.size||chat.queues?.size)}
 async function vt(){try{Ae.persistent=navigator.storage?.persist?await navigator.storage.persist()?"已获准":"未获准":"浏览器不支持"}catch{Ae.persistent="未获准"}const e=_("#disk-persist")
 ;if(e)e.textContent=Ae.persistent}function wt(){const e=ue.reduce((e,t)=>e+Object.keys(S[t]).length,0)
 ;return'<div id="disk-info"><p>本机存储：'+(fe==="idb"?"IndexedDB":"localStorage")+" · "+e+' 份文档</p><p class="fine">持久存储：<span id="disk-persist">'+Ae.persistent+"</span></p>"+On()+(Ae.notice?'<p class="warn">'+R(Ae.notice)+"</p>":"")+"</div>"
@@ -166,23 +167,24 @@ l(!s(Object.prototype,n)&&n!=="prototype"&&n.length<=4096&&!/[\x00-\x1f<>]/.test
 ;if(e.review!=null||t)l(r(e.review),"材料文字");if(e.timeline!=null)l(u(e.timeline,"时序材料"),"时序材料");for(const a of d(t?e.preds:e.preds??[],"预测材料")){f(a,["text","result","actual"],"预测材料")
 ;l(n(a).every(r),"预测材料")}for(const n of d(t?e.caps:e.caps??[],"随手记材料")){f(n,["time","fact","emos","inten","quote","care"],"随手记材料");if(n.emos!=null)l(u(n.emos,"随手记材料"),"随手记材料")
 ;for(const e of["time","fact","quote","care"])if(e in n)l(r(n[e]),"随手记材料")}for(const n of d(t?e.hyps:e.hyps??[],"假设材料")){f(n,["no","text","sup","con"],"假设材料")
-;l(r(n.text)&&c(n.no)&&["sup","con"].every(e=>!(e in n)||c(n[e])),"假设材料")}}function j(e){f(e,["date","materials"],"聊天附件");m(e.date);if(e.materials!==undefined)M(e.materials)}function q(e){h(e.updated)
-;l(o(e.text)&&e.text.length<=180&&["目标","困惑","认知变化","行为规律","其他"].includes(e.category),"长期记忆");if(e.source!==undefined)C(e.source,true);if(e.auto!==undefined)l(e.auto===true&&e.source,"自动记忆来源")
+;l(r(n.text)&&c(n.no)&&["sup","con"].every(e=>!(e in n)||c(n[e])),"假设材料")}}function j(e){f(e,["date","materials"],"聊天附件");m(e.date);if(e.materials!==undefined)M(e.materials)}function C(e){h(e.updated)
+;l(o(e.text)&&e.text.length<=180&&["目标","困惑","认知变化","行为规律","其他"].includes(e.category),"长期记忆");if(e.source!==undefined)q(e.source,true);if(e.auto!==undefined)l(e.auto===true&&e.source,"自动记忆来源")
 ;if(e.sourceDate!==undefined)m(e.sourceDate);if(e.sourceOffset!==undefined)l(c(e.sourceOffset)&&e.source,"记忆原句位置");if(e.topic!==undefined)l(o(e.topic)&&e.topic.length<=24,"记忆主题")
-;if(e.aliases!==undefined)l(u(e.aliases,"主题搜索词")&&e.aliases.length<=6&&e.aliases.every(e=>o(e)&&e.length<=20),"主题搜索词")}function C(e,t=false){f(e,["kind","key","index","stamp"],"记忆来源")
+;if(e.aliases!==undefined)l(u(e.aliases,"主题搜索词")&&e.aliases.length<=6&&e.aliases.every(e=>o(e)&&e.length<=20),"主题搜索词")}function q(e,t=false){f(e,["kind","key","index","stamp"],"记忆来源")
 ;l(["user","assistant","saved","review","capture","week","event","explore"].includes(e.kind)&&c(e.index)&&r(e.stamp)&&/^[a-z0-9]{1,7}$/.test(e.stamp),"记忆位置")
 ;if(t)l(["user","review","capture","week","event","explore"].includes(e.kind),"记忆原文");if(["review","capture","week","explore"].includes(e.kind))m(e.key);else b(e.key)}function T(e,chat=false,t=false){
 f(e,["id","state","previous","version","contributors","lastFailure","stopReason",...chat?["base","hyps","refs"]:[]],"回复恢复字段");b(e.id)
-;l(["unknown","ok","failed","partial","stopped"].includes(e.state),"回复状态");if(e.refs!==undefined){l(d(e.refs,"记忆来源").length<=11,"记忆来源数量");for(const t of e.refs)C(t)}if(e.base!=null)b(e.base)
+;l(["unknown","ok","failed","partial","stopped"].includes(e.state),"回复状态");if(e.refs!==undefined){l(d(e.refs,"记忆来源").length<=11,"记忆来源数量");for(const t of e.refs)q(t)}if(e.base!=null)b(e.base)
 ;for(const t of["version","lastFailure"])if(e[t]!=null)b(e[t]);if(e.stopReason!=null)l(r(e.stopReason),"回复结束原因");if(e.contributors!=null){l(d(e.contributors,"续写请求").length<=29,"续写请求数量")
 ;e.contributors.forEach(b)}if(e.previous!=null){l(!t,"嵌套原回答");if(!r(e.previous)){const t=e.previous;f(t,["text","generation","stopReason",...chat?["at","cards"]:[]],"原回答")
 ;l(r(t.text)&&(!t.stopReason||r(t.stopReason)),"原回答内容");if(t.at!=null)h(t.at);T(t.generation,chat,true);if(t.cards!=null)_(t.cards)}}for(const t of d(e.hyps??[],"原假设")){f(t,["no","text"],"原假设")
 ;l(c(t.no)&&r(t.text),"原假设")}}function L(e,chat=false){
-f(e,chat?["role","content","at","ctx","partial","stopReason","generation","sourceId","noRecall"]:["role","content","stopReason","partial","generation"],"对话字段")
-;l(["user","assistant"].includes(e.role)&&r(e.content),"对话文字及角色");if(e.at!=null)h(e.at);if(e.noRecall!==undefined)l(e.role==="user"&&e.noRecall===true,"跳过记忆");if(e.sourceId!=null){
-l(e.role==="user","来源问题");b(e.sourceId)}if(e.ctx!=null){l(e.role==="user","聊天材料归属");j(e.ctx)}if(e.generation!=null){l(e.role==="assistant","回复归属");T(e.generation,chat)}
-if(e.partial!=null)l(typeof e.partial==="boolean","回复完成状态");if(e.stopReason!=null)l(r(e.stopReason),"回复结束原因")}function N(e,t){
-f(t,["id","title","created","updated","messages","cards","sources","_t"],"聊天记录字段");b(t.id);l(e==="chat:"+t.id&&r(t.title),"聊天标题和编号");h(t.created);h(t.updated)
+f(e,chat?["role","content","at","ctx","partial","stopReason","generation","sourceId","noRecall","timeRef"]:["role","content","stopReason","partial","generation","timeRef"],"对话字段")
+;l(["user","assistant"].includes(e.role)&&r(e.content),"对话文字及角色");if(e.at!=null)h(e.at);if(e.timeRef!==undefined){const t=e.timeRef;f(t,["date","clock","zone","offset"],"提问参考时间");m(t.date)
+;l(e.role==="user"&&y(t.clock)&&r(t.zone)&&/^[A-Za-z_/]*$/.test(t.zone)&&t.zone.length<=64&&Number.isInteger(t.offset)&&t.offset>=-720&&t.offset<=840,"提问参考时间")}
+if(e.noRecall!==undefined)l(e.role==="user"&&e.noRecall===true,"跳过记忆");if(e.sourceId!=null){l(e.role==="user","来源问题");b(e.sourceId)}if(e.ctx!=null){l(e.role==="user","聊天材料归属");j(e.ctx)}
+if(e.generation!=null){l(e.role==="assistant","回复归属");T(e.generation,chat)}if(e.partial!=null)l(typeof e.partial==="boolean","回复完成状态");if(e.stopReason!=null)l(r(e.stopReason),"回复结束原因")}
+function N(e,t){f(t,["id","title","created","updated","messages","cards","sources","_t"],"聊天记录字段");b(t.id);l(e==="chat:"+t.id&&r(t.title),"聊天标题和编号");h(t.created);h(t.updated)
 ;for(const e of d(t.messages,"聊天消息"))L(e,true);if(t.cards!=null)_(t.cards,t.messages);if(t.sources!=null){const e=new Map,n=new Set;for(const n of t.messages)if(n.sourceId){
 l(!e.has(n.sourceId),"来源问题编号");e.set(n.sourceId,n.content)}for(const a of x(t.sources,"聊天历史来源").values()){
 f(a,["id","questionId","question","answer","state","at","request","version","stopReason","links"],"聊天历史来源");b(a.questionId);l(o(a.answer)&&o(a.question)&&e.get(a.questionId)===a.question,"来源问题与回答")
@@ -214,17 +216,17 @@ f(u,["id","scene","kind","day","time","at","name","region","rev","group","pace",
 ;l(r(u.scene)&&/^[A-Z0-9-]{3,42}$/.test(u.scene)&&c(u.rev)&&u.rev>0,t);a.add(u.scene);m(u.day);h(u.at);l(y(u.time)&&["daily","free"].includes(u.kind),t);if(u.kind==="daily"){const e=u.day+"|"+u.scene
 ;l(!s.has(e)&&(i.get(u.day)||0)<3,t);s.add(e);i.set(u.day,(i.get(u.day)||0)+1)}l(d(u.tags,t).length<=12&&[u.name,u.region,u.group,u.pace,u.line,...u.tags].every(e=>o(e)&&e.length<=160),t)}
 const u=d(e.stars,t);l(u.every(e=>a.has(e))&&new Set(u).size===u.length,t);l(e.background===null||n.has(e.background),t)}function F(a){O(a);f(a,["cols","del","drafts"],"备份内容")
-;const{cols:p,del:g,drafts:D}=a;f(p,e,"集合名称");l(e.every(e=>i(p[e]))&&i(g)&&i(D),"集合、草稿或删除信息");const{days:j,events:C,hyps:L,weeks:_,archives:z,meta:F}=p;for(const[n,a]of t(g)){
+;const{cols:p,del:g,drafts:D}=a;f(p,e,"集合名称");l(e.every(e=>i(p[e]))&&i(g)&&i(D),"集合、草稿或删除信息");const{days:j,events:q,hyps:L,weeks:_,archives:z,meta:F}=p;for(const[n,a]of t(g)){
 const t=n.indexOf("/"),i=n.slice(0,t),r=n.slice(t+1);l(t>0&&(e.includes(i)||i==="review")&&o(r)&&c(a)&&a>0,"删除标记");if(i==="review"){const e=r.slice(0,10),t=j[e]?.evening;m(e)
 ;l(!t||(t.sourceId||e)!==r,"已删除的每日复盘")}else if(s(p[i],r)){const e=p[i][r]?._t??(r==="tlcats"&&F.tlcatsUpdated?._t);l(c(e)&&e>a,"已删除的记录")}}for(const n of e)for(const[e,a]of t(p[n])){if(n!=="meta")b(e)
 ;l(i(a)||n==="meta"&&e==="tlcats"&&Array.isArray(a),"文档");if(["events","hyps","archives"].includes(n))l(a.id===e,"文档内外编号");if(n!=="meta")l(a.version===undefined&&a.schema===undefined,"文档版本")}
-const J=F.planning||{},U=F["checklist:v1"],W=F.tripHistory?.trips||[];const K=J.tasks||[],V=x(K,"计划任务"),Y=x(J.focuses||[],"周重点"),$=x(J.directions||[],"长期方向");const X=e=>I(V,e,"计划任务")
-;const Z=new Set,G=new Set,Q=new Set,ee=new Set,te=new Set;const ne=e=>{if(e)l(s(L,e)||s(g,"hyps/"+e),"假设关联")}
+const J=F.planning||{},U=F["checklist:v1"],W=F.tripHistory?.trips||[];const K=J.tasks||[],V=x(K,"计划任务"),Y=x(J.focuses||[],"周重点"),$=x(J.directions||[],"长期方向");const Z=e=>I(V,e,"计划任务")
+;const X=new Set,G=new Set,Q=new Set,ee=new Set,te=new Set;const ne=e=>{if(e)l(s(L,e)||s(g,"hyps/"+e),"假设关联")}
 ;const ae=["planning","checklist:v1","interruptions","actionSteps","timer","pendingTimer","tripHistory","reflows","tlcats","tlcatsUpdated","counters"];for(const[e,n]of t(F)){
 if(e.startsWith("chat:"))N(e,n);else if(e==="world:v1")B(n);else if(e==="recall:v1"){f(n,["done","_t"],"记忆整理进度")
 ;l(u(n.done,"记忆整理进度")&&n.done.every(e=>/^[a-z0-9]{1,7}:[a-z0-9]{1,7}:[a-z0-9]{1,7}$/.test(e)),"记忆进度编号")}else if(e.startsWith("memory:")){
-const t=["text","category","updated","source","auto","sourceDate","topic","aliases","sourceOffset"];f(n,["id","history","_t",...t],"长期记忆字段");b(n.id);l(e==="memory:"+n.id,"长期记忆编号");q(n)
-;if(n.history!==undefined){l(d(n.history,"记忆历史").length<=10,"记忆历史长度");for(const e of n.history){f(e,t,"记忆历史字段");q(e)}}}else if(e.startsWith("memo:")){l(e==="memo:"+n.id&&r(n.text),"备忘录");b(n.id)
+const t=["text","category","updated","source","auto","sourceDate","topic","aliases","sourceOffset"];f(n,["id","history","_t",...t],"长期记忆字段");b(n.id);l(e==="memory:"+n.id,"长期记忆编号");C(n)
+;if(n.history!==undefined){l(d(n.history,"记忆历史").length<=10,"记忆历史长度");for(const e of n.history){f(e,t,"记忆历史字段");C(e)}}}else if(e.startsWith("memo:")){l(e==="memo:"+n.id&&r(n.text),"备忘录");b(n.id)
 ;if(n.created)h(n.created);if(n.updated)h(n.updated)}else if(e.startsWith("checkNote:")){l(r(n.text),"检查反馈");te.add(e)}else l(ae.includes(e),"未知记录类别")
 ;if(e!=="checklist:v1")l(n.schema===undefined,"记录结构版本");if(n.version!==undefined)l(["planning","actionSteps"].includes(e)&&n.version===1,"业务版本")}if(F.planning){
 f(J,["_t","version","tasks","directions","focuses","primary","moves","home","prepared","sources","rules","here","choice","flowVersion"],"计划字段或版本");l(Array.isArray(J.tasks),"计划清单")
@@ -236,44 +238,44 @@ for(const e of["sources","rules","directions","focuses","moves"])d(J[e],"计划�
 for(const e of K){if(e.directionId)I($,e.directionId,"行动方向");if(e.series)b(e.series);if(e.instance)b(e.instance);if(e.rule)I(n,e.rule,"行动「"+e.title+"」所属规则");if(e.origin){m(e.origin);b(e.rule)
 ;const t=n.get(e.rule),s=t.series||t.id;l(!e.series||e.series===s,"行动「"+e.title+"」所属系列");const i=JSON.stringify([s,e.origin,t.mode==="quota"?e.instance||e.id:""])
 ;l(!a.has(i),"固定任务「"+t.title+"」"+e.origin+" 重复发生，");a.add(i)}if(e.source)b(e.source);if(e.stage!=null)l(r(e.stage),"阶段目标");if(e.places)l(u(e.places,"地点"),"地点")
-;if(e.continuations)for(const t of d(e.continuations,"接续")){X(t.id);l(r(t.note),"接续内容")}if(e.resultLog)for(const t of d(e.resultLog,"结果")){b(t.id);m(t.day);l(r(t.outcome),"行动结果")}
-if(e.sourceLog)l(u(e.sourceLog,"来源历史"),"来源历史");if(e.finishedDay)m(e.finishedDay);if(e.forward)X(e.forward);for(const t of d(e.versions||[],"排期版本")){m(t.day);l(c(t.at)&&Array.isArray(t.slots),"原始安排")
+;if(e.continuations)for(const t of d(e.continuations,"接续")){Z(t.id);l(r(t.note),"接续内容")}if(e.resultLog)for(const t of d(e.resultLog,"结果")){b(t.id);m(t.day);l(r(t.outcome),"行动结果")}
+if(e.sourceLog)l(u(e.sourceLog,"来源历史"),"来源历史");if(e.finishedDay)m(e.finishedDay);if(e.forward)Z(e.forward);for(const t of d(e.versions||[],"排期版本")){m(t.day);l(c(t.at)&&Array.isArray(t.slots),"原始安排")
 ;for(const e of t.slots){m(e.date);b(e.id);l(y(e.start)&&(y(e.end)||e.end==="24:00"),"原时段")}}}for(const e of K){
 f(e,["id","day","title","first","mini","criteria","when","placeId","placeName","focusId","done","cancelled","items","createdAt","updatedAt","completedAt","actionEpoch","savedSlot","source","sourceTitle","rule","origin","series","instance","places","estimate","before","arrival","uncertain","versions","pending","started","held","forward","feedback","outcome","next","finishedDay","continuations","custom","exception","withdrawn","sourceLog","resultLog","inherited","detached","directionId","stage"],"任务字段")
 ;m(e.day);l(o(e.title),"任务名称");for(const t of["done","cancelled","started","pending","held"])if(t in e)l(typeof e[t]==="boolean","任务状态")
 ;for(const t of["createdAt","updatedAt","completedAt"])if(e[t]!=null)l(c(e[t]),"任务时间");if(e.focusId)I(Y,e.focusId,"周重点");if(e.items!=null)l(r(e.items)||Array.isArray(e.items),"任务物品")}
-for(const e of $.values())l(o(e.title),"长期方向");for(const e of Y.values()){m(e.week);l(o(e.title),"周重点");if(e.directionId)I($,e.directionId,"方向")}for(const[e,n]of t(J.primary||{})){m(e);X(n)
-;l(V.get(n).day===e,"重点日期")}for(const e of d(J.moves||[],"改期记录")){m(e.from);m(e.to);X(e.id)}for(const[e,n]of t(J.prepared||{})){m(e);l(c(n.at),"提前安排时间");x(n.tasks,"提前安排")
-;for(const e of n.tasks)X(e.id)}}function se(e){for(const t of d(e,"证据列表")){l(i(t)&&["sup","con"].includes(t.kind)&&(!t.str||["weak","strong"].includes(t.str)),"证据");if(t.date)m(t.date)
+for(const e of $.values())l(o(e.title),"长期方向");for(const e of Y.values()){m(e.week);l(o(e.title),"周重点");if(e.directionId)I($,e.directionId,"方向")}for(const[e,n]of t(J.primary||{})){m(e);Z(n)
+;l(V.get(n).day===e,"重点日期")}for(const e of d(J.moves||[],"改期记录")){m(e.from);m(e.to);Z(e.id)}for(const[e,n]of t(J.prepared||{})){m(e);l(c(n.at),"提前安排时间");x(n.tasks,"提前安排")
+;for(const e of n.tasks)Z(e.id)}}function se(e){for(const t of d(e,"证据列表")){l(i(t)&&["sup","con"].includes(t.kind)&&(!t.str||["weak","strong"].includes(t.str)),"证据");if(t.date)m(t.date)
 ;if(t.note!=null)l(r(t.note),"证据文字")}}let ie=0;const re=new Set;for(const e of n(L)){l(c(e.no)&&e.no>0&&!re.has(e.no),"假设编号");ie=Math.max(ie,e.no);re.add(e.no);m(e.created)
 ;if(e.revisedOn)m(e.revisedOn);if(e.updated)h(e.updated);l((o(e.text)||o(e.sit)||o(e.rea))&&["test","solid","revised"].includes(e.status),"假设");se(e.ev);for(const t of d(e.history||[],"假设历史")){
 l(i(t),"历史假设");if(t.from)m(t.from);if(t.to)m(t.to);se(t.ev||[])}}if(F.counters||ie)l(c(F.counters?.hypSeq)&&F.counters.hypSeq>=ie,"假设编号计数器");function oe(e,t=false,n=true){
-if(n)k(Z,e?.id,"时间片");else b(e?.id);l(y(e.start)&&(y(e.end)||e.end==="24:00"||t&&!e.end),"时段起止");if(e.taskId)X(e.taskId);if(e.detached){const t=e.detached;X(t.taskId);m(t.date)
+if(n)k(X,e?.id,"时间片");else b(e?.id);l(y(e.start)&&(y(e.end)||e.end==="24:00"||t&&!e.end),"时段起止");if(e.taskId)Z(e.taskId);if(e.detached){const t=e.detached;Z(t.taskId);m(t.date)
 ;l(c(t.at)&&y(t.start)&&(y(t.end)||t.end==="24:00"),"原关联时段")}if(e.planId)b(e.planId);if(e.cat)b(e.cat);v(e.zone);if(e.ms!==undefined)l(c(e.ms)&&e.ms>0,"时段毫秒数")
 ;if(e.offsetMs!==undefined)l(c(e.offsetMs)&&e.offsetMs<6e4,"时段偏移");if("startISO"in e||"endISO"in e){h(e.startISO);h(e.endISO);const t=Date.parse(e.endISO)-Date.parse(e.startISO)
 ;l(t>0&&(e.ms===undefined||t===e.ms),"时段长度")}else l(e.ms>0||!t&&e.end>e.start,"时段长度")}for(const[e,n]of t(j)){m(e);l(n.date===e,"每日记录日期")
 ;f(n,["date","preds","caps","evening","skip","plan","tl","tlShort","ai","_t"],"每日记录字段");if(n.ai!=null)R(n.ai);for(const e of d(n.preds||[],"预测")){k(Q,e?.id,"预测");l(r(e.text),"预测文字");ne(e.hid)
 ;if(e.at)h(e.at);l(!e.id.includes(".")&&(!e.result||["hit","miss","half"].includes(e.result)),"预测结果")}for(const t of d(n.caps||[],"随手记")){k(G,t?.id,"随手记");h(t.at);ne(t.hyp)
-;for(const e of["body","emos","tags"])if(t[e]!=null)l(u(t[e],"随手记"),"随手记");if(t.reviewId)l(C[t.reviewId]?.capRef===e+"|"+t.id,"随手记与单件复盘")}const t=n.evening;if(t!=null){
+;for(const e of["body","emos","tags"])if(t[e]!=null)l(u(t[e],"随手记"),"随手记");if(t.reviewId)l(q[t.reviewId]?.capRef===e+"|"+t.id,"随手记与单件复盘")}const t=n.evening;if(t!=null){
 l(["std","min"].includes(t.mode)&&i(t.raw),"每日复盘");if(t.at)h(t.at);if(t.edited)h(t.edited);if(t.sourceId)l(w(t.sourceId)&&t.sourceId.split("|")[0]===e,"每日复盘来源");ne(t.D?.hid)}
-for(const e of["plan","tl","tlShort"])for(const t of d(n[e]||[],"时间片"))oe(t,e==="tlShort")}for(const e of n(C)){m(e.date);l(o(e.title)||o(e.facts),"单件复盘正文");if(e.created)h(e.created)
+for(const e of["plan","tl","tlShort"])for(const t of d(n[e]||[],"时间片"))oe(t,e==="tlShort")}for(const e of n(q)){m(e.date);l(o(e.title)||o(e.facts),"单件复盘正文");if(e.created)h(e.created)
 ;if(e.updated)h(e.updated);for(const t of["body","emos"])if(e[t]!=null)l(u(e[t],"单件复盘"),"单件复盘");ne(e.Dres?.hid)}for(const[e,n]of t(_)){m(e);if(n.at)h(n.at)
 ;l(u(n.said||[],"周复盘")&&u(n.did||[],"周复盘"),"周复盘")}for(const e of n(z)){m(e.date);h(e.imported);l(e.data?.format==="review-archive/v1"&&e.data.date===e.date&&o(e.data.summary?.headline),"对话存档")
 ;for(const t of[e.data.summary.points,e.data.open_questions,e.data.claude_view,e.data.deep_dive?.timeline,e.data.deep_dive?.gaps])if(t!=null)l(u(t,"存档段落"),"存档段落")
 ;for(const t of d(e.data.predictions||[],"存档预测"))l(r(t?.text),"存档预测");for(const t of d(e.applied,"存档的假设操作")){l(c(t.no)&&["new","evidence","update"].includes(t.kind),"存档的假设操作");se(t.ev||[])}
 if(e.resolvedQ)l(d(e.resolvedQ,"存档的问题").every(c),"存档的问题")}for(const e of x(F.tlcats||[],"时序类别",true).values())if(e.color)l(/^#[0-9a-f]{6}$/i.test(e.color),"类别色彩")
 ;const ce=F.timer||F.pendingTimer?.timer;l(!(F.timer&&F.pendingTimer),"重复计时");if(F.pendingTimer){l(i(ce),"待确认计时");h(F.pendingTimer.until);v(F.pendingTimer.zone)}if(ce){
-f(ce,["_t","cat","label","startISO","zone","actionStep","taskId","planDates","planId","actualPlace"],"计时字段");b(ce.cat);h(ce.startISO);v(ce.zone);if(ce.taskId)X(ce.taskId);if(ce.planId)b(ce.planId)
-;for(const[e,n]of t(ce.planDates||{})){m(e);b(n)}}for(const e of["actionSteps","interruptions"])if(F[e]){l(i(F[e].byTask),"行动记录");for(const[n,a]of t(F[e].byTask)){X(n)
+f(ce,["_t","cat","label","startISO","zone","actionStep","taskId","planDates","planId","actualPlace"],"计时字段");b(ce.cat);h(ce.startISO);v(ce.zone);if(ce.taskId)Z(ce.taskId);if(ce.planId)b(ce.planId)
+;for(const[e,n]of t(ce.planDates||{})){m(e);b(n)}}for(const e of["actionSteps","interruptions"])if(F[e]){l(i(F[e].byTask),"行动记录");for(const[n,a]of t(F[e].byTask)){Z(n)
 ;for(const t of e==="interruptions"?d(a,"中断记录"):[a]){k(ee,t?.id,"行动记录");l(t.taskId===n,"行动与任务");if(e==="actionSteps"){l(r(t.step),"下一步");h(t.confirmedAt)}else{m(t.day);h(t.at)
 ;if(t.timerStart)h(t.timerStart);if(t.closedAt)h(t.closedAt);l(r(t.note)&&c(t.rev)&&["pending","resumed","cancelled","done","replaced"].includes(t.status),"中断记录")}}}}const le=e=>{l(i(e),"调整快照")
-;for(const t of d(e.parts,"调整时段")){m(t.date);oe(t.row,false,false)}for(const t of d(e.tasks,"调整中的任务"))X(t.id)};if(F.reflows){const e=F.reflows;l(i(e.original),"首次重排");for(const[n,a]of t(e.original)){
+;for(const t of d(e.parts,"调整时段")){m(t.date);oe(t.row,false,false)}for(const t of d(e.tasks,"调整中的任务"))Z(t.id)};if(F.reflows){const e=F.reflows;l(i(e.original),"首次重排");for(const[n,a]of t(e.original)){
 m(n);le(a)}for(const t of x(e.records,"调整记录").values()){m(t.day);h(t.at);if(t.undoneAt)h(t.undoneAt);l(s(e.original,t.day)&&Array.isArray(t.rows),"重排历史");le(t.before);le(t.after);if(t.marks){
 const e=t.marks;E(e.checked,"撤销勾选");E(e.skipped,"撤销跳过");if(e.route)for(const t of d(e.route,"撤销路线"))l(Array.isArray(t)&&t.length===2&&t.every(w),"撤销路线")
 ;if(e.items)for(const t of x(e.items,"撤销物品").values())l(Array.isArray(t.basis),"撤销依据")}}}const de=new Set,ue=e=>{if(U?.schema!==2)return;const t=/^(?:i|p|via|out)(\d+)$/.exec(e)
 ;if(t)l(+t[1]<=U.seq,"清单编号计数器")};const fe=(e,t)=>{const n=x(e,t,true);for(const e of n.keys())ue(e);return n};const pe=e=>{for(const t of d(e||[],"行为来源")){f(t,["type","id"],"行为来源字段");b(t.id)
-;l(["day","hyp","event"].includes(t.type),"行为来源");if(t.type==="event")l(s(C,t.id)||s(g,"events/"+t.id),"单件来源");if(t.type==="hyp")ne(t.id);if(t.type==="day")m(t.id.split("|")[0])}}
-;const me=new Set,he=new Map,ye=new Set;const ge=e=>JSON.stringify([e.taskId,e.day,e.placeId||"",e.id]);function ve(e){for(const t of d(e||[],"物品来源")){b(t.id);m(t.day);X(t.taskId)}}function we(e,t){
+;l(["day","hyp","event"].includes(t.type),"行为来源");if(t.type==="event")l(s(q,t.id)||s(g,"events/"+t.id),"单件来源");if(t.type==="hyp")ne(t.id);if(t.type==="day")m(t.id.split("|")[0])}}
+;const me=new Set,he=new Map,ye=new Set;const ge=e=>JSON.stringify([e.taskId,e.day,e.placeId||"",e.id]);function ve(e){for(const t of d(e||[],"物品来源")){b(t.id);m(t.day);Z(t.taskId)}}function we(e,t){
 for(const n of fe(e,"路线站次").values()){f(n,["scene","id","name"],"路线字段");b(n.scene);if(t)I(me,n.scene,"待到达站")}}function be(e,t){for(const n of x(e,"出行决定").values()){
 f(n,["id","mode","scene","name","keys"],"物品决定字段");l(["take","later","pickup","omit"].includes(n.mode)&&o(n.name),"物品决定");b(n.scene);E(n.keys,"物品来源");if(t){I(me,n.scene,"取物地点");I(he,n.id,"物品决定")
 ;for(const e of n.keys){I(ye,e,"决定与计划");l(JSON.parse(e)[3]===n.id,"决定与物品")}}}}function ke(e){const t=fe(e,"随身物品");for(const e of t.values()){
@@ -295,7 +297,7 @@ f(U,["_t","schema","seq","scene","fixed","places","catalog","extra","checked","s
 ;l(U.schema===2&&c(U.seq)&&(U.trip===null||i(U.trip)),"清单结构或版本");for(const[e,t]of fe(U.catalog,"清单目录")){l(["thing","before","leave"].includes(t.kind),"目录类型");he.set(e,t);pe(t.refs)
 ;if(t.history)for(const e of d(t.history,"动作版本"))l(c(e.at)&&o(e.name),"过去的动作")}for(const e of fe(U.places,"地点").values())if(!e.off)me.add(e.id);I(me,U.scene,"当前地点")
 ;for(const e of[U.fixed,U.extra,...U.places.map(e=>e.items)])for(const t of x(e,"清单模板").keys())I(he,t,"清单模板");E(U.checked,"清单勾选");E(U.skipped,"清单跳过");if(U.packDay)m(U.packDay)
-;for(const[e,n]of t(U.amounts||{})){I(he,e,"已备物品");l(c(n),"已备数量")}for(const e of d(U.requirements||[],"计划需求")){const t=ge(e);X(e.taskId);m(e.day);const n=V.get(e.taskId)
+;for(const[e,n]of t(U.amounts||{})){I(he,e,"已备物品");l(c(n),"已备数量")}for(const e of d(U.requirements||[],"计划需求")){const t=ge(e);Z(e.taskId);m(e.day);const n=V.get(e.taskId)
 ;l(!ye.has(t)&&he.get(e.id)?.kind==="thing"&&n.day===e.day&&(n.placeId||"")===e.placeId,"计划所需物品");ye.add(t)}if(U.outing){const e=U.outing;f(e,["day","version","route","away","decisions"],"出发前字段")
 ;l(!U.trip&&e.version===19&&e.route?.[0]?.scene===U.scene,"出发前路线或版本");m(e.day);we(e.route,true);be(e.decisions,true);if(e.away){E(e.away,"暂不考虑地点");for(const t of e.away)I(me,t,"暂不考虑地点")}}
 if(U.packing){l(!U.trip&&U.packing.scene===U.scene,"出发检查");for(const e of xe(null,U.packing,"before").values())l(c(e.index),"出发动作顺序")}if(U.trip)Ie(U.trip,true)}const Ee=new Set
@@ -320,14 +322,14 @@ I(J(e.created));I(J(e.updated));for(const t of e.messages)if(t.at)I(J(t.at))}if(
 from:k,to:x,counts:{"每日记录":r.days,"单件复盘":r.events,"个人假设":r.hyps,"行为设计":v.length,"出行历史":y.length,...p.flowVersion?{"来源任务":(p.sources||[]).length,"固定规则":(p.rules||[]).length}:{},
 "未完成计划":m.filter(e=>!e.done&&!e.cancelled&&!e.held&&!e.forward).length,"未提交草稿":U(i),"周复盘":r.weeks,"对话归档":r.archives,"随手记":E,"备忘录":g.length,"实际时段":D,"中断记录":w.length,"调整记录":b.length,...f["world:v1"]?{
 "遇见世界":f["world:v1"].visits.length,"收藏风景":f["world:v1"].stars.length}:{},...K(f).length?{"长期记忆":K(f).length}:{},...O.length?{"聊天对话":O.length,"聊天消息":O.reduce((e,t)=>e+t.messages.length,0)}:{},...M?{
-"AI总结":M}:{},...j?{"AI探索":j}:{}},documents:r}}const X=e=>String(e??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]));const Z=e=>{
+"AI总结":M}:{},...j?{"AI探索":j}:{}},documents:r}}const Z=e=>String(e??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]));const X=e=>{
 if(!Number.isFinite(e)||e<=0)return"";const t=Math.floor(e/6e4),n=e%6e4/1e3;return[t?t+" 分钟":"",n?n+" 秒":""].filter(Boolean).join(" ")};const G=e=>{
-const t=e=>Number(e.slice(0,2))*60+Number(e.slice(3));const n=e.ms??(e.startISO?Date.parse(e.endISO)-Date.parse(e.startISO):(t(e.end)-t(e.start))*6e4);return Z(n)};function Q(e,a="",s=""){F(e)
+const t=e=>Number(e.slice(0,2))*60+Number(e.slice(3));const n=e.ms??(e.startISO?Date.parse(e.endISO)-Date.parse(e.startISO):(t(e.end)-t(e.start))*6e4);return X(n)};function Q(e,a="",s=""){F(e)
 ;if(a)m(a);if(s)m(s);if(a&&s&&a>s)throw Error("起始日期不能晚于结束日期。");const{days:i,hyps:o,events:c,weeks:l,archives:d,meta:u}=e.cols;const f=u.planning||{},h=u["checklist:v1"],y=$(e)
-;const g=e=>e?(!a||e>=a)&&(!s||e<=s):!a&&!s;const v=new Map,w=X;const b=e=>(e||[]).filter(Boolean).join("、");const k=(e,t)=>t==null||t===""?"":"<p><b>"+w(e)+"</b>"+w(t)+"</p>"
+;const g=e=>e?(!a||e>=a)&&(!s||e<=s):!a&&!s;const v=new Map,w=Z;const b=e=>(e||[]).filter(Boolean).join("、");const k=(e,t)=>t==null||t===""?"":"<p><b>"+w(e)+"</b>"+w(t)+"</p>"
 ;const x=e=>e?"<p>"+w(e)+"</p>":"";const I=(e,t)=>!t?"":"<article><h3>"+w(e)+"</h3>"+t+"</article>";const E=(e,t,n)=>{if(!n||!g(e))return;if(!v.has(e))v.set(e,[]);v.get(e).push(I(t,n))}
 ;const D=e=>e.nextIf||e.nextThen?k("下次","如果"+(e.nextIf||"……")+"，我就"+(e.nextThen||"……")):"";const O=e=>k("写完的感觉",{light:"轻一点",same:"差不多",heavy:"更沉了"}[e]);const M=e=>o[e]?"H"+o[e].no:e?"原假设已移除":""
-;const j=e=>k("关联假设",e?.text||M(e?.hid));const q=e=>e.text||"在"+(e.sit||"……")+"时，我可能会"+(e.rea||"……");const C=({done:e,cancelled:t})=>e?"已完成":t?"已取消":"未完成"
+;const j=e=>k("关联假设",e?.text||M(e?.hid));const C=e=>e.text||"在"+(e.sit||"……")+"时，我可能会"+(e.rea||"……");const q=({done:e,cancelled:t})=>e?"已完成":t?"已取消":"未完成"
 ;const T=e=>k((e.role==="user"?"我":"Claude")+(e.partial?" · 未完成":e.stopReason==="max_tokens"?" · 已截断":""),e.content);for(const e of Y(u)){const t=new Map,n=J(e.created);for(const a of e.messages){
 const e=J(a.at)||n;if(!g(e))continue;if(!t.has(e))t.set(e,[]);t.get(e).push(T(a))}for(const[a,s]of t)E(a,g(n)?"聊天 · "+e.title:"聊天 · 续",s.join(""))}const L=u["world:v1"];if(L)for(const e of L.visits){
 const t=[L.stars.includes(e.scene)&&"已收藏",L.background===e.id&&"当前背景",e.kind==="free"&&"自由体验"].filter(Boolean);E(e.day,"遇见世界 · "+e.name,k(e.time,e.region)+x(e.line)+x(t.join(" · ")))}
@@ -339,7 +341,7 @@ const N=new Map((f.tasks||[]).map(e=>[e.id,e]));const _=new Map((f.directions||[
 let t=x(e.title)+k("第一步",e.first)+k("最小行动",e.mini)+k("完成标准",e.criteria)+k("何时",e.when)+k("地点",e.placeName)
 ;t+=k("要带上",Array.isArray(e.items)?b(e.items.map(e=>r(e)?e:e.name)):e.items)+k("周重点",R.get(e.focusId)?.title)
 ;t+=k("来源",(f.sources||[]).find(t=>t.id===e.source)?.title||e.sourceTitle)+k("预计分钟",e.estimate)+k("结果",e.outcome)+k("反馈",e.feedback)+k("下一步",e.next);t+=k("保留的一步",u.actionSteps?.byTask?.[e.id]?.step)
-;E(e.day,(f.primary?.[e.day]===e.id?"最重要的计划":"计划")+" · "+C(e),t)}for(const[e,n]of t(i)){if(!g(e))continue;let t=(n.plan||[]).map(e=>k("计划",H(e))).join("")
+;E(e.day,(f.primary?.[e.day]===e.id?"最重要的计划":"计划")+" · "+q(e),t)}for(const[e,n]of t(i)){if(!g(e))continue;let t=(n.plan||[]).map(e=>k("计划",H(e))).join("")
 ;const a=[...n.tl||[],...n.tlShort||[]].sort((e,t)=>e.start.localeCompare(t.start));for(const e of a)t+=k("投入",H(e)+" · "+G(e))+k("当时在做",e.actionStep);E(e,"计划与实际",t)
 ;E(e,"预测与对照",(n.preds||[]).map(e=>k({hit:"符合",miss:"落空",half:"部分符合"}[e.result]||"预测",e.text)+k("实际",e.actual)+k("关联假设",M(e.hid))).join(""));for(const t of n.caps||[]){
 const n=b(t.emos)+(t.inten?"　强度 "+t.inten+"/5":"")
@@ -349,7 +351,7 @@ const t=s.raw,n=t.A||{},a=t.C||{}
 ;E(e,s.mode==="std"?"每日复盘":"轻量复盘",i||x("当天已回看。"))}if(n.skip)E(e,"留白",x(n.skip.reason))
 ;if(n.ai?.summary)E(e,"AI 总结"+(n.ai.summary.stopped?" · 已停止":n.ai.summary.stopReason==="max_tokens"?" · 已截断":""),x(n.ai.summary.text))
 ;for(const[t,a]of(n.ai?.explores||[]).entries())E(e,"AI 探索 · 第 "+(t+1)+" 轮",a.messages.map(T).join(""))}for(const e of n(u.interruptions?.byTask||{}).flat()){const t={pending:"待继续",replaced:"另留说明",
-done:"已完成",cancelled:"已取消",resumed:"已继续"}[e.status];const n=e.timerStart?Date.parse(e.at)-Date.parse(e.timerStart):0;E(e.day,"中断 · "+t,x(N.get(e.taskId)?.title)+k("当段计时",Z(n))+k("回来之后",e.note))}
+done:"已完成",cancelled:"已取消",resumed:"已继续"}[e.status];const n=e.timerStart?Date.parse(e.at)-Date.parse(e.timerStart):0;E(e.day,"中断 · "+t,x(N.get(e.taskId)?.title)+k("当段计时",X(n))+k("回来之后",e.note))}
 for(const e of u.reflows?.records||[])E(e.day,"当日调整"+(e.undoneAt?" · 已撤销":""),e.rows.map(e=>k(e.title||"安排",[e.before,e.after].filter(Boolean).join(" → "))).join(""));for(const e of n(c)){
 const t=e.capRef?.split("|")||[]
 ;E(e.date,"单件复盘 · "+e.title,x(e.facts)+k("原话",e.quote)+k("感受",b(e.emos)+(e.inten?"　强度 "+e.inten+"/5":""))+k("身体",b(e.body))+k("事前预期",e.expect)+k("实际差异",e.gap)+k("岔路口",e.fork)+k("别的做法",e.alt)+k("选择的原因",e.why)+k("在乎",e.care)+k("换作朋友",e.friend)+j(e.Dres)+D(e)+O(e.after)+k("起点",p(t[0])?t[0]+" 的随手记":"")||x("仅保存了标题。"))
@@ -357,7 +359,7 @@ const t=e.capRef?.split("|")||[]
 ;return k((e.kind==="con"?"反例":"支持")+(e.str==="weak"?" · 弱":e.str==="strong"?" · 强":""),[e.date,e.note||s||(t?"来源不可用":"")].filter(Boolean).join("　")||"未写说明")};const B=new Map;const U=(e,t,n)=>{
 if(e&&g(t)){if(!B.has(e))B.set(e,[]);B.get(e).push(t+" "+n)}};for(const e of n(c))U(e.Dres?.hid,e.date,e.title);for(const[e,n]of t(i))U(n.evening?.D?.hid,e,"每日复盘");for(const e of n(o)){
 for(const t of[...e.history||[],e]){const n=t===e?e.revisedOn||e.created:t.from||e.created;const a=(t.ev||[]).filter(e=>g(e.date||n));const s=t!==e?"过去的表述":e.status==="solid"?"较可信":"待验证"
-;if(g(n)||a.length)E(g(n)?n:a[0].date,"假设 H"+e.no+" · "+s,x(q(t))+a.map(z).join("")+k("相关复盘",b(B.get(e.id))))}}const Q=new Map((h?.places||[]).map(e=>[e.id,e]))
+;if(g(n)||a.length)E(g(n)?n:a[0].date,"假设 H"+e.no+" · "+s,x(C(t))+a.map(z).join("")+k("相关复盘",b(B.get(e.id))))}}const Q=new Map((h?.places||[]).map(e=>[e.id,e]))
 ;const ee=e=>e==="fixed"?"每次出门":Q.get(e)?.name||"原场景已移除";const te=e=>{if(e.type==="event"){const t=c[e.id];return t?[t.date,g(t.date)?t.title:"单件复盘"].join(" "):"原复盘已移除"}
 if(e.type==="hyp")return M(e.id);const t=e.id.slice(0,10),n=i[t]?.evening;return n&&(n.sourceId||t)===e.id?t+" 每日复盘":"原复盘已移除"};for(const e of W(u)){const t=[{id:"fixed",items:h.fixed
 },...h.places].find(t=>t.items.some(t=>t.id===e.id));const n=t?.off||t?.items.find(t=>t.id===e.id)?.off;const a=(e.history||[]).filter(e=>e.at).map(e=>J(e.at)).filter(g)
@@ -421,11 +423,11 @@ if(location.origin===x)return d("转到 HTTPS 正式站","<p>把上面这份记�
 clearTimeout(i);window.removeEventListener("message",c)}async function c(n){if(!t||n.source!==t||n.origin!==x||n.data?.type!=="journal-copy"||n.data.id!==E)return;o();if(!s())return;window.opener=null
 ;try{const{payload:t,created:a}=n.data;if(typeof t!=="string"||(new TextEncoder).encode(t).length>kt.max||typeof a!=="string"||new Date(a).toISOString()!==a)throw Error();const i=JSON.parse(t)
 ;bt.validate(i);const o=await kt.hash(i),c=await yt();if(!s())return;const l={snap:i,id:o.slice(0,32),created:a,stats:bt.stats(i),source:"本机 HTTP 页面"};const d=_(c,l);e={local:c,data:l}
-;r("result").innerHTML=d;T("已收到。请核对「待用」一栏，当前记录还没有改变。");C(r("preview"))}catch{if(s())T("未能核对完整记录，请保留两页，返回原页面查看提示。",true)}}if(!t){o();T("请从有数据的原页面点「复制到正式站」。",true);return true}
+;r("result").innerHTML=d;T("已收到。请核对「待用」一栏，当前记录还没有改变。");q(r("preview"))}catch{if(s())T("未能核对完整记录，请保留两页，返回原页面查看提示。",true)}}if(!t){o();T("请从有数据的原页面点「复制到正式站」。",true);return true}
 window.addEventListener("message",c);t.postMessage({type:"journal-ready",id:E},x);return true}function j(){const e=Ae.marker,t=bt.stats({cols:S,drafts:Ae.inputs}),n=g(e)
 ;return'<div class="vault">'+'<header id="vault-active" data-id="'+R(Ae.active)+'"><div class="vault-kicker">正在使用 · '+R(e.list[Ae.active].label)+(Ae.active==="base"?"":" · "+R(Ae.active.slice(0,7)))+"</div>"+"<h1>"+R(t.from?s(t):"从今天，留下一份记录")+"</h1>"+"<p>保存在这台设备的当前浏览器里。"+(location.protocol==="file:"?"你打开的是文件版。":"本机入口 "+R(location.host)+"。")+"清除网站数据或更换浏览器后，需用备份找回。</p>"+(Ae.notice?'<p class="warn">'+R(Ae.notice)+"</p>":"")+f(t)+'<p class="fine" id="vault-log">'+m()+"</p></header>"+d("找不到以前的记录？","<p>这里是"+(c?"账号「"+R(c.username)+"」":"访客")+"的记录。先看下方「本机保留的其他记录」，再核对原来的账号、网址、浏览器和主屏幕入口。切换账号前请保留本机记录。不要清除网站数据。</p>"+(c?'<a href="#settings">去设置检查账号同步</a>':'<a href="#settings">核对登录账号</a>'))+D()+k()+d("带走完整记录","<p>账号同步需要在设置中开启。也可将备份文件另存一处，记住备份密码。忘记后无法解开文件。</p>"+'<div class="vault-fields">'+l("pass","设置密码，至少 8 位")+l("repeat","再输入一次")+"</div>"+o("create","创建完整备份")+'<p class="fine">仅备份文件加密。本机记录仍保存在浏览器中。</p>')+'<div id="vault-messages"><p id="vault-status" role="status"></p><p id="vault-error" role="alert"></p></div>'+d("检查备份与恢复",'<p>选择 .stream 备份或旧版 JSON。先核对内容，再决定是否恢复。</p><label class="vault-file">选择备份文件<input type="file" accept=".stream,.json,application/json,application/octet-stream" id="vault-file"></label>'+l("unlock","备份密码，旧版明文 JSON 可留空")+o("check","检查备份文件","ghost")+'<div id="vault-result"></div>')+'<div id="vault-versions">'+(n?d("本机保留的其他记录","<p>每一份都独立保留，不自动合并。</p>"+n):"")+"</div>"+d("留一份可读的文字",'<p>静态网页可以独立阅读，不能用来恢复。日期留空表示不限。</p><div class="vault-fields">'+u("from","从")+u("to","到")+"</div>"+'<label class="vault-agree"><input id="vault-private" type="checkbox">我知道这份文件含未加密的私人内容</label>'+o("read","导出阅读版 HTML","ghost"))+"</div>"
-}function q(e,t){const n=document.createElement("a"),a=URL.createObjectURL(e);n.href=a;n.download=t;document.body.append(n);try{n.click()}finally{n.remove();setTimeout(()=>URL.revokeObjectURL(a),6e4)}
-}const C=e=>e?.scrollIntoView({block:"nearest"});const T=(e,t=false)=>{if(!r("status"))return;r("status").textContent=t?"":e;r("error").textContent=t?e:"";C(r("messages"))}
+}function C(e,t){const n=document.createElement("a"),a=URL.createObjectURL(e);n.href=a;n.download=t;document.body.append(n);try{n.click()}finally{n.remove();setTimeout(()=>URL.revokeObjectURL(a),6e4)}
+}const q=e=>e?.scrollIntoView({block:"nearest"});const T=(e,t=false)=>{if(!r("status"))return;r("status").textContent=t?"":e;r("error").textContent=t?e:"";q(r("messages"))}
 ;const L=()=>new Promise(e=>setTimeout(e,25));const N=(e,t)=>e.list[t].label+" · "+t.slice(0,7);function _(e,t,n){const i=e.snap,r=t.snap,c=bt.stats(i),l=[];let d=0,u=0,f=0,p=0
 ;for(const e of ue)for(const[t,n]of Object.entries(i.cols[e])){const a=r.cols[e][t];if(!a)d++;else if(!je(n,a)){f++;if((n._t||0)>(a._t||0))u++}}for(const e in i.del){
 const t=e.indexOf("/"),n=e.slice(0,t),a=e.slice(t+1);if(n==="review"){const e=a.slice(0,10),t=r.cols.days[e]?.evening;if(t&&(t.sourceId||e)===a)p++}else if(r.cols[n]?.[a])p++}
@@ -450,7 +452,7 @@ const H=e=>kt.hash([ue.map(t=>Object.keys(e.cols[t]).sort().map(n=>[n,e.cols[t][
 if(e==="base")r.clear();else r.delete(IDBKeyRange.bound([e],[e,[]]));for(const t of["del","drafts"])s.delete(Te(e,t))}else if(c){const t=Te(e,"del"),n=await Ve(s.get(t));delete n["meta/pendingTimer"]
 ;s.put(n,t);r.delete(o);r.put(l.pendingTimer,Le(e,"meta","pendingTimer"))}s.put(i,"primary");return i})}function J(e){Ae.marker.list=e.list;const t=g(e);r("versions").innerHTML=t?d("本机保留的其他记录",t):""}
 function U(t,n,a){e={key:t,m:n};r("report").innerHTML="<h3>读回核对通过</h3><p>"+R(N(n,t))+" · "+i(bt.stats(a))+" 份文档。正文、编号、删除标记、草稿和关联已核对。</p>"+"<p>切换后，当前这份记录和之后的新增内容都可以分别找回。</p>"+o("switch","确认切换到这份记录")
-;if(r("restore"))r("restore").remove();C(r("report"))}function W(){e=null;if(r("result"))r("result").innerHTML=""}function K(){n++;W()}async function V(a){if(t)return;const s=a.id.slice(6),i=++n
+;if(r("restore"))r("restore").remove();q(r("report"))}function W(){e=null;if(r("result"))r("result").innerHTML=""}function K(){n++;W()}async function V(a){if(t)return;const s=a.id.slice(6),i=++n
 ;const o=()=>i===n&&ye==="records";const c=async e=>{if(!o())throw Error("操作已取消");T(e);await L();if(!o())throw Error("操作已取消")};const l=e=>{const t=r(e),n=t.value;t.value="";return n};t=true
 ;a.disabled=true;try{a.closest(".vault-part")?.append(r("messages"));if(s==="transfer")return await O(o);if(s==="cancel"){W();T("已取消，仍在使用原来的记录。");return}if(s==="end"||s==="restart"){
 const{timer:e,until:t}=S.meta.pendingTimer,n=w(),a=Math.round(r("seconds").valueAsNumber*1e3);if(!Number.isSafeInteger(a)||a<0||a>366*864e5)throw Error("请核对实际秒数（最多 366 天）。")
@@ -459,20 +461,20 @@ const{timer:e,until:t}=S.meta.pendingTimer,n=w(),a=Math.round(r("seconds").value
 ;await Bo(o,l,null,false,()=>{location.hash="tl"},[],n?[[v]]:[]);return}if(s==="create"||s==="read"){const e=s==="create",t=e?l("pass"):"",n=e?l("repeat"):"";const a=r("from").value,i=r("to").value
 ;if(e&&t!==n)throw Error("两次密码不一致，请重新输入。");if(!e&&(!r("private").checked||a&&i&&a>i))throw Error("请核对日期，并确认导出未加密的私人文字。");await c("正在核对保存中的内容…");const{snap:d,created:u}=await yt(),f=B(new Date(u))
 ;bt.repairMovedSources(d);await c(e?"正在校验并加密整份记录…":"正在整理所选日期的记录…");const p=e?await kt.pack(d,t,"7.0.0",u):new Blob([bt.readable(d,a,i)],{type:"text/html;charset=utf-8"});if(!o())return
-;if(e)r("log").innerHTML=m("pack",u);q(p,"自我观察本_"+(e?"完整备份_":"阅读版_")+f+(e?".stream":".html"));T(e?"已生成备份并发起下载。请找到下载的文件，在下方重新选择并检查。":"已发起阅读版下载，请妥善保管。");return}if(s==="check"){W()
+;if(e)r("log").innerHTML=m("pack",u);C(p,"自我观察本_"+(e?"完整备份_":"阅读版_")+f+(e?".stream":".html"));T(e?"已生成备份并发起下载。请找到下载的文件，在下方重新选择并检查。":"已发起阅读版下载，请妥善保管。");return}if(s==="check"){W()
 ;const t=r("file").files[0],n=l("unlock");await c("正在解密并核对文件结构、编号与关联…");const a=await Dt(t,n),s=await yt();if(!o())return;e={local:s,data:a};r("log").innerHTML=m("check",Date.now())
-;T("文件可以打开。当前记录没有改变。");r("result").innerHTML=_(s,a);C(r("preview"));return}if(s==="restore"){const{local:t,data:n}=e;await c("正在写入独立副本。当前记录仍可使用…");const{key:a,m:s}=await z(t,n);if(!o())return;J(s)
+;T("文件可以打开。当前记录没有改变。");r("result").innerHTML=_(s,a);q(r("preview"));return}if(s==="restore"){const{local:t,data:n}=e;await c("正在写入独立副本。当前记录仍可使用…");const{key:a,m:s}=await z(t,n);if(!o())return;J(s)
 ;await c("正在重新读取并逐份比对…");const i=await yt(a);if(!o())return;He(i.m,s);if(!ot(i.snap,n.snap))throw Error("新副本与原文件不一致，请保留原文件。");bt.validate(i.snap);T("核对完成，等待你确认。");U(a,s,i.snap);return}
 if(a.dataset.version){W();const e=a.dataset.version;await c("正在核对保留的记录…");const t=await yt(),n=await yt(e);if(!o())return;He(n.m,t.m);bt.validate(n.snap);const s=n.m.list[e]
 ;if(s.staged&&await H(n.snap)!==s.imprint)throw Error("副本与文件不一致。请重新选择原文件。");if(!o())return;r("result").innerHTML=_(t,{snap:n.snap,stats:bt.stats(n.snap),created:s.changed||s.created},true)
 ;U(e,n.m,n.snap);return}if(a.dataset.discard){W();const e=a.dataset.discard,{m:t}=await yt();if(!o()||!await yr("永久移除「"+N(t,e)+"」？其中独有的记录将无法找回。正在使用的记录不变。","永久移除副本",true)||!o())return
 ;const n=await F(e,t,true);if(o()){r("active").after(r("messages"));J(n);T("已移除所选副本。")}return}if(s==="switch"){const{key:t,m:n}=e;await c("正在确认其他页面没有新增内容…");await Je()
-;if(!o()||Ae.pending.size||Ae.errors.size)throw Error(Me);await F(t,n);try{y.setItem("stream20-switch",X())}catch{}location.replace(location.href.split("#")[0]+"#records");location.reload()}}catch(e){
+;if(!o()||Ae.pending.size||Ae.errors.size)throw Error(Me);await F(t,n);try{y.setItem("stream20-switch",Z())}catch{}location.replace(location.href.split("#")[0]+"#records");location.reload()}}catch(e){
 if(o()){const t=e.name==="QuotaExceededError"?"空间不足，请保留备份并腾出空间。":e.name==="AbortError"?"写入中止，请重试。":e.message;T((t||"操作没有完成，请重试。")+" 当前记录未被替换。",true);if(s==="restore"||s==="switch")W()}}finally{
 a.disabled=false;t=false}}document.addEventListener("click",e=>{const t=e.target.closest(".vault button");if(t){e.preventDefault();V(t)}});document.addEventListener("change",e=>{
 if(e.target===r("file")){K();T("文件已选择，输入密码即可核对。")}});window.addEventListener("storage",e=>{if(e.key===h("stream20-switch")){Ae.notice="其他页面已切换记录，请刷新本页。";le(Ae.notice)}});async function Y(a){const s=n
 ;if(t||ye!=="records"||!r("result"))throw Error("preview");const i=await yt();if(t||s!==n||ye!=="records"||!r("result"))throw Error("preview");const o=_(i,a);e={local:i,data:a};r("result").innerHTML=o
-;T("账号备份已解密核对。另存副本后还需确认切换，原记录会保留。");C(r("preview"))}return{view:j,leave:K,pendingPause:w,receive:M,previewCloud:Y}})();const St=(()=>{const e="account-sync-v1",t=c?.id
+;T("账号备份已解密核对。另存副本后还需确认切换，原记录会保留。");q(r("preview"))}return{view:j,leave:K,pendingPause:w,receive:M,previewCloud:Y}})();const St=(()=>{const e="account-sync-v1",t=c?.id
 ;let n=null,a=[],s=false,i=false,r=false,l,d="",u="",f=0,p=false;const h={login:"登录已过期。请保留本机数据并重新登录。",identity:"账号已变化，请核对登录状态。",keys:"本机缺少账号钥匙。请保留记录退出，再登录原账号。",large:"加密备份超过 6 MiB。请先在「我的记录」另存完整备份。",
 quota:"云端空间不足，请保留本机记录，联系管理员核对额度。",changed:"云端有其他版本，已暂停上传。请先核对两份记录。",gone:"该版本已轮换，请重新检查云端。",reduced:"本机版本回退或记录明显减少，已暂停上传。请核对云端版本。",local:"本机记录或同步设置已变化，请保留输入并重新打开核对。",empty:"本机没有可确认的正式记录，已阻止上传空备份。",
 corrupt:"云端版本解密或校验失败。请保留本机记录，试试其他版本。",preview:"请在「我的记录」完成当前操作后重新核对。",unavailable:"暂时连不上同步服务。请稍后重试。",saving:"本机仍有未完成的保存，请保留页面，等保存完成后重试。",invalid:"备份未通过检查，未上传。请保留本机记录。",edition:"已切换本机记录。请核对云端后重新开启。"}
@@ -491,22 +493,22 @@ function I(){const e=document.getElementById("account-sync");if(e)e.outerHTML=x(
 ;if(!Array.isArray(e)||e.length>3||e.some((t,n)=>!Number.isSafeInteger(t.revision)||t.revision<1||!Number.isSafeInteger(t.created)||t.created>864e13||!Number.isSafeInteger(t.size)||t.size<=0||t.size>8388608||n&&t.revision!==e[n-1].revision-1))y("unavailable")
 ;a=e;s=true}const O=()=>Ye("control",false,async(t,n,a)=>{He(a);return await Ve(n.get(e))||null});async function M(t){g();await Ye("control",true,async(a,s,i)=>{He(i)
 ;if(!je(await Ve(s.get(e))||null,n))y("local");if(t)s.put(t,e);else s.delete(e)});n=t}async function j(e){const n=await Ye("control",false,(e,t,n)=>{He(n);return Ve(t.get("accountKeys"))})
-;if(!n?.mack)y("keys");const a=(new TextEncoder).encode("zwgcb/journal/v1/"+t+"/"+e);return It(new Uint8Array(await crypto.subtle.sign("HMAC",n.mack,a)))}async function q(e){
+;if(!n?.mack)y("keys");const a=(new TextEncoder).encode("zwgcb/journal/v1/"+t+"/"+e);return It(new Uint8Array(await crypto.subtle.sign("HMAC",n.mack,a)))}async function C(e){
 const{revision:t,payload:n}=await E("?revision="+e);const a=await j(e);if(e!==t||typeof n!=="string"||n.length>8388608)y("corrupt");try{return await kt.open(new Blob([Et(n)]),a)}catch{y("corrupt")}}
-async function C(t,s=false,i=false){const o=t||s?v():n?.base;if(s&&!o)y("changed");if(!t&&!s&&!w())y("edition");if(t&&o&&f!==o)y("changed")
+async function q(t,s=false,i=false){const o=t||s?v():n?.base;if(s&&!o)y("changed");if(!t&&!s&&!w())y("edition");if(t&&o&&f!==o)y("changed")
 ;if(t&&o&&!await yr("将当前本机记录上传为新版。云端只保留最近三版，最早的一版可能会被移除。确认已核对差异？","使用本机记录",true))return;await D();if(v()!==o)y("changed");if(i&&gt()&&!Ae.writeError&&!Ae.errors.size){r=true;return}
 if(Ae.writeError||gt())y("saving");let c;try{c=await yt()}catch{y("saving")}const{snap:l,m:d,created:m}=c;bt.repairMovedSources(l);try{bt.validate(l)}catch{y("invalid")}const h=bt.stats(l)
 ;if(!Object.entries(h.counts).some(([e,t])=>e!=="未提交草稿"&&t>0)&&!h.from){if(o)y("empty");if(t)await M({base:0,edition:d.active,epoch:d.epoch});u="写下第一份正式记录后会自动同步。";return}const g=await kt.hash(l)
 ;const b=Object.entries(h.counts).reduce((e,[t,n])=>t==="未提交草稿"?e:e+n,0);const k={digest:g,edition:d.active,epoch:d.epoch,birth:d.list[d.active].created,rev:d.rev,count:b}
-;if(!t&&!s&&o&&(k.birth!==n.birth||d.rev<n.rev||b*2<n.count)){p=true;y("reduced")}p=false;if(!t&&!s&&g===n.digest){u="已核对，内容一致。";return}if((t||s)&&o){const e=await q(o);if(e.digest===g){await M({...k,
+;if(!t&&!s&&o&&(k.birth!==n.birth||d.rev<n.rev||b*2<n.count)){p=true;y("reduced")}p=false;if(!t&&!s&&g===n.digest){u="已核对，内容一致。";return}if((t||s)&&o){const e=await C(o);if(e.digest===g){await M({...k,
 base:o,at:a[0].created});u="本机和云端一致，已开启自动同步。";return}if(s)y("changed")}const x=await j(o+1);const I=await kt.pack(l,x,undefined,m);if(I.size>6*1024*1024)y("large")
 ;const O=It(new Uint8Array(await I.arrayBuffer()));await Ye("control",false,async(t,a,s)=>{He(s);if(!je(await Ve(a.get(e))||null,n))y("local")
-;if(s.rev!==d.rev||Ae.writeError||Ae.errors.size)y("saving")});const C=await E("",{base:o,payload:O});if(C.revision!==o+1||!Number.isSafeInteger(C.created)||C.size!==O.length)y("unavailable")
-;a=[C,...a].slice(0,3);await M({...k,base:C.revision,at:C.created});f=0;u="已加密同步至第 "+C.revision+" 版。"}async function T(e){if(i)return;clearTimeout(l);i=true;r=false;u=d="";I();try{g()
+;if(s.rev!==d.rev||Ae.writeError||Ae.errors.size)y("saving")});const q=await E("",{base:o,payload:O});if(q.revision!==o+1||!Number.isSafeInteger(q.created)||q.size!==O.length)y("unavailable")
+;a=[q,...a].slice(0,3);await M({...k,base:q.revision,at:q.created});f=0;u="已加密同步至第 "+q.revision+" 版。"}async function T(e){if(i)return;clearTimeout(l);i=true;r=false;u=d="";I();try{g()
 ;const a=async()=>{n=await O();if(e==="off"){await M(null);f=0;p=false;u="已停止此设备的同步，本机和云端记录均保留。";return}if(e==="check"||e==="start"&&!w()){await D();return}if(e.startsWith("view-")){
-const t=Number(e.slice(5)),n=await q(t);g();if(ye!=="settings")return;location.hash="records"
+const t=Number(e.slice(5)),n=await C(t);g();if(ye!=="settings")return;location.hash="records"
 ;for(let e=0;e<80&&!(ye==="records"&&document.getElementById("vault-result"));e++)await new Promise(e=>setTimeout(e,25));g();await xt.previewCloud({...n,source:"账号同步 · 第 "+t+" 版"});if(t===v())f=t
-;return}await C(e==="enable",e==="link",e==="auto"||e==="start")};if(navigator.locks)await navigator.locks.request("journal-sync:"+t,a);else await a()}catch(e){d=h[e.syncCode]||h.local
+;return}await q(e==="enable",e==="link",e==="auto"||e==="start")};if(navigator.locks)await navigator.locks.request("journal-sync:"+t,a);else await a()}catch(e){d=h[e.syncCode]||h.local
 ;if(e.syncCode==="changed")try{await D()}catch{}if(e.syncCode==="saving"&&n&&!Ae.writeError&&!Ae.errors.size)L(1e4);if(ye==="records")le(d)}finally{i=false;if(!n)r=false;I();if(r&&n)L()}}
 function L(e=4500){if(o.signal.aborted)return;if(i){r=true;return}if(!n){r=false;return}if(!w()||b()||p)return;clearTimeout(l);r=true;l=setTimeout(()=>{if(i||!navigator.onLine)return
 ;if(gt()&&!Ae.writeError&&!Ae.errors.size){L();return}void T("auto")},e)}async function N(){if(!t||fe!=="idb")return;await T("start")}document.addEventListener("click",e=>{
@@ -547,8 +549,8 @@ body:a?JSON.stringify(a):undefined,redirect:"error",credentials:"omit",cache:"no
 ;const i=s.encoding==="base64"&&s.content?new Blob([Et(s.content)]):await O(e,a,true);if(!i||i.size!==s.size)k("云端文件下载不完整。");return{sha:s.sha,file:new File([i],t,{type:"application/octet-stream"})}}
 async function j(e){if(!e)k("仓库中未找到这份文件。");location.hash="records";for(let t=0;t<60;t++){const t=document.getElementById("vault-file");if(t){const n=new DataTransfer;n.items.add(e);t.files=n.files
 ;t.dispatchEvent(new Event("change",{bubbles:true}));t.scrollIntoView({block:"center"});document.getElementById("vault-unlock")?.focus();return}await new Promise(e=>setTimeout(e,30))}
-k("请重新打开「我的记录」检查文件。")}const q=()=>{const e=e=>document.getElementById("gh-"+e)?.value||"",t=s||p;const n=i?e("repo").trim():t?.repo||"";const a=n===t?.repo;const r={repo:n,
-token:e("token").trim()||(a?t.token:""),pass:e("pass")||(a?t.pass:""),edition:Ae.active};D(r);return r};async function C(t,n){if(!t||t.edition!==Ae.active)k("切回原先的记录再同步。")
+k("请重新打开「我的记录」检查文件。")}const C=()=>{const e=e=>document.getElementById("gh-"+e)?.value||"",t=s||p;const n=i?e("repo").trim():t?.repo||"";const a=n===t?.repo;const r={repo:n,
+token:e("token").trim()||(a?t.token:""),pass:e("pass")||(a?t.pass:""),edition:Ae.active};D(r);return r};async function q(t,n){if(!t||t.edition!==Ae.active)k("切回原先的记录再同步。")
 ;if(t.pass.length<8)k("新版同步密码至少 8 位。可先检查旧文件，再设置新密码。");const a=await yt(),r=a.snap;bt.repairMovedSources(r);const c=await kt.hash(r),l=await M(t,e);if((l?.sha||null)!==(t.sha||null)){
 if(!l)k("云端文件已移除，请重新设置后再上传。");const e=await kt.open(l.file,t.pass);if(e.digest!==c&&n!==l.sha){d={...l,cfg:t};i=false;k("检测到不同的云端记录，请先核对。")}if(e.digest===c){i=false;d=null;await E({...t,sha:l.sha,
 digest:c,at:Date.now()},a.m.rev);o="两份记录一致。";return}}if(!n&&l?.sha===t.sha&&c===t.digest){o="记录已同步。";return}if(n&&l?.sha!==n)k("云端记录已变化，请重新核对。");const u=await kt.pack(r,t.pass,undefined,a.created)
@@ -557,30 +559,30 @@ digest:c,at:Date.now()},a.m.rev);o="两份记录一致。";return}}if(!n&&l?.sha
 i=n==="edit";o="";l=false;d=null;b();if(!i)L(1e3);return}if(n==="keep"&&(!d||!await yr("将用当前这份记录替换云端最新版。请先核对并另存云端文件。","替换云端记录",true)))return
 ;if(n==="off"&&!await yr("停止新版自动同步并移除本机新版连接设置？原记录和仓库文件都保留。","停止同步",true))return;if(["setup","run","off","keep"].includes(n)){clearTimeout(u);f=false}r=true;l=false;o="正在检查…";Ht()
 ;if(document.getElementById("gh-state"))document.getElementById("gh-state").textContent=o;try{x();const a=async()=>{const a=await I();if(a?.id!==s?.setting){clearTimeout(u);f=false;s=null;d=null
-;k("另一页面已修改同步设置。本页已停止连接，请刷新。")}if(n==="off"){await E(null);clearTimeout(u);d=null;o="已停止新版同步。";return}if(n==="inspect")return j(d?.file);if(n==="old"||n==="open"){const a=n==="open"?s:!i&&p?p:q()
-;const r=await M(a,n==="open"?e:t);await j(r?.file);o="请在「我的记录」输入同步密码，核对文件。";return}const r=n==="setup"?q():n==="keep"?d?.cfg:s
+;k("另一页面已修改同步设置。本页已停止连接，请刷新。")}if(n==="off"){await E(null);clearTimeout(u);d=null;o="已停止新版同步。";return}if(n==="inspect")return j(d?.file);if(n==="old"||n==="open"){const a=n==="open"?s:!i&&p?p:C()
+;const r=await M(a,n==="open"?e:t);await j(r?.file);o="请在「我的记录」输入同步密码，核对文件。";return}const r=n==="setup"?C():n==="keep"?d?.cfg:s
 ;if(n==="setup"&&s&&r.repo===s.repo&&r.edition===s.edition&&r.pass!==s.pass){const t=await M(s,e);if(!t||t.sha!==s.sha)k("云端文件有变化，请先核对。");await kt.open(t.file,s.pass);r.sha=s.sha}
-await C(r,n==="keep"?d?.sha:null)};if(navigator.locks)await navigator.locks.request("zwgcb-v20-guest-sync",a);else await a()}catch(e){l=true;o=e.name==="Error"?e.message:"同步暂未完成，请检查网络、仓库权限和本机存储。"
+await q(r,n==="keep"?d?.sha:null)};if(navigator.locks)await navigator.locks.request("zwgcb-v20-guest-sync",a);else await a()}catch(e){l=true;o=e.name==="Error"?e.message:"同步暂未完成，请检查网络、仓库权限和本机存储。"
 }finally{r=false;b()}}function L(e=4e3){if(!s||c||i||d||s.edition!==Ae.active)return;f=true;clearTimeout(u);Ht();u=setTimeout(()=>{if(!s||i||d||!navigator.onLine)return;if(r)return L(1e3);f=false
 ;void T("run")},e)}async function N(){if(!h())return;try{const e=JSON.parse(y.getItem("zwgcb-sync")||"null");if(e?.repo&&e?.token&&e?.pass)p=e}catch{}try{const e=await I();if(e){
 const t=await crypto.subtle.decrypt({name:"AES-GCM",iv:e.iv},e.key,e.bytes);s={...JSON.parse((new TextDecoder).decode(t)),setting:e.id};D(s);L(1500)}}catch{l=true;o="本机同步设置暂时无法读取。原记录仍在。"}if(!i)b()}
 document.addEventListener("click",e=>{const t=e.target.closest?.("[data-github]");if(t){e.preventDefault();void T(t.dataset.github)}});addEventListener("online",()=>L(900))
 ;addEventListener("hashchange",()=>{if(i&&location.hash.split("?")[0]!=="#settings"){i=false;L(1e3)}});document.addEventListener("visibilitychange",()=>{if(!document.hidden)L(900)});function _(){
 if(c)return"";if(d)return"云端与本机内容不同，已暂停覆盖。请核对两份记录。";if(s&&s.edition!==Ae.active)return"已切换记录，同步暂停。切回原记录后可继续。";return l&&navigator.onLine?"同步暂停。"+o:""}return{card:w,label:g,start:N,schedule:L,issue:_}
-})();const Mt=()=>Ot.card();const At=()=>Ot.start();function jt(e,t,n){return ao([[e,t,n]]).catch(e=>{le(e.message===Me?Me:"本机写入失败，请检查存储空间。");throw e})}function qt(e,t){return jt(e,t,undefined)}
-let Ct=false;function Tt(e){if(document.body.classList.contains("has-pager")&&e?.every(([e,t])=>e==="meta"&&t.startsWith("chat:")))return
-;if(e?.length&&e.every(([e,t])=>e==="meta"&&(t==="world:v1"||t==="recall:v1"||t.startsWith("memory:"))))return;np.invalidate();if(Ct)return;Ct=true;queueMicrotask(()=>{Ct=false
-;if(!np.deferRefresh())refresh()})}let Lt=JSON.parse(JSON.stringify(be));function Nt(){try{pt.setItem(N,JSON.stringify(be));Lt=Z(be);return true}catch{return false}}function _t(){Nt()}
-async function Rt(e){const{type:t,id:n}=e;Nf.forget(e);for(const e of t==="event"?["event:"+n]:t==="day"?["min:"+n.slice(0,10),"evening:"+n.slice(0,10)]:[]){delete be[e];delete Lt[e]}return true}
-function Pt(e){try{y.setItem("stream20-source-change",JSON.stringify({nonce:X(),removed:e,epoch:Ae.epoch}))}catch{}}window.addEventListener("storage",e=>{
+})();const Mt=()=>Ot.card();const At=()=>Ot.start();function jt(e,t,n){return ao([[e,t,n]]).catch(e=>{le(e.message===Me?Me:"本机写入失败，请检查存储空间。");throw e})}function Ct(e,t){return jt(e,t,undefined)}
+let qt=false;function Tt(e){if(document.body.classList.contains("has-pager")&&e?.every(([e,t])=>e==="meta"&&t.startsWith("chat:")))return
+;if(e?.length&&e.every(([e,t])=>e==="meta"&&(t==="world:v1"||t==="recall:v1"||t.startsWith("memory:"))))return;ap.invalidate();if(qt)return;qt=true;queueMicrotask(()=>{qt=false
+;if(!ap.deferRefresh())refresh()})}let Lt=JSON.parse(JSON.stringify(be));function Nt(){try{pt.setItem(N,JSON.stringify(be));Lt=X(be);return true}catch{return false}}function _t(){Nt()}
+async function Rt(e){const{type:t,id:n}=e;_f.forget(e);for(const e of t==="event"?["event:"+n]:t==="day"?["min:"+n.slice(0,10),"evening:"+n.slice(0,10)]:[]){delete be[e];delete Lt[e]}return true}
+function Pt(e){try{y.setItem("stream20-source-change",JSON.stringify({nonce:Z(),removed:e,epoch:Ae.epoch}))}catch{}}window.addEventListener("storage",e=>{
 if(e.key!==h("stream20-source-change")||!e.newValue)return;let t;try{const n=JSON.parse(e.newValue);if(n.epoch!==Ae.epoch)return;t=n.removed}catch{return}if(!t||!pe||!es(t))return
 ;const{type:n,id:a}=t,s=n==="day"?a.slice(0,10):a;const i=n==="event"?["event"]:n==="day"?["min","evening"]:[];if(n==="event")delete S.events[a];if(n==="hyp"){delete S.hyps[a]
-;if(we.hypOpen?.id===a)we.hypOpen=null}if(n==="day")S.days[s].evening=null;for(const e of i){delete be[e+":"+s];delete Lt[e+":"+s]}if(ve?.key===s&&i.includes(ve.type))ve=null;Nf.forget(t)
-;np.invalidate();render()});function refresh(){if(ye==="records"&&_("#vault-active"))return;Ht();if(ye==="memo"&&ac.doc&&_("#memo-text"))return;if(!ve||!ve.dirty){
+;if(we.hypOpen?.id===a)we.hypOpen=null}if(n==="day")S.days[s].evening=null;for(const e of i){delete be[e+":"+s];delete Lt[e+":"+s]}if(ve?.key===s&&i.includes(ve.type))ve=null;_f.forget(t)
+;ap.invalidate();render()});function refresh(){if(ye==="records"&&_("#vault-active"))return;Ht();if(ye==="memo"&&ac.doc&&_("#memo-text"))return;if(!ve||!ve.dirty){
 if(ye!=="hyps"||!we.hypOpen&&!we.hypNew)render()}}function Ht(){const e=_("#save-warning"),t=Ot.issue();const n=Ae.errors.size>0||Ae.writeError
 ;const a=Ae.writeError===Me||Ae.errors.size&&Ae.inputConflict;const s=n?a?"其他页面已更新。请先复制未保存的输入，再刷新核对。":"本机写入失败。请保留页面，检查存储空间后重试。":t;const i=e.querySelector("span");if(i.textContent!==s)i.textContent=s
 ;e.hidden=!s;const r=e.querySelector("button");const o=Ae.errors.size||ac.dirty;r.hidden=!n;r.textContent=o?"重试保存":"查看处理方法";r.onclick=()=>{if(!o){
-i.textContent=a?"请保留当前页面，先复制输入到安全位置，再刷新核对最新版本。":"请保留当前页面，腾出设备空间并允许网站存储，再用原保存按钮重试。不要清除网站数据。";return}for(const e of Ae.errors)if(Ce.includes(e))ft(e,Ae.inputs[e])
+i.textContent=a?"请保留当前页面，先复制输入到安全位置，再刷新核对最新版本。":"请保留当前页面，腾出设备空间并允许网站存储，再用原保存按钮重试。不要清除网站数据。";return}for(const e of Ae.errors)if(qe.includes(e))ft(e,Ae.inputs[e])
 ;if(ac.dirty)void pc().catch(e=>le(e.message))};const c=e.querySelector("a");c.hidden=!!n||!t;c.onclick=()=>requestAnimationFrame(()=>_("#account-sync,#guest-sync")?.scrollIntoView({block:"center"}))}
 function zt(e,t){const n=/\.docx$/.test(e)?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":"application/json";const a=t instanceof Blob?t:new Blob([t],{type:n});const s=()=>{
 const t=URL.createObjectURL(a),n=document.createElement("a");n.href=t;n.download=e;document.body.appendChild(n);n.click();setTimeout(()=>{URL.revokeObjectURL(t);n.remove()},4e3);return{status:"saved"}
@@ -616,8 +618,8 @@ replay:"M3 11a9 9 0 1 1 3 8M3 5v6h6",fit:"M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5",f
 ;const x=e=>document.getElementById("world-"+e);const I=document.createElement("span");I.id="world-stage";I.setAttribute("aria-hidden","true");_("#river-land").append(I)
 ;const E=document.createElement("dialog");E.id="world-sheet";E.setAttribute("aria-labelledby","world-title");n.append(E)
 ;s.insertAdjacentHTML("beforeend",'<div id="world-home" hidden><div class="ww-home-row">'+b("meet","globe","遇见世界","ww-main")+b("footprints","time","足迹")+'</div><span id="world-count"></span></div>'+'<div id="world-view" hidden>'+'<div class="ww-tools">'+b("back","back","回到溪流")+"<div>"+b("sound","mute","开启声音","ww-icon")+k()+b("options","settings","风景设置","ww-icon")+"</div></div>"+'<div id="world-card"><div class="ww-place">'+w("pin")+'<span id="world-region"></span><time id="world-time"></time></div>'+'<h2 id="world-name" aria-live="polite"></h2><p id="world-line"></p>'+'<div class="ww-choices"><div>'+b("like","heart","收藏","ww-small")+b("memo","pen","记一句","ww-small")+b("pin","image","设为背景")+"</div>"+'<div><span id="world-next"></span>'+b("again","","再遇见","ww-main")+"</div></div></div>"+'<div id="world-playbar">'+b("toggle","pause","暂停","ww-icon")+'<input id="world-seek" aria-label="播放位置" type="range" step=".05" min="0" max="1" value="0">'+'<span id="world-timer"></span>'+b("fit","fit","查看完整画幅","ww-icon")+"</div></div>"+'<div id="world-loading" hidden><span role="status">正在打开风景…</span>'+b("cancel","close","取消","ww-icon")+"</div>"+'<div id="world-notice" role="status" hidden></div>')
-;x("meet").insertAdjacentHTML("beforeend",w("arrow"));x("again").insertAdjacentHTML("beforeend",w("arrow"));let D=null,O=null,M=null,j=null,q=null,C="",T=false
-;let L,P,z,B,F="today",U=false,W=false,K=true,V=false;let Y=false,$=false,Z="",G=false;const ee=()=>!d.aborted&&!G&&!i;const te=e=>u().visits.find(t=>t.id===e);const ne=e=>"world-"+e.id
+;x("meet").insertAdjacentHTML("beforeend",w("arrow"));x("again").insertAdjacentHTML("beforeend",w("arrow"));let D=null,O=null,M=null,j=null,C=null,q="",T=false
+;let L,P,z,B,F="today",U=false,W=false,K=true,V=false;let Y=false,$=false,X="",G=false;const ee=()=>!d.aborted&&!G&&!i;const te=e=>u().visits.find(t=>t.id===e);const ne=e=>"world-"+e.id
 ;const ae=e=>(S.days[e.day]?.caps||[]).find(t=>t.id===ne(e)&&ti(e.day,t));const se=(e,t)=>{const n=x(e);n.querySelector("span").textContent=t;n.setAttribute("aria-label",t);n.title=t}
 ;const ie=(e,t)=>x(e).setAttribute("aria-pressed",String(!!t));function re(e,t,n=false){const a=x(e),s=t+Number(n);if(a.dataset.icon!==s){a.dataset.icon=s;a.querySelector("svg").outerHTML=w(t,n)}}
 function oe(e){clearTimeout(P);x("notice").textContent=e;x("notice").hidden=false;P=setTimeout(()=>x("notice").hidden=true,3700)}function ce(){if(E.open)E.close()}async function le(){m();if(D)return D
@@ -640,10 +642,10 @@ if(V&&he.hasAttribute("src")){ye();oe("配声暂不可用，仍可静音观看")
 if(M?.video===e)oe("轻点播放继续观看")});ve()}function ke(e){if(!e)return;e.pause();e.remove();e.removeAttribute("src");e.load()}function xe(e){const t=t=>()=>{if(M?.video===e)t()}
 ;e.addEventListener("timeupdate",t(()=>{me();if(!e.paused&&!e.seeking)ge()}));e.addEventListener("playing",t(()=>{me();ve()}));e.addEventListener("waiting",t(()=>he.pause()))
 ;e.addEventListener("seeking",t(()=>he.pause()));e.addEventListener("seeked",t(()=>{me();ge(true);if(!e.paused)ve()}));for(const n of["pause","ended"])e.addEventListener(n,t(()=>{he.pause();me()}))
-;e.addEventListener("error",t(()=>{ye();oe("播放中断，轻点播放可重新载入");me()}))}function Se(){C="";if(q){q.remove();q.removeAttribute("src");q=null}}async function Ie(){const e=te(u().background)
+;e.addEventListener("error",t(()=>{ye();oe("播放中断，轻点播放可重新载入");me()}))}function Se(){q="";if(C){C.remove();C.removeAttribute("src");C=null}}async function Ie(){const e=te(u().background)
 ;if(!e||p()||t.mode==="other"||!ee()){Se();return}try{const n=await le(),s=n.find(t=>t.id===e.scene);if(!s||u().background!==e.id||p()||t.mode==="other"||!ee())return
-;const i=f()?s.media.widePoster:s.media.poster;if(i===C)return;Se();C=i;const r=q=document.createElement("img");r.alt="";r.decoding="async";r.onload=()=>{if(r===q){r.className="ww-shown"
-;a.classList.add("world-poster");t.view.visible(false)}};r.onerror=()=>{if(r===q){Se();a.classList.remove("world-poster");t.view.visible(t.mode!=="other")}};I.append(r);r.src=i}catch{}}function Ee(e){
+;const i=f()?s.media.widePoster:s.media.poster;if(i===q)return;Se();q=i;const r=C=document.createElement("img");r.alt="";r.decoding="async";r.onload=()=>{if(r===C){r.className="ww-shown"
+;a.classList.add("world-poster");t.view.visible(false)}};r.onerror=()=>{if(r===C){Se();a.classList.remove("world-poster");t.view.visible(t.mode!=="other")}};I.append(r);r.src=i}catch{}}function Ee(e){
 j=e;for(const t of["meet","again","back","toggle","footprints","trail","options","pin","memo","like","sound","fit","seek"])x(t).disabled=!!e;clearTimeout(L);x("loading").hidden=true
 ;if(e&&e.type!=="rotate"){x("cancel").disabled=false;L=setTimeout(()=>{if(j===e)x("loading").hidden=false},420)}}function De(){const e=j;if(!e)return;e.ctrl.abort();ke(e.video);Ee(null)}function Oe(){
 De();clearTimeout(z);ce();Y=$=false;const e=M;M=null;ke(e?.video);ye();t.setWorldActive(false);Se();a.classList.remove("world-poster","world-viewing");document.body.classList.remove("world-viewing")
@@ -654,7 +656,7 @@ De();clearTimeout(z);ce();Y=$=false;const e=M;M=null;ke(e?.video);ye();t.setWorl
 ;clearTimeout(p);c.abort();n.ctrl.signal.removeEventListener("abort",f);if(e)o(e);else r(i)}n.ctrl.signal.addEventListener("abort",f,{once:true});i.addEventListener("loadedmetadata",()=>{if(a>0)try{
 i.currentTime=Math.min(a,e.seconds-.06)}catch{}},l);for(const e of["playing","loadeddata","canplay","seeked","timeupdate"])i.addEventListener(e,u,l);i.addEventListener("error",()=>d("video"),l)
 ;i.src=t?e.media.landscape:e.media.portrait;if(s)i.play().then(u).catch(e=>d(e.name==="NotAllowedError"?"gesture":"video"));else i.load()})}function Ae(){clearTimeout(z);if(y.matches||!p())return
-;t.quiet(true);z=setTimeout(()=>{if(p()&&M&&t.isQuiet)t.quiet(false)},1700)}function qe(){const e=l.balance(u(),h());if(!e.left&&!U){_e("today");return}Ce("draw")}async function Ce(e,n=null){
+;t.quiet(true);z=setTimeout(()=>{if(p()&&M&&t.isQuiet)t.quiet(false)},1700)}function Ce(){const e=l.balance(u(),h());if(!e.left&&!U){_e("today");return}qe("draw")}async function qe(e,n=null){
 if(!ee()||j||T||!p()||document.hidden)return;Y=false;ce();if(t.isQuiet)t.quiet(false);const s={ctrl:new AbortController,type:e};Ee(s);x("notice").hidden=true;const i=e==="rotate",o=e==="draw",c=M
 ;const d=()=>j===s&&ee()&&p()&&!document.hidden;try{const e=D||await le();if(!d())return;const p=o?l.choose(e,u(),h(),U):e.find(e=>e.id===n?.scene);if(!p){if(o)_e("today");else oe("这段风景暂时下架，足迹和手记仍保留")
 ;return}const g=f(),v=!i||!c.video.paused;let w;try{w=await Me(p,g,s,i?c.video.currentTime:0,v)}catch(e){if(!d()||e.message!=="gesture"||i)throw e;const t=s.video;x("loading").hidden=false
@@ -663,14 +665,14 @@ if(!ee()||j||T||!p()||document.hidden)return;Y=false;ce();if(t.isQuiet)t.quiet(f
 ;n?a(Error(n)):e()};const o=()=>r("stop"),c=()=>r("video");s.ctrl.signal.addEventListener("abort",o,{once:true});n.onclick=()=>{n.disabled=true;i=setTimeout(c,25e3);t.play().then(()=>r(),c)}
 ;t.addEventListener("error",c,{once:true})});if(!Number.isFinite(t.duration)||Math.abs(t.duration-p.seconds)>.35)throw Error("duration");w=t}finally{n.remove()
 ;x("loading").querySelector("span[role]").hidden=false}}if(!d())return;m();if(i){const e=Math.min(c.video.currentTime,p.seconds-.06);if(Math.abs(w.currentTime-e)>.12)w.currentTime=e}if(o){
-const e=S.meta[r],t=l.arrive(p,u(),h(),X(),U);if(!t)throw Error("changed");x("cancel").disabled=true;T=true;try{await ao([["meta",r,t]],[["meta",r,e]])}catch{throw Error("changed")}finally{T=false}
+const e=S.meta[r],t=l.arrive(p,u(),h(),Z(),U);if(!t)throw Error("changed");x("cancel").disabled=true;T=true;try{await ao([["meta",r,t]],[["meta",r,e]])}catch{throw Error("changed")}finally{T=false}
 n=t.visits[0]}if(!d())return;M={scene:p,v:n,video:w,landscape:g};s.video=null;he.pause();t.setWorldActive(true);Se();a.classList.remove("world-poster");xe(w);w.classList.add("ww-shown");if(c){
 c.video.pause();c.video.classList.remove("ww-shown");setTimeout(()=>ke(c.video),y.matches?0:420)}if(V)ve();ue();de();if(o)Ae();if(!i&&!o&&x("back").isConnected)x("back").focus({preventScroll:true})
 ;if(g!==f())Te()}catch(n){if(!d())return;if(t.isQuiet)t.quiet(false);if(n.message==="login"){D=null;oe("请重新登录个人账号后再试")
 }else if(n.message==="changed")oe("记录已变化或未能保存，刷新后再试");else if(i)oe("另一种画幅暂不可用，继续播放当前版本");else if(!navigator.onLine)oe("连接网络后再看风景，次数已保留");else oe(o?"风景加载失败，本次不消耗次数，轻点重试":"暂时无法播放，请稍后再试")
 ;if(c&&!c.video.ended&&c.video.paused&&e==="view")we()}finally{if(s.video)ke(s.video);if(j===s)Ee(null)}}function Te(){clearTimeout(B);B=setTimeout(()=>{if(!ee()||document.hidden)return
-;if(M&&!j&&!E.open&&f()!==M.landscape)Ce("rotate",M.v);else if(!p())Ie()},330)}async function Le(e){if(!M||j||T)return;T=true;try{m();const t=e==="pin"?l.pin(u(),M.v):l.toggleStar(u(),M.v)
-;await ao([["meta",r,t]]);de();if(e==="pin")oe(t.background?"已设为背景，回到今天即可看见":"已恢复溪流背景")}catch{oe("未能保存这次修改，请刷新后重试")}finally{T=false}}function Ne(e,t,n,a=""){const s=!E.open;Z=n;if(s){
+;if(M&&!j&&!E.open&&f()!==M.landscape)qe("rotate",M.v);else if(!p())Ie()},330)}async function Le(e){if(!M||j||T)return;T=true;try{m();const t=e==="pin"?l.pin(u(),M.v):l.toggleStar(u(),M.v)
+;await ao([["meta",r,t]]);de();if(e==="pin")oe(t.background?"已设为背景，回到今天即可看见":"已恢复溪流背景")}catch{oe("未能保存这次修改，请刷新后重试")}finally{T=false}}function Ne(e,t,n,a=""){const s=!E.open;X=n;if(s){
 Y=!!M&&!M.video.paused;M?.video.pause();he.pause()}E.dataset.panel=n
 ;E.innerHTML='<div class="ww-panel"><header><h2 id="world-title">'+R(e)+"</h2><div>"+a+b("dismiss","close","关闭","ww-icon")+'</div></header><div class="ww-scroll">'+t+"</div></div>"
 ;x("dismiss").onclick=ce;if(s)E.showModal();else x("dismiss").focus({preventScroll:true})}function _e(e="today",t=20){F=e;const n=u(),a=h().day,s=l.history(n,e,a)
@@ -680,9 +682,9 @@ const t=D?.find(t=>t.id===e.scene),s=ae(e),i=be["world:"+e.id]
 }).join("");const o=e==="stars"?"轻点风景上的爱心，就能在这里重看。":e==="all"?"遇见的风景会留在这里。":"今天还没有遇见风景。"
 ;Ne("足迹",'<div class="ww-tabs">'+i+"</div>"+(r||'<p class="ww-empty">'+o+"</p>")+(s.length>t?'<button type="button" id="world-more">查看更多</button>':"")+'<div class="ww-guide">重看不占用次数 · '+(U?"已开启自由体验":l.balance(n,h()).left+" 次可用")+"</div>","history",b("prefs","settings","风景设置","ww-icon"))
 ;x("prefs").onclick=()=>Re(true);for(const e of E.querySelectorAll("[data-filter]"))e.onclick=()=>_e(e.dataset.filter)
-;for(const e of E.querySelectorAll("[data-play]"))e.onclick=()=>Ce("view",te(e.dataset.play));for(const e of E.querySelectorAll("[data-note]"))e.onclick=()=>Pe(te(e.dataset.note),true)
+;for(const e of E.querySelectorAll("[data-play]"))e.onclick=()=>qe("view",te(e.dataset.play));for(const e of E.querySelectorAll("[data-note]"))e.onclick=()=>Pe(te(e.dataset.note),true)
 ;if(x("more"))x("more").onclick=()=>{const n=E.querySelector(".ww-scroll").scrollTop;_e(e,t+20);E.querySelector(".ww-scroll").scrollTop=n};if(!D&&s.length)le().then(()=>{
-if(E.open&&Z==="history"&&F===e)_e(e,t)}).catch(()=>{})}function Re(e){
+if(E.open&&X==="history"&&F===e)_e(e,t)}).catch(()=>{})}function Re(e){
 const t=(e,t,n,a)=>'<button type="button" class="ww-option" id="world-'+e+'" role="switch" aria-checked="'+a+'"><span><b>'+t+"</b><small>"+n+"</small></span><i></i></button>";const n=M?.scene||D?.[0]
 ;Ne("风景设置",t("words","显示风景文字","只影响这次打开的页面",K)+t("free","自由体验","连续观看全部风景，不占用每日次数。刷新后恢复日常模式。",U)+'<div class="ww-help">按记录本的时区，每天 04:00、12:00、18:00 各开放一次。当天可累积，重看不计次。手记存入遇见那天的随手记。</div>'+"<details><summary>素材与配声</summary><p>"+(n?R(n.source)+"<br>画面署名 "+R(n.mark)+"<br>":"")+'个人使用 · 保留原剪辑顺序。配声由溪水、山风与林间环境音混合而成。</p><p>鸟鸣节选自 Diana Tudor 的 <a rel="noreferrer" target="_blank" href="https://commons.wikimedia.org/wiki/File:Common_Blackbird_song_%28Turdus_merula%29.ogg">Common Blackbird song</a>，按 <a rel="noreferrer" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用，已剪辑、变速、滤波、混合和转码。</p></details>',"options",e?b("to-trail","time","足迹"):"")
 ;if(e)x("to-trail").onclick=()=>_e(F);x("words").onclick=()=>{K=!K;x("words").setAttribute("aria-checked",String(K));de()};x("free").onclick=()=>{U=!U;x("free").setAttribute("aria-checked",String(U))
@@ -694,21 +696,21 @@ if(T||!c.value.trim()||!ee())return;const s=Q(e.day),i=ne(e),o=s.caps.find(e=>e.
 ;l.disabled=c.disabled=x("dismiss").disabled=true;if(t)x("to-trail").disabled=true;try{m();const a={...o||{id:i,at:e.at,emos:[],inten:0,quote:"",body:[],did:"",wanted:"",care:"",tags:["遇见世界",e.name],
 hyp:null,hypKind:"sup",done:false},fact:c.value.trim()};s.caps=o?s.caps.map(e=>e.id===i?a:e):s.caps.concat(a);await ao([["days",e.day,s],...yn(e.day,a,o)],[["meta",r,S.meta[r]]],[[N,n]]);delete be[n]
 ;delete Lt[n];de();if(t)_e(F);else{ce();oe("已写入 "+e.day.slice(5).replace("-"," 月 ")+" 日的随手记")}}catch{d.textContent="没有写入，请保留文字并核对本机记录";l.disabled=c.disabled=x("dismiss").disabled=false
-;if(t)x("to-trail").disabled=false}finally{T=false}};if(!i)c.focus({preventScroll:true})}const He=(e,t)=>g(x(e),"click",t);He("meet",qe);He("again",qe);He("cancel",()=>{De();oe("已取消，次数已保留")})
+;if(t)x("to-trail").disabled=false}finally{T=false}};if(!i)c.focus({preventScroll:true})}const He=(e,t)=>g(x(e),"click",t);He("meet",Ce);He("again",Ce);He("cancel",()=>{De();oe("已取消，次数已保留")})
 ;He("footprints",()=>_e(u().visits.some(e=>e.day===h().day)?"today":"all"));He("trail",()=>_e("today"));He("options",()=>Re(false));He("back",()=>{Oe();x("meet").focus({preventScroll:true})})
 ;He("like",()=>Le("star"));He("pin",()=>Le("pin"));He("memo",()=>Pe(M?.v));He("sound",()=>{if(V){ye();return}V=true;ue();if(M.video.paused)we();else ve()});He("toggle",()=>{if(M.video.error){
-Ce("view",M.v);return}if(M.video.paused)we();else M.video.pause()});He("fit",()=>{W=!W;de()});g(x("seek"),"input",()=>{if(M)M.video.currentTime=Math.min(+x("seek").value,M.scene.seconds-.01)})
+qe("view",M.v);return}if(M.video.paused)we();else M.video.pause()});He("fit",()=>{W=!W;de()});g(x("seek"),"input",()=>{if(M)M.video.currentTime=Math.min(+x("seek").value,M.scene.seconds-.01)})
 ;g(E,"click",e=>{e.stopPropagation();if(e.target===E&&!T)ce()});g(E,"cancel",e=>{if(T)e.preventDefault()});g(E,"keydown",e=>{e.stopPropagation()
-;if(Z==="memo"&&(e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!e.isComposing){e.preventDefault();x("save").click()}});g(E,"close",()=>{if(E.open)return;Z="";E.replaceChildren();de()
-;if(Y&&!document.hidden&&M&&p())we();Y=false;Te()});g(window,"river-mode",()=>{if(!p()){Oe();Ie();return}if(ze)return;const e=te(u().background);if(e)Ce("view",e);else if(!D)le().catch(()=>{});de()})
+;if(X==="memo"&&(e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!e.isComposing){e.preventDefault();x("save").click()}});g(E,"close",()=>{if(E.open)return;X="";E.replaceChildren();de()
+;if(Y&&!document.hidden&&M&&p())we();Y=false;Te()});g(window,"river-mode",()=>{if(!p()){Oe();Ie();return}if(ze)return;const e=te(u().background);if(e)qe("view",e);else if(!D)le().catch(()=>{});de()})
 ;g(window,"river-quiet",e=>{if(!e.detail)clearTimeout(z)});g(window,"stream:minute",de);g(window,"stream:zone",de);g(window,"resize",Te);g(window,"online",()=>{if(!p())Ie()})
 ;g(document,"visibilitychange",()=>{if(document.hidden){De();$=!!M&&!M.video.paused;M?.video.pause();he.pause();clearTimeout(z)}else{if($&&!E.open&&M)we();$=false;de();Te()}})
 ;g(window,"pagehide",()=>{De();he.pause();M?.video.pause()});let ze=false;g(document,"click",e=>{const t=e.target.closest?.("[data-world-link]");if(!t||!ee())return;const n=te(t.dataset.worldLink)
-;if(!n)return;if(t.closest("#day-summary")&&_("#day-summary").open)Ua();ze=true;document.dispatchEvent(new CustomEvent("stream20:river",{detail:"nature"}));ze=false;if(p())Ce("view",n)})
+;if(!n)return;if(t.closest("#day-summary")&&_("#day-summary").open)Ua();ze=true;document.dispatchEvent(new CustomEvent("stream20:river",{detail:"nature"}));ze=false;if(p())qe("view",n)})
 ;d.addEventListener("abort",()=>{G=true;Oe();E.remove();I.remove();he.remove();for(const e of["view","home","loading","notice"])x(e)?.remove()},{once:true});de()
-;if(p()&&u().background)Ce("view",te(u().background));else if(!p())Ie()}async function Jt(){ke={save:({filename:e,data:t})=>zt(e,t)};await dt();if(!pe)return;if(!xt.receive())void At()
-;if(e&&c?.role==="admin"){try{Ft()}catch{console.warn("遇见世界暂不可用，现有记录不受影响。")}}if(lp&&location.hash===up&&!kf){history.pushState(null,"",lp);Df(lp,up)}try{if(sessionStorage.getItem("zwgcb-updated")){
-sessionStorage.removeItem("zwgcb-updated");le("已更新到 "+T+"。")}}catch{}}function Ut(e,t){if(e>t)return"future";const n=S.days[e],a=Zt(e).length+Qt(e).length;if(!n)return a?"part":"none"
+;if(p()&&u().background)qe("view",te(u().background));else if(!p())Ie()}async function Jt(){ke={save:({filename:e,data:t})=>zt(e,t)};await dt();if(!pe)return;if(!xt.receive())void At()
+;if(e&&c?.role==="admin"){try{Ft()}catch{console.warn("遇见世界暂不可用，现有记录不受影响。")}}if(dp&&location.hash===fp&&!xf){history.pushState(null,"",dp);Of(dp,fp)}try{if(sessionStorage.getItem("zwgcb-updated")){
+sessionStorage.removeItem("zwgcb-updated");le("已更新到 "+T+"。")}}catch{}}function Ut(e,t){if(e>t)return"future";const n=S.days[e],a=Xt(e).length+Qt(e).length;if(!n)return a?"part":"none"
 ;if(n.evening)return n.evening.mode==="std"?"std":"min";if(n.skip)return"skip";if(n.preds&&n.preds.length||n.caps&&n.caps.length||a)return"part";return"none"}function Wt(){let e=null
 ;for(const t in S.days){const n=S.days[t];if(n.preds&&n.preds.some(e=>e.src!=="eve")||n.caps&&n.caps.length||n.evening||n.skip){if(!e||t<e)e=t}}return e}
 const Kt=(e,t)=>(e.ev||[]).filter(e=>e.kind===t).length;function Vt(e){const t=U(e,6),n=J();const a={ws:e,we:t,days:[],misses:[],surprises:[],skips:{},emos:{},tags:{},capN:0,intSum:0,intN:0,preds:0,
@@ -722,22 +724,22 @@ if(s.to>=e&&s.to<=t)a.revised.push(n)})});a.evs=Object.values(S.events).filter(n
 text:(e.title?e.title+"：":"")+e.gap,label:"单件复盘 · 事后回想的预期"})});a.newInfo=a.misses.length+a.surprises.length+(a.tags["不像自己"]||0)+a.con+a.revised.length;return a}function Yt(){let e=null
 ;Object.values(S.hyps).forEach(t=>{if(t.revisedOn&&(!e||t.revisedOn>e))e=t.revisedOn});return e}function $t(){const e=J()
 ;const t=Object.values(S.days).filter(t=>t.evening&&t.evening.after&&t.date>=U(e,-6)).sort((e,t)=>t.date.localeCompare(e.date)).slice(0,3);return t.length===3&&t.every(e=>e.evening.after==="heavy")}
-const Xt=()=>Object.values(S.hyps).filter(e=>e.status!=="revised").sort((e,t)=>(t.updated||"").localeCompare(e.updated||""))
-;const Zt=e=>Object.values(S.events||{}).filter(t=>t.date===e).sort((e,t)=>(e.created||"").localeCompare(t.created||""));const Gt=(e,t)=>Object.values(S.events||{}).find(n=>n.capRef===e+"|"+t)
+const Zt=()=>Object.values(S.hyps).filter(e=>e.status!=="revised").sort((e,t)=>(t.updated||"").localeCompare(e.updated||""))
+;const Xt=e=>Object.values(S.events||{}).filter(t=>t.date===e).sort((e,t)=>(e.created||"").localeCompare(t.created||""));const Gt=(e,t)=>Object.values(S.events||{}).find(n=>n.capRef===e+"|"+t)
 ;const Qt=e=>Object.values(S.archives||{}).filter(t=>t.date===e).sort((e,t)=>String(e.imported||"").localeCompare(String(t.imported||"")))
 ;const en=()=>Array.from(new Set(Object.keys(S.days).concat(Object.values(S.events||{}).map(e=>e.date),Object.values(S.archives||{}).map(e=>e.date))));function tn(e){if(!e)return null
 ;const t=e.split("|"),n=S.days[t[0]],a=n&&(n.caps||[]).find(e=>e.id===t[1]);return a?{k:t[0],c:a}:null}function nn(e,t,n){const a=tn(t+"|"+n);if(!a)return;const s=a.c;e.capRef=t+"|"+n;e.date=t
 ;if(!e.title)e.title=(s.fact||s.quote||"").slice(0,40);if(!e.facts)e.facts=[s.fact,s.did&&"我做了："+s.did,s.wanted&&"想做没做："+s.wanted].filter(Boolean).join("\n");if(!e.quote)e.quote=s.quote||""
 ;if(!(e.emos||[]).length)e.emos=(s.emos||[]).slice();if(!e.inten)e.inten=s.inten||0;if(!(e.body||[]).length)e.body=(s.body||[]).slice();if(!e.care)e.care=s.care||""}const an=e=>e&&e.no?"H"+e.no:"H?"
 ;function sn(e){let t=0;Object.values(e||{}).forEach(e=>{if(e&&e.no>t)t=e.no});return t}const rn=()=>S.meta&&S.meta.counters&&S.meta.counters.hypSeq||0;const on=()=>Math.max(rn(),sn(S.hyps))+1
-;function cn(e){return{id:X(),no:e.no||on(),text:e.text||ne(e.sit,e.rea),sit:e.sit||null,rea:e.rea||null,created:e.date||J(),updated:(new Date).toISOString(),status:"test",ev:e.ev||[],history:[],
+;function cn(e){return{id:Z(),no:e.no||on(),text:e.text||ne(e.sit,e.rea),sit:e.sit||null,rea:e.rea||null,created:e.date||J(),updated:(new Date).toISOString(),status:"test",ev:e.ev||[],history:[],
 revisedOn:null,origin:e.origin||"app",...e.src?{src:e.src}:{},verBy:null}}function ln(e,t){e.history=(e.history||[]).concat([{text:ae(e),sit:e.sit||null,rea:e.rea||null,ev:e.ev||[],
 from:e.revisedOn||e.created,to:t,by:e.verBy||null,prevRevisedOn:e.revisedOn||null}])}function dn(e){const t={sup:0,con:0,supW:0,conW:0};(e||[]).forEach(e=>{if(e.kind==="con"){t.con++
 ;if(e.str==="weak")t.conW++}else{t.sup++;if(e.str==="weak")t.supW++}});return t}function un(e){if(typeof e.src==="string"&&e.src.startsWith("review:")&&!e.note)return es({type:"day",id:e.src.slice(7)
 })?.raw?.q1||"";return e.note||""}
-const fn=e=>'<li class="'+(e.kind==="con"?"c":"")+'"><span class="mono">'+(e.date?Y(e.date):"")+"</span> "+(e.kind==="con"?"反例":"支持")+'<span class="strg '+(e.str==="weak"?"weak":"strong")+'">'+(e.str==="weak"?"弱":"强")+"</span>"+R(un(e))+nf("ev",e)+"</li>"
+const fn=e=>'<li class="'+(e.kind==="con"?"c":"")+'"><span class="mono">'+(e.date?Y(e.date):"")+"</span> "+(e.kind==="con"?"反例":"支持")+'<span class="strg '+(e.str==="weak"?"weak":"strong")+'">'+(e.str==="weak"?"弱":"强")+"</span>"+R(un(e))+af("ev",e)+"</li>"
 ;const pn=()=>'<div class="f"><div class="lab">证据强度</div>'+cs("D.str",[["strong","强 · 当时记下或预测过"],["weak","弱 · 事后回想"]])+"</div>";let mn=false;async function hn(){if(mn||!pe)return;mn=true
-;const e=Z(S.hyps)||{},t={},n=new Set;Object.values(e).forEach(a=>{if(a.status==="revised"||!a.parent||!e[a.parent])return;const s=[];let i=e[a.parent],r=0;while(i&&r++<50){s.unshift({text:ae(i),
+;const e=X(S.hyps)||{},t={},n=new Set;Object.values(e).forEach(a=>{if(a.status==="revised"||!a.parent||!e[a.parent])return;const s=[];let i=e[a.parent],r=0;while(i&&r++<50){s.unshift({text:ae(i),
 sit:i.sit||null,rea:i.rea||null,ev:i.ev||[],from:i.created,to:i.revisedOn||a.created,by:null,prevRevisedOn:null});n.add(i.id);i=i.parent?e[i.parent]:null}
 a.history=s.concat(Array.isArray(a.history)?a.history:[]);a.revisedOn=a.revisedOn||a.created;a.parent=null;t[a.id]=a});Object.values(e).forEach(e=>{if(e.status==="revised"&&!n.has(e.id)){
 e.status="test";e.child=null;t[e.id]=e}});n.forEach(n=>{delete e[n];delete t[n]});let a=Math.max(rn(),sn(e));const s=new Set
@@ -745,7 +747,7 @@ e.status="test";e.child=null;t[e.id]=e}});n.forEach(n=>{delete e[n];delete t[n]}
 if(!Array.isArray(e.history)){e.history=[];t[e.id]=e}if(!e.no||s.has(e.no)){e.no=++a;t[e.id]=e}s.add(e.no)});const i=Object.keys(t);if(!i.length&&!n.size&&a<=rn())return;try{
 const e=i.map(e=>["hyps",e,t[e]]).concat(Array.from(n,e=>["hyps",e]));if(a>rn())e.push(["meta","counters",{...S.meta.counters,hypSeq:a}]);await ao(e)}catch(e){mn=false
 ;Ae.notice="旧假设未能整理，原记录已保留。刷新后会重试。";le(Ae.notice)}refresh()}function yn(e,t,n){const a="cap:"+e+"|"+t.id,s=new Set([n&&n.hyp,t.hyp].filter(Boolean)),i=[];s.forEach(n=>{if(!S.hyps[n])return
-;const s=Z(S.hyps[n]),r=JSON.stringify(s.ev||[]);const o=(s.ev||[]).find(e=>e.src===a);s.ev=(s.ev||[]).filter(e=>e.src!==a);if(t.hyp===n)s.ev.push({date:e,kind:t.hypKind==="con"?"con":"sup",
+;const s=X(S.hyps[n]),r=JSON.stringify(s.ev||[]);const o=(s.ev||[]).find(e=>e.src===a);s.ev=(s.ev||[]).filter(e=>e.src!==a);if(t.hyp===n)s.ev.push({date:e,kind:t.hypKind==="con"?"con":"sup",
 note:t.fact||t.quote||"随手记",str:o&&o.str==="weak"?"weak":"strong",src:a});if(JSON.stringify(s.ev)!==r){s.updated=(new Date).toISOString();i.push(["hyps",n,s])}});return i}function gn(e){
 if(!e||typeof e.src!=="string"||!e.src.startsWith("cap:"))return null;const t=e.src.slice(4),n=t.indexOf("|");if(n<0)return null;const a=t.slice(0,n),s=t.slice(n+1),i=S.days[a]
 ;const r=i&&(i.caps||[]).find(e=>e.id===s);return r?{k:a,id:s,cap:r}:null}function vn(e){if(gn(e))return"这条来自一条随手记。以后再改那条随手记，这里会按它重新生成（强弱会保留）。"
@@ -758,14 +760,14 @@ s+='<li class="evform">'+fn(e).replace(/^<li[^>]*>|<\/li>$/g,"")+'<p class="mute
 }else{
 s+='<li class="'+(e.kind==="con"?"c":"")+'"><span class="evt">'+fn(e).replace(/^<li[^>]*>|<\/li>$/g,"")+(un(e)?"":'<span class="fine">（没写说明）</span>')+"</span>"+'<span class="evb"><button type="button" class="linkbtn" data-act="evEdit" data-i="'+n+'">改</button><button type="button" class="linkbtn" data-act="evDelAsk" data-i="'+n+'">删</button></span></li>'
 }});return s+'</ul><div class="row"><button type="button" class="btn ghost sm" data-act="hypClose">完成</button></div></div>'}function bn(){const e=we.hypOpen;if(!e||!e.draft)return
-;const t=_("#ex-date"),n=_("#ex-note");if(t)e.draft.date=t.value;if(n)e.draft.note=n.value}function kn(e){const t=we.hypOpen,n=t&&Z(S.hyps[t.id]),a=n&&(n.ev||[])[e];if(!a||JSON.stringify(a)!==t.fp){
+;const t=_("#ex-date"),n=_("#ex-note");if(t)e.draft.date=t.value;if(n)e.draft.note=n.value}function kn(e){const t=we.hypOpen,n=t&&X(S.hyps[t.id]),a=n&&(n.ev||[])[e];if(!a||JSON.stringify(a)!==t.fp){
 le("这条证据刚被更新。请先复制输入，再重新选择证据。");return null}return{o:t,h:n,cur:a}}const xn=e=>JSON.stringify([e?.reviewRevision,e?._t,e?.updated,e?.ev?.length,e?.history?.length]);function Sn(){const e=we.hypOpen
-;if(e&&e.act!=="del")e.editVersion??=xn(S.hyps[e.id]);const t=e&&e.act!=="del"&&(e.note||e.text!=null||e.draft)?{...e,del:null}:null;const n=we.hypNew||null;if(t||n)ft("stream20-inputs",Z({hypOpen:t,
+;if(e&&e.act!=="del")e.editVersion??=xn(S.hyps[e.id]);const t=e&&e.act!=="del"&&(e.note||e.text!=null||e.draft)?{...e,del:null}:null;const n=we.hypNew||null;if(t||n)ft("stream20-inputs",X({hypOpen:t,
 hypNew:n}));else if(Ae.inputs["stream20-inputs"])ft("stream20-inputs",undefined)}function In(e){const t=we.hypOpen
 ;if(we.hypNew&&["hn-sit","hn-rea","hn-ev"].includes(e.id))we.hypNew[e.id.slice(3)]=e.value;if(!t)return
 ;if(e.id==="hx-note")t.note=e.value;else if(e.id==="hx-text")t.text=e.value;else if(e.id==="ex-date"||e.id==="ex-note")bn()}function En(){const e=we.hypOpen
 ;if(!e||!(e.note||e.text!=null||e.ei!=null||e.str==="weak"))return false;we.hypFilter="all";render();const t=_("#ex-note")||_("#hx-text")||_("#hx-note");t?.scrollIntoView({block:"center"})
-;le("请先保存正在写的内容，或点「算了」放弃。");return true}async function Dn(e,t,n){if(we.hypSaving||!Bf())return;const a=we.hypOpen
+;le("请先保存正在写的内容，或点「算了」放弃。");return true}async function Dn(e,t,n){if(we.hypSaving||!Ff())return;const a=we.hypOpen
 ;if(a?.editVersion&&e.some(([e,t])=>e==="hyps"&&t===a.id)&&a.editVersion!==xn(S.hyps[a.id])){le("这份草稿对应的假设已经变化。请先复制文字，取消草稿后重新核对。");return}we.hypSaving=true;_("#workspace").inert=true;try{await ao(e)
 }catch(e){const t=/另一个页面|记录已改变/.test(e.message);le(t?"另一个页面已改动记录，请先复制输入，再刷新核对。":"本机保存失败，输入仍在，请重试。");return}finally{we.hypSaving=false;_("#workspace").inert=false}await t()
 ;if(we.hypOpen===a&&a)delete a.editVersion;Sn();if(ye==="hyps")render();if(n)le(n)}function On(){
@@ -775,13 +777,13 @@ const n=String(e&&e.message||""),a=/position (\d+)/.exec(n),s=/line (\d+) column
 ;i="第 "+n.split("\n").length+" 行第 "+(e-n.lastIndexOf("\n"))+" 个字符附近";r="：…"+t.slice(Math.max(0,e-12),e+12).replace(/\s+/g," ")+"…"}else if(s)i="第 "+s[1]+" 行第 "+s[2]+" 个字符附近"
 ;const o=[],c=e=>"JSON 的第 "+t.slice(0,e).split("\n").length+" 行";const l=t.search(/[“”]/),d=t.search(/,\s*[}\]]/);if(l!==-1)o.push(c(l)+'有中文引号“”，JSON 的引号必须是英文的 "');if(d!==-1)o.push(c(d)+"有一项后面多了逗号")
 ;return"JSON 写法有错"+(i?"，在"+i:"")+r+"。"+(o.length?"可能的原因："+o.join("；")+"。":"可能复制时少了一部分，或者内容被改动过。")}function jn(e){const t=String(e||"").replace(/^﻿/,"");if(!t.trim())return{error:"还没粘贴内容。"}
-;const n=t.search(/"format"\s*:/);if(n===-1){if(t.indexOf("{")===-1)return{error:"粘贴的内容里没有找到 JSON。存档是一段以 { 开头、以 } 结尾的内容。"};return{error:'找到了花括号，但里面没有 "format" 字段，不像是 '+q+" 存档。确认复制的是 Claude 最后给的那段存档。"}
+;const n=t.search(/"format"\s*:/);if(n===-1){if(t.indexOf("{")===-1)return{error:"粘贴的内容里没有找到 JSON。存档是一段以 { 开头、以 } 结尾的内容。"};return{error:'找到了花括号，但里面没有 "format" 字段，不像是 '+C+" 存档。确认复制的是 Claude 最后给的那段存档。"}
 }let a=-1,s=-1;for(let e=t.lastIndexOf("{",n);e!==-1;e=e>0?t.lastIndexOf("{",e-1):-1){const i=Mn(t,e);if(i===-1||i>n){a=e;s=i;break}}if(a===-1)return{error:'找到了 "format"，但它前面没有 {，复制时可能少了开头。'}
 ;if(s===-1){const e=t.slice(a).trimEnd();try{JSON.parse(e)}catch(t){const n=String(t.message||""),a=/position (\d+)/.exec(n)
 ;const s=/end of JSON|Unterminated|end of data|Unexpected end/i.test(n)||a&&+a[1]>=e.length-1;if(!s)return{error:An(t,e)}}return{
-error:"JSON 不完整：开头的 { 找不到对应的 }，可能复制时少了结尾。"+(/[“”]/.test(e)?'另外，里面有中文引号“”，JSON 的引号必须是英文的 "。':"")}}const i=t.slice(a,s+1);try{return{obj:JSON.parse(i)}}catch(e){return{error:An(e,i)}}}function qn(e){
+error:"JSON 不完整：开头的 { 找不到对应的 }，可能复制时少了结尾。"+(/[“”]/.test(e)?'另外，里面有中文引号“”，JSON 的引号必须是英文的 "。':"")}}const i=t.slice(a,s+1);try{return{obj:JSON.parse(i)}}catch(e){return{error:An(e,i)}}}function Cn(e){
 const t=[],n=e=>typeof e==="string",a=Array.isArray,s=e=>a(e)&&e.every(n),i=e=>e&&typeof e==="object"&&!a(e);if(!i(e))return["最外层应该是一个 { } 对象。"]
-;if(e.format!==q)t.push(e.format?"format 是「"+e.format+"」，这里只认 "+q+"。":'缺少 format 字段，应该写 "format": "'+q+'"。')
+;if(e.format!==C)t.push(e.format?"format 是「"+e.format+"」，这里只认 "+C+"。":'缺少 format 字段，应该写 "format": "'+C+'"。')
 ;if(!se(e.date))t.push('date 应该是 YYYY-MM-DD 格式的日期，比如 "2026-11-02"'+(e.date?"，现在是「"+e.date+"」":"，现在缺失")+"。");else if(e.date>U(J(),1))t.push("date 是 "+e.date+"，比今天还晚，确认日期没写错。")
 ;["time","chat_link","if_then","tomorrow_prediction"].forEach(a=>{if(e[a]!=null&&!n(e[a]))t.push(a+" 应该是一段文字。")});if(!i(e.summary))t.push("缺少 summary（总结），里面应该有 headline 和 points。");else{
 if(!n(e.summary.headline)||!e.summary.headline.trim())t.push("summary.headline（一句话总结）是空的。");if(e.summary.points!=null&&!s(e.summary.points))t.push('summary.points 应该是一组文字，比如 ["要点 1", "要点 2"]。')}
@@ -794,24 +796,24 @@ const o="第 "+(r+1)+" 条假设"+(i(e)&&n(e.id)&&e.id?"（"+e.id+"）":"");if(!
 ;["support","counter"].forEach(s=>{const r=e[s];if(r==null)return;if(!a(r)){t.push(o+"："+s+" 应该是一个列表。");return}r.forEach((e,a)=>{const r=o+"的"+(s==="support"?"支持":"反例")+"证据第 "+(a+1)+" 条"
 ;if(!i(e)||!n(e.text)||!e.text.trim()){t.push(r+"缺少 text。");return}if(e.date!=null&&e.date!==""&&!se(e.date))t.push(r+"：date「"+e.date+"」不是 YYYY-MM-DD。")
 ;if(e.strength!=null&&e.strength!==""&&!/^(强|弱|strong|weak)/i.test(String(e.strength).trim()))t.push(r+"：strength 是「"+e.strength+"」，只能是「强」或「弱」。")})})
-;if(e.drafts!=null&&!s(e.drafts))t.push(o+"：drafts 应该是一组文字。")})}return t}const Cn=e=>{const t=/^\s*H(\d+)\s*$/i.exec(String(e||""));return t?+t[1]:null};const Tn=(e,t)=>{
+;if(e.drafts!=null&&!s(e.drafts))t.push(o+"：drafts 应该是一组文字。")})}return t}const qn=e=>{const t=/^\s*H(\d+)\s*$/i.exec(String(e||""));return t?+t[1]:null};const Tn=(e,t)=>{
 const n=e=>String(e||"").replace(/[\s，。,.、；;：:！!？?「」“”"']/g,"");return n(e)===n(t)};function Ln(e,t,n,a){return(Array.isArray(e)?e:[]).filter(e=>e&&String(e.text||"").trim()).map(e=>({
 date:se(e.date)?e.date:n,kind:t,note:String(e.text).trim(),str:/^(弱|weak)/i.test(String(e.strength||"").trim())?"weak":"strong",src:a}))}function Nn(e){const t=[],n=[];Object.keys(e).forEach(n=>{
 if(JSON.stringify(e[n])!==JSON.stringify(S.hyps[n]))t.push(n)});Object.keys(S.hyps).forEach(t=>{if(!e[t])n.push(t)});return{putIds:t,delIds:n}}function _n(e,t,n){const a="arc:"+e.id,s=[];let i=0
 ;Object.keys(t).forEach(e=>{const n=t[e];if(n.history?.length){const e=n.history[0],t=[];for(const s of n.history){const r=s.by===a||s===e&&n.origin===a;if(s.ev?.some(e=>e.src===a)){
 const e=s.ev.length;s.ev=s.ev.filter(e=>e.src!==a);i+=e-s.ev.length}if(r&&!s.ev?.length)continue;if(r)s.by=null;t.push(s)}if(n.origin===a){n.origin=t.length?t[0].by||null:n.verBy||null}n.history=t}
-if(n.verBy===a&&(n.ev||[]).some(e=>e.src!==a)){n.verBy=null;s.push(an(n)+" 后来有独立证据，保留其当前表述和独立证据")}if(n.verBy===a&&(n.history||[]).length){n.reviewRevision=X();const e=n.history[n.history.length-1]
+if(n.verBy===a&&(n.ev||[]).some(e=>e.src!==a)){n.verBy=null;s.push(an(n)+" 后来有独立证据，保留其当前表述和独立证据")}if(n.verBy===a&&(n.history||[]).length){n.reviewRevision=Z();const e=n.history[n.history.length-1]
 ;n.history=n.history.slice(0,-1);n.text=e.text;n.sit=e.sit||null;n.rea=e.rea||null;n.ev=e.ev||[];n.verBy=e.by||null;n.revisedOn=e.prevRevisedOn||null;s.push("撤回旧存档对 "+an(n)+" 的改写")}
 const r=(n.ev||[]).length;n.ev=(n.ev||[]).filter(e=>e.src!==a);i+=r-n.ev.length;if(n.origin===a&&!n.ev.length&&!(n.history||[]).length){delete t[e];s.push("删除旧存档新建的 "+an(n)+"（这份里有同编号的会重新建）")
-}else if(n.origin===a)n.origin=null});if(i)s.push("撤回旧存档加的 "+i+" 条证据");if(e.tmrPredId){const t=U(e.date,1),a=n[t]||(S.days[t]?Z(S.days[t]):null)
+}else if(n.origin===a)n.origin=null});if(i)s.push("撤回旧存档加的 "+i+" 条证据");if(e.tmrPredId){const t=U(e.date,1),a=n[t]||(S.days[t]?X(S.days[t]):null)
 ;const i=a?.preds?.find(t=>t.id===e.tmrPredId&&(t.result||t.actual));if(i){delete i.arc;n[t]=a;s.push("保留已填写结果的预测")}else if(a&&(a.preds||[]).some(t=>t.id===e.tmrPredId)){
-a.preds=a.preds.filter(t=>t.id!==e.tmrPredId);n[t]=a;s.push("撤回旧存档加到 "+V(t)+" 的预测")}}return s}function Rn(e,t){const n=Z(S.hyps)||{},a={},s=X(),i="arc:"+s,r=(new Date).toISOString()
+a.preds=a.preds.filter(t=>t.id!==e.tmrPredId);n[t]=a;s.push("撤回旧存档加到 "+V(t)+" 的预测")}}return s}function Rn(e,t){const n=X(S.hyps)||{},a={},s=Z(),i="arc:"+s,r=(new Date).toISOString()
 ;const o=[],c=[],l=t?_n(t,n,a):[];let d=Math.max(rn(),sn(S.hyps));const u=e=>Object.values(n).find(t=>t.no===e);(e.hypotheses||[]).forEach((t,a)=>{const s="第 "+(a+1)+" 条假设"+(t.id?"（"+t.id+"）":"")
-;const l=Cn(t.id),f=l?u(l):null,p=String(t.text||"").trim(),m=(t.drafts||[]).filter(e=>String(e).trim());const h=Ln(t.support,"sup",e.date,i).concat(Ln(t.counter,"con",e.date,i));if(t.op==="new"){
-if(f&&Tn(ae(f),p)){f.ev=(f.ev||[]).concat(h);f.updated=r;o.push({kind:"evidence",no:f.no,text:ae(f),ev:h,drafts:m,note:an(f)+" 已经是同一句话，只加证据"});return}const t=l&&!f?l:++d;if(t>d)d=t;const a={id:X(),
+;const l=qn(t.id),f=l?u(l):null,p=String(t.text||"").trim(),m=(t.drafts||[]).filter(e=>String(e).trim());const h=Ln(t.support,"sup",e.date,i).concat(Ln(t.counter,"con",e.date,i));if(t.op==="new"){
+if(f&&Tn(ae(f),p)){f.ev=(f.ev||[]).concat(h);f.updated=r;o.push({kind:"evidence",no:f.no,text:ae(f),ev:h,drafts:m,note:an(f)+" 已经是同一句话，只加证据"});return}const t=l&&!f?l:++d;if(t>d)d=t;const a={id:Z(),
 no:t,text:p,sit:null,rea:null,created:e.date,updated:r,status:"test",ev:h,history:[],revisedOn:null,origin:i,verBy:null};n[a.id]=a;o.push({kind:"new",no:t,text:p,ev:h,drafts:m,
 note:f?"H"+l+" 已经是「"+ie(ae(f),18)+"」，这条改存为 H"+t:!l?"没写编号，存为 H"+t:""})}else if(t.op==="update"){if(!f){c.push(s+"：要改写的 "+(t.id||"编号")+" 在清单里不存在。让 Claude 把 op 改成 new，或者核对编号。");return}const n=ae(f)
-;if(Tn(n,p)){f.ev=(f.ev||[]).concat(h);f.updated=r;o.push({kind:"evidence",no:f.no,text:n,ev:h,drafts:m,note:"文字没变，按加证据处理"});return}ln(f,e.date);f.reviewRevision=X();f.text=p;f.sit=null;f.rea=null
+;if(Tn(n,p)){f.ev=(f.ev||[]).concat(h);f.updated=r;o.push({kind:"evidence",no:f.no,text:n,ev:h,drafts:m,note:"文字没变，按加证据处理"});return}ln(f,e.date);f.reviewRevision=Z();f.text=p;f.sit=null;f.rea=null
 ;f.ev=h;f.revisedOn=e.date;f.verBy=i;f.status="test";f.updated=r;o.push({kind:"update",no:f.no,text:p,oldText:n,ev:h,drafts:m})}else if(t.op==="evidence"){if(!f){
 c.push(s+"：要加证据的 "+(t.id||"编号")+" 在清单里不存在。核对一下编号。");return}f.ev=(f.ev||[]).concat(h);f.updated=r;o.push({kind:"evidence",no:f.no,text:ae(f),ev:h,drafts:m,note:h.length?"":"没有带证据"})}});const f=Nn(n)
 ;return{recId:s,hs:n,days:a,items:o,errors:c,notes:l,seq:d,putIds:f.putIds,delIds:f.delIds}}function Pn(e){const t=String(e||"");if(/没中|不中|未中|落空|没对|错/.test(t))return"miss"
@@ -821,7 +823,7 @@ const t=Math.floor(e/5),n=e%5,a=["M2 2.5H12","M7 2.5V12.5","M7 7.5H11","M3.5 7.5
 ;if(e===0)return'<span class="mono">0</span>';if(t>3)return'<span class="mono">'+e+"</span>";let i="";for(let e=0;e<t;e++)i+=s(5);if(n)i+=s(n);return i+'<span class="mono">'+e+"</span>"}
 function zn(e){let t='<span class="bars" aria-label="强度 '+(e||0)+'/5">';for(let n=1;n<=5;n++)t+='<i class="'+(n<=e?"on":"")+'"></i>';return t+"</span>"}function Bn(e,t=e.result){
 return e.kind==="change"&&t==="miss"?'<p class="fine pred-miss-hint">没做到也是信息：卡在了哪一步？</p>':""}function Fn(e,t,n){const a=e.result?" r-"+e.result:""
-;return'<li data-pred-id="'+R(e.id)+'" class="pred'+a+'"><div class="pk"><span>'+b[e.kind]+'</span><span class="mono">'+K(e.at)+" · "+k[e.src]+"</span></div>"+'<div class="pt">'+R(e.text)+"</div>"+nf("pred",e)+(e.actual?'<div class="pa">实际：'+R(e.actual)+"</div>":"")+Bn(e)+(e.result?'<span class="pen '+e.result+'">'+x[e.result]+"</span>":"")+(n&&!e.result?'<button type="button" class="x" data-act="delPred" data-key="'+t+'" data-id="'+e.id+'" aria-label="删掉这条预测">×</button>':"")+"</li>"
+;return'<li data-pred-id="'+R(e.id)+'" class="pred'+a+'"><div class="pk"><span>'+b[e.kind]+'</span><span class="mono">'+K(e.at)+" · "+k[e.src]+"</span></div>"+'<div class="pt">'+R(e.text)+"</div>"+af("pred",e)+(e.actual?'<div class="pa">实际：'+R(e.actual)+"</div>":"")+Bn(e)+(e.result?'<span class="pen '+e.result+'">'+x[e.result]+"</span>":"")+(n&&!e.result?'<button type="button" class="x" data-act="delPred" data-key="'+t+'" data-id="'+e.id+'" aria-label="删掉这条预测">×</button>':"")+"</li>"
 }function Jn(e,t,n){if(ei.has(Qs(t,e.id)))return"";n=n||{};const a=(e.emos||[]).join(" · ");const s=[];if(e.fact)s.push(["发生",e.fact]);if(e.body&&e.body.length)s.push(["身体",e.body.join(" · ")])
 ;if(e.did)s.push(["我做了",e.did]);const i=typeof e.id==="string"&&e.id.startsWith("world-")&&c?.role==="admin"&&S.meta["world:v1"]?.visits.find(n=>n.id===e.id.slice(6)&&n.day===t)
 ;if(e.wanted)s.push(["想做没做",e.wanted])
@@ -855,28 +857,28 @@ o="fuse";c="最近三次写完都更沉了。可以先停一停，或只记事�
 ;return'<aside class="pred-reminder" aria-label="提醒"><div><p>'+c+"</p>"+(l?'<div class="row">'+l+"</div>":"")+(o==="yesterday"&&we.skipOpen?'<div class="chips">'+O.map(e=>'<button type="button" class="chip" data-act="skip" data-key="'+a+'" data-v="'+e+'">'+e+"</button>").join("")+"</div>":"")+'</div><button type="button" class="icon-button" data-act="dismissReminder" data-v="'+o+'" aria-label="今天不再显示这条提醒">×</button></aside>'
 }function $n(){const e=J(),t=ge,n=S.days[t]||G(t);let a=va()+'<div class="stack">'+(t===e?Yn(e):"")+ma(t,n)+Wn();Qt(t).forEach(e=>{const t=e.data&&e.data.predictions||[]
 ;if(t.length)a+='<section class="card"><div class="stage"><span class="tag">对话</span>对话复盘里的预测对照'+(e.time?'<span class="right">'+R(e.time)+"</span>":"")+"</div>"+da(t)+ua(t)+"</section>"})
-;return a+"</div>"}function Xn(e){const t=W(e),n=Vt(t)
+;return a+"</div>"}function Zn(e){const t=W(e),n=Vt(t)
 ;return'<section class="margin-note"><h2>本周小结</h2><p>收尾 <span class="mono">'+n.rec+'</span> 天 · 新信息 <span class="mono">'+n.newInfo+'</span> 条</p></section><section class="margin-note"><h2>换个角度想一想</h2><p class="prompt-note">如果是朋友经历了今天，<br>你会怎样看待他？</p><p>把同样的耐心，也留一点给自己。</p></section><button class="quiet-link" type="button" data-act="goWeek" data-key="'+t+'">把这一周连起来看 <span aria-hidden="true">↗</span></button><a class="quiet-link" href="#hyps">看看我对自己的新发现 <span aria-hidden="true">↗</span></a>'
-}function Zn(e,t,n,a,s,i){
+}function Xn(e,t,n,a,s,i){
 return'<details class="material-row'+(s?" is-empty":"")+'"'+Ni("material:"+e+":"+t)+"><summary><span>"+n+"</span><small>"+a+'</small><span class="fold-chevron" aria-hidden="true">›</span></summary><div class="material-body">'+i+"</div></details>"
 }function Gn(e,t,n,a,s){
 return'<details class="material-item"'+Ni(e)+"><summary><time>"+R(t)+'</time><span class="material-excerpt"><b>'+R(n)+"</b><small>"+R(a)+'</small></span><span class="fold-chevron" aria-hidden="true">›</span></summary><div class="material-detail">'+s+"</div></details>"
-}function Qn(){const e=J(),t=ge,n=S.days[t]||G(t),a=n.preds||[],s=(n.caps||[]).filter(e=>ti(t,e)).slice().sort((e,t)=>String(t.at).localeCompare(String(e.at))),i=Zt(t),r=Qt(t)
-;let o=va()+'<div class="journal-main">'+ga(t,n)+Rf(t,n)+go(t,n)+xd(t);if(t>e)return o+"</div>";if(t===e&&pe&&$t())o+='<aside class="review-fuse"><p>最近三次写完都觉得更沉了。可以先停一停，或只记事实，不急着分析原因。</p></aside>'
+}function Qn(){const e=J(),t=ge,n=S.days[t]||G(t),a=n.preds||[],s=(n.caps||[]).filter(e=>ti(t,e)).slice().sort((e,t)=>String(t.at).localeCompare(String(e.at))),i=Xt(t),r=Qt(t)
+;let o=va()+'<div class="journal-main">'+ga(t,n)+Pf(t,n)+go(t,n)+Sd(t);if(t>e)return o+"</div>";if(t===e&&pe&&$t())o+='<aside class="review-fuse"><p>最近三次写完都觉得更沉了。可以先停一停，或只记事实，不急着分析原因。</p></aside>'
 ;o+='<section class="review-materials" aria-label="今天的材料"><h2 class="h2">'+(t===e?"今天":"这一天")+"的材料</h2>"
-;o+=Zn(t,"pred","预测",a.length+" 条 · 对 "+a.filter(e=>e.result==="hit").length+" · 落空 "+a.filter(e=>e.result==="miss").length,!a.length,a.length?a.map(e=>Gn("material-pred:"+t+":"+e.id,K(e.at),e.text,(b[e.kind]||"预测")+" · "+(x[e.result]||"待判"),'<ul class="preds">'+Fn(e,t,false)+"</ul>")).join(""):'<p class="fine">这一天没有预测。</p><a class="linkbtn" href="#pred">打开预测页 ›</a>')
+;o+=Xn(t,"pred","预测",a.length+" 条 · 对 "+a.filter(e=>e.result==="hit").length+" · 落空 "+a.filter(e=>e.result==="miss").length,!a.length,a.length?a.map(e=>Gn("material-pred:"+t+":"+e.id,K(e.at),e.text,(b[e.kind]||"预测")+" · "+(x[e.result]||"待判"),'<ul class="preds">'+Fn(e,t,false)+"</ul>")).join(""):'<p class="fine">这一天没有预测。</p><a class="linkbtn" href="#pred">打开预测页 ›</a>')
 ;const c=s.slice(0,3).map(e=>si(e,t)).join("")+(s.length>3?Is("review-capture-older","展开全部（共 "+s.length+" 条）","收起（仅显示最近 3 条）",s.slice(3).map(e=>si(e,t)).join("")):"")
-;o+=Zn(t,"caps","随手记",s.length+" 条 · "+s.filter(e=>!e.done).length+" 条没理清",!s.length,c||'<p class="fine">这一天没有随手记。</p><a class="linkbtn" href="#capture">记一个片段 ›</a>')
+;o+=Xn(t,"caps","随手记",s.length+" 条 · "+s.filter(e=>!e.done).length+" 条没理清",!s.length,c||'<p class="fine">这一天没有随手记。</p><a class="linkbtn" href="#capture">记一个片段 ›</a>')
 ;let l=i.map(e=>Gn("material-event:"+e.id,e.created?K(e.created):"",e.title||"一件事",e.done?"已收好":"没写完",ya(e))).join("");if(t===e){
 const n=Object.values(S.events).filter(n=>!n.done&&n.date!==t&&n.date>=U(e,-14))
 ;if(n.length)l+='<p class="fine">别的日子还没写完的</p>'+n.slice(0,5).map(e=>'<button type="button" class="compact-open" data-act="editEvent" data-id="'+R(e.id)+'"><time>'+Y(e.date)+"</time><span>"+R(e.title)+'</span><span aria-hidden="true">›</span></button>').join("")
-}o+=Zn(t,"events","单件复盘",i.length+" 件",!i.length,l+'<button type="button" class="btn ghost sm" data-act="newEvent">复盘一件事</button>')
+}o+=Xn(t,"events","单件复盘",i.length+" 件",!i.length,l+'<button type="button" class="btn ghost sm" data-act="newEvent">复盘一件事</button>')
 ;const d=r.map(e=>Gn("material-archive:"+e.id,e.time||"",e.data&&e.data.summary&&e.data.summary.headline||"对话复盘","已存档",Vn(e))).join("")
-;o+=Zn(t,"archives","对话复盘",r.length+" 份",!r.length,d+'<div class="row"><button type="button" class="btn ghost sm" data-act="impOpen">导入对话复盘</button><button type="button" class="linkbtn" data-act="copy" data-key="'+t+'">复制材料给 Claude</button></div>')
+;o+=Xn(t,"archives","对话复盘",r.length+" 份",!r.length,d+'<div class="row"><button type="button" class="btn ghost sm" data-act="impOpen">导入对话复盘</button><button type="button" class="linkbtn" data-act="copy" data-key="'+t+'">复制材料给 Claude</button></div>')
 ;return o+"</section></div>"}const ea={pred:"预测",capture:"随手记",review:"复盘",events:"单件复盘",archives:"对话存档"};function ta(e=location.hash){if(!/^#more(?:\?|$)/.test(e||""))return{day:null,section:null}
 ;const t=new URLSearchParams((e||"").split("?")[1]||""),n=t.get("day"),a=t.get("section");const s=se(n)&&n<=U(J(),1);return{day:s?n:null,section:s&&Object.prototype.hasOwnProperty.call(ea,a)?a:null}}
 function na(e,t){return"#more?day="+e+(t?"&section="+t:"")}function aa(e,t){
-const n=S.days[e]||G(e),a=t==="pred"?(n.preds||[]).length:t==="capture"?(n.caps||[]).length:t==="events"?Zt(e).length:t==="archives"?Qt(e).length:null;const s={pred:"把当时的预期，和后来发生的事放在一起看。",
+const n=S.days[e]||G(e),a=t==="pred"?(n.preds||[]).length:t==="capture"?(n.caps||[]).length:t==="events"?Xt(e).length:t==="archives"?Qt(e).length:null;const s={pred:"把当时的预期，和后来发生的事放在一起看。",
 capture:"一次看一个片段，慢慢回到当时。",review:"这一天写下的回看与发现。",events:"从一件具体的事，多认识自己一点。",archives:"已经收进本子里的对话。"};const i={pred:"去预测页",capture:"去随手记页",review:"去复盘页"}
 ;return va()+'<section class="more-reader"><button type="button" class="more-back" data-act="moreBack" data-key="'+e+'" data-section="'+t+'">‹ 返回日期概览</button><header class="more-reader-head"><p class="more-reader-date">'+e.slice(0,4)+" · "+V(e)+" · "+$(e)+'</p><h1 id="more-reader-heading" tabindex="-1">'+ea[t]+(a!==null?"<small>共 "+a+" 条</small>":"")+"</h1><p>"+s[t]+"</p></header>"+Ti(e,t)+(i[t]?'<div class="row more-reader-tools"><button type="button" class="btn ghost sm" data-act="goDay" data-key="'+e+'" data-v="'+t+'">'+i[t]+"</button></div>":"")+"</section>"
 }function sa(e){return'<button class="review-design-link" type="button" data-act="reviewDesigns" data-key="'+R(e)+'">看看最近的设计<span aria-hidden="true">›</span></button>'}function ia(){const e=ta()
@@ -909,7 +911,7 @@ const n=Gt(e,t.id)
 ;return'<article class="cap evt">'+'<div class="cap-top"><span class="tg">单件复盘</span><span class="mono">'+Y(e.date)+" "+$(e.date)+"</span>"+(t?'<span class="emo">'+R(t)+" "+zn(e.inten||0)+"</span>":"")+"</div>"+'<div class="evt-title">'+R(e.title)+"</div>"+(e.quote?'<div class="quote">'+R(e.quote)+"</div>":"")+(n.length?'<dl class="kv">'+n.map(e=>"<dt>"+e[0]+"</dt><dd>"+R(e[1])+"</dd>").join("")+"</dl>":"")+(e.care?'<div class="care">碰到了我在乎的：<b>'+R(e.care)+"</b></div>":"")+(e.Dres&&e.Dres.text?'<div class="care">收获：<b>'+R(e.Dres.text)+"</b></div>":"")+(e.nextIf||e.nextThen?'<div class="care">下次：如果'+R(e.nextIf||"___")+"，我就"+R(e.nextThen||"___")+"</div>":"")+'<div class="row">'+(!e.done?'<span class="pending">还没写完</span>':"")+'<button type="button" class="linkbtn" data-act="editEvent" data-id="'+e.id+'">'+(e.done?"修改":"接着写")+"</button>"+ns("event",e.id)+(ke?'<button type="button" class="linkbtn" data-act="wordEvent" data-id="'+e.id+'">保存为 Word</button>':"")+'<button type="button" class="linkbtn" data-act="copyEvent" data-id="'+e.id+'">复制给 Claude</button></div>'+"</article>"
 }function ga(e,t){const n=J(),a=t.evening,s=!!a,i=e>n,r=e<n,o=(t,n,a=false)=>'<button type="button" class="btn'+(a?" ghost":"")+'" data-act="open" data-type="'+t+'" data-key="'+e+'">'+n+"</button>"
 ;const c=s?"已收好 · "+K(a.at)+" · "+(a.mode==="std"?"标准复盘":"轻量复盘"):i?"明天，留给明天":t.skip?"这一天选择了留白":r?"补记 "+V(e):"今天，哪一刻留在了心里？"
-;let l='<section class="card today-card" aria-label="当天复盘">'+Id(e)+"<h1>"+c+"</h1>";if(s){const t=a.raw||{},n=a.mode==="min"?t.q1:(t.C||{}).fact||t.surprise||(t.A||{}).self,s=we.open.has("excerpt:"+e)
+;let l='<section class="card today-card" aria-label="当天复盘">'+Ed(e)+"<h1>"+c+"</h1>";if(s){const t=a.raw||{},n=a.mode==="min"?t.q1:(t.C||{}).fact||t.surprise||(t.A||{}).self,s=we.open.has("excerpt:"+e)
 ;if(n)l+='<blockquote class="saved-reflection'+(s?" expanded":"")+'" id="review-excerpt">'+R(n)+'</blockquote><button type="button" class="linkbtn excerpt-toggle" data-act="reviewExcerpt" data-key="'+e+'" aria-controls="review-excerpt" aria-expanded="'+s+'">'+(s?"收起摘录":"展开摘录")+"</button>";else l+='<p class="fine">这一页已经收好。不必每次都有一个结论。</p>'
 ;if(a.D&&a.D.line)l+='<div class="review-hyp-line">'+R(a.D.text||"已保存假设")+"</div>";l+=ns("day",a.sourceId||e)
 ;l+='<div class="row">'+o(a.mode==="std"?"evening":"min","再读一遍 / 接着写",true)+'<button type="button" class="icon-button" data-act="reviewMenu" data-key="'+e+'" aria-label="当天复盘的更多操作">⋯</button></div>'
@@ -921,7 +923,7 @@ l+='<div class="row review-primary">'+o("min",be["min:"+e]?"接着写草稿":"�
 if(e==="light"||e==="dark")document.documentElement.dataset.theme=e;else document.documentElement.removeAttribute("data-theme")}function xa(e,t){
 const n=J(),a=U(n,1),s=+e.slice(0,4),i=+e.slice(5,7),r=(new Date(s,i-1,1).getDay()+6)%7,o=new Date(s,i,0).getDate(),c=t==="pick"?ge:we.moreDay
 ;let l='<div class="calendar-grid">'+"一二三四五六日".split("").map(e=>'<div class="wd" aria-hidden="true">'+e+"</div>").join("");for(let e=0;e<r;e++)l+="<span></span>";for(let s=1;s<=o;s++){
-const i=e+"-"+P(s),r=Ut(i,n),o=Qt(i).length,d=Zt(i).length;const u=V(i)+" "+$(i)+"，"+(r==="future"?"未来":wa[r])+(i===n?"，今天":"")+(o?"，有对话存档":"")+(d?"，有单件复盘":"")
+const i=e+"-"+P(s),r=Ut(i,n),o=Qt(i).length,d=Xt(i).length;const u=V(i)+" "+$(i)+"，"+(r==="future"?"未来":wa[r])+(i===n?"，今天":"")+(o?"，有对话存档":"")+(d?"，有单件复盘":"")
 ;l+='<button type="button" class="cday '+r+(i===n?" today":"")+(i===c?" sel":"")+'" data-act="calPick" data-key="'+i+'" data-mode="'+t+'" aria-label="'+u+'" aria-pressed="'+(i===c)+'"'+(i===n?' aria-current="date"':"")+(i>a?" disabled":"")+'><span class="dn">'+s+'</span><span class="mks">'+(o?'<i class="mk a"></i>':"")+(d?'<i class="mk e"></i>':"")+"</span></button>"
 }for(let e=(r+o)%7;e&&e<7;e++)l+="<span></span>";return l+"</div>"}function Sa(){
 return'<div class="calendar-legend"><span><i class="std" aria-hidden="true"></i>标准版</span><span><i class="min" aria-hidden="true"></i>轻量版</span><span><i class="date-sample part" aria-hidden="true">8</i>有记录</span><span><i class="skip" aria-hidden="true"></i>放过</span><span><i class="date-sample a" aria-hidden="true">8</i>对话存档</span><span><i class="date-sample e" aria-hidden="true">8</i>单件复盘</span></div>'
@@ -932,7 +934,7 @@ i=true;if(e.gap)s++}});Object.values(S.archives).forEach(e=>{if(n(e.date))i=true
 s+=(e.ev||[]).filter(e=>n(e.date)&&e.kind==="con").length+(e.history||[]).filter(e=>n(e.to)).length});return{rec:a,info:s,any:i,count:r.filter(e=>e.status==="test"||e.status==="solid").length,
 solid:r.filter(e=>e.status==="solid").length}}function Ea(e){const t=Ia(e),n=Yt(),a=n?Math.round((F(J())-F(n))/864e5):null
 ;return'<section class="month-summary" aria-label="本月小结">'+(!t.any?'<p class="fine">这个月还没有记录。</p>':"")+'<div class="month-totals"><button type="button" data-act="monthFinish" aria-expanded="'+we.open.has("month:finish")+'" aria-controls="month-finish">收尾 '+t.rec+' 天</button><span>·</span><button type="button" data-act="monthInfo" aria-expanded="'+we.open.has("month:info")+'" aria-controls="month-info">新信息 '+t.info+' 条</button><span>·</span><a href="#hyps">清单 '+t.count+" 条</a><span>（较可信 "+t.solid+'）</span></div><p class="fine" id="month-finish"'+(we.open.has("month:finish")?"":" hidden")+'>这个月写了晚上复盘的天数（标准版和轻量版都算）</p><p class="fine" id="month-info"'+(we.open.has("month:info")?"":" hidden")+'>新信息 = 落空的预测 + 意外的反应 + 反例 + 改写。它们提示了值得再观察的地方，不必追求数量。</p><p class="fine">'+(n?"上一次重新认识自己："+(a===0?"今天":a+" 天前")+"，改写了一条假设。":"每次发现都可以慢慢积累，不急着给自己下结论。")+"</p></section>"
-}function Da(e){const t=S.days[e]||G(e),n=t.preds||[],a=(t.caps||[]).filter(t=>ti(e,t)).sort((e,t)=>Date.parse(t.at)-Date.parse(e.at)),s=Qt(e),i=Zt(e),r=Ut(e,J())
+}function Da(e){const t=S.days[e]||G(e),n=t.preds||[],a=(t.caps||[]).filter(t=>ti(e,t)).sort((e,t)=>Date.parse(t.at)-Date.parse(e.at)),s=Qt(e),i=Xt(e),r=Ut(e,J())
 ;const o=t.evening&&t.evening.raw||{},c=o.q1||o.C&&o.C.fact||o.A&&o.A.self||t.evening&&t.evening.surprise||"",l=r==="future"&&(n.length||a.length||s.length||i.length)?"有记录":wa[r]
 ;let d='<p class="summary-counts">预测 '+n.length+"（落空 "+n.filter(e=>e.result==="miss").length+"）· 随手记 "+a.length+" · 复盘 "+(t.evening?"已写":t.skip?"放过":"未写")+"</p>"
 ;if(!n.length&&!a.length&&!t.evening&&!t.skip&&!s.length&&!i.length){d+='<p class="muted">这一天没有记录。</p>'
@@ -942,7 +944,7 @@ solid:r.filter(e=>e.status==="solid").length}}function Ea(e){const t=Ia(e),n=Yt(
 ;if(a.length)d+='<div><p class="summary-section-title">随手记 · 最近 '+Math.min(3,a.length)+" 条</p>"+a.slice(0,3).map(t=>si(t,e)).join("")+(a.length>3?'<button type="button" class="summary-link" data-act="moreOpen" data-key="'+e+'" data-section="capture">查看全部 '+a.length+" 条 ›</button>":"")+"</div>"
 ;if(i.length)d+='<button type="button" class="summary-link" data-act="moreOpen" data-key="'+e+'" data-section="events">单件复盘 · '+i.length+" 件 ›</button>"
 ;return'<header class="summary-head"><div><h2 id="summary-date">'+V(e)+"<small>"+$(e)+'</small></h2><span class="day-status">'+l+'</span></div><button type="button" class="icon-button" data-act="summaryClose" aria-label="关闭当天摘要">×</button></header><div class="summary-body" id="summary-body">'+d+'</div><footer class="summary-actions">'+[["pred","去预测"],["capture","去随手记"],["review","去复盘"]].map(([t,n])=>'<button type="button" class="btn ghost" data-act="goDay" data-key="'+e+'" data-v="'+t+'">'+n+"</button>").join("")+'<button type="button" class="icon-button" id="summary-more" data-act="summaryMenu" aria-label="当天记录的更多操作" aria-haspopup="dialog">⋯</button></footer>'
-}let Oa=null,Ma=0,Aa=null,ja=false,qa=false,Ca=false,Ta=null;const La=()=>ye==="more"&&!ve&&!ta().section;const Na=()=>window.matchMedia("(min-width:1024px)").matches;function _a(){Ma++;if(Oa){
+}let Oa=null,Ma=0,Aa=null,ja=false,Ca=false,qa=false,Ta=null;const La=()=>ye==="more"&&!ve&&!ta().section;const Na=()=>window.matchMedia("(min-width:1024px)").matches;function _a(){Ma++;if(Oa){
 Oa.skipTransition();Oa=null}document.documentElement.classList.remove("summary-transition");["#day-summary","#summary-body","#summary-date"].forEach(e=>{const t=_(e)
 ;if(t)t.getAnimations().forEach(e=>e.cancel())})}function Ra(){document.querySelectorAll("#month-scroller .cday").forEach(e=>{const t=e.dataset.key===we.moreDay;e.classList.toggle("sel",t)
 ;e.setAttribute("aria-pressed",String(t))})}function Pa(){const e=_("#month-scroller");if(!e.clientWidth)return;ja=true;e.scrollTo({left:e.clientWidth,behavior:"instant"})
@@ -955,43 +957,43 @@ const e=La()&&!!we.moreDay,t=_("#day-summary"),n=_("#summary-content"),a=_("#des
 ;document.body.classList.remove("summary-open");_("#summary-placeholder").hidden=false;return}const i=s?a:t;if(n.parentElement!==i){if(t.open)t.close();i.appendChild(n)}
 const r=n.dataset.day===we.moreDay,o=zi(n),c=r&&_("#summary-body")?_("#summary-body").scrollTop:0,l=Da(we.moreDay);if(n.innerHTML!==l){n.innerHTML=l;const e=Pi(n,o.focus);if(e)e.focus({
 preventScroll:true})}n.dataset.day=we.moreDay;if(_("#summary-body"))_("#summary-body").scrollTop=c;_("#summary-placeholder").hidden=true;document.body.classList.toggle("summary-open",!s);if(s){
-if(t.open)t.close()}else if(!t.open){const e=document.activeElement;t.show();if(e&&e.isConnected)e.focus({preventScroll:true});if(!Cs())t.animate([{transform:"translateY(100%)"},{
+if(t.open)t.close()}else if(!t.open){const e=document.activeElement;t.show();if(e&&e.isConnected)e.focus({preventScroll:true});if(!qs())t.animate([{transform:"translateY(100%)"},{
 transform:"translateY(0)"}],{duration:280,easing:"cubic-bezier(.2,.8,.2,1)"})}}function Ba(){if(Na()||!_("#day-summary").open)return;const e=_('#month-scroller .cday[data-key="'+we.moreDay+'"]')
 ;if(!e||e.closest("[inert]"))return;const t=e.getBoundingClientRect(),n=window.innerHeight-_("#day-summary").offsetHeight-12;if(t.bottom>n)window.scrollBy({top:t.bottom-n,behavior:"instant"
 });else if(t.top<8)window.scrollBy({top:t.top-8,behavior:"instant"})}function Fa(){const e=_("#more-shell"),t=e.hidden,n=La();e.hidden=!n;if(!n){za();return}
-if(!we.disclosureSeen.has("calendar:legend")){Li("calendar:legend",!$s.legendSeen);$s.legendSeen=true;ba()}_("#memo-entry").innerHTML=cc();const a=Zs("calendar:legend","calendar-legend","图例",Sa())
+if(!we.disclosureSeen.has("calendar:legend")){Li("calendar:legend",!$s.legendSeen);$s.legendSeen=true;ba()}_("#memo-entry").innerHTML=cc();const a=Xs("calendar:legend","calendar-legend","图例",Sa())
 ;if(_("#calendar-legend-wrap").innerHTML!==a)_("#calendar-legend-wrap").innerHTML=a;Ha();if(t)Pa();za()}function Ja(e){if(!se(e)||e>U(J(),1))return;if(e===we.moreDay){Ua();return}
 const t=we.moreDay,n=t&&e<t?-1:1;_a();const a=Ma;we.moreDay=e;history.replaceState(null,"",na(e));Ra();const s=()=>{if(a!==Ma)return;za();Ba();const t=_('#month-scroller .cday[data-key="'+e+'"]')
-;if(t)t.focus({preventScroll:true});_("#view-status").textContent="已切换到 "+V(e)+" "+$(e)};document.documentElement.dataset.dir=n<0?"prev":"next";if(t&&document.startViewTransition&&!Cs()){
+;if(t)t.focus({preventScroll:true});_("#view-status").textContent="已切换到 "+V(e)+" "+$(e)};document.documentElement.dataset.dir=n<0?"prev":"next";if(t&&document.startViewTransition&&!qs()){
 document.documentElement.classList.add("summary-transition");const e=document.startViewTransition(s);Oa=e;e.ready.catch(()=>{});e.finished.catch(()=>{}).finally(()=>{if(a===Ma){Oa=null
-;document.documentElement.classList.remove("summary-transition")}})}else{s();if(t){const e=_("#summary-body");if(e&&e.animate)e.animate(Cs()?[{opacity:0},{opacity:1}]:[{opacity:0,
-transform:"translateX("+n*24+"px)"},{opacity:1,transform:"translateX(0)"}],{duration:Cs()?100:200,easing:"ease-out"})}}const i=_('#month-scroller .cday[data-key="'+e+'"]');if(i&&!Cs())i.animate([{
+;document.documentElement.classList.remove("summary-transition")}})}else{s();if(t){const e=_("#summary-body");if(e&&e.animate)e.animate(qs()?[{opacity:0},{opacity:1}]:[{opacity:0,
+transform:"translateX("+n*24+"px)"},{opacity:1,transform:"translateX(0)"}],{duration:qs()?100:200,easing:"ease-out"})}}const i=_('#month-scroller .cday[data-key="'+e+'"]');if(i&&!qs())i.animate([{
 transform:"scale(.85)"},{transform:"scale(1)"}],{duration:120,easing:"ease-out"})}function Ua(e=false,t=true){const n=we.moreDay;if(!n)return;_a();const a=Ma;we.moreDay=null
 ;if(ye==="more"&&!ta().section)history.replaceState(null,"","#more");Ra();const s=()=>{if(a!==Ma)return;za();if(t){const e=_('#month-scroller .cday[data-key="'+n+'"]');if(e)e.focus({preventScroll:true
-})}};const i=_("#day-summary");if(!e&&!Cs()&&i.open){const e=i.animate([{transform:"translateY(0)"},{transform:"translateY(100%)"}],{duration:200,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"})
-;e.finished.then(()=>{e.cancel();s()}).catch(()=>{})}else s()}function Wa(e){const t=ra(we.moreMonth||J().slice(0,7),e);if(t>U(J(),1).slice(0,7)){Pa();return}Ua(true,false);qa=false;we.moreMonth=t
-;render();Pa();[_("#month-scroller").children[1],_("#review-month")].forEach(t=>{if(t&&t.animate){t.getAnimations().forEach(e=>e.cancel());t.animate(Cs()?[{opacity:0},{opacity:1}]:[{opacity:0,
-transform:"translateX("+(e<0?-32:32)+"px)"},{opacity:1,transform:"translateX(0)"}],{duration:Cs()?100:180,easing:"ease-out"})}});_("#view-status").textContent="已切换到 "+_("#review-month").textContent}
-function Ka(){if(!La()||ja||Ca)return;const e=_("#month-scroller"),t=Math.round(e.scrollLeft/e.clientWidth);if(!qa){if(t!==1)Pa();return}qa=false;if(t!==1)Wa(t-1)}function Va(){
+})}};const i=_("#day-summary");if(!e&&!qs()&&i.open){const e=i.animate([{transform:"translateY(0)"},{transform:"translateY(100%)"}],{duration:200,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"})
+;e.finished.then(()=>{e.cancel();s()}).catch(()=>{})}else s()}function Wa(e){const t=ra(we.moreMonth||J().slice(0,7),e);if(t>U(J(),1).slice(0,7)){Pa();return}Ua(true,false);Ca=false;we.moreMonth=t
+;render();Pa();[_("#month-scroller").children[1],_("#review-month")].forEach(t=>{if(t&&t.animate){t.getAnimations().forEach(e=>e.cancel());t.animate(qs()?[{opacity:0},{opacity:1}]:[{opacity:0,
+transform:"translateX("+(e<0?-32:32)+"px)"},{opacity:1,transform:"translateX(0)"}],{duration:qs()?100:180,easing:"ease-out"})}});_("#view-status").textContent="已切换到 "+_("#review-month").textContent}
+function Ka(){if(!La()||ja||qa)return;const e=_("#month-scroller"),t=Math.round(e.scrollLeft/e.clientWidth);if(!Ca){if(t!==1)Pa();return}Ca=false;if(t!==1)Wa(t-1)}function Va(){
 const e=_("#day-actions");if(e.open)e.close();const t=e.dataset.from==="review"?document.querySelector('[data-act="reviewMenu"]'):_("#summary-more");if(t)t.focus({preventScroll:true})}
 function Ya(e=true){const t=_("#hyp-actions"),n=t.dataset.id;if(t.open)t.close();if(e){const e=Array.from(document.querySelectorAll('[data-act="hypMenu"]')).find(e=>e.dataset.id===n);if(e)e.focus({
 preventScroll:true})}}function $a(e){const t=S.hyps[e];if(!t)return;const n=_("#hyp-actions");n.dataset.id=e
 ;n.innerHTML='<div class="row"><h2 id="hyp-actions-title">'+an(t)+' · 更多操作</h2><button type="button" class="icon-button" data-act="hypMenuClose" aria-label="关闭假设操作面板">×</button></div><button type="button" class="btn ghost" data-act="hypAct" data-id="'+R(e)+'" data-v="evs">修改证据</button><button type="button" class="btn ghost" data-act="hypAct" data-id="'+R(e)+'" data-v="rev">缩小条件 / 改写</button><button type="button" class="btn ghost" data-act="hypStatus" data-id="'+R(e)+'" data-v="'+(t.status==="solid"?"test":"solid")+'">'+(t.status==="solid"?"退回待验证":"升为较可信")+'</button><button type="button" class="btn ghost danger" data-act="hypAct" data-id="'+R(e)+'" data-v="del">删除</button>'
-;n.showModal()}function Xa(){const{date:e,clock:t}=H.parts();return V(e)+" "+$(e)+" · "+t}function Za(){
+;n.showModal()}function Za(){const{date:e,clock:t}=H.parts();return V(e)+" "+$(e)+" · "+t}function Xa(){
 const e=Array.from(H.options,([e,t])=>'<option value="'+e+'"'+(e===H.selected?" selected":"")+">"+t+"</option>").join("")
-;return'<section class="card"><div class="zone-heading"><h2 class="stage"><label for="zone-choice">时区</label></h2>'+'<time id="zone-now" aria-live="polite">'+Xa()+"</time></div>"+'<select id="zone-choice" aria-describedby="zone-note">'+e+"</select>"+'<p class="fine" id="zone-note">今天和复盘按当地时间凌晨 4 点换日，时间轴按午夜换日。'+(S.meta.timer?"正在进行的计时仍按开始时的时区记录。":"已有计划的日期和钟点保持不变。")+"</p></section>"
-}function Ga(){const e=_("#zone-now");if(e)e.textContent=Xa()}window.addEventListener("stream:minute",Ga);document.addEventListener("change",e=>{if(e.target.id!=="zone-choice")return;let t;try{
-t=H.choose(e.target.value)}catch{e.target.value=H.selected;le("此设备暂不支持该时区。");return}ge=J();np.invalidate();Ga();window.dispatchEvent(new Event("stream:zone"));if(!t)le("时区已切换，本次设置仅在此页面有效。")})
+;return'<section class="card"><div class="zone-heading"><h2 class="stage"><label for="zone-choice">时区</label></h2>'+'<time id="zone-now" aria-live="polite">'+Za()+"</time></div>"+'<select id="zone-choice" aria-describedby="zone-note">'+e+"</select>"+'<p class="fine" id="zone-note">今天和复盘按当地时间凌晨 4 点换日，时间轴按午夜换日。'+(S.meta.timer?"正在进行的计时仍按开始时的时区记录。":"已有计划的日期和钟点保持不变。")+"</p></section>"
+}function Ga(){const e=_("#zone-now");if(e)e.textContent=Za()}window.addEventListener("stream:minute",Ga);document.addEventListener("change",e=>{if(e.target.id!=="zone-choice")return;let t;try{
+t=H.choose(e.target.value)}catch{e.target.value=H.selected;le("此设备暂不支持该时区。");return}ge=J();ap.invalidate();Ga();window.dispatchEvent(new Event("stream:zone"));if(!t)le("时区已切换，本次设置仅在此页面有效。")})
 ;function Qa(){const e=["light","dark"].includes($s.theme)?$s.theme:"system"
-;return va()+'<h1 class="h">设置</h1><div class="settings-stack">'+nl()+Za()+td()+Ci()+Mt()+Rd()+of()+'<section class="card"><h2 class="stage">显示</h2><div class="theme-options" role="group" aria-label="主题">'+[["system","跟随系统"],["light","浅色"],["dark","深色"]].map(([t,n])=>'<button type="button" data-act="theme" data-v="'+t+'" aria-pressed="'+(e===t)+'">'+n+"</button>").join("")+'</div></section><section class="card"><h2 class="stage">关于</h2><p class="fine">自我观察本 · <span class="mono">'+T+'</span></p><p class="fine">溪流之上 · 记录保存在当前浏览器。换设备前请导出完整备份并重新检查文件。</p></section></div>'
+;return va()+'<h1 class="h">设置</h1><div class="settings-stack">'+nl()+Xa()+(typeof cd==="undefined"?"":cd.card())+td()+qi()+Mt()+Pd()+cf()+'<section class="card"><h2 class="stage">显示</h2><div class="theme-options" role="group" aria-label="主题">'+[["system","跟随系统"],["light","浅色"],["dark","深色"]].map(([t,n])=>'<button type="button" data-act="theme" data-v="'+t+'" aria-pressed="'+(e===t)+'">'+n+"</button>").join("")+'</div></section><section class="card"><h2 class="stage">关于</h2><p class="fine">自我观察本 · <span class="mono">'+T+'</span></p><p class="fine">溪流之上 · 记录保存在当前浏览器。换设备前请导出完整备份并重新检查文件。</p></section></div>'
 }function es({type:e,id:t}){if(e==="event")return S.events[t];if(e==="hyp")return S.hyps[t];if(e!=="day"||typeof t!=="string")return;const n=t.slice(0,10),a=S.days[n]?.evening
 ;if(a&&t===(a.sourceId||n))return a}function ts(e){const t=es(e);if(!t)return le("这份记录已删除。");if(e.type==="hyp"){we.hypFilter="all";we.focusHyp=e.id;we.designBack=location.hash;location.hash="#hyps"
 ;return}const n=e.type==="event";const a=n?e.id:e.id.slice(0,10);const s=n?"event":t.mode==="std"?"evening":"min";as(s,a,null,true)}function ns(e,t){
 return'<button type="button" class="linkbtn review-saved-remind" data-act="savedRemind" data-type="'+e+'" data-id="'+R(t)+'">下次提醒我</button>'}function as(e,t,n,a=false){const s=e+":"+t
-;let i=!a&&be[s]?Z(be[s]):null;if(!i){if(e==="morning")i={change:"",emotion:"",specific:"",hid:null};if(e==="evening"||e==="min"){const n=S.days[t]
-;if(n&&n.evening&&n.evening.mode===(e==="evening"?"std":"min"))i=Z(n.evening.raw||{});else i={R:{},A:{},C:{},D:{op:"new"},E:{},after:""};i.R||={};(n?.preds||[]).forEach(e=>{if(!i.R[e.id])i.R[e.id]={
-r:e.result||"",a:e.actual||""}})}if(e==="capture"){if(n){i=Z(n);i.more=true}else i={fact:"",emos:[],inten:0,quote:"",body:[],did:"",wanted:"",care:"",tags:[],more:false}}if(e==="week"){
-const e=S.weeks[t];i=e?Z(e):{dir:"",said:["","",""],did:["","",""],was:"",saw:""}}if(e==="import")i={text:"",a:null,err:null,mode:null,tmr:true};if(e==="event"){if(S.events[t])i=Z(S.events[t]);else{
+;let i=!a&&be[s]?X(be[s]):null;if(!i){if(e==="morning")i={change:"",emotion:"",specific:"",hid:null};if(e==="evening"||e==="min"){const n=S.days[t]
+;if(n&&n.evening&&n.evening.mode===(e==="evening"?"std":"min"))i=X(n.evening.raw||{});else i={R:{},A:{},C:{},D:{op:"new"},E:{},after:""};i.R||={};(n?.preds||[]).forEach(e=>{if(!i.R[e.id])i.R[e.id]={
+r:e.result||"",a:e.actual||""}})}if(e==="capture"){if(n){i=X(n);i.more=true}else i={fact:"",emos:[],inten:0,quote:"",body:[],did:"",wanted:"",care:"",tags:[],more:false}}if(e==="week"){
+const e=S.weeks[t];i=e?X(e):{dir:"",said:["","",""],did:["","",""],was:"",saw:""}}if(e==="import")i={text:"",a:null,err:null,mode:null,tmr:true};if(e==="event"){if(S.events[t])i=X(S.events[t]);else{
 i={title:"",date:J(),capRef:null,facts:"",quote:"",emos:[],inten:0,body:[],expect:"",gap:"",fork:"",alt:"",why:"",care:"",friend:"",D:{op:"new"},nextIf:"",nextThen:"",after:""}
 ;if(t.startsWith("new|")){const e=t.split("|");nn(i,e[1],e[2])}}}}if(e==="event"){if(!i.D||typeof i.D!=="object")i.D={op:"new"};if(!i.D.op)i.D.op="new";i._del=false}
 if((e==="evening"||e==="min"||e==="event")&&i.D&&!i.D.str)i.D.str="strong";if(e==="import"){i.a=null;i.err=null;i.mode=null;i.tmr=true}if(e==="evening"||e==="min"){["R","A","C","E"].forEach(e=>{
@@ -1023,7 +1025,7 @@ const a=ve.type==="import"&&ve.data.a?"impCommit":ps[ve.type],s=_('#view [data-a
 if(ve.type==="evening")Array.from(_("#view").querySelectorAll(".sec-h")).forEach((e,t)=>{e.id="writing-"+String.fromCharCode(65+t);e.dataset.writingSection=String.fromCharCode(65+t);e.tabIndex=-1})
 ;_("#view").querySelectorAll(".hint:not(.why-note .hint)").forEach((e,t)=>{const n=parseFloat(getComputedStyle(e).lineHeight);if(e.getBoundingClientRect().height<=n+2)return
 ;const a="why:"+ve.type+":"+ve.key+":"+t,s=document.createElement("details"),i=document.createElement("summary");s.className="why-note";s.dataset.uiOpen=a;s.open=we.open.has(a);i.textContent="为什么这样问？"
-;e.before(s);s.append(i,e)});ys();cp()}function ys(){if(!ms()||ve.type!=="evening")return
+;e.before(s);s.append(i,e)});ys();lp()}function ys(){if(!ms()||ve.type!=="evening")return
 ;const e=_("#writing-shell").getBoundingClientRect().bottom+24,t=Array.from(_("#view").querySelectorAll("[data-writing-section]"));let n="A"
 ;for(const a of t)if(a.getBoundingClientRect().top<=e)n=a.dataset.writingSection;_("#writing-steps").querySelectorAll("button").forEach(e=>{
 if(e.dataset.v===n)e.setAttribute("aria-current","step");else e.removeAttribute("aria-current")})}function gs(){if(!ms())return;const e=document.activeElement
@@ -1041,7 +1043,7 @@ if(ve&&ve.dirty){be[ve.type+":"+ve.key]=ve.data;Nt()}}window.addEventListener("p
 ;if((t.avoid||"").trim())o+='<div class="note"><div class="lab">旧问题草稿：最可能拖着不做的事</div><p class="fine">'+R(t.avoid)+'</p><p class="fine">这段原文留给你参考，请在下面改写成你认为会发生的改变。</p></div>'
 ;o+=is("change","今天最有可能做出改变的一件事","比如：下午 3 点前打开作业文档，写完第一段","写你真觉得会发生的，不是希望发生的。要能在今晚判对错。");o+=is("emotion","最可能让我情绪起伏的场合或人","比如：下午的小组讨论")
 ;o+='<div class="f"><label for="f-specific">一条具体的预测</label><textarea id="f-specific" data-f="specific" data-live="vague" rows="2" placeholder="我会在 10 点前 ___ / 在 ___ 的时候，我会 ___">'+R(t.specific)+'</textarea><div class="warn" id="w-specific">'+ls(t.specific)+"</div>"
-;const c=Xt().filter(e=>e.status==="test").slice(0,6)
+;const c=Zt().filter(e=>e.status==="test").slice(0,6)
 ;if(c.length)o+='<div class="hint">或者从清单里挑一条「待验证」的来测：</div><div class="chips">'+c.map(e=>'<button type="button" class="chip'+(t.hid===e.id?" on":"")+'" data-act="testHyp" data-id="'+e.id+'">'+an(e)+" · "+R(ae(e))+"</button>").join("")+"</div>"
 ;o+='</div><p class="fine">唯一的要求：晚上能判对错。「今天会很充实」判不了；「组会上我不会主动发言」判得了。</p>';o+='<div class="row"><button type="button" class="btn" data-act="saveMorning">存下预测</button></div></div>';return o}
 function ks(){const e=ve.key,t=ve.data,n=S.days[e]||G(e),a=!!(n.evening&&n.evening.mode==="std");const s=(n.caps||[]).slice().sort((e,t)=>e.at.localeCompare(t.at))
@@ -1049,14 +1051,14 @@ function ks(){const e=ve.key,t=ve.data,n=S.days[e]||G(e),a=!!(n.evening&&n.eveni
 ;i+='<div class="f"><div class="lab">今天时间最多的三块</div>'+rs("A.b0","第一块")+rs("A.b1","第二块")+rs("A.b2","第三块")+"</div>";i+=is("A.self","没人要求、我自己主动做的事","","")
 ;i+='<div class="sec-h"><span class="mono">B</span>'+(n.preds.length?"对照":"意外回看")+'<span class="t">2 分钟</span></div>';if(n.preds?.length){
 i+=n.preds.map(e=>'<div class="f"><div class="pred'+(t.R[e.id]&&t.R[e.id].r&&t.R[e.id].r!=="hit"?" r-miss":"")+'"><div class="pk"><span>'+b[e.kind]+'</span><span class="mono">'+k[e.src]+'</span></div><div class="pt">'+R(e.text)+"</div></div>"+'<div class="row">'+cs("R."+e.id+".r",[["hit","对"],["miss","落空"],["half","一半"]])+"</div>"+Bn(e,t.R[e.id]&&t.R[e.id].r)+rs("R."+e.id+".a","实际怎样")+"</div>").join("")
-}else{i+=is("surprise","今天哪一刻，你的反应出乎自己意料？","","没有事前预测，这条可能被事后的解释修饰过，周复盘里会标成弱证据。")}i+='<div class="sec-h"><span class="mono">C</span>深挖一个时刻<span class="t">5–8 分钟</span></div>';const r=Zt(e)
+}else{i+=is("surprise","今天哪一刻，你的反应出乎自己意料？","","没有事前预测，这条可能被事后的解释修饰过，周复盘里会标成弱证据。")}i+='<div class="sec-h"><span class="mono">C</span>深挖一个时刻<span class="t">5–8 分钟</span></div>';const r=Xt(e)
 ;if(r.length)i+='<p class="fine">今天已经单独复盘过「'+R(r.map(e=>e.title).join("」「"))+"」。这一节可以挑别的时刻，也可以跳过。</p>";const o=[];n.preds.forEach(e=>{const n=t.R[e.id]&&t.R[e.id].r
 ;if(n==="miss"||n==="half")o.push(["pred:"+e.id,"落空："+e.text])});s.forEach(e=>o.push(["cap:"+e.id,K(e.at)+" "+((e.emos||[]).join("·")||"")+" "+(e.fact||e.quote||"")]));j.forEach(e=>o.push(["m:"+e,e]))
 ;i+='<div class="lab">选哪一刻（优先选落空的那条）</div><div class="chips">'+o.map(e=>'<button type="button" class="chip'+(t.C.src===e[0]?" on":"")+'" data-act="moment" data-v="'+R(e[0])+'">'+R(e[1].length>26?e[1].slice(0,26)+"…":e[1])+"</button>").join("")+"</div>"
 ;i+=is("C.fact","像摄像机一样写：在哪、谁在、说了什么、我做了什么","");i+=is("C.quote","那一刻脑子里的原话，逐字","比如：再找几篇相关的","",1);i+=is("C.body","身体的感觉","","",1);i+=is("C.did","我做了什么；想做但没做的是什么","")
 ;i+=is("C.care","这件事碰到了我在乎的什么","被否定？被打断？被认可？失去掌控？","问「它碰到了什么」，得到的是关于你的信息；问「我怎么这么脆弱」，只得到一句自责。");i+=is("C.third","用第三人称、用自己的名字写一句","___ 在 ___ 的时候 ___","用名字回看自己，情绪卷入更少，更容易看清。")
 ;i+='<div class="sec-h"><span class="mono">D</span>想记下一条假设吗？<span class="t">可选</span></div>';if(a&&n.evening.D&&n.evening.D.line){
-i+='<div class="hyp">'+R(n.evening.D.text||"已保存假设")+'</div><p class="fine">这里保留当时写下的假设。可在「假设」里查看最新内容。</p>'}else{const e=Xt();i+=cs("D.op",[["new","新假设"],["old","给已有的一条记证据"],["none","今天没看出新东西"]])
+i+='<div class="hyp">'+R(n.evening.D.text||"已保存假设")+'</div><p class="fine">这里保留当时写下的假设。可在「假设」里查看最新内容。</p>'}else{const e=Zt();i+=cs("D.op",[["new","新假设"],["old","给已有的一条记证据"],["none","今天没看出新东西"]])
 ;if(t.D.op==="new"){
 i+='<div class="pair"><span>在</span>'+rs("D.sit","什么情况下（比如：计划被临时打乱后）","hyp")+"<span>我可能会</span>"+rs("D.rea","怎样（比如：放弃当天剩下的全部计划）","hyp")+'</div><div class="warn" id="w-hyp">'+ds((t.D.sit||"")+(t.D.rea||""))+"</div>"
 ;i+=is("D.ev","今日证据","一句话，指向上面的事实","",1)+pn()}else if(t.D.op==="old"){if(!e.length)i+='<p class="fine">清单还是空的，先写一条新假设。</p>';else{
@@ -1072,66 +1074,66 @@ i+='<div class="lab">预测对了吗（点一下就行）</div>'+a.preds.map(e=>
 ;i+='<p class="fine">没看出规律也没关系。这一栏可以空着，等以后再回来验证。</p></details>';i+=Ii()+Ei()+Di(a);i+='<div class="row"><button type="button" class="btn" data-act="saveMin">收好这一页</button></div></div>';return i}
 function Is(e,t,n,a){const s=ye+":"+(ye==="more"?ta().day||we.moreDay:ge)+":"+e,i=we.open.has(s)
 ;return'<div class="capture-fold"><button type="button" class="capture-toggle" data-act="captureToggle" data-ui-open="'+R(s)+'" data-open-label="'+R(t)+'" data-close-label="'+R(n)+'" aria-expanded="'+i+'" aria-controls="'+e+'"><span class="capture-label">'+R(i?n:t)+'</span><span class="capture-sign" aria-hidden="true">'+(i?"−":"＋")+'</span></button><div class="stack capture-overflow" id="'+e+'"'+(i?"":" hidden")+">"+a+"</div></div>"
-}let Es=null,Ds=0,Os=null,Ms=null,As=false,js=false,qs=false;const Cs=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches
+}let Es=null,Ds=0,Os=null,Ms=null,As=false,js=false,Cs=false;const qs=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches
 ;const Ts=e=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue(e))||200;function Ls(){
 return["tl","pred","review","capture"].includes(ye)&&(!ve||ve.type==="capture"&&ve.key==="new")}function Ns(){++Ds;if(Es){Es.skipTransition();Es=null}
 document.documentElement.classList.remove("day-transition");[_("#view"),_("#day-label")].forEach(e=>{e.classList.remove("enter-prev","enter-next");e.getAnimations().forEach(e=>e.cancel())})}
-function _s(e){const t=e<0?"enter-prev":"enter-next";[_("#view"),_("#day-label")].forEach(e=>{e.classList.remove("enter-prev","enter-next");if(Cs()){if(e.animate)e.animate([{opacity:0},{opacity:1}],{
+function _s(e){const t=e<0?"enter-prev":"enter-next";[_("#view"),_("#day-label")].forEach(e=>{e.classList.remove("enter-prev","enter-next");if(qs()){if(e.animate)e.animate([{opacity:0},{opacity:1}],{
 duration:100})}else{void e.offsetWidth;e.classList.add(t)}})}function Rs(e,t=false){if(!se(e)||ye!=="tl"&&e>U(J(),1)||e===ge)return;const n=e<ge?-1:1;Ns();const a=Ds;ge=e
 ;if(ye==="tl")history.replaceState(null,"","#tl?date="+e);we.cal=false;const s=_("#workspace").getBoundingClientRect().top+window.scrollY;if(window.scrollY>s)window.scrollTo({top:s,behavior:"instant"
-});document.documentElement.dataset.dir=n<0?"prev":"next";const i=()=>{if(a!==Ds)return;we.weekFromScroll=t;render();we.weekFromScroll=false};if(document.startViewTransition&&!Cs()){
+});document.documentElement.dataset.dir=n<0?"prev":"next";const i=()=>{if(a!==Ds)return;we.weekFromScroll=t;render();we.weekFromScroll=false};if(document.startViewTransition&&!qs()){
 document.documentElement.classList.add("day-transition");const e=document.startViewTransition(i);Es=e;e.ready.catch(()=>{});e.finished.catch(()=>{}).finally(()=>{if(a===Ds){Es=null
 ;document.documentElement.classList.remove("day-transition")}})}else{i();_s(n)}}function Ps(){return'<div class="week-page"><span class="week-selection" aria-hidden="true"></span>'+Array.from({
 length:7},()=>'<button type="button" class="week-day" data-act="weekPick"><span class="week-wd"></span><b></b><i aria-hidden="true"></i></button>').join("")+"</div>"}
-const Hs=()=>ye==="tl"&&Lf.flow.mode==="axis"?B(new Date):J();const zs=()=>U(J(),Lf.flow.mode==="axis"?1:3650);function Bs(e,t,n=ge,a=Hs()){const s=zs(),i=Math.round((F(n)-F(t))/864e5)
+const Hs=()=>ye==="tl"&&Nf.flow.mode==="axis"?B(new Date):J();const zs=()=>U(J(),Nf.flow.mode==="axis"?1:3650);function Bs(e,t,n=ge,a=Hs()){const s=zs(),i=Math.round((F(n)-F(t))/864e5)
 ;const r=e.querySelector(".week-selection");r.hidden=i<0||i>6;r.style.setProperty("--i",i);e.querySelectorAll(".week-day").forEach((e,i)=>{
 const r=U(t,i),o=["std","min","part"].includes(Ut(r,a)),c=r===n;e.dataset.key=r;e.disabled=r>s;e.classList.toggle("selected",c);e.classList.toggle("today",r===a);e.classList.toggle("recorded",o)
 ;e.setAttribute("aria-pressed",String(c));if(r===a)e.setAttribute("aria-current","date");else e.removeAttribute("aria-current");e.setAttribute("aria-label",V(r)+" "+$(r)+(c?"，已选中":"")+(o?"，有记录":""))
 ;e.querySelector(".week-wd").textContent="一二三四五六日"[i];e.querySelector("b").textContent=+r.slice(8)})}function Fs(e){const t=_("#week-scroller");Os=e;Ms=null;As=true;[...t.children].forEach((t,n)=>{
 Bs(t,U(e,(n-1)*7));t.inert=n!==1});t.scrollTo({left:t.clientWidth,behavior:"instant"});requestAnimationFrame(()=>{As=false})}function Js(){const e=_("#week-shell"),t=_("#week-scroller"),n=W(ge)
-;if(!t.children.length)t.innerHTML=Ps().repeat(3);if(e.hidden)return;if(Ms){Fs(Ms.base)}if(!Os||we.weekFromScroll||Cs())Fs(n);else if(n!==Os){const e=n<Os?0:2;Bs(t.children[e],n);Ms={base:n}
+;if(!t.children.length)t.innerHTML=Ps().repeat(3);if(e.hidden)return;if(Ms){Fs(Ms.base)}if(!Os||we.weekFromScroll||qs())Fs(n);else if(n!==Os){const e=n<Os?0:2;Bs(t.children[e],n);Ms={base:n}
 ;t.scrollTo({left:e*t.clientWidth,behavior:"smooth"})}else[...t.children].forEach((e,t)=>Bs(e,U(n,(t-1)*7)));Us(document,n)}function Us(e,t){
 e.querySelector("#week-range").textContent=Y(t)+" – "+Y(U(t,6));e.querySelector("#week-next").disabled=t>=W(zs())}function Ws(){const e=_("#week-scroller")
-;if(As||qs||_("#week-shell").hidden||!e.clientWidth)return;if(Ms){Fs(Ms.base);return}if(!js){if(Math.abs(e.scrollLeft-e.clientWidth)>1)Fs(W(ge));return}js=false
+;if(As||Cs||_("#week-shell").hidden||!e.clientWidth)return;if(Ms){Fs(Ms.base);return}if(!js){if(Math.abs(e.scrollLeft-e.clientWidth)>1)Fs(W(ge));return}js=false
 ;const t=Math.round(e.scrollLeft/e.clientWidth);if(t!==1){const e=U(ge,(t-1)*7),n=zs();Rs(e>n?n:e,true);if(e===ge)Fs(W(ge))}}function Ks(e){const t=_("#week-scroller");if(Ms)Fs(Ms.base)
-;const n=U(ge,e*7),a=zs();if(e>0&&W(ge)>=W(a))return;if(Cs())Rs(n>a?a:n,true);else{js=true;t.scrollTo({left:(e<0?0:2)*t.clientWidth,behavior:"smooth"})}}function Vs(e,t,n,a,s){
+;const n=U(ge,e*7),a=zs();if(e>0&&W(ge)>=W(a))return;if(qs())Rs(n>a?a:n,true);else{js=true;t.scrollTo({left:(e<0?0:2)*t.clientWidth,behavior:"smooth"})}}function Vs(e,t,n,a,s){
 const i=t=>e.querySelector("#"+t);const r=t===n?"今天":t===U(n,-1)?"昨天":t===U(n,1)?"明天":"";i("day-number").textContent=V(t);i("day-weekday").textContent=$(t);i("day-relative").textContent=r
 ;i("day-relative").hidden=!r;i("day-next").disabled=!a&&t>=U(n,1);i("day-today").hidden=t===n;i("day-label").setAttribute("aria-expanded",String(s))
 ;i("day-label").setAttribute("aria-label",V(t)+" "+$(t)+"，选择日期")}function Ys(){const e=Ls(),t=e&&ye!=="capture",n=_("#day-shell");const a=_("#week-shell").hidden;n.hidden=!e;_("#week-shell").hidden=!t
 ;if(t&&a)Os=null;_("#workspace").classList.toggle("has-week",t);_("#app").dataset.route=ye;if(!e)return;Vs(document,ge,Hs(),ye==="tl",!!we.cal);const s=_("#day-picker");s.hidden=!we.cal;if(we.cal){
-const e=oa(we.calMonth||ge.slice(0,7),"pick");if(s.innerHTML!==e)s.innerHTML=e}if(t){Js();const e=ye==="review"?Xn(ge):"";if(_("#week-notes").innerHTML!==e)_("#week-notes").innerHTML=e}}let $s={};try{
-$s=JSON.parse(y.getItem("stream20-ui")||"{}")||{}}catch(e){}if(typeof $s!=="object"||Array.isArray($s))$s={};function Xs(){$s.captureUses=Math.min(3,(+$s.captureUses||0)+1);try{
-y.setItem("stream20-ui",JSON.stringify($s))}catch(e){}}function Zs(e,t,n,a,s={},i=false){if(!i&&!we.disclosureSeen.has(e))Li(e,!!s.open)
+const e=oa(we.calMonth||ge.slice(0,7),"pick");if(s.innerHTML!==e)s.innerHTML=e}if(t){Js();const e=ye==="review"?Zn(ge):"";if(_("#week-notes").innerHTML!==e)_("#week-notes").innerHTML=e}}let $s={};try{
+$s=JSON.parse(y.getItem("stream20-ui")||"{}")||{}}catch(e){}if(typeof $s!=="object"||Array.isArray($s))$s={};function Zs(){$s.captureUses=Math.min(3,(+$s.captureUses||0)+1);try{
+y.setItem("stream20-ui",JSON.stringify($s))}catch(e){}}function Xs(e,t,n,a,s={},i=false){if(!i&&!we.disclosureSeen.has(e))Li(e,!!s.open)
 ;const r=we.disclosureSeen.has(e)?we.open.has(e):!!s.open,o=s.close||n
 ;return'<div class="ui-fold '+(s.className||"")+'"><button type="button" class="fold-toggle" data-act="fold" data-ui-open="'+R(e)+'" data-open-label="'+R(n)+'" data-close-label="'+R(o)+'" aria-expanded="'+r+'" aria-controls="'+t+'"><span class="fold-label">'+R(r?o:n)+'</span><span class="fold-chevron" aria-hidden="true">›</span></button><div class="fold-grid'+(r?" is-open":"")+'" id="'+t+'" aria-hidden="'+!r+'"><div class="fold-inner"'+(r?"":" inert")+">"+a+"</div></div></div>"
 }function Gs(e,t){const n=document.getElementById(e.getAttribute("aria-controls"));if(!n)return;if(t&&!n.firstElementChild.hasChildNodes())fi(e,n);Li(e.dataset.uiOpen,t)
 ;e.setAttribute("aria-expanded",String(t));n.classList.toggle("is-open",t);if(n.id==="capture-moods-more")n.parentElement.dataset.expanded=String(t);n.setAttribute("aria-hidden",String(!t))
 ;n.firstElementChild.inert=!t;const a=e.querySelector(".fold-label");if(a)a.textContent=t?e.dataset.closeLabel:e.dataset.openLabel;if(t)setTimeout(()=>{
-if(n.isConnected&&n.classList.contains("is-open")&&n.getBoundingClientRect().top>window.innerHeight-100)e.scrollIntoView({block:"nearest",behavior:"auto"})},Cs()?0:Ts("--t-base"))}function Qs(e,t){
+if(n.isConnected&&n.classList.contains("is-open")&&n.getBoundingClientRect().top>window.innerHeight-100)e.scrollIntoView({block:"nearest",behavior:"auto"})},qs()?0:Ts("--t-base"))}function Qs(e,t){
 return e+"|"+t}const ei=new Map;function ti(e,t){return!ei.has(Qs(e,t.id))}function ni(e,t){return Jn(e,t,{actions:false
 })+'<div class="cap-row-actions"><button type="button" class="linkbtn" data-act="editCap" data-key="'+t+'" data-id="'+R(e.id)+'">接着理清</button>'+ha(t,e)+'<button type="button" class="linkbtn cap-delete" data-act="deleteCap" data-key="'+t+'" data-id="'+R(e.id)+'">删除</button></div>'
 }function si(e,t){if(!ti(t,e))return"";const n="cap:"+Qs(t,e.id),a=we.open.has(n),s="cap-panel-"+encodeURIComponent(Qs(t,e.id));const i=e.fact||e.quote||"留下了一点感受",r=(e.emos||[]).join(" · ")
 ;return'<div class="cap-row-shell" data-cap-ref="'+R(Qs(t,e.id))+'"><div class="cap-row-clip"><article class="cap-row'+(we.fresh===e.id?" just-saved":"")+'"><button type="button" class="cap-compact" data-act="capExpand" data-ui-open="'+R(n)+'" data-key="'+t+'" data-id="'+R(e.id)+'" aria-expanded="'+a+'" aria-controls="'+s+'"><time class="cap-time">'+K(e.at)+'</time><span class="cap-excerpt"><span class="cap-feeling">'+R(r||"未标情绪")+zn(e.inten||0)+'</span><span class="cap-first-line">'+R(i.split("\n")[0])+'</span></span><span class="cap-mark">'+(!e.done?'<i class="pending-dot" aria-label="还没理清"></i>':"")+'<span class="fold-chevron" aria-hidden="true">›</span></span></button><div class="fold-grid'+(a?" is-open":"")+'" id="'+s+'" aria-hidden="'+!a+'"><div class="fold-inner"'+(a?"":" inert")+">"+(a?ni(e,t):"")+"</div></div></article></div></div>"
 }function ii(e){
 return is("quote","那一刻脑子里的原话，逐字","比如：反正也来不及了","",1,e)+'<div class="f"><div class="lab">身体的感觉</div>'+os("body",E,true,"",e)+"</div>"+is("did","我做了什么","","",1,e)+is("wanted","想做但没做的","","",1,e)+is("care","它碰到了我在乎的什么","被否定？被打断？被认可？失去掌控？","",1,e)+'<div class="f"><div class="lab">标记（方便晚上和周复盘找到它）</div>'+os("tags",D,true,"",e)+"</div>"
-}function ri(){return{type:"capture",key:"new",data:be["capture:new"]?Z(be["capture:new"]):{fact:"",emos:[],inten:0,quote:"",body:[],did:"",wanted:"",care:"",tags:[],more:false},dirty:false}}
+}function ri(){return{type:"capture",key:"new",data:be["capture:new"]?X(be["capture:new"]):{fact:"",emos:[],inten:0,quote:"",body:[],did:"",wanted:"",care:"",tags:[],more:false},dirty:false}}
 function oi(e=ve,t=ge,n=false){const a=e.data,s=e.key!=="new",i=J(),r=s?e.key.split("|")[0]:t>i?i:t,o=!s&&r!==i;const c="capture-form:"+e.key;let l=s?us("接着理清这一条","补上原话、身体感觉和它碰到了什么。",V(r)):""
 ;if(!s&&t>i)l+='<p class="capture-context">明天还没到，随手记会记在今天。</p>';if(o)l+='<p class="capture-context">补记 '+V(r)+" · 记不清的地方可以空着。</p>";l+='<section class="card capture-composer" aria-label="写一条随手记">'
 ;if(o)l+='<div class="f"><label for="f-time">大概几点</label><input type="time" id="f-time" data-f="time" value="'+R(a.time||"12:00")+'"></div>';l+=is("fact",o?"那时发生了什么":"刚刚发生了什么","一句话，像摄像机拍到的那样","",2,a)
 ;const d=a.emos||[],u=I.slice(6),f=we.open.has(c+":moods");const p=os("emos",u.filter(e=>d.includes(e)),true,"selected-extra",a).replace(/^<div class="chips">/,"").replace(/<\/div>$/,"")
 ;let m='<div class="capture-emotion" data-expanded="'+f+'" role="group" aria-label="情绪"><div class="capture-moods"><span class="lab">情绪</span>'+os("emos",I.slice(0,6),true,"",a).replace(/^<div class="chips">/,"").replace(/<\/div>$/,"")+'<button type="button" class="chip mood-more" data-act="fold" data-ui-open="'+R(c+":moods")+'" aria-expanded="'+f+'" aria-controls="capture-moods-more">更多 <span class="fold-chevron" aria-hidden="true">›</span></button>'+p+'</div><div class="fold-grid'+(f?" is-open":"")+'" id="capture-moods-more" aria-hidden="'+!f+'"><div class="fold-inner"'+(f?"":" inert")+">"+os("emos",u,true,"",a)+"</div></div></div>"
 ;m+='<div class="capture-intensity" role="group" aria-label="情绪强度"><span class="lab">强度</span>'+cs("inten",[[1,"1"],[2,"2"],[3,"3"],[4,"4"],[5,"5"]],a)+"</div>"
-;const h=Xt().slice().sort((e,t)=>(e.no||0)-(t.no||0));if(a.hyp&&!S.hyps[a.hyp])a.hyp=null;if(a.hyp&&!a.hypKind)a.hypKind="sup"
+;const h=Zt().slice().sort((e,t)=>(e.no||0)-(t.no||0));if(a.hyp&&!S.hyps[a.hyp])a.hyp=null;if(a.hyp&&!a.hypKind)a.hypKind="sup"
 ;let y=h.length?'<div class="chips">'+h.map(e=>'<button type="button" class="chip'+(a.hyp===e.id?" on":"")+'" data-act="pick" data-f="hyp" data-v="'+e.id+'">'+an(e)+" · "+R(ie(ae(e),16))+"</button>").join("")+"</div>":'<p class="fine">清单里还没有假设，这一项可以空着。</p>'
 ;if(a.hyp)y+='<div class="lab">这件事对它来说是</div>'+cs("hypKind",[["sup","支持"],["con","反例"]],a)+'<p class="fine">存下时会给它记一条强证据。</p>'
-;l+='<div class="capture-optionals">'+Zs(c+":feeling","capture-feeling","当时的感受（可选）",m,{open:!!(d.length||a.inten)},n)+Zs(c+":hyp","capture-hyp","关联一条假设（可选）",y,{open:!!a.hyp
-},n)+Zs(c+":extra","capture-extra","补充原话、身体、在乎的（可选）",ii(a),{open:s||!!a.more},n)+"</div>"
+;l+='<div class="capture-optionals">'+Xs(c+":feeling","capture-feeling","当时的感受（可选）",m,{open:!!(d.length||a.inten)},n)+Xs(c+":hyp","capture-hyp","关联一条假设（可选）",y,{open:!!a.hyp
+},n)+Xs(c+":extra","capture-extra","补充原话、身体、在乎的（可选）",ii(a),{open:s||!!a.more},n)+"</div>"
 ;l+='<div class="capture-save"><button type="button" class="btn" data-act="saveCap"'+(we.capSaving?" disabled":"")+">"+(we.capSaving?"正在保存…":we.capSaved?"已存下 ✓":s?"存好":"先存下")+"</button>"+(s?'<button type="button" class="linkbtn cap-delete" data-act="delCap">删掉这条</button>':"")+"</div></section>"
 ;if(!s&&(+$s.captureUses||0)<3)l+='<p class="capture-tip">先记事实，理清可以晚点。</p>';if(s)return l;const g=ci(r),v="capture:"+r+":older"
 ;l+='<h2 class="h2 capture-list-title">'+(r===i?"今天":V(r))+" · "+g.length+" 条</h2>"
-;l+=g.length?'<div class="capture-list">'+g.slice(0,3).map(e=>si(e,r)).join("")+(g.length>3?Zs(v,"capture-older","展开全部（共 "+g.length+" 条）",we.open.has(v)?li(g,r):"",{close:"收起（仅显示最近 3 条）",
+;l+=g.length?'<div class="capture-list">'+g.slice(0,3).map(e=>si(e,r)).join("")+(g.length>3?Xs(v,"capture-older","展开全部（共 "+g.length+" 条）",we.open.has(v)?li(g,r):"",{close:"收起（仅显示最近 3 条）",
 className:"capture-rest"},n):"")+"</div>":'<p class="fine">'+(r===i?"今天还没有记。":"这一天没有随手记。")+"</p>";const w=r===i?di(i):[];if(w.length){
-l+=Zs("capture:pending","capture-pending","过去 14 天还有 "+w.length+" 条没理清",we.open.has("capture:pending")?ui(w):"",{className:"capture-pending",close:"收起往日未完成（共 "+w.length+" 条）"},n)}return l}
+l+=Xs("capture:pending","capture-pending","过去 14 天还有 "+w.length+" 条没理清",we.open.has("capture:pending")?ui(w):"",{className:"capture-pending",close:"收起往日未完成（共 "+w.length+" 条）"},n)}return l}
 function ci(e){return(S.days[e]?.caps||[]).filter(t=>ti(e,t)).sort((e,t)=>(Date.parse(t.at)||0)-(Date.parse(e.at)||0))}function li(e,t){return e.slice(3).map(e=>si(e,t)).join("")}function di(e){
 const t=[];for(let n=1;n<=14;n++){const a=U(e,-n),s=S.days[a];if(s)(s.caps||[]).filter(e=>!e.done&&ti(a,e)).forEach(e=>t.push([a,e]))}return t}function ui(e){let t="",n=null
 ;e.sort((e,t)=>t[0].localeCompare(e[0])||(Date.parse(t[1].at)||0)-(Date.parse(e[1].at)||0)).forEach(([e,a])=>{if(e!==n){if(n)t+="</div>"
@@ -1143,9 +1145,9 @@ const{key:t,id:a}=e.dataset,s=(S.days[t]?.caps||[]).find(e=>e.id===a);if(s&&ti(t
 ;const t=window.visualViewport,n=t?t.height+t.offsetTop:window.innerHeight;if(e.getBoundingClientRect().bottom>n-8)e.scrollIntoView({block:"nearest",behavior:"auto"})}let hi=null,yi=null
 ;function gi(){we.capSaved=true;clearTimeout(hi);clearTimeout(yi);hi=setTimeout(()=>{we.capSaved=false;const e=_('[data-act="saveCap"]');if(e&&!we.capSaving)e.textContent=ve&&ve.key==="new"?"先存下":"存好"
 },1200);yi=setTimeout(()=>{we.fresh=null;document.querySelectorAll(".just-saved").forEach(e=>e.classList.remove("just-saved"))},1500)}function vi(){const e=_("#undo-toast");e.hidden=!ei.size&&!to.undo
-;if(to.undo){_("#undo-text").textContent=to.undo.label;return}_("#undo-text").textContent=ei.size>1?"待删除 "+ei.size+" 条":"等待删除"}function wi(e,t){if(!Bf()||ei.has(Qs(e,t)))return
+;if(to.undo){_("#undo-text").textContent=to.undo.label;return}_("#undo-text").textContent=ei.size>1?"待删除 "+ei.size+" 条":"等待删除"}function wi(e,t){if(!Ff()||ei.has(Qs(e,t)))return
 ;const n=Qs(e,t),a=S.days[e];if(!a||!(a.caps||[]).some(e=>e.id===t))return;const s={k:e,id:t,timer:setTimeout(()=>bi(n),5e3)};ei.set(n,s);Fe();document.querySelectorAll("[data-cap-ref]").forEach(e=>{
-if(e.dataset.capRef===n){e.classList.add("is-removing");e.inert=true}});if(ve&&ve.type==="capture"&&ve.key===n){ve=null;render()}else setTimeout(()=>{if(ei.has(n))render()},Cs()?0:Ts("--t-base"));vi()
+if(e.dataset.capRef===n){e.classList.add("is-removing");e.inert=true}});if(ve&&ve.type==="capture"&&ve.key===n){ve=null;render()}else setTimeout(()=>{if(ei.has(n))render()},qs()?0:Ts("--t-base"));vi()
 ;_("#undo-cap").focus({preventScroll:true})}async function bi(e){const t=ei.get(e);if(!t)return;ei.delete(e);Fe();vi();const n=Q(t.k),a=(n.caps||[]).find(e=>e.id===t.id);try{if(a){const s=yn(t.k,{
 id:t.id,hyp:null},a);n.caps=n.caps.filter(e=>e.id!==t.id);await ao([["days",t.k,n],...s]);delete be["capture:"+e];Nt()}}catch(e){le("这次没删成功，请稍后重试。")}render()}function ki(){
 ei.forEach(e=>clearTimeout(e.timer));ei.clear();Fe();vi();render();le("已撤销删除。");const e=_(".cap-compact");if(e)e.focus({preventScroll:true})}function xi(){
@@ -1173,7 +1175,7 @@ if(!(n.resolvedQ||[]).includes(t))a.push([n,e,t])})});o+='<h2 class="h2">这周�
 ;o+='<div class="f"><div class="lab">这周时间实际去的三件事</div>'+rs("did.0","1")+rs("did.1","2")+rs("did.2","3")+'<div class="hint">两边不一致不一定是坏事，也可能说明「说的」那份该改了。</div></div>'
 ;o+='<div class="f"><div class="lab">被动摇的旧印象</div><div class="pair"><span>以前我以为自己</span>'+rs("was","")+"<span>这周看到</span>"+rs("saw","")+"</div></div>";o+='<p class="fine">有新发现的话，也可以到「假设」里补充证据。</p>'
 ;o+='<div class="row"><button type="button" class="btn" data-act="saveWeek">存下周复盘</button>'+(S.weeks[e]?'<span class="fine">已存过，可以改了再存</span>':"")+"</div></div>";return o}function Si(e,t){
-if(t&&t.op!=="none"&&t.line)return'<div class="hyp">'+R(t.text||"已保存假设")+'</div><p class="fine">这里保留当时写下的假设。可在「假设」里查看最新内容。</p>';const n=Xt()
+if(t&&t.op!=="none"&&t.line)return'<div class="hyp">'+R(t.text||"已保存假设")+'</div><p class="fine">这里保留当时写下的假设。可在「假设」里查看最新内容。</p>';const n=Zt()
 ;let a=cs("D.op",[["new","新假设"],["old","给已有的一条记证据"],["none","没看出新东西"]]);if(e.D.op==="new"){
 a+='<div class="pair"><span>在</span>'+rs("D.sit","什么情况下","hyp")+"<span>我可能会</span>"+rs("D.rea","怎样","hyp")+'</div><div class="warn" id="w-hyp">'+ds((e.D.sit||"")+(e.D.rea||""))+"</div>"
 ;a+=is("D.ev","证据","当时看到或听到的事","",1)+pn()}else if(e.D.op==="old"){
@@ -1218,12 +1220,12 @@ t+='<div class="stage">一句话总结</div><p style="margin:0">'+R(o.headline)+
 ;let a='<div class="hyp-heading"><h1 class="h">自我假设清单</h1><button type="button" class="btn ghost sm" data-act="hypNew">＋ 手动加一条</button></div><p class="hyp-intro">每条都带着证据，是你对自己的当前理解。</p><div class="seg hyp-filter" role="group" aria-label="筛选假设">'+[["test","待验证 "+e.filter(e=>n(e)==="test").length],["solid","较可信 "+e.filter(e=>n(e)==="solid").length],["all","全部"]].map(([e,n])=>'<button type="button" class="'+(t===e?"on":"")+'" data-act="hypFilter" data-v="'+e+'" aria-pressed="'+(t===e)+'">'+n+"</button>").join("")+"</div>"
 ;if(we.hypNew)a+='<div class="card hyp-new"><div class="pair"><span>在</span><input type="text" id="hn-sit" value="'+R(we.hypNew.sit)+'" placeholder="什么情况下"><span>我可能会</span><input type="text" id="hn-rea" value="'+R(we.hypNew.rea)+'" placeholder="怎样"></div><input type="text" id="hn-ev" value="'+R(we.hypNew.ev)+'" placeholder="证据（一句话，可选）"><div class="row"><button type="button" class="btn sm" data-act="hypNewSave">加进清单</button><button type="button" class="btn ghost sm" data-act="hypNewCancel">算了</button></div></div>'
 ;const s=e.filter(e=>t==="all"||n(e)===t).sort((e,t)=>(e.no||0)-(t.no||0))
-;if(s.length)a+='<div class="stack hyp-list">'+s.map(qi).join("")+"</div>";else a+='<p class="fine">'+(e.length?"这里还没有"+(t==="solid"?"较可信":"待验证")+"的假设。":"还没有假设。从一件具体的事开始，慢慢积累证据。")+"</p>"
+;if(s.length)a+='<div class="stack hyp-list">'+s.map(Ci).join("")+"</div>";else a+='<p class="fine">'+(e.length?"这里还没有"+(t==="solid"?"较可信":"待验证")+"的假设。":"还没有假设。从一件具体的事开始，慢慢积累证据。")+"</p>"
 ;if(we.designBack)a='<a class="linkbtn" href="'+R(we.designBack)+'">‹ 返回设计</a>'+a
 ;if(!e.length)a+='<div class="hyp example"><div class="hmeta"><span class="st test">示例</span></div><div class="hs"><span class="pre">在</span>计划被临时打乱后<span class="pre">时，</span><br><span class="pre">我可能会</span>放弃当天剩下的全部计划</div><p class="fine">复盘里留下的假设，也会出现在这里。</p></div>'
-;return a}function qi(e){
+;return a}function Ci(e){
 const t=Kt(e,"sup"),n=Kt(e,"con"),a=dn(e.ev),s=we.hypOpen&&we.hypOpen.id===e.id?we.hypOpen.act:null,i=e.status==="solid"?"solid":"test",r=e.history||[],o=(e.ev||[]).slice().sort((e,t)=>String(e.date||"").localeCompare(String(t.date||""))),c=o.slice(-2).reverse()
-;let l='<article class="hyp '+i+'" data-hyp-id="'+R(e.id)+'"><div class="hmeta"><span class="hno">'+an(e)+'</span><span class="st '+i+'">'+(i==="solid"?"较可信":"待验证")+"</span><span>首次 "+V(e.created)+"</span></div>"+Un(e)+uu(e)+nf("hyp",e)
+;let l='<article class="hyp '+i+'" data-hyp-id="'+R(e.id)+'"><div class="hmeta"><span class="hno">'+an(e)+'</span><span class="st '+i+'">'+(i==="solid"?"较可信":"待验证")+"</span><span>首次 "+V(e.created)+"</span></div>"+Un(e)+fu(e)+af("hyp",e)
 ;l+='<div class="hmeta evidence-counts"><span class="tally">支持 '+Hn(t)+'</span><span aria-hidden="true">｜</span><span class="tally con">反例 '+Hn(n)+"</span>"+(a.supW+a.conW?"<span>其中弱证据 "+(a.supW+a.conW)+"</span>":"")+"</div>"
 ;if(s&&we.hypOpen.editVersion&&we.hypOpen.editVersion!==xn(e))l+='<p class="warn">这份草稿来自更早的版本，请先复制输入，取消草稿后重新核对。</p>';if(s==="evs")l+=wn(e);else if(c.length){
 l+='<ul class="evs recent-evidence">'+c.map(fn).join("")+"</ul>"
@@ -1231,13 +1233,13 @@ l+='<ul class="evs recent-evidence">'+c.map(fn).join("")+"</ul>"
 if(n>0)l+='<p class="suggest r">有反例了，先缩小条件</p>';else if(i==="test"&&t>=3)l+='<p class="suggest">可以升为较可信</p>'
 ;l+='<div class="row hyp-primary"><button type="button" class="btn ghost sm" data-act="hypAct" data-id="'+R(e.id)+'" data-v="sup">＋ 支持</button><button type="button" class="btn ghost sm" data-act="hypAct" data-id="'+R(e.id)+'" data-v="con">＋ 反例</button><button type="button" class="icon-button" data-act="hypMenu" data-id="'+R(e.id)+'" aria-label="'+an(e)+' 更多操作">⋯</button></div>'
 ;l+=ns("hyp",e.id);if(r.length)l+='<details class="hist"'+Ni("hyp:"+e.id+":history")+"><summary>改写过 "+r.length+" 次，看旧版本</summary><ol>"+r.slice().reverse().map(e=>{const t=dn(e.ev)
-;return'<li><span class="old">'+R(e.text)+'</span><br><span class="fine">'+(e.from?V(e.from):"")+" – "+V(e.to)+" · 支持 "+t.sup+" · 反例 "+t.con+"</span>"+(e.ev||[]).filter(e=>typeof e.src==="string"&&e.src.startsWith("chat:")).map(e=>"<div>"+R(un(e))+nf("ev",e)+"</div>").join("")+"</li>"
+;return'<li><span class="old">'+R(e.text)+'</span><br><span class="fine">'+(e.from?V(e.from):"")+" – "+V(e.to)+" · 支持 "+t.sup+" · 反例 "+t.con+"</span>"+(e.ev||[]).filter(e=>typeof e.src==="string"&&e.src.startsWith("chat:")).map(e=>"<div>"+R(un(e))+af("ev",e)+"</div>").join("")+"</li>"
 }).join("")+"</ol></details>";if(s==="sup"||s==="con"){const t=we.hypOpen&&we.hypOpen.str||"strong"
 ;l+='<div class="inline"><input type="text" id="hx-note" value="'+R(we.hypOpen.note)+'" placeholder="'+(s==="sup"?"支持它的事实":"和它对不上的事实")+'（一句话）"><div class="seg">'+[["strong","强 · 当时记下或预测过"],["weak","弱 · 事后回想"]].map(e=>'<button type="button" class="'+(t===e[0]?"on":"")+'" data-act="hypStr" data-v="'+e[0]+'" aria-pressed="'+(t===e[0])+'">'+e[1]+"</button>").join("")+'</div><div class="row"><button type="button" class="btn sm'+(s==="con"?" red":"")+'" data-act="hypEv" data-id="'+e.id+'" data-v="'+s+'">记下'+(s==="con"?"反例":"支持")+'</button><button type="button" class="btn ghost sm" data-act="hypClose">算了</button></div></div>'
 }
 if(s==="rev")l+='<div class="inline"><div class="lab">改写后的版本（编号不变，旧版存进历史）</div><textarea id="hx-text" rows="3">'+R(we.hypOpen.text??ae(e))+'</textarea><p class="fine">比如「计划被打乱后会放弃」遇到反例，可能改成「计划被打乱、而且当时已经很累时，会放弃」。条件越精确，你就越了解自己。改写后支持数和反例数从零算起。</p><div class="row"><button type="button" class="btn sm" data-act="hypRevise" data-id="'+e.id+'">改写</button><button type="button" class="btn ghost sm" data-act="hypClose">算了</button></div></div>'
 ;if(s==="del")l+='<div class="inline"><p class="muted">删掉后找不回来。确定删除这条？</p><div class="row"><button type="button" class="btn sm red" data-act="hypDel" data-id="'+e.id+'">删除</button><button type="button" class="btn ghost sm" data-act="hypClose">算了</button></div></div>'
-;return l+"</article>"}function Ci(){
+;return l+"</article>"}function qi(){
 return'<section class="card" id="settings-data"><h2 class="stage">我的记录</h2>'+wt()+'<p class="fine">新旧文件都可以在「我的记录」检查并另存恢复。保存某一天的 Word，可到「回顾」点选日期后打开「⋯」。</p>'+'<details><summary>旧版数据交换与文字复制</summary><p class="fine">旧版 JSON 含未加密的私人内容，不含草稿和删除状态。完整恢复请使用加密备份。</p>'+'<div class="row"><button type="button" class="btn ghost" data-act="export">导出明文 JSON</button><a class="btn ghost" href="#records">导入文件</a>'+'<button type="button" class="btn ghost" data-act="copyAll">复制全部为文字</button></div></details></section>'
 }function Ti(e,t){const n=S.days[e]||G(e),a=n.evening;let s="";if(t==="archives")s=Qt(e).map(Vn).join("")
 ;if(t==="pred"&&(n.preds||[]).length)s=la(n.preds)+'<ul class="preds">'+n.preds.map(t=>Fn(t,e,false)).join("")+"</ul>";if(t==="capture"){
@@ -1247,7 +1249,7 @@ const A=t.A||{};const e=[A.b0,A.b1,A.b2].filter(Boolean).join(" / ");if(e)n.push
 ;if(a.fact)n.push(["那一刻",a.fact]);if(a.quote)n.push(["原话",a.quote]);if(a.care)n.push(["在乎的",a.care]);if(a.third)n.push(["第三人称",a.third]);const s=t.E||{};if(s.watch)n.push(["明天留意",s.watch])}else{
 if(t.q1)n.push(["不一样的",t.q1]);if(t.q2)n.push(["在乎的",t.q2])}if(t.nextIf||t.nextThen)n.push(["下次","如果"+(t.nextIf||"…")+"，我就"+(t.nextThen||"…")])
 ;s='<section class="card">'+(n.length?'<dl class="kv">'+n.map(e=>"<dt>"+e[0]+"</dt><dd>"+R(e[1])+"</dd>").join("")+"</dl>":'<p class="muted">这一天的复盘已经收好。</p>')
-;if(a.D&&a.D.line)s+='<div class="hyp">'+R(a.D.text||"已保存假设")+"</div>";s+=ns("day",a.sourceId||e)+"</section>"}if(t==="events")s=Zt(e).map(ya).join("")
+;if(a.D&&a.D.line)s+='<div class="hyp">'+R(a.D.text||"已保存假设")+"</div>";s+=ns("day",a.sourceId||e)+"</section>"}if(t==="events")s=Xt(e).map(ya).join("")
 ;if(!s)s='<section class="card"><p class="muted">'+(t==="review"&&n.skip?"这一天，你选择了放过自己。":"这一天还没有"+ea[t]+"记录。")+"</p></section>";return'<div class="more-content">'+s+"</div>"}function Li(e,t){
 we.disclosureSeen.add(e);if(t)we.open.add(e);else we.open.delete(e)}function Ni(e,t=false){if(!we.disclosureSeen.has(e))Li(e,t);return' data-ui-open="'+R(e)+'"'+(we.open.has(e)?" open":"")}
 const _i=["id","data-act","data-key","data-id","data-f","data-v","data-mode","data-type","aria-controls","href"];function Ri(e){if(!e||!e.getAttribute)return null
@@ -1262,19 +1264,19 @@ checked:e.checked}))}}function render(t=false){if(i&&o.signal.aborted)return;if(
 if((ai.request&&ye==="ai"||chat.request&&ye==="chat")&&!t)return;ai.texts.clear();const n=_("#view"),a=zi(n),s=n.scrollTop;Ht();const r=["week","memo"].includes(ye)?"more":ye
 ;if(!Hi||Hi.route!==ye)document.querySelectorAll(".tabs a").forEach(e=>{const t=e.dataset.r===r;e.classList.toggle("on",t)
 ;if(t)e.setAttribute("aria-current","page");else e.removeAttribute("aria-current")});if(!ve&&ye==="capture")ve=ri();if(!ve&&ye==="week"){const e=we.weekKey||W(J());const t=S.weeks[e];ve={type:"week",
-key:e,data:be["week:"+e]?Z(be["week:"+e]):t?Z(t):{dir:"",said:["","",""],did:["","",""],was:"",saw:""},dirty:false}}let c;if(ve){c={morning:bs,evening:ks,min:Ss,capture:oi,week:xi,event:Oi,import:Ai
-}[ve.type]()}else{const e={home:Hf,records:xt.view,design:()=>Nf.view(),plan:Lf.view,tl:No,memo:uc,pred:$n,review:Qn,hyps:ji,more:ia,settings:Qa,ai:Nd,chat:Hu};c=(e[ye]||$n)()}const l={route:ye,
+key:e,data:be["week:"+e]?X(be["week:"+e]):t?X(t):{dir:"",said:["","",""],did:["","",""],was:"",saw:""},dirty:false}}let c;if(ve){c={morning:bs,evening:ks,min:Ss,capture:oi,week:xi,event:Oi,import:Ai
+}[ve.type]()}else{const e={home:zf,records:xt.view,design:()=>_f.view(),plan:Nf.view,tl:No,memo:uc,pred:$n,review:Qn,hyps:ji,more:ia,settings:Qa,ai:_d,chat:zu};c=(e[ye]||$n)()}const l={route:ye,
 type:ve?ve.type:"",form:ve,date:ye==="more"?ta().day||we.moreDay||we.moreMonth:ge};const d=Hi&&Hi.route===l.route&&Hi.type===l.type;document.dispatchEvent(new CustomEvent("stream20:before-render",{
-detail:{view:n,route:ye,samePage:d}}));const u=np.mount(n,l,c);n.dataset.view=ve?ve.type:ye;n.dataset.writing=String(!!ve&&!(ve.type==="capture"&&ve.key==="new"));Ys()
-;if(ve&&["event","week","min","evening"].includes(ve.type)){n.scrollTop=d&&Hi.form===ve?s:0}Fa();hs();_d();Dd();zu();pf();document.body.classList.toggle("memo-writing",!!_("#memo-text"));fc()
+detail:{view:n,route:ye,samePage:d}}));const u=ap.mount(n,l,c);n.dataset.view=ve?ve.type:ye;n.dataset.writing=String(!!ve&&!(ve.type==="capture"&&ve.key==="new"));Ys()
+;if(ve&&["event","week","min","evening"].includes(ve.type)){n.scrollTop=d&&Hi.form===ve?s:0}Fa();hs();Rd();Od();Bu();mf();document.body.classList.toggle("memo-writing",!!_("#memo-text"));fc()
 ;if(ye!=="home"&&ye!=="plan")Vo();const f=_("#review-excerpt"),p=_(".excerpt-toggle");if(f&&p&&!f.classList.contains("expanded"))p.hidden=f.scrollHeight<=f.clientHeight+1;if(d){
 if(ye!=="plan"&&ye!=="home"&&ye!=="design"&&ye!=="hyps"&&Hi.form===ve&&Hi.date===l.date)a.inputs.forEach(e=>{const t=Pi(n,e.identity)
 ;if(t&&t.id!=="pack-place"&&t.id!=="copyArea"&&!t.id.startsWith("vault-")&&!t.id.startsWith("ac-")&&t.type!=="password"&&t.type!=="file"&&!t.id.startsWith("ai-")&&!t.id.startsWith("chat-")&&!t.id.startsWith("memo-")&&!t.hasAttribute("data-chat-hyps")){
 t.value=e.value;if(typeof e.checked==="boolean")t.checked=e.checked}});const e=Pi(n,a.focus);if(e&&!e.disabled&&e.getClientRects().length){e.focus({preventScroll:true})
 ;if(typeof a.start==="number"&&e.setSelectionRange)e.setSelectionRange(a.start,a.end,a.direction||"none")}window.scrollTo(a.x,a.y);if(Hi.date!==l.date&&l.date){const e=_("#view-status")
 ;e.textContent=l.date.length===10?"已切换到 "+V(l.date)+" "+$(l.date):"已切换到 "+l.date}}Hi=l;document.dispatchEvent(new CustomEvent("stream20:render",{detail:{view:n,route:ye,samePage:d,reading:u}}));pi()
-;np.restore(_("#workspace"),u);if(!d&&!_("#week-shell").hidden)Fs(W(ge));if(!d&&!_("#more-shell").hidden)_("#month-scroller").scrollLeft=_("#month-scroller").clientWidth
-;const m=a.focus&&a.focus.attrs&&a.focus.attrs.some(([e,t])=>e==="id"&&t==="copyArea");const h=_("#copyArea");if(h&&(!d||!m)){h.focus();h.select()}}function Bi(e){const t=Zt(e)
+;ap.restore(_("#workspace"),u);if(!d&&!_("#week-shell").hidden)Fs(W(ge));if(!d&&!_("#more-shell").hidden)_("#month-scroller").scrollLeft=_("#month-scroller").clientWidth
+;const m=a.focus&&a.focus.attrs&&a.focus.attrs.some(([e,t])=>e==="id"&&t==="copyArea");const h=_("#copyArea");if(h&&(!d||!m)){h.focus();h.select()}}function Bi(e){const t=Xt(e)
 ;if(!S.days[e]&&!t.length)return"";const n=S.days[e]||G(e);const a=["【复盘日 "+e+" "+$(e)+"】"];if(n.preds&&n.preds.length){a.push("预测：")
 ;n.preds.forEach((e,t)=>a.push(t+1+". ["+b[e.kind]+"｜"+k[e.src]+" "+K(e.at)+"] "+e.text+(e.result?" → "+x[e.result]:"")+(e.actual?"；实际："+e.actual:"")))}else a.push("预测：今天没写。")
 ;if(n.caps&&n.caps.length){a.push("随手记：")
@@ -1283,7 +1285,7 @@ t.value=e.value;if(typeof e.checked==="boolean")t.checked=e.checked}});const e=P
 ;if(e.surprise)a.push("意外回看："+e.surprise);const n=e.C||{}
 ;if(n.fact||n.quote)a.push("已写的深挖："+[n.fact,n.quote&&"原话「"+n.quote+"」",n.body&&"身体："+n.body,n.did,n.care&&"在乎："+n.care].filter(Boolean).join("；"))}else{if(e.q1)a.push("不一样的一刻："+e.q1)
 ;if(e.q2)a.push("在乎的："+e.q2)}if(e.nextIf||e.nextThen)a.push("下次：如果"+(e.nextIf||"…")+"，我就"+(e.nextThen||"…"));if(s.D&&s.D.text)a.push("今天的假设："+s.D.text)}t.forEach(e=>a.push(or(e)));return a.join("\n")}
-function Fi(){const e=Xt().slice().sort((e,t)=>(e.no||0)-(t.no||0));const t="当前假设清单（编号固定。改写或加证据用原编号；新增的假设用下一个编号 H"+on()+"，再新增就依次往后排）：";if(!e.length)return t+"\n还是空的。";return t+"\n"+e.map(e=>{
+function Fi(){const e=Zt().slice().sort((e,t)=>(e.no||0)-(t.no||0));const t="当前假设清单（编号固定。改写或加证据用原编号；新增的假设用下一个编号 H"+on()+"，再新增就依次往后排）：";if(!e.length)return t+"\n还是空的。";return t+"\n"+e.map(e=>{
 const t=dn(e.ev)
 ;return"- "+an(e)+" ["+(e.status==="solid"?"较可信":"待验证")+"｜支持 "+t.sup+(t.supW?"（弱 "+t.supW+"）":"")+"｜反例 "+t.con+(t.conW?"（弱 "+t.conW+"）":"")+((e.history||[]).length?"｜改写过 "+e.history.length+" 次":"")+"] "+ae(e)
 }).join("\n")}const Ji="请按 B、C、D 的顺序问我：先对照预测，再挑一个时刻深挖，最后写成一条假设。只问事实，不安慰，不给建议，每次只问一个问题。我开始解释原因或评价自己时，把我拉回「当时发生了什么」。最后帮我把发现写成「在___时，我可能会___」，并指出它和清单里哪一条有关，是支持还是反例。"
@@ -1293,36 +1295,36 @@ const a=navigator.clipboard&&navigator.clipboard.writeText(e);if(a)a.then(t,n);e
 const Vi=e=>String(e==null?"":e).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");function Yi(e,t){t=t||{}
 ;const n=(t.b?"<w:b/>":"")+(t.color?'<w:color w:val="'+t.color+'"/>':"")
 ;return String(e==null?"":e).split("\n").map((e,t)=>"<w:r>"+(n?"<w:rPr>"+n+"</w:rPr>":"")+(t?"<w:br/>":"")+'<w:t xml:space="preserve">'+Vi(e)+"</w:t></w:r>").join("")}
-const $i=(e,t)=>"<w:p>"+(t?'<w:pPr><w:pStyle w:val="'+t+'"/></w:pPr>':"")+e+"</w:p>";const Xi=e=>$i(Yi(e),"Heading1"),Zi=e=>$i(Yi(e),"Heading2"),Gi=(e,t)=>$i(Yi(e),t)
+const $i=(e,t)=>"<w:p>"+(t?'<w:pPr><w:pStyle w:val="'+t+'"/></w:pPr>':"")+e+"</w:p>";const Zi=e=>$i(Yi(e),"Heading1"),Xi=e=>$i(Yi(e),"Heading2"),Gi=(e,t)=>$i(Yi(e),t)
 ;const Qi=(e,t)=>t&&String(t).trim()?$i(Yi(e+"：",{b:true,color:"4D596B"})+Yi(String(t).trim())):"";function er(e,t){if(!t)return"";const n=S.days[e]||G(e);if(t.startsWith("pred:")){
 const e=n.preds.find(e=>e.id===t.slice(5));return e?"落空的预测："+e.text:""}if(t.startsWith("cap:")){const e=n.caps.find(e=>e.id===t.slice(4));return e?"随手记 "+K(e.at)+" "+(e.fact||e.quote||""):""}
 return t.startsWith("m:")?t.slice(2):""}function tr(e){const t=S.days[e]||G(e),n=t.evening,a=[];a.push(Gi("自我观察本","Small"));a.push(Gi(e.slice(0,4)+"年"+V(e)+" "+$(e),"Title"))
-;a.push(Gi(n?n.mode==="std"?"晚上复盘：标准版":n.late?"第二天补记（轻量版）":"晚上复盘：轻量版":t.skip?"这一天放过了，原因："+t.skip.reason:"这一天还没有复盘","Small"));Qt(e).forEach(e=>{a.push.apply(a,ar(e))});a.push(Xi("当天的预测"))
+;a.push(Gi(n?n.mode==="std"?"晚上复盘：标准版":n.late?"第二天补记（轻量版）":"晚上复盘：轻量版":t.skip?"这一天放过了，原因："+t.skip.reason:"这一天还没有复盘","Small"));Qt(e).forEach(e=>{a.push.apply(a,ar(e))});a.push(Zi("当天的预测"))
 ;if(t.preds?.length)a.push(Gi(fa(t.preds),"Small"));if(t.preds?.length)t.preds.forEach((e,t)=>{a.push($i(Yi(t+1+". ",{b:true})+Yi(e.text)+(e.result?Yi("　"+x[e.result],{b:true,
-color:e.result==="hit"?"2C7150":"B5362B"}):"")));a.push(Gi(b[e.kind]+" · "+k[e.src]+" "+K(e.at)+(e.actual?" · 实际："+e.actual:""),"Small"))});else a.push(Gi("这一天没写预测。","Small"));a.push(Xi("随手记"))
-;const s=(t.caps||[]).slice().sort((e,t)=>e.at.localeCompare(t.at));if(s.length)s.forEach(e=>{a.push(Zi(K(e.at)+(e.emos&&e.emos.length?"　"+e.emos.join(" · "):"")+(e.inten?"　强度 "+e.inten+"/5":"")))
+color:e.result==="hit"?"2C7150":"B5362B"}):"")));a.push(Gi(b[e.kind]+" · "+k[e.src]+" "+K(e.at)+(e.actual?" · 实际："+e.actual:""),"Small"))});else a.push(Gi("这一天没写预测。","Small"));a.push(Zi("随手记"))
+;const s=(t.caps||[]).slice().sort((e,t)=>e.at.localeCompare(t.at));if(s.length)s.forEach(e=>{a.push(Xi(K(e.at)+(e.emos&&e.emos.length?"　"+e.emos.join(" · "):"")+(e.inten?"　强度 "+e.inten+"/5":"")))
 ;if(e.quote)a.push(Gi("「"+e.quote+"」","Quote"));a.push(Qi("发生",e.fact),Qi("身体",(e.body||[]).join("、")),Qi("我做了",e.did),Qi("想做没做",e.wanted),Qi("碰到了我在乎的",e.care),Qi("标记",(e.tags||[]).join("、")))
-});else a.push(Gi("这一天没有随手记。","Small"));if(n&&n.raw){const t=n.raw;a.push(Xi(n.mode==="std"?"晚上复盘":"轻量版三句"));if(n.mode==="std"){const s=t.A||{},i=t.C||{},r=t.E||{}
-;a.push(Zi("A 事实"),Qi("时间最多的三块",[s.b0,s.b1,s.b2].filter(Boolean).join(" / ")),Qi("没人要求、自己主动做的事",s.self));if(t.surprise)a.push(Zi("B 意外回看"),Gi(t.surprise))
+});else a.push(Gi("这一天没有随手记。","Small"));if(n&&n.raw){const t=n.raw;a.push(Zi(n.mode==="std"?"晚上复盘":"轻量版三句"));if(n.mode==="std"){const s=t.A||{},i=t.C||{},r=t.E||{}
+;a.push(Xi("A 事实"),Qi("时间最多的三块",[s.b0,s.b1,s.b2].filter(Boolean).join(" / ")),Qi("没人要求、自己主动做的事",s.self));if(t.surprise)a.push(Xi("B 意外回看"),Gi(t.surprise))
 ;if(i.fact||i.quote||i.body||i.did||i.care||i.third){
-a.push(Zi("C 深挖一个时刻"),Qi("选的时刻",er(e,i.src)),Qi("那一刻",i.fact),Qi("脑子里的原话",i.quote),Qi("身体的感觉",i.body),Qi("做了什么，想做没做的",i.did),Qi("碰到了我在乎的",i.care),Qi("第三人称",i.third))}
-if(n.D&&n.D.text)a.push(Zi("D 写成一条假设"),Gi(n.D.text));if(r.watch||r.tmr)a.push(Zi("E 明天"),Qi("留意",r.watch),Qi("给明天出的题",r.tmr))}else{a.push(Qi("哪一刻的我，和以为的自己不一样",t.q1),Qi("那一刻在乎的",t.q2))
+a.push(Xi("C 深挖一个时刻"),Qi("选的时刻",er(e,i.src)),Qi("那一刻",i.fact),Qi("脑子里的原话",i.quote),Qi("身体的感觉",i.body),Qi("做了什么，想做没做的",i.did),Qi("碰到了我在乎的",i.care),Qi("第三人称",i.third))}
+if(n.D&&n.D.text)a.push(Xi("D 写成一条假设"),Gi(n.D.text));if(r.watch||r.tmr)a.push(Xi("E 明天"),Qi("留意",r.watch),Qi("给明天出的题",r.tmr))}else{a.push(Qi("哪一刻的我，和以为的自己不一样",t.q1),Qi("那一刻在乎的",t.q2))
 ;if(n.D&&n.D.text)a.push(Qi("假设",n.D.text))}if(t.nextIf||t.nextThen)a.push(Qi("下次","如果"+(t.nextIf||"…")+"，我就"+(t.nextThen||"…")));a.push(Qi("写完的感觉",{light:"轻一点",same:"差不多",heavy:"更沉了"}[n.after]))}
-const i=Zt(e);if(i.length){a.push(Xi("单件复盘"));i.forEach(e=>{a.push.apply(a,sr(e,true))})}a.push(Xi("当前的自我假设清单"));const r=Xt();if(r.length)r.slice().sort((e,t)=>(e.no||0)-(t.no||0)).forEach(e=>{
+const i=Xt(e);if(i.length){a.push(Zi("单件复盘"));i.forEach(e=>{a.push.apply(a,sr(e,true))})}a.push(Zi("当前的自我假设清单"));const r=Zt();if(r.length)r.slice().sort((e,t)=>(e.no||0)-(t.no||0)).forEach(e=>{
 a.push(Gi(an(e)+"　"+ae(e)),Gi((e.status==="solid"?"较可信":"待验证")+" · 支持 "+Kt(e,"sup")+" 次 · 反例 "+Kt(e,"con")+" 次","Small"))});else a.push(Gi("清单还是空的。","Small"))
 ;a.push(Gi("导出于 "+B(new Date)+" "+K((new Date).toISOString()),"Small"))
 ;return'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+a.filter(Boolean).join("")+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1304" w:bottom="1440" w:left="1304" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>'
 }const nr={light:"轻一点",same:"差不多",heavy:"更沉了"};function ar(e){const t=e.data||{},n=t.summary||{},a=t.deep_dive||{},s=[],i=e.resolvedQ||[];const r={new:"新增",update:"改写",evidence:"加证据"}
-;s.push(Xi("对话复盘"+(t.time?"　"+t.time:"")));s.push($i(Yi(n.headline||"",{b:true})));(n.points||[]).forEach(e=>s.push(Gi("· "+e)));if((e.applied||[]).length){s.push(Zi("假设变化"));e.applied.forEach(e=>{
+;s.push(Zi("对话复盘"+(t.time?"　"+t.time:"")));s.push($i(Yi(n.headline||"",{b:true})));(n.points||[]).forEach(e=>s.push(Gi("· "+e)));if((e.applied||[]).length){s.push(Xi("假设变化"));e.applied.forEach(e=>{
 s.push($i(Yi("H"+e.no+" "+(r[e.kind]||"")+"　",{b:true,color:"23477A"})+Yi(e.text)));if(e.kind==="update")s.push(Gi("原来："+e.oldText,"Small"))
 ;(e.ev||[]).forEach(e=>s.push(Gi((e.kind==="con"?"反例":"支持")+"（"+(e.str==="weak"?"弱":"强")+"）"+(e.date?" "+e.date:"")+"："+e.note,"Small")))})}const o=t.predictions||[];if(o.length){
-s.push(Zi("预测对照"),Gi(pa(o),"Small"));o.forEach((e,t)=>{const n=Pn(e.result);s.push($i(Yi(t+1+". ",{b:true})+Yi(e.text)+(e.result?Yi("　"+e.result,{b:true,
-color:n==="hit"?"2C7150":n==="miss"?"B5362B":"4D596B"}):"")),e.actual?Gi("实际："+e.actual,"Small"):"")})}const c=a.timeline||[],l=a.gaps||[];if(a.moment||c.length||l.length){s.push(Zi("深挖经过"))
+s.push(Xi("预测对照"),Gi(pa(o),"Small"));o.forEach((e,t)=>{const n=Pn(e.result);s.push($i(Yi(t+1+". ",{b:true})+Yi(e.text)+(e.result?Yi("　"+e.result,{b:true,
+color:n==="hit"?"2C7150":n==="miss"?"B5362B":"4D596B"}):"")),e.actual?Gi("实际："+e.actual,"Small"):"")})}const c=a.timeline||[],l=a.gaps||[];if(a.moment||c.length||l.length){s.push(Xi("深挖经过"))
 ;if(a.moment||a.note_time)s.push(Qi(a.note_time||"那一刻",a.moment||""));c.forEach((e,t)=>s.push(Gi(t+1+". "+e)));if(l.length){s.push(Gi("记不清的地方：","Small"));l.forEach(e=>s.push(Gi("· "+e,"Small")))}}
-const d=t.open_questions||[];if(t.if_then||t.tomorrow_prediction||d.length){s.push(Zi("接下来"),Qi("如果……我就……",t.if_then),Qi("明天的预测",t.tomorrow_prediction));if(d.length){s.push(Gi("待解问题：","Small"))
-;d.forEach((e,t)=>s.push(Gi("· "+e+(i.includes(t)?"（已解决）":""))))}}const u=t.claude_view||[];if(u.length){s.push(Zi("Claude 的看法（不计入证据）"));u.forEach(e=>s.push(Gi("· "+e,"Small")))}
-if(/^https?:\/\//i.test(t.chat_link||""))s.push(Qi("原对话",t.chat_link));return s}function sr(e,t){const n=[],a=(e,a)=>{const s=a.filter(Boolean);if(!s.length)return;if(!t)n.push(Zi(e))
-;n.push.apply(n,s)};if(t)n.push(Zi(e.title||"单件复盘"));const s=(e.emos||[]).join("、")+(e.inten?"，强度 "+e.inten+"/5":"")
+const d=t.open_questions||[];if(t.if_then||t.tomorrow_prediction||d.length){s.push(Xi("接下来"),Qi("如果……我就……",t.if_then),Qi("明天的预测",t.tomorrow_prediction));if(d.length){s.push(Gi("待解问题：","Small"))
+;d.forEach((e,t)=>s.push(Gi("· "+e+(i.includes(t)?"（已解决）":""))))}}const u=t.claude_view||[];if(u.length){s.push(Xi("Claude 的看法（不计入证据）"));u.forEach(e=>s.push(Gi("· "+e,"Small")))}
+if(/^https?:\/\//i.test(t.chat_link||""))s.push(Qi("原对话",t.chat_link));return s}function sr(e,t){const n=[],a=(e,a)=>{const s=a.filter(Boolean);if(!s.length)return;if(!t)n.push(Xi(e))
+;n.push.apply(n,s)};if(t)n.push(Xi(e.title||"单件复盘"));const s=(e.emos||[]).join("、")+(e.inten?"，强度 "+e.inten+"/5":"")
 ;a("慢放",[Qi("经过",e.facts),e.quote?Gi("「"+e.quote+"」","Quote"):"",Qi("情绪",s),Qi("身体",(e.body||[]).join("、"))]);a("预期和实际",[Qi("事前以为",e.expect),Qi("实际差在",e.gap)])
 ;a("岔路口",[Qi("做选择的那一刻",e.fork),Qi("别的做法",e.alt),Qi("没选它的理由",e.why)]);a("它碰到了什么",[Qi("碰到了我在乎的",e.care),Qi("换成好朋友，我会怎么看他",e.friend)])
 ;a("收获",[Qi("假设",e.Dres&&e.Dres.text),e.nextIf||e.nextThen?Qi("下次","如果"+(e.nextIf||"___")+"，我就"+(e.nextThen||"___")):"",Qi("写完的感觉",nr[e.after])]);return n}function ir(e){
@@ -1330,7 +1332,7 @@ return'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:
 }function rr(e){
 const t=[Gi("自我观察本 · 单件复盘","Small"),Gi(e.title||"单件复盘","Title"),Gi(e.date.slice(0,4)+"年"+V(e.date)+" "+$(e.date)+" 的事"+(e.created?" · 复盘于 "+V(B(new Date(e.created)))+" "+K(e.created):""),"Small")].concat(sr(e,false))
 ;const n=e.Dres&&e.Dres.hid&&S.hyps[e.Dres.hid]
-;if(n)t.push(Zi("相关的假设"),Gi(an(n)+"　"+ae(n)),Gi((n.status==="solid"?"较可信":n.status==="revised"?"已改写":"待验证")+" · 支持 "+Kt(n,"sup")+" 次 · 反例 "+Kt(n,"con")+" 次","Small"))
+;if(n)t.push(Xi("相关的假设"),Gi(an(n)+"　"+ae(n)),Gi((n.status==="solid"?"较可信":n.status==="revised"?"已改写":"待验证")+" · 支持 "+Kt(n,"sup")+" 次 · 反例 "+Kt(n,"con")+" 次","Small"))
 ;t.push(Gi("导出于 "+B(new Date)+" "+K((new Date).toISOString()),"Small"));return ir(t)}function or(e){const t=["【单件复盘 "+e.date+" "+$(e.date)+"】"+(e.title||"")];const n=(e,n)=>{
 if(n&&String(n).trim())t.push(e+"："+String(n).trim())};n("经过",e.facts);n("原话",e.quote&&"「"+e.quote+"」");n("情绪",(e.emos||[]).join("、")+(e.inten?" "+e.inten+"/5":""));n("身体",(e.body||[]).join("、"))
 ;n("事前以为（事后回想）",e.expect);n("实际差在",e.gap);n("做选择的那一刻",e.fork);n("别的做法",e.alt);n("没选它的理由",e.why);n("碰到了我在乎的",e.care);n("换成好朋友，我会怎么看他",e.friend);n("假设",e.Dres&&e.Dres.text)
@@ -1377,27 +1379,27 @@ if(n&&n===globalThis.StreamZone?.selected)return xr(t+"T24:00");if(!n||n===Intl.
 if(Dr(e))return Math.max(0,Date.parse(e.endISO)-Date.parse(e.startISO));if(Number.isFinite(e.ms))return Math.max(0,e.ms);const t=vr(e.end)-vr(e.start);return Number.isFinite(t)?Math.max(0,t)*6e4:0}
 function Mr(e){if(e<=0)return"0 分钟";if(e<1e3)return"不足 1 秒";const t=Math.floor(e/1e3),n=[];const a=Math.floor(t/3600),s=Math.floor(t/60)%60,i=t%60;if(a)n.push(a+" 小时");if(s)n.push(s+" 分钟")
 ;if(i)n.push(i+" 秒");return n.join(" ")}function Ar(e,t,n=false){let a=Date.parse(e.startISO);const s=+new Date(t),i=[],r=e.zone||kr();if(!Number.isFinite(a)||!Number.isFinite(s)||s<=a)return i
-;while(a<s){const{date:t,clock:o}=Ir(a,r);const c=Er(a,t,r);if(!(c>a))throw Error("无法确认计时日期，原计时已保留。请核对设备时间。");const l=Math.min(c,s);const d={...n?{live:true}:{id:X()},start:o,
+;while(a<s){const{date:t,clock:o}=Ir(a,r);const c=Er(a,t,r);if(!(c>a))throw Error("无法确认计时日期，原计时已保留。请核对设备时间。");const l=Math.min(c,s);const d={...n?{live:true}:{id:Z()},start:o,
 end:l===c?"24:00":Ir(l,r).clock,startISO:new Date(a).toISOString(),endISO:new Date(l).toISOString(),ms:l-a,zone:r,cat:e.cat,label:e.label||"",src:"timer",...e.actionStep?{actionStep:e.actionStep}:{},
 ...e.planId?{planId:e.planDates?.[t]||e.planId}:{},...e.taskId?{taskId:e.taskId}:{},...e.actualPlace?{actualPlace:e.actualPlace}:{}};i.push({date:t,row:d});a=l}return i}
-const jr=e=>Or(e)<6e4&&(e.start===e.end||!e.end);const qr=(e,t)=>e.start<t.end&&t.start<e.end;function Cr(e){return vr(e.start)*6e4+(Dr(e)?Date.parse(e.startISO)%6e4:e.offsetMs||0)}function Tr(e){
-if(!e.end||e.precision==="cut")return Cr(e)+Or(e);return vr(e.end)*6e4+(Dr(e)?Date.parse(e.endISO)%6e4:0)}function Lr(e,t,n,a){const s=t-Cr(e),i=n-t
+const jr=e=>Or(e)<6e4&&(e.start===e.end||!e.end);const Cr=(e,t)=>e.start<t.end&&t.start<e.end;function qr(e){return vr(e.start)*6e4+(Dr(e)?Date.parse(e.startISO)%6e4:e.offsetMs||0)}function Tr(e){
+if(!e.end||e.precision==="cut")return qr(e)+Or(e);return vr(e.end)*6e4+(Dr(e)?Date.parse(e.endISO)%6e4:0)}function Lr(e,t,n,a){const s=t-qr(e),i=n-t
 ;const r=wr(Math.floor(t/6e4)),o=wr(Math.floor(n/6e4));if(Dr(e)){const t=Date.parse(e.startISO)+s;return{...e,id:a,start:r,end:o,startISO:new Date(t).toISOString(),endISO:new Date(t+i).toISOString(),
 ms:i}}const c={...e,id:a,start:r,end:o};if(t%6e4||n%6e4||Number.isFinite(e.ms))Object.assign(c,{ms:i,offsetMs:t%6e4,precision:"cut"});return c}function Nr(e,t,n=false){const a=[],s=[t]
-;for(const i of e){if(i.id===t.id)continue;let e=Cr(i),r=Tr(i),o=Cr(t),c=Tr(t);if(Dr(i)&&Dr(t)){o=e+Date.parse(t.startISO)-Date.parse(i.startISO);c=o+Or(t);r=e+Or(i)}
-const l=Tr(i)-e!==Or(i)||Tr(t)-Cr(t)!==Or(t);if(l&&!(Dr(i)&&Dr(t))){const t=Math.min(e,r),n=Math.max(e,r),a=Math.min(o,c),s=Math.max(o,c);if(t<s&&a<n)throw Error("调钟时段与手动记录重叠，请先核对实际时段，原记录已保留。")}
+;for(const i of e){if(i.id===t.id)continue;let e=qr(i),r=Tr(i),o=qr(t),c=Tr(t);if(Dr(i)&&Dr(t)){o=e+Date.parse(t.startISO)-Date.parse(i.startISO);c=o+Or(t);r=e+Or(i)}
+const l=Tr(i)-e!==Or(i)||Tr(t)-qr(t)!==Or(t);if(l&&!(Dr(i)&&Dr(t))){const t=Math.min(e,r),n=Math.max(e,r),a=Math.min(o,c),s=Math.max(o,c);if(t<s&&a<n)throw Error("调钟时段与手动记录重叠，请先核对实际时段，原记录已保留。")}
 if(!(e<c&&o<r)){s.push(i);continue}if(!n){a.push(i);continue}if(l&&Dr(i)&&Dr(t)){const t=(t,n,a)=>{const s=Date.parse(i.startISO)+t-e,o=Date.parse(i.startISO)+n-e;return{...i,id:a,
 startISO:new Date(s).toISOString(),endISO:new Date(o).toISOString(),ms:o-s,start:t===e?i.start:Ir(s,i.zone).clock,end:n===r?i.end:Ir(o,i.zone).clock}};if(e<o)s.push(t(e,o,i.id))
-;if(r>c)s.push(t(c,r,e<o?X():i.id));continue}if(e<o)s.push(Lr(i,e,o,i.id));if(r>c)s.push(Lr(i,c,r,e<o?X():i.id))}if(a.length)return{conflicts:a};return{
+;if(r>c)s.push(t(c,r,e<o?Z():i.id));continue}if(e<o)s.push(Lr(i,e,o,i.id));if(r>c)s.push(Lr(i,c,r,e<o?Z():i.id))}if(a.length)return{conflicts:a};return{
 rows:s.sort((e,t)=>e.start.localeCompare(t.start))}}function _r(e,t,n){if(!e||!t)return null;return Ar(e,n,true).find(e=>e.date===t)?.row||null}function Rr(e){const t=[],n=[];let a=0;function s(){
-for(let e=a;e<t.length;e++)t[e].columns=n.length;a=t.length;n.length=0}for(const a of[...e].sort((e,t)=>Cr(e)-Cr(t))){const e=Cr(a)/6e4,i=Tr(a)/6e4;if(n.every(t=>t<=e))s();let r=n.findIndex(t=>t<=e)
-;if(r<0)r=n.length;n[r]=i;t.push({r:a,lane:r,a:e,b:i})}s();return t}function Pr(e,t,n){const a=[];let s=t;const i=e.map(e=>[Math.floor(Cr(e)/6e4),Math.ceil(Tr(e)/6e4)]).sort((e,t)=>e[0]-t[0])
+for(let e=a;e<t.length;e++)t[e].columns=n.length;a=t.length;n.length=0}for(const a of[...e].sort((e,t)=>qr(e)-qr(t))){const e=qr(a)/6e4,i=Tr(a)/6e4;if(n.every(t=>t<=e))s();let r=n.findIndex(t=>t<=e)
+;if(r<0)r=n.length;n[r]=i;t.push({r:a,lane:r,a:e,b:i})}s();return t}function Pr(e,t,n){const a=[];let s=t;const i=e.map(e=>[Math.floor(qr(e)/6e4),Math.ceil(Tr(e)/6e4)]).sort((e,t)=>e[0]-t[0])
 ;for(const[e,t]of i){if(e>=n)break;if(e>s)a.push([s,e]);s=Math.max(s,t,e+1)}if(s<n)a.push([s,n]);return a}function Hr(e,t,n,a){for(const s of a){for(const a of[vr(s.start),vr(s.end)]){
 if(a<=n)e=Math.max(e,a);else t=Math.min(t,a)}}const s=t-e<=30?e:Math.min(n,t-30);return{start:wr(s),end:wr(Math.min(s+30,t))}}function zr(e,t=1440,n=null,a={},s=null){
 const i=e.plan||[],r=new Map,o=new Set,c=new Map;const l=new Map(i.map(e=>[e.id,[]]));const d=[],u=[];const f=e.date||s?.date||(n?.startISO?Ir(Date.parse(n.startISO),n.zone||kr()).date:"")
 ;const p=s?.elapsed??t*6e4;const m=s?.midnight??(f?xr(f+"T00:00:00"):0);const h=([e,t],n)=>{const a=[];for(const[s,i]of n){if(i<=e)continue;if(s>=t)break;if(s>e)a.push([e,s]);e=Math.max(e,i)}
 if(t>e)a.push([e,t]);return a};const y=e=>e.reduce((e,[t,n])=>e+n-t,0);const g=(e,t)=>{if(!t.length)return;e.push(...t);e.sort((e,t)=>e[0]-t[0])};const v=(e,t,n)=>{const a=Or(e);if(!a)return
-;const s=Dr(e),c=Cr(e);const u=s?Date.parse(e.startISO):Number.isFinite(c)?n?xr(n+"T"+e.start)+(e.offsetMs||0):c:NaN;const f=u+a;if(!Number.isFinite(u))return;const p=t?h([u,f],d):[[u,f]];if(t){g(d,p)
+;const s=Dr(e),c=qr(e);const u=s?Date.parse(e.startISO):Number.isFinite(c)?n?xr(n+"T"+e.start)+(e.offsetMs||0):c:NaN;const f=u+a;if(!Number.isFinite(u))return;const p=t?h([u,f],d):[[u,f]];if(t){g(d,p)
 ;r.set(e.cat,(r.get(e.cat)||0)+y(p))}for(const a of i){if(a.taskId&&e.taskId&&a.taskId!==e.taskId)continue;const s=e.planId===a.id;const i=a.detached
 ;const r=!a.taskId&&i&&i.date===n&&i.start===a.start&&i.end===a.end&&i.taskId===e.taskId&&f<=i.at;if(!s&&(!t||!r&&(!a.taskId||a.taskId!==e.taskId)||e.planId))continue;let d=p;if(!s){
 const e=u+vr(a.start)*6e4-c,t=u+vr(a.end)*6e4-c;d=p.map(([n,a])=>[Math.max(n,e),Math.min(a,t)]).filter(([e,t])=>e<t)}if(e.live&&d.length)o.add(a.id);const m=l.get(a.id);for(const e of d)g(m,h(e,m))}}
@@ -1452,18 +1454,18 @@ u("[aria-invalid=true]")?.focus();return}l=false;c=!c;break}x()};document.body.a
 ;for(const e of["scroll","resize"])I?.addEventListener(e,E);E();a.showModal();if(t)m();else x()}document.addEventListener("click",e=>{const t=e.target.closest("[data-schedule]");if(t)Yr(t)})
 ;document.addEventListener("keydown",e=>{if(e.target.matches("input[data-schedule]")&&["Enter"," "].includes(e.key)){e.preventDefault();Yr(e.target)}});function $r(e,t,n,a=false){
 return'<input readonly role="button" inputmode="none" aria-haspopup="dialog" data-schedule="time" '+(a?'data-optional placeholder="选择时间" ':"")+e+' aria-label="'+R(t)+'" value="'+R(n==="24:00"?"00:00":n)+'">'
-}const Xr=()=>_("#journal-dialog");const Zr=(e,t,n="",a="btn ghost sm")=>'<button type="button" class="'+a+'" data-act="'+e+'" '+n+">"+R(t)+"</button>";const Gr=(e,t)=>"data-"+e+'="'+R(t)+'"'
-;const Qr=()=>Xr().close();function eo(e){const t=Xr();t.innerHTML=e;t.scrollTop=0;if(!t.open){t.showModal()}}const to={busy:false,asked:null,undo:null};function no(e,t){clearTimeout(to.undo?.timer)
-;to.undo={label:e,run:t,timer:setTimeout(()=>{to.undo=null;vi()},1e4)};vi()}async function ao(e,t=[],n=[]){if(typeof Cc!=="undefined"){const t=S.meta.planning;const n=Cc.scheduleRisks(e)
-;if(n.length&&!await yr(n.join("\n")+"\n确定仍保留安排，取消返回修改。原截止时间不会随排期改变。","仍保留安排"))throw Error("已取消，原记录未变");if(t!==S.meta.planning)throw Error("计划已变，请重新核对");Cc.batch(e)}if(typeof _f==="function")_f(e)
+}const Zr=()=>_("#journal-dialog");const Xr=(e,t,n="",a="btn ghost sm")=>'<button type="button" class="'+a+'" data-act="'+e+'" '+n+">"+R(t)+"</button>";const Gr=(e,t)=>"data-"+e+'="'+R(t)+'"'
+;const Qr=()=>Zr().close();function eo(e){const t=Zr();t.innerHTML=e;t.scrollTop=0;if(!t.open){t.showModal()}}const to={busy:false,asked:null,undo:null};function no(e,t){clearTimeout(to.undo?.timer)
+;to.undo={label:e,run:t,timer:setTimeout(()=>{to.undo=null;vi()},1e4)};vi()}async function ao(e,t=[],n=[]){if(typeof qc!=="undefined"){const t=S.meta.planning;const n=qc.scheduleRisks(e)
+;if(n.length&&!await yr(n.join("\n")+"\n确定仍保留安排，取消返回修改。原截止时间不会随排期改变。","仍保留安排"))throw Error("已取消，原记录未变");if(t!==S.meta.planning)throw Error("计划已变，请重新核对");qc.batch(e)}if(typeof Rf==="function")Rf(e)
 ;if(typeof Pc==="function")({changes:e,check:t}=Pc(e,t));if(typeof Jc==="function")({changes:e,check:t}=Jc(e,t))
-;if(fe==="local"&&(typeof Af!=="undefined"&&Af||typeof jf!=="undefined"&&jf))throw Error("本地记录已改变或暂时无法读取，请刷新后重试。");if(e.some(([e,t])=>e==="meta"&&t==="tlcats")){e=[...e,["meta","tlcatsUpdated",{}]]}
-if(typeof tf==="function")e=tf(e);const a=new Set(e.map(([e,t])=>JSON.stringify([e,t])));if(a.size!==e.length)throw Error("同一份记录有两处更改，请重新确认。");for(const[e,n,a]of t){
+;if(fe==="local"&&(typeof jf!=="undefined"&&jf||typeof Cf!=="undefined"&&Cf))throw Error("本地记录已改变或暂时无法读取，请刷新后重试。");if(e.some(([e,t])=>e==="meta"&&t==="tlcats")){e=[...e,["meta","tlcatsUpdated",{}]]}
+if(typeof nf==="function")e=nf(e);const a=new Set(e.map(([e,t])=>JSON.stringify([e,t])));if(a.size!==e.length)throw Error("同一份记录有两处更改，请重新确认。");for(const[e,n,a]of t){
 if(JSON.stringify(S[e][n])!==JSON.stringify(a))throw Error("记录已经改变，请重新确认。")}t=t.filter(([e,t])=>!a.has(JSON.stringify([e,t])))
 ;const s=Date.now(),i=e.map(([e,t,n])=>[e,t,n===undefined||Array.isArray(n)?n:{...n,_t:s}])
 ;if(S.meta.pendingTimer&&i.some(([e,t,n])=>e==="meta"&&t==="timer"&&n)&&!i.some(([e,t])=>e==="meta"&&t==="pendingTimer"))throw Error("请先到「我的记录」确认恢复的计时。");const r=i.map(([e,t])=>S[e][t])
 ;await ht(i,r,t,n);for(const[e,t,n]of i){if(n===undefined)delete S[e][t];else S[e][t]=n;if(e==="meta"&&t.startsWith("chat:")&&typeof chat!=="undefined"&&chat.doc?.id===t.slice(5)){
-if(n?.sources)chat.doc.sources=Z(n.sources);else delete chat.doc.sources}}Tt(e)}const so=e=>{if(_("#j-error")){_("#j-error").textContent=e}else{le(e)}}
+if(n?.sources)chat.doc.sources=X(n.sources);else delete chat.doc.sources}}Tt(e)}const so=e=>{if(_("#j-error")){_("#j-error").textContent=e}else{le(e)}}
 ;const io=e=>[...Ur(),...e&&!Ur().some(t=>t.id===e)?[Wr(e)]:[]].map(t=>'<option value="'+R(t.id)+'"'+(t.id===e?" selected":"")+">"+R(t.name)+"</option>").join("")
 ;const ro=e=>/^#[\da-f]{6}$/i.test(Wr(e).color)?Wr(e).color:"#837e78";function oo(e){return e?.parts.length===2?Object.fromEntries(e.parts.map(({date:e,row:t})=>[e,t.id])):null}function co(e){
 if(!e?.planId||e.planDates)return e;let t;for(const n in S.days){for(const a of S.days[n].plan||[]){if(a.id!==e.planId)continue;if(t||!a.spanId||e.taskId&&e.taskId!==a.taskId)return e;t=kc(n,a)}}
@@ -1473,11 +1475,11 @@ if(!n.spanId)continue;const a=kc(t,n).parts.find(e=>e.date!==t);if(!a)continue;c
 tl:s(e.tl,a.row.id,n.id),tlShort:s(e.tlShort,a.row.id,n.id)};if(i[a.date])i[a.date]=s(i[a.date],n.id,a.row.id)}if(a?.planId&&e.plan.some(e=>lo(a,e.id))){
 for(const{date:e,row:s}of Ar(a,n,true))if(e!==t)i[e]=[...i[e]||[],s]}}const r=xr(t+"T00:00:00"),o=xr(U(t,1)+"T00:00:00");const c=Math.max(0,Math.min(+n,o)-r);const l=zr(e,ko(t,n),s,i,{date:t,
 midnight:r,elapsed:c});const d=[...l.categories].sort((e,t)=>t[1]-e[1]).map(([e,t])=>Wr(e).name+" · "+Mr(Math.round(t*6e4))+(e===s?.cat?s.end==="24:00"?"（已跨日继续）":"（进行中）":""))
-;if(typeof Cc!=="undefined"){const e=Cc.facts(t,()=>true,t,true);d.unshift("自然日已记录 "+Mr(e.ms)+Cc.explain(e)+(s?" · 进行中另计":""))}
+;if(typeof qc!=="undefined"){const e=qc.facts(t,()=>true,t,true);d.unshift("自然日已记录 "+Mr(e.ms)+qc.explain(e)+(s?" · 进行中另计":""))}
 for(const t of e.tlShort||[])d.push("其中短时投入 · "+t.start+"　"+(t.label||Wr(t.cat).name)+" · "+Mr(Or(t)));for(const t of e.tl||[])if(fo(t))d.push("其中 "+po(t))
-;d.push("未记录 · "+Mr(Math.round(l.unrecorded*6e4)));return{s:l,lines:d}}function fo(e){return Dr(e)?Tr(e)-Cr(e)-Or(e):0}function po(e){const t=fo(e)
+;d.push("未记录 · "+Mr(Math.round(l.unrecorded*6e4)));return{s:l,lines:d}}function fo(e){return Dr(e)?Tr(e)-qr(e)-Or(e):0}function po(e){const t=fo(e)
 ;return e.start+"–"+e.end+" "+(e.label||Wr(e.cat).name)+(t?"（当地时钟"+(t>0?"前跳":"回拨")+"）":"")+" · 实际 "+Mr(Or(e))}function mo(e){const t=e.taskId&&wc().find(t=>t.id===e.taskId);if(e.taskId&&!bc(t)){
-const n=typeof Tf!=="undefined"&&Tf.occupies&&!Tf.occupies(e);return(t?.done?"已完成":t?.cancelled?"已取消":"关联已变动")+(n?" · 已释放":"")}if(!e.taskId&&e.detached&&S.meta.timer?.planId!==e.id)return"已保留为独立约定"
+const n=typeof Lf!=="undefined"&&Lf.occupies&&!Lf.occupies(e);return(t?.done?"已完成":t?.cancelled?"已取消":"关联已变动")+(n?" · 已释放":"")}if(!e.taskId&&e.detached&&S.meta.timer?.planId!==e.id)return"已保留为独立约定"
 ;const n=e.spanId?co(S.meta.timer):S.meta.timer;return n&&(lo(n,e.id)||!n.planId&&n.taskId&&n.taskId===e.taskId&&Sc(t).length===1)?"计时中":""}function ho(e,t){
 const n=t.byPlan.get(e.id)||0,a=vr(e.end)-vr(e.start),s=mo(e);if(!n)return"计划 "+e.start+"–"+e.end+" "+Wr(e.cat).name+" "+(e.label||"")+" → 耗时未记录"+(s?" · "+s:"")
 ;const i=Mr(Math.round(n*6e4)),r=n>a?"，超出 "+Mr(Math.round((n-a)*6e4)):""
@@ -1485,25 +1487,25 @@ const n=t.byPlan.get(e.id)||0,a=vr(e.end)-vr(e.start),s=mo(e);if(!n)return"计�
 ;return[...[...e.tl||[],...e.tlShort||[]].map(e=>po(e)),...(e.plan||[]).map(e=>ho(e,n))].slice(0,120).map(e=>e.slice(0,300))}function go(e,t){
 if(!t.tl?.length&&!t.tlShort?.length&&!t.plan?.length&&!_r(S.meta.timer,e,new Date)){return""}
 return'<a class="card journal-link" href="#tl?date='+e+'"><strong>今天的时间</strong><span>'+R(uo(t,e).lines.slice(0,3).join("　"))+"</span><b>›</b></a>"}const vo=1.25;function wo(e,t,n){
-const a=t?'<span class="tl-state">'+R(t.split(" · ")[0])+"</span>":Zr("tlFromPlan","开始",n+' aria-label="开始 '+R(e.label||Wr(e.cat).name)+'"',"tl-inline")
-;const chat=e.src?.type==="chat"&&dd?'<a class="tl-chat" href="#chat?id='+encodeURIComponent(e.src.chatId)+'">对话 ↗</a>':"";return a+chat}function bo(e){const t=Q(ge).plan?.find(t=>t.id===e.dataset.id)
+const a=t?'<span class="tl-state">'+R(t.split(" · ")[0])+"</span>":Xr("tlFromPlan","开始",n+' aria-label="开始 '+R(e.label||Wr(e.cat).name)+'"',"tl-inline")
+;const chat=e.src?.type==="chat"&&ud?'<a class="tl-chat" href="#chat?id='+encodeURIComponent(e.src.chatId)+'">对话 ↗</a>':"";return a+chat}function bo(e){const t=Q(ge).plan?.find(t=>t.id===e.dataset.id)
 ;if(!t)return;const n=Gr("id",t.id)+' data-kind="plan"'
-;eo('<h2 class="tl-title">'+R(t.label||Wr(t.cat).name)+"</h2><p>"+R(t.start+"–"+t.end)+"　"+R(Wr(t.cat).name)+'</p><div class="row tl-actions">'+wo(t,mo(t),n)+(t.taskId&&typeof Lf!=="undefined"?Lf.flow.button("detail","日安排",t.taskId):"")+Zr("tlEdit","编辑",n)+Zr("jClose","关闭")+"</div>")
-;const a=Xr().querySelector(".tl-chat");if(a)a.addEventListener("click",Qr)}function ko(e,t){const n=B(t);return e<n?1440:e>n?0:vr(K(t))}function xo(e,t=new Date,n=ge){const a=co(S.meta.timer),s=B(t)
+;eo('<h2 class="tl-title">'+R(t.label||Wr(t.cat).name)+"</h2><p>"+R(t.start+"–"+t.end)+"　"+R(Wr(t.cat).name)+'</p><div class="row tl-actions">'+wo(t,mo(t),n)+(t.taskId&&typeof Nf!=="undefined"?Nf.flow.button("detail","日安排",t.taskId):"")+Xr("tlEdit","编辑",n)+Xr("jClose","关闭")+"</div>")
+;const a=Zr().querySelector(".tl-chat");if(a)a.addEventListener("click",Qr)}function ko(e,t){const n=B(t);return e<n?1440:e>n?0:vr(K(t))}function xo(e,t=new Date,n=ge){const a=co(S.meta.timer),s=B(t)
 ;let i=_r(a,n,t);if(!i&&a&&Date.parse(a.startISO)<=+t){const e=Ir(+t,a.zone);if(e.date===n)i={...a,live:true,start:e.clock,end:e.clock,startISO:t.toISOString(),endISO:t.toISOString(),ms:0}}
 const r=(e.tl||[]).filter(fo);const o=(e.tl||[]).filter(e=>!fo(e)),c=e.plan||[];const l=i&&fo(i);if(i&&!l)o.push(i);const d=i?.end==="24:00"
 ;const u=d?"当日计入 ":i&&Date.parse(i.startISO)>Date.parse(a.startISO)?"今天已计 ":"已持续 "
 ;const f=i?'<div class="tl-progress"><div class="tl-live-title"><b>'+(d?"已跨日继续":"正在进行")+"</b> "+R(i.label||Wr(i.cat).name)+"</div><small>"+i.start+'–<span class="tl-through">'+i.end+'</span><span class="tl-spent" data-prefix="'+u+'" data-since="'+Date.parse(i.startISO)+'" data-until="'+(i.end==="24:00"?Date.parse(i.endISO):"")+'">'+u+Mr(i.ms)+"</span></small></div>":""
-;const p=(e.tlShort||[]).reduce((e,t)=>e+Or(t),0);const m=p?'<p class="fine">短时投入合计 '+Mr(p)+"，明细见当天小结。</p>":"";const h=r.map(e=>Zr("tlEdit",po(e),Gr("id",e.id)+' data-kind="tl"',"tl-shift")).join("")
+;const p=(e.tlShort||[]).reduce((e,t)=>e+Or(t),0);const m=p?'<p class="fine">短时投入合计 '+Mr(p)+"，明细见当天小结。</p>":"";const h=r.map(e=>Xr("tlEdit",po(e),Gr("id",e.id)+' data-kind="tl"',"tl-shift")).join("")
 ;const y=ko(n,t);const g=vo,v=e=>e*g;function w(e,t){return Rr(e).map(({r:e,lane:n,a:a,b:s,columns:i})=>{const r="top:"+v(a)+"px;height:"+(s-a)*g+"px;left:"+n/i*100+"%;width:"+100/i+"%"
 ;if(e.live)return'<div class="tl-live" style="'+r+'">'+f+"</div>";const o=Gr("id",e.id)+" "+Gr("kind",t);const c=t==="plan",l=c?mo(e):"";const d=e.label||Wr(e.cat).name,u=e.start+"–"+e.end
-;const p=c?wo(e,l,o):"";const m=Zr(c?"tlDetails":"tlEdit",d,o+' aria-label="'+R(d+" "+u+" "+l)+'"',"tl-row-main");const h="<time>"+R(u)+"</time>"
+;const p=c?wo(e,l,o):"";const m=Xr(c?"tlDetails":"tlEdit",d,o+' aria-label="'+R(d+" "+u+" "+l)+'"',"tl-row-main");const h="<time>"+R(u)+"</time>"
 ;return'<div class="tl-block '+t+'" '+Gr("row",e.id)+' data-hour="'+Math.floor(a/60)+'" style="'+r+";--tint:"+ro(e.cat)+'">'+'<div class="tl-body">'+m+h+"<small>"+Mr(Or(e))+"</small>"+p+"</div></div>"
 }).join("")}const b=w(c,"plan"),k=w(o,"tl");const x=Pr([...o,...e.tlShort||[]],0,y);const I=h||l?"":x.map(([e,t])=>{
 const n=Gr("start",wr(e))+" "+Gr("end",wr(t))+' data-hour="'+Math.floor(e/60)+'" aria-label="补记 '+wr(e)+"–"+wr(t)+' 内的时段" style="top:'+v(e)+"px;height:"+v(t-e)+'px"'
-;return Zr("tlGap",t-e<24?"":"＋ 补记",n,t-e<24?"tl-gap tl-tiny":"tl-gap")}).join("");let E="";for(let e=0;e<=1440;e+=60){E+='<time style="top:'+v(e)+'px">'+(e===1440?"次日 00:00":wr(e))+"</time>"}
+;return Xr("tlGap",t-e<24?"":"＋ 补记",n,t-e<24?"tl-gap tl-tiny":"tl-gap")}).join("");let E="";for(let e=0;e<=1440;e+=60){E+='<time style="top:'+v(e)+'px">'+(e===1440?"次日 00:00":wr(e))+"</time>"}
 const D=n===s?'<div class="tl-now-line" aria-hidden="true" style="top:'+v(y)+'px"></div>':""
-;const O='<div class="tl-columns"><span></span><b>计划</b><div><b>实际</b>'+Zr("tlNow","回到现在","","linkbtn")+"</div></div>"
+;const O='<div class="tl-columns"><span></span><b>计划</b><div><b>实际</b>'+Xr("tlNow","回到现在","","linkbtn")+"</div></div>"
 ;return h+m+(l?f:"")+O+'<div class="tl-chart" style="height:'+v(1440)+'px"><div class="tl-axis">'+E+"</div>"+'<div class="tl-track tl-plans">'+b+'</div><div class="tl-track tl-actual">'+I+k+"</div>"+D+"</div>"
 }let So,Io=false;function Eo(e=document){const t=e.querySelector(".tl-chart");if(!t)return null;return t.getBoundingClientRect().top-e.querySelector("#workspace").getBoundingClientRect().top}
 function Do(){const e=Eo();So=e!==null&&e<_("#workspace").clientHeight?e:null}function Oo(e=document){const t=e.querySelector(".tl-chart");if(!t)return
@@ -1516,12 +1518,12 @@ a.dataset.minute=t.detail?Math.floor((s-e.getBoundingClientRect().top)/vo):vr(a.
 a=t.isPrimary&&t.button===0&&t.target===e?[t.clientX,t.clientY,_("#workspace").scrollTop]:null};e.onpointermove=e=>{if(a&&Math.hypot(e.clientX-a[0],e.clientY-a[1])>8)a=null};e.onpointercancel=()=>{
 a=null};e.onclick=t=>{if(t.target!==e||!a||Math.abs(_("#workspace").scrollTop-a[2])>3)return;a=null;const n=t.clientY-e.getBoundingClientRect().top;if(n>=0&&n<1440*vo)Ho("plan",{
 start:wr(Math.min(1439,Math.round(n/vo)))})}}function jo(e){
-return Array.from(document.querySelectorAll(".tl-chart .tl-mark,.tl-chart .tl-tiny")).filter(t=>t.dataset.hour===e).sort((e,t)=>e.offsetTop-t.offsetTop)}function qo(e){const t=e.dataset.hour,n=jo(t)
+return Array.from(document.querySelectorAll(".tl-chart .tl-mark,.tl-chart .tl-tiny")).filter(t=>t.dataset.hour===e).sort((e,t)=>e.offsetTop-t.offsetTop)}function Co(e){const t=e.dataset.hour,n=jo(t)
 ;if(!n.length)return;const a=n.map(e=>{if(e.classList.contains("tl-gap")){const{start:t,end:n}=e.dataset
-;return'<div class="tl-entry tl-missing">'+Zr("tlGap",t+"–"+n+"　补记空档 ›",Gr("start",t)+" "+Gr("end",n),"tl-inline")+"</div>"}const t=e.querySelector(".tl-row-main"),n=e.querySelector("time")
+;return'<div class="tl-entry tl-missing">'+Xr("tlGap",t+"–"+n+"　补记空档 ›",Gr("start",t)+" "+Gr("end",n),"tl-inline")+"</div>"}const t=e.querySelector(".tl-row-main"),n=e.querySelector("time")
 ;const a=Array.from(e.querySelectorAll(".tl-inline,.tl-state,.tl-chat"),e=>e.outerHTML).join("")
-;return'<div class="tl-entry"><div>'+n.outerHTML+" · "+(e.classList.contains("plan")?"计划":"实际")+t.outerHTML+"</div>"+a+"</div>"});eo("<h2>"+P(t)+":00 附近的时段</h2>"+a.join("")+Zr("jClose","关闭"))
-;Xr().querySelector(".tl-row-main,.tl-inline")?.focus({preventScroll:true})}let Co;function To(e=document){const t=e===document;if(t)Co?.disconnect();const n=e.querySelector(".tl-board");if(!n)return
+;return'<div class="tl-entry"><div>'+n.outerHTML+" · "+(e.classList.contains("plan")?"计划":"实际")+t.outerHTML+"</div>"+a+"</div>"});eo("<h2>"+P(t)+":00 附近的时段</h2>"+a.join("")+Xr("jClose","关闭"))
+;Zr().querySelector(".tl-row-main,.tl-inline")?.focus({preventScroll:true})}let qo;function To(e=document){const t=e===document;if(t)qo?.disconnect();const n=e.querySelector(".tl-board");if(!n)return
 ;if(t)Ao();const a=e.querySelector("#day-shell"),s=n.querySelector(".tl-axis");function i(e){const t=e.clientHeight,n=e.clientWidth;const a=parseFloat(getComputedStyle(e).fontSize);const s=n/a,i=t/a
 ;const r=e.querySelector(".tl-state");const o=r?Math.max(3,r.textContent.length):2.5;const c=s<o+4.5;const l=e.querySelector(".tl-chat");const d=l&&!c&&i>=9.2&&s>=8;return{block:e,
 body:e.firstElementChild,height:t,width:n,h:i,w:s,compact:c,link:d}}function r({block:e,height:t,h:n,w:a,compact:s,link:i}){e.classList.toggle("tl-mark",t<32||n<1.8||a<2.1)
@@ -1531,29 +1533,29 @@ body:e.firstElementChild,height:t,width:n,h:i,w:s,compact:c,link:d}}function r({
 t.filter(({body:e,height:t})=>e.scrollHeight>t).forEach(({block:e})=>e.classList.remove("tl-wrap"));const o=new Map;n.querySelectorAll(".tl-mark,.tl-tiny").forEach(e=>{const t=e.dataset.hour
 ;o.set(t,(o.get(t)||0)+1)});s.querySelectorAll(".tl-near").forEach(e=>{if(!o.has(e.dataset.hour))e.remove()});for(const[e,t]of o){let n=s.querySelector('[data-hour="'+e+'"]');if(!n){
 n=document.createElement("button");n.type="button";n.className="tl-near";n.dataset.act="tlHour";n.dataset.hour=e;n.style.top=(Number(e)*60+14)*vo+"px";s.append(n)}n.textContent=t+"项"
-;n.setAttribute("aria-label",P(e)+"点的短时段与空档，共"+t+"项")}}o();if(!t)return;Co=new ResizeObserver(o);for(const e of[a,n.querySelector("h2"),n.querySelector(".tl-chart")])Co.observe(e)}function Lo(e,t=ge){
+;n.setAttribute("aria-label",P(e)+"点的短时段与空档，共"+t+"项")}}o();if(!t)return;qo=new ResizeObserver(o);for(const e of[a,n.querySelector("h2"),n.querySelector(".tl-chart")])qo.observe(e)}function Lo(e,t=ge){
 const{s:n,lines:a}=uo(e,t)
 ;return"<h2>当天小结</h2>"+a.map(e=>"<p>"+R(e)+"</p>").join("")+(e.plan||[]).map(e=>"<p>"+R(ho(e,n))+"</p>").join("")+(e.plan?.length?"<strong>计划 "+br(n.planned)+"，关联投入（各段至多计计划时长） "+Mr(Math.round(n.completed*6e4))+"</strong>":"")
-}function No(e=ge){if(typeof Lf!=="undefined"&&Lf.flow)return Lf.flow.calendar(e,_o);return _o(e)}function _o(e){const t=B(new Date);const n=Q(e),a=S.meta.timer
-;const s='<section id="tl-now" class="card"><span class="fine">'+(a?"正在做":"当前行动")+"</span><h2>"+(a?R(Wr(a.cat).name)+' <small class="tl-elapsed">本次共 '+Mr(Math.max(0,Date.now()-Date.parse(a.startISO)))+"</small>":"现在在做什么？")+"</h2>"+(a?"<p>"+R(a.label)+"</p>"+(a.actionStep&&a.actionStep!==a.label?'<p class="fine">这次先做　'+R(a.actionStep)+"</p>":"")+Uo(a)+Zr("tlStop","结束")+" "+Zr("tlRenameTimer","改备注"):"")+"</section>"
-;const i=e===t?'<div class="tl-cats">'+Ur().map(e=>'<div style="--tint:'+ro(e.id)+'">'+Zr("tlStart",e.name,Gr("cat",e.id),"tl-cat")+Zr("tlStartNote","…",Gr("cat",e.id)+' aria-label="'+R(e.name)+'备注"',"tl-more")+"</div>").join("")+"</div>":""
-;return'<div class="tl-page">'+s+i+'<div class="row">'+Zr("tlNewPlan","排计划")+(e<=t?Zr("tlNew","补记时段"):"")+Zr("tlCategories","管理类别","","linkbtn")+'</div><section class="card tl-board"><h2>时间线</h2>'+xo(n,new Date,e)+'</section><section class="card" id="tl-summary">'+Lo(n,e)+"</section></div>"
+}function No(e=ge){if(typeof Nf!=="undefined"&&Nf.flow)return Nf.flow.calendar(e,_o);return _o(e)}function _o(e){const t=B(new Date);const n=Q(e),a=S.meta.timer
+;const s='<section id="tl-now" class="card"><span class="fine">'+(a?"正在做":"当前行动")+"</span><h2>"+(a?R(Wr(a.cat).name)+' <small class="tl-elapsed">本次共 '+Mr(Math.max(0,Date.now()-Date.parse(a.startISO)))+"</small>":"现在在做什么？")+"</h2>"+(a?"<p>"+R(a.label)+"</p>"+(a.actionStep&&a.actionStep!==a.label?'<p class="fine">这次先做　'+R(a.actionStep)+"</p>":"")+Uo(a)+Xr("tlStop","结束")+" "+Xr("tlRenameTimer","改备注"):"")+"</section>"
+;const i=e===t?'<div class="tl-cats">'+Ur().map(e=>'<div style="--tint:'+ro(e.id)+'">'+Xr("tlStart",e.name,Gr("cat",e.id),"tl-cat")+Xr("tlStartNote","…",Gr("cat",e.id)+' aria-label="'+R(e.name)+'备注"',"tl-more")+"</div>").join("")+"</div>":""
+;return'<div class="tl-page">'+s+i+'<div class="row">'+Xr("tlNewPlan","排计划")+(e<=t?Xr("tlNew","补记时段"):"")+Xr("tlCategories","管理类别","","linkbtn")+'</div><section class="card tl-board"><h2>时间线</h2>'+xo(n,new Date,e)+'</section><section class="card" id="tl-summary">'+Lo(n,e)+"</section></div>"
 }function Ro(e,t,n){
-return"<label>"+t+'<span class="tl-times">'+Zr("tlStep","−5",Gr("field",e)+' data-delta="-5"')+$r('id="tl-'+e+'"',e==="start"?"开始时间":"结束时间",n)+Zr("tlStep","+5",Gr("field",e)+' data-delta="5"')+"</span></label>"
+return"<label>"+t+'<span class="tl-times">'+Xr("tlStep","−5",Gr("field",e)+' data-delta="-5"')+$r('id="tl-'+e+'"',e==="start"?"开始时间":"结束时间",n)+Xr("tlStep","+5",Gr("field",e)+' data-delta="5"')+"</span></label>"
 }function Po(e,t){const n=Q(e),a=_r(S.meta.timer,e,t);const s=[...n.tl||[],...n.tlShort||[]];if(a)s.push(a);const i=Pr(s,0,ko(e,t));if(!i.length)return null;const[r,o]=i[i.length-1];return{
 start:wr(Math.max(r,o-30)),end:wr(o)}}function Ho(e,t={},n=ge){if(e==="tl"&&!t.start){t=Po(n,new Date);if(!t)return le("这一天还没有可补记的完整分钟。")}const a=e==="plan"&&t.id?kc(n,t):null;if(a)t=a.parts[0].row
 ;const s=a?.date||n,i=t.start||wr(Math.min(1410,vr(K(new Date)))),r=a?.end||t.end||wr(Math.min(1440,vr(i)+30))
 ;const o=e==="plan"?'<label>安排方式<select id="tl-flex"><option value="fixed">固定安排</option><option value="flexible"'+(t.flex===true?" selected":"")+">可以调整</option></select></label>":""
-;eo("<h2>"+(t.id?"编辑":e==="tl"?"补记":"新增")+(e==="tl"?"实际时段":"计划")+'</h2><label>类别<select id="tl-cat">'+io(t.cat||Ur()[0]?.id)+'</select></label><label>备注<input id="tl-label" maxlength="160" value="'+R(t.label||"")+'"></label>'+Ro("start","开始",i)+Ro("end","结束（00:00 表示午夜）",r)+o+(typeof Lf!=="undefined"?Lf.flow.links(e,s,t,i):"")+'<p id="j-error" role="status"></p><div class="row">'+Zr("tlSave","保存","","btn")+(t.id?Zr("tlDelete","删除"):"")+Zr("jClose","取消")+"</div>")
-;to.editor={base:S.meta.planning,opened:typeof J==="function"?J()+" "+B(new Date):"",span:a,date:s,kind:e,row:t};if(typeof Lf!=="undefined")Lf.flow.bindLinks()}async function zo(){
+;eo("<h2>"+(t.id?"编辑":e==="tl"?"补记":"新增")+(e==="tl"?"实际时段":"计划")+'</h2><label>类别<select id="tl-cat">'+io(t.cat||Ur()[0]?.id)+'</select></label><label>备注<input id="tl-label" maxlength="160" value="'+R(t.label||"")+'"></label>'+Ro("start","开始",i)+Ro("end","结束（00:00 表示午夜）",r)+o+(typeof Nf!=="undefined"?Nf.flow.links(e,s,t,i):"")+'<p id="j-error" role="status"></p><div class="row">'+Xr("tlSave","保存","","btn")+(t.id?Xr("tlDelete","删除"):"")+Xr("jClose","取消")+"</div>")
+;to.editor={base:S.meta.planning,opened:typeof J==="function"?J()+" "+B(new Date):"",span:a,date:s,kind:e,row:t};if(typeof Nf!=="undefined")Nf.flow.bindLinks()}async function zo(){
 const{date:e,kind:t,row:n}=to.editor,a=_("#tl-cat").value,s=_("#tl-start").value,i=_("#tl-end").value==="00:00"?"24:00":_("#tl-end").value;const r=t==="tl"&&Dr(n)
 ;const o=t==="tl"&&s===n.start&&(i===n.end||i==="24:00"&&n.end==="00:00");if(!a||!Number.isFinite(vr(s)+vr(i))||s===i&&!o||s==="00:00"&&i==="24:00"&&t==="plan"&&n.taskId){return so("请填写类别和两个不同的时间。")}
-const c={...n,id:n.id||X(),cat:a,start:s,end:i,label:_("#tl-label").value.trim(),src:n.src||"manual"};if(_("#tl-link")&&typeof Lf!=="undefined"){const e=await Lf.flow.linkValue(c,to.editor)
+const c={...n,id:n.id||Z(),cat:a,start:s,end:i,label:_("#tl-label").value.trim(),src:n.src||"manual"};if(_("#tl-link")&&typeof Nf!=="undefined"){const e=await Nf.flow.linkValue(c,to.editor)
 ;if(e!==undefined)return e}if(t==="plan"){c.flex=_("#tl-flex")?_("#tl-flex").value==="flexible":n.flex===true;const t=wc().find(e=>e.id===n.taskId);if(t&&c.taskId)return Bo([],Ec(t,c,true))
-;const a=to.editor.span?.parts||[];if(i<s)c.spanId=n.spanId||X();else delete c.spanId;const r=[];const o=[{...c,end:i<s?"24:00":i}];if(i<s)o.push({...c,id:a[1]?.row.id||X(),start:"00:00"})
+;const a=to.editor.span?.parts||[];if(i<s)c.spanId=n.spanId||Z();else delete c.spanId;const r=[];const o=[{...c,end:i<s?"24:00":i}];if(i<s)o.push({...c,id:a[1]?.row.id||Z(),start:"00:00"})
 ;for(let t=0;t<Math.max(o.length,a.length);t++){const n=U(e,t),s=Q(n);s.plan=(s.plan||[]).filter(e=>e.id!==a[t]?.row.id);if(o[t])s.plan.push(o[t]);r.push(["days",n,s])}return Bo([],r)}if(o){
 c.end=n.end;return Bo([{date:e,kind:t,row:c}],[])}if(r||n.ms!==undefined){for(const e of["startISO","endISO","ms","zone","offsetMs","precision"])delete c[e];c.src="manual"}if(i<s){return Bo([{date:e,
-kind:t,row:{...c,end:"24:00"}},{date:U(e,1),kind:t,row:{...c,id:X(),start:"00:00"}}],[])}return Bo([{date:e,kind:t,row:c}],[])}async function Bo(e,t,n,a=false,s,i=[],r=[]){
+kind:t,row:{...c,end:"24:00"}},{date:U(e,1),kind:t,row:{...c,id:Z(),start:"00:00"}}],[])}return Bo([{date:e,kind:t,row:c}],[])}async function Bo(e,t,n,a=false,s,i=[],r=[]){
 const o=e.some(e=>e.kind!=="plan")&&!t.some(([e,t])=>e==="meta"&&t==="timer");if(o){const t=S.meta.timer,n=new Date,a=B(n);const s=vr(K(n))*6e4+n.getSeconds()*1e3+n.getMilliseconds()
 ;i=[...i,["meta","timer",t]];for(const{date:i,kind:r,row:o}of e){if(r==="plan")continue;const e=Dr(o)?Date.parse(o.endISO)>+n:i>a||i===a&&Tr(o)>s;if(e){
 so("实际时段不能包含未来时间。请将结束时间调整到当前时间（"+a+" "+K(n)+"）或更早。");return false}if(!t)continue;const c=_r(t,i,n);if(!c)continue;const l=t.label||Wr(t.cat).name;const d=(e,t)=>{
@@ -1565,16 +1567,16 @@ const e=c.get(t)||Q(t);c.set(t,e);const i=e[n]||[];if(n==="plan"){e.plan=i.filte
 if(!a.end||t.row.id===a.id)continue;n=n.flatMap(e=>Nr([e],a,true).rows.filter(e=>e.id!==a.id))}for(const e of n)a.push({...t,row:e})}if(!a.length)return so("没有未覆盖的区间，请取消后核对原记录")
 ;return Bo(a,t,n,false,s,i,r)};const a=S.meta.timer;const d=[...t,...[...c.keys()].map(e=>["days",e])].map(([e,t])=>[e,t,S[e][t]]);to.crop=()=>{
 if(t.some(([e,t])=>e==="meta"&&t==="timer")&&a!==S.meta.timer){Qr();throw Error("计时已改变，请重新确认。")}if(d.some(([e,t,n])=>S[e][t]!==n)){Qr();throw Error("记录已经改变，请重新核对重叠时段。")}return Bo(e,t,n,true,s,i,r)}
-;eo("<h2>实际时段重叠</h2><p>"+l.map(e=>R(e.start+"–"+e.end+" "+Wr(e.cat).name+" "+e.label)).join("<br>")+'</p><p id="j-error" role="alert"></p>'+(o?Zr("tlGapsOnly","只补未覆盖区间"):"")+Zr("tlCrop","裁剪相邻时段","","btn")+" "+Zr("jClose","取消"))
+;eo("<h2>实际时段重叠</h2><p>"+l.map(e=>R(e.start+"–"+e.end+" "+Wr(e.cat).name+" "+e.label)).join("<br>")+'</p><p id="j-error" role="alert"></p>'+(o?Xr("tlGapsOnly","只补未覆盖区间"):"")+Xr("tlCrop","裁剪相邻时段","","btn")+" "+Xr("jClose","取消"))
 ;return false}const d=t.filter(([e,t,n])=>{if(e!=="days"||!c.has(t))return true;const a=Q(t);if(!n||JSON.stringify({...n,plan:null})!==JSON.stringify({...a,plan:null
-}))throw Error("同一天存在两份实际记录更改，请重新确认");c.get(t).plan=n.plan;return false});await ao([...c].map(([e,t])=>["days",e,t]).concat(d),i,r);Qr();render(true);s?.();if(Cs()){return true}const u=_("#tl-now")
+}))throw Error("同一天存在两份实际记录更改，请重新确认");c.get(t).plan=n.plan;return false});await ao([...c].map(([e,t])=>["days",e,t]).concat(d),i,r);Qr();render(true);s?.();if(qs()){return true}const u=_("#tl-now")
 ;if(n&&u){const e=u.getBoundingClientRect();u.animate([{transform:"translate("+(n.x-e.x)+"px,"+(n.y-e.y)+"px) scale(.35)",opacity:.3},{transform:"none",opacity:1}],{duration:220})}
 for(const{row:t}of e){document.querySelector('[data-row="'+CSS.escape(t.id)+'"]')?.animate([{transform:"scaleY(.1)",opacity:0},{transform:"scaleY(1)",opacity:1}],{duration:220})}return true}
 function Fo(e,t=Date.now()){if(!e)return false;const n=Date.parse(e.startISO),a=(+t-n)/36e5;return a>=12||a>=6&&typeof J==="function"&&J(new Date(n))!==J(new Date(t))}function Jo(e,t){
 const n=e=>B(new Date(e))+" "+K(new Date(e));const a=[];let s=e;while(s<t){const e=J(new Date(s)),n=Math.min(t,xr(U(e,1)+"T04:00"));if(!(n>s))break;a.push(e+" 记入 "+Mr(n-s));s=n}
-return n(e)+" 至 "+n(t)+" · 共 "+Mr(t-e)+"\n"+a.join("，")}function Uo(e){return Fo(e)?"<p>本次计时较长，请核对时长。"+Zr("tlReview","修改开始或结束时间")+"</p>":""}function Wo(){const e=S.meta.timer;if(!e)return
+return n(e)+" 至 "+n(t)+" · 共 "+Mr(t-e)+"\n"+a.join("，")}function Uo(e){return Fo(e)?"<p>本次计时较长，请核对时长。"+Xr("tlReview","修改开始或结束时间")+"</p>":""}function Wo(){const e=S.meta.timer;if(!e)return
 ;const t=new Date(e.startISO),n=new Date;const a=e=>B(e)+"T"+K(e)+":"+String(e.getSeconds()).padStart(2,"0")+"."+String(e.getMilliseconds()).padStart(3,"0")
-;eo("<h2>核对实际投入</h2><p>"+R(e.label||"当前计时")+" · 原起点 "+R(a(t))+"</p>"+'<label>实际开始<input type="datetime-local" step="0.001" id="real-start" value="'+a(t)+'"></label>'+'<label>实际结束<input type="datetime-local" step="0.001" id="real-end" value="'+a(n)+'"></label>'+'<p id="real-total"></p><p id="j-error" role="alert"></p>'+Zr("tlReviewSave","确认并结束","","btn")+" "+Zr("jClose","继续计时"))
+;eo("<h2>核对实际投入</h2><p>"+R(e.label||"当前计时")+" · 原起点 "+R(a(t))+"</p>"+'<label>实际开始<input type="datetime-local" step="0.001" id="real-start" value="'+a(t)+'"></label>'+'<label>实际结束<input type="datetime-local" step="0.001" id="real-end" value="'+a(n)+'"></label>'+'<p id="real-total"></p><p id="j-error" role="alert"></p>'+Xr("tlReviewSave","确认并结束","","btn")+" "+Xr("jClose","继续计时"))
 ;const s=()=>{const e=(e,t)=>{const n=_(e).value;return Date.parse(n+"Z")===Date.parse(a(t)+"Z")?+t:xr(n)};const s=e("#real-start",t),i=e("#real-end",n)
 ;const r=!(s<i)?"结束必须晚于开始":i>Date.now()?"结束时间不能晚于现在":"";_("#real-total").textContent=r||Jo(s,i);return{a:s,b:i,error:r}};_("#real-start").oninput=_("#real-end").oninput=s;s();to.saveReview=()=>{
 if(e!==S.meta.timer)throw Error("计时已改变，请重新核对");const{a:t,b:n,error:a}=s();if(a)throw Error(a);const i=Ar({...co(e),startISO:new Date(t).toISOString()},new Date(n)).map(e=>({...e,
@@ -1585,30 +1587,30 @@ return Bo(i,[["meta","timer",undefined]],null,false,()=>{to.saveReview=null})}}a
 f=t.plan?.find(e=>e.id===n);if(f){p=e;break}}if(!f||f.taskId&&i&&f.taskId!==i)throw Error("时段关联已改变，请重新选择。");if(f.taskId)i=f.taskId}const m=e&&i&&Mc(i,o);const h=co(u)
 ;if(e&&u&&(i&&u.taskId===i||lo(h,n)))return false;if(e&&u&&!l){if(m)return jc(m,false,{rows:o,label:t,afterCommit:r,step:c,planId:n});to.switchFree={current:u,cat:e,label:t,planId:n,origin:a,
 selected:f}
-;eo("<h2>正在计时</h2><p>"+R(u.label||Wr(u.cat).name)+"</p>"+"<p>结束这段计时，开始「"+R(t||Wr(e).name)+'」？</p><p id="j-error" role="alert"></p>'+Zr("tlSwitchFree","结束计时并切换","","btn")+" "+Zr("jClose","继续当前计时"))
+;eo("<h2>正在计时</h2><p>"+R(u.label||Wr(u.cat).name)+"</p>"+"<p>结束这段计时，开始「"+R(t||Wr(e).name)+'」？</p><p id="j-error" role="alert"></p>'+Xr("tlSwitchFree","结束计时并切换","","btn")+" "+Xr("jClose","继续当前计时"))
 ;return false}const y=m&&f&&kc(p,f);const g=y||f&&kc(p,f);const v=oo(g)
-;if(u&&typeof Cc!=="undefined"&&Fo(u,s)&&!await yr("核对时长 · "+Jo(Date.parse(u.startISO),+s)+"\n确定表示一直做到该时刻。取消将继续计时，可在核对时长中修改。"))return false;const w=u?Ar(h,s).map(e=>({...e,
+;if(u&&typeof qc!=="undefined"&&Fo(u,s)&&!await yr("核对时长 · "+Jo(Date.parse(u.startISO),+s)+"\n确定表示一直做到该时刻。取消将继续计时，可在核对时长中修改。"))return false;const w=u?Ar(h,s).map(e=>({...e,
 kind:jr(e.row)?"tlShort":"tl"})):[];const b=e?{cat:e,label:t,...d?{actualPlace:d}:{},startISO:s.toISOString(),zone:kr(),...m?{taskId:i,actionStep:c||Ac(m,y)}:{},...v?{planDates:v}:{},...n?{planId:n
 }:{}}:undefined;const k=(g?.parts||[]).map(({date:e})=>["days",e,S.days[e]]);return Bo(w,[...o,["meta","timer",b]],a,false,r,k)}function Vo(){const e=S.meta.timer
-;if(!pe||!e||to.asked===e.startISO||Date.now()-Date.parse(e.startISO)<=16*36e5||Xr().open){return}to.asked=e.startISO
-;eo("<h2>还在做「"+R(Wr(e.cat).name)+"」吗？</h2>"+Zr("tlEndAt","在某个时间结束")+" "+Zr("jClose","继续"))}function Yo(){
-eo("<h2>管理类别</h2>"+Ur().map(e=>'<div class="row"><b>'+R(e.name)+"</b>"+Zr("tlCategoryEdit","编辑",Gr("cat",e.id),"linkbtn")+"</div>").join("")+Zr("tlCategoryEdit","添加类别")+" "+Zr("jClose","完成"))}
+;if(!pe||!e||to.asked===e.startISO||Date.now()-Date.parse(e.startISO)<=16*36e5||Zr().open){return}to.asked=e.startISO
+;eo("<h2>还在做「"+R(Wr(e.cat).name)+"」吗？</h2>"+Xr("tlEndAt","在某个时间结束")+" "+Xr("jClose","继续"))}function Yo(){
+eo("<h2>管理类别</h2>"+Ur().map(e=>'<div class="row"><b>'+R(e.name)+"</b>"+Xr("tlCategoryEdit","编辑",Gr("cat",e.id),"linkbtn")+"</div>").join("")+Xr("tlCategoryEdit","添加类别")+" "+Xr("jClose","完成"))}
 function $o(e){const t=Ur().find(t=>t.id===e)
-;eo("<h2>"+(t?"编辑类别":"添加类别")+'</h2><label>名称<input id="tl-name" maxlength="30" value="'+R(t?.name||"")+'"></label><label>颜色<input type="color" id="tl-color" value="'+ro(e)+'"></label><p id="j-error"></p>'+Zr("tlCategorySave","保存",Gr("cat",e||""))+" "+(t?Zr("tlCategoryDelete","删除",Gr("cat",e)):"")+" "+Zr("jClose","取消"))
-}function Xo(e,t){
-eo("<h2>"+R(Wr(e).name)+'</h2><label>备注<input id="tl-note" maxlength="160" value="'+R(t?S.meta.timer.label:"")+'"></label>'+Zr(t?"tlNoteSave":"tlNoteStart",t?"保存":"开始",Gr("cat",e))+" "+Zr("jClose","取消"))
-;_("#tl-note").focus()}const Zo={tlDetails:bo,tlHour:qo,tlNow(){const e=B(new Date);if(ge===e)Oo();else{Io=true;Rs(e)}},jClose:Qr,tlCategories:Yo,tlCategoryEdit:e=>$o(e.dataset.cat),
-async tlCategorySave(e){const t=e.dataset.cat||X(),n=_("#tl-name").value.trim(),a=_("#tl-color").value;if(!n||Ur().some(e=>e.id!==t&&e.name===n)){return so("请填写不重复的类别名称。")}
+;eo("<h2>"+(t?"编辑类别":"添加类别")+'</h2><label>名称<input id="tl-name" maxlength="30" value="'+R(t?.name||"")+'"></label><label>颜色<input type="color" id="tl-color" value="'+ro(e)+'"></label><p id="j-error"></p>'+Xr("tlCategorySave","保存",Gr("cat",e||""))+" "+(t?Xr("tlCategoryDelete","删除",Gr("cat",e)):"")+" "+Xr("jClose","取消"))
+}function Zo(e,t){
+eo("<h2>"+R(Wr(e).name)+'</h2><label>备注<input id="tl-note" maxlength="160" value="'+R(t?S.meta.timer.label:"")+'"></label>'+Xr(t?"tlNoteSave":"tlNoteStart",t?"保存":"开始",Gr("cat",e))+" "+Xr("jClose","取消"))
+;_("#tl-note").focus()}const Xo={tlDetails:bo,tlHour:Co,tlNow(){const e=B(new Date);if(ge===e)Oo();else{Io=true;Rs(e)}},jClose:Qr,tlCategories:Yo,tlCategoryEdit:e=>$o(e.dataset.cat),
+async tlCategorySave(e){const t=e.dataset.cat||Z(),n=_("#tl-name").value.trim(),a=_("#tl-color").value;if(!n||Ur().some(e=>e.id!==t&&e.name===n)){return so("请填写不重复的类别名称。")}
 const s=Ur().slice(),i=s.findIndex(e=>e.id===t);s.splice(i<0?s.length:i,i<0?0:1,{id:t,name:n,color:a});await ao([["meta","tlcats",s]]);Yo()},async tlCategoryDelete(e){
-await ao([["meta","tlcats",Ur().filter(t=>t.id!==e.dataset.cat)]]);Yo()},tlStart:e=>Ko(e.dataset.cat,"",null,e.getBoundingClientRect()),tlStartNote:e=>Xo(e.dataset.cat,false),
-tlRenameTimer:()=>Xo(S.meta.timer.cat,true),async tlNoteSave(){await ao([["meta","timer",{...S.meta.timer,label:_("#tl-note").value.trim()}]]);Qr()},
+await ao([["meta","tlcats",Ur().filter(t=>t.id!==e.dataset.cat)]]);Yo()},tlStart:e=>Ko(e.dataset.cat,"",null,e.getBoundingClientRect()),tlStartNote:e=>Zo(e.dataset.cat,false),
+tlRenameTimer:()=>Zo(S.meta.timer.cat,true),async tlNoteSave(){await ao([["meta","timer",{...S.meta.timer,label:_("#tl-note").value.trim()}]]);Qr()},
 tlNoteStart:e=>Ko(e.dataset.cat,_("#tl-note").value.trim()),tlReview:Wo,tlReviewSave:()=>to.saveReview?.(),tlStop:()=>Ko(null),tlEndAt(){
-eo('<h2>在某个时间结束</h2><label>日期<input id="tl-end-day" readonly role="button" data-schedule="date" aria-haspopup="dialog" aria-label="结束日期" value="'+B(new Date)+'"></label><label>时间'+$r('id="tl-end-at"',"结束时间",K(new Date))+'</label><p id="j-error"></p>'+Zr("tlEndAtSave","结束")+" "+Zr("jClose","继续"))
+eo('<h2>在某个时间结束</h2><label>日期<input id="tl-end-day" readonly role="button" data-schedule="date" aria-haspopup="dialog" aria-label="结束日期" value="'+B(new Date)+'"></label><label>时间'+$r('id="tl-end-at"',"结束时间",K(new Date))+'</label><p id="j-error"></p>'+Xr("tlEndAtSave","结束")+" "+Xr("jClose","继续"))
 },tlEndAtSave(){const e=new Date(xr(_("#tl-end-day").value+"T"+_("#tl-end-at").value));if(!Number.isFinite(+e)||e>new Date){return so("请选择已经过去的时间。")}return Ko(null,"",null,null,e)},
 tlEdit:e=>Ho(e.dataset.kind,Q(ge)[e.dataset.kind].find(t=>t.id===e.dataset.id)),tlNewPlan:()=>Ho("plan"),tlNew:()=>Ho("tl"),tlGap(e){const t=vr(e.dataset.start),n=vr(e.dataset.end)
 ;const a=Math.max(t,Math.min(n-1,Number(e.dataset.minute)||t));const s=Hr(t,n,a,Q(ge).plan||[]);Ho("tl",s)},async tlFromPlan(e){const t=Q(ge).plan?.find(t=>t.id===e.dataset.id)
-;if(!t)throw Error("时段已改变，请重新选择。");if(t.taskId){const e=Mc(t.taskId);if(typeof Lf!=="undefined"&&Lf.flow&&e.day!==J())return Lf.flow.otherDay(e);return jc(e,false,{label:t.label,planId:t.id,
-actualPlace:typeof Lf!=="undefined"?await(Lf.flow?.actualPlace()):""})}return Ko(t.cat,t.label,t.id,e.getBoundingClientRect())},tlSwitchFree(){const e=to.switchFree
+;if(!t)throw Error("时段已改变，请重新选择。");if(t.taskId){const e=Mc(t.taskId);if(typeof Nf!=="undefined"&&Nf.flow&&e.day!==J())return Nf.flow.otherDay(e);return jc(e,false,{label:t.label,planId:t.id,
+actualPlace:typeof Nf!=="undefined"?await(Nf.flow?.actualPlace()):""})}return Ko(t.cat,t.label,t.id,e.getBoundingClientRect())},tlSwitchFree(){const e=to.switchFree
 ;if(!e||e.current!==S.meta.timer)throw Error("原计时已改变，请重新确认。");if(e.selected&&!Object.values(S.days).some(t=>t.plan?.includes(e.selected)))throw Error("时段已改变，请重新选择。")
 ;return Ko(e.cat,e.label,e.planId,e.origin,new Date,null,null,[],"",true)},tlStep(e){const t=_("#tl-"+e.dataset.field),n=e.dataset.field==="end"&&t.value==="00:00"?1440:vr(t.value)
 ;t.value=wr(Math.max(0,Math.min(e.dataset.field==="end"?1440:1439,n+Number(e.dataset.delta)))%1440)},tlSave:zo,tlCrop:()=>to.crop(),tlGapsOnly:()=>to.gaps(),async tlDelete(){
@@ -1622,8 +1624,8 @@ if(n.firstChild?.nodeType===3)n.firstChild.nodeValue=Go();else n.textContent=Go(
 const e=_(".tl-spent");if(e&&!e.dataset.until){const t=Math.max(0,Date.now()-Number(e.dataset.since));e.textContent=e.dataset.prefix+Mr(t);const n=_(".tl-live");if(n)n.style.height=t/6e4*vo+"px"}}
 if(!e&&(t===Qo||document.body?.classList.contains("page-sliding")))return;Qo=t;if(ye==="review"&&a&&!ve&&!document.activeElement?.matches("textarea,input")){
 const e=document.querySelector('.journal-link[href^="#tl?date="] span');if(e)e.textContent=uo(Q(ge),ge).lines.slice(0,3).join("　")}if(ye==="tl"&&_(".tl-board")){const e=B(new Date)
-;if(e!==ec&&!Xr().open){if(ge===ec&&!new URLSearchParams(location.hash.split("?")[1]).has("date")){ge=e;Io=true}render(true);return}if(tc!==zs()||e!==ec){tc=zs();Ys()}
-if(typeof Cc==="undefined")Vo();else if(a&&Fo(a)&&!_("#tl-now [data-act=tlReview]"))_("#tl-now")?.insertAdjacentHTML("beforeend",Uo(a));const t=Q(ge),n=_(".tl-board");const s=document.activeElement
+;if(e!==ec&&!Zr().open){if(ge===ec&&!new URLSearchParams(location.hash.split("?")[1]).has("date")){ge=e;Io=true}render(true);return}if(tc!==zs()||e!==ec){tc=zs();Ys()}
+if(typeof qc==="undefined")Vo();else if(a&&Fo(a)&&!_("#tl-now [data-act=tlReview]"))_("#tl-now")?.insertAdjacentHTML("beforeend",Uo(a));const t=Q(ge),n=_(".tl-board");const s=document.activeElement
 ;const i=n.contains(s)?s.dataset:null;n.innerHTML="<h2>时间线</h2>"+xo(t);To();_("#tl-summary").innerHTML=Lo(t)
 ;if(i)Array.from(n.querySelectorAll("[data-act]")).find(e=>e.getClientRects().length&&["act","id","start","kind","hour"].every(t=>e.dataset[t]===i[t]))?.focus({preventScroll:true})}}
 setInterval(nc,1e3);const ac={doc:null,dirty:false,timer:null,q:"",menu:false,error:""};const sc=e=>"memo:"+e
@@ -1635,14 +1637,14 @@ const e=ac.q.trim().toLocaleLowerCase(),t=ic().filter(t=>t.text.toLocaleLowerCas
 timeZone:globalThis.StreamZone?.selected||undefined,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))+"</time></a>").join("")||'<p class="fine">'+(e?"没有匹配的备忘。":"还没有备忘。")+"</p>"}
 function dc(e){const t=(new Date).toISOString();return{id:e,text:"",pinned:false,created:t,updated:t,items:[],due:null,remind:null}}function uc(){
 const e=new URLSearchParams(location.hash.split("?")[1]).get("id");if(!e){
-return'<section class="card"><div class="memo-head"><h1>备忘录</h1>'+Zr("memoNew","新建")+'</div><input id="memo-search" type="search" aria-label="搜索备忘全文" placeholder="搜索全文" value="'+R(ac.q)+'"><div id="memo-list">'+lc()+"</div></section>"
-}if(ac.doc?.id!==e){ac.doc=Z(S.meta[sc(e)])||dc(e);ac.dirty=false;ac.error="";ac.menu=false}const t=ac.doc
-;return'<section class="memo-editor"><header class="memo-head"><a href="#memo">‹ 备忘录</a><a class="home-link" href="#home" aria-label="回到今天">今天</a><span class="fine" id="memo-status">'+R(ac.error)+"</span>"+Zr("memoMenu","⋯",'aria-label="备忘菜单"')+"</header>"+(ac.menu?'<div class="row memo-menu">'+Zr("memoPin",t.pinned?"取消置顶":"置顶")+Zr("memoDelete","删除")+"</div>":"")+'<textarea id="memo-text" aria-label="备忘正文" placeholder="第一行写标题">'+R(t.text)+"</textarea></section>"
+return'<section class="card"><div class="memo-head"><h1>备忘录</h1>'+Xr("memoNew","新建")+'</div><input id="memo-search" type="search" aria-label="搜索备忘全文" placeholder="搜索全文" value="'+R(ac.q)+'"><div id="memo-list">'+lc()+"</div></section>"
+}if(ac.doc?.id!==e){ac.doc=X(S.meta[sc(e)])||dc(e);ac.dirty=false;ac.error="";ac.menu=false}const t=ac.doc
+;return'<section class="memo-editor"><header class="memo-head"><a href="#memo">‹ 备忘录</a><a class="home-link" href="#home" aria-label="回到今天">今天</a><span class="fine" id="memo-status">'+R(ac.error)+"</span>"+Xr("memoMenu","⋯",'aria-label="备忘菜单"')+"</header>"+(ac.menu?'<div class="row memo-menu">'+Xr("memoPin",t.pinned?"取消置顶":"置顶")+Xr("memoDelete","删除")+"</div>":"")+'<textarea id="memo-text" aria-label="备忘正文" placeholder="第一行写标题">'+R(t.text)+"</textarea></section>"
 }function fc(){const e=_("#memo-text");if(e){e.style.height="auto";e.style.height=Math.max(e.scrollHeight,window.innerHeight*.6)+"px"}}async function pc(){clearTimeout(ac.timer);const e=ac.doc
-;if(!e||!ac.dirty){return}const t=Z(e);ac.dirty=false;try{if(t.text.trim()){await ao([["meta",sc(t.id),t]])}else if(S.meta[sc(t.id)]){await ao([["meta",sc(t.id)]])}
+;if(!e||!ac.dirty){return}const t=X(e);ac.dirty=false;try{if(t.text.trim()){await ao([["meta",sc(t.id),t]])}else if(S.meta[sc(t.id)]){await ao([["meta",sc(t.id)]])}
 if(e===ac.doc&&!ac.dirty&&_("#memo-status")){ac.error="";_("#memo-status").textContent="";_("#memo-text").dataset.saved="true"}}catch{if(e===ac.doc){ac.dirty=true;ac.error="保存失败，请重试"}
-throw Error("备忘保存失败。请保留页面。")}finally{Fe()}}async function mc(){const e=Z(ac.doc);clearTimeout(ac.timer);ac.dirty=false;if(S.meta[sc(e.id)]){await ao([["meta",sc(e.id)]])}Fe();ac.doc=null
-;location.hash="#memo";if(e.text.trim()){no("已删除备忘",()=>ao([["meta",sc(e.id),e]]))}}const hc={memoNew(){location.hash="#memo?id="+X()},memoMenu(){ac.menu=!ac.menu;render(true)},async memoPin(){
+throw Error("备忘保存失败。请保留页面。")}finally{Fe()}}async function mc(){const e=X(ac.doc);clearTimeout(ac.timer);ac.dirty=false;if(S.meta[sc(e.id)]){await ao([["meta",sc(e.id)]])}Fe();ac.doc=null
+;location.hash="#memo";if(e.text.trim()){no("已删除备忘",()=>ao([["meta",sc(e.id),e]]))}}const hc={memoNew(){location.hash="#memo?id="+Z()},memoMenu(){ac.menu=!ac.menu;render(true)},async memoPin(){
 ac.doc.pinned=!ac.doc.pinned;ac.doc.updated=(new Date).toISOString();ac.dirty=true;ac.menu=false;await pc();render(true)},memoDelete:mc};document.addEventListener("input",e=>{
 if(e.target.id==="memo-search"){ac.q=e.target.value;_("#memo-list").innerHTML=lc()}if(e.target.id==="memo-text"){ac.doc.text=e.target.value;ac.doc.updated=(new Date).toISOString();ac.dirty=true;Fe()
 ;ac.error="";fc();_("#memo-status").textContent="";delete e.target.dataset.saved;clearTimeout(ac.timer);ac.timer=setTimeout(()=>pc().catch(e=>le(e.message)),1e3)}})
@@ -1660,29 +1662,29 @@ return[...a].filter(([e,t])=>JSON.stringify(t.plan)!==JSON.stringify(S.days[e]?.
 ;s(t,n.id,n.src==="task"?null:a)}}const o=Sc(e);const c=t?.removeId||t?.id;const l=t?.append?null:o.find(e=>e.id===c)||o[0]||Ic(e);if(t?.removeId){if(l?.id!==c)throw Error("该时段已变更");r(l);return i()}
 const d=t===undefined?l:t;if(!d||!d.start&&!d.end&&!d.id){r(l);return i()}if(!e?.id||!se(e.day))throw Error("请确认计划日期。");const u=xc(e.day,e.id);let f=d.id&&d.id!==l?.id?u.find(e=>e.id===d.id):l
 ;if(d.id&&!f)throw Error("该时段已更改，请重新选择。");let p=d.start||"",m=d.end||"";if(!p&&!m&&d.id){p=f.start;m=f.end}if(m==="24:00")m="00:00";const h=f?.minutes===1440&&p==="00:00"&&m==="00:00"
-;if(!Number.isFinite(vr(p)+vr(m))||p==="24:00"||p===m&&!h)throw Error("请填写两个不同的起止时间，或清空两个时间。");const y=gc(e.day,p);const g=e=>typeof Tf==="undefined"||!Tf.occupies||Tf.occupies(e)
+;if(!Number.isFinite(vr(p)+vr(m))||p==="24:00"||p===m&&!h)throw Error("请填写两个不同的起止时间，或清空两个时间。");const y=gc(e.day,p);const g=e=>typeof Lf==="undefined"||!Lf.occupies||Lf.occupies(e)
 ;const v=vc(y).some(t=>t.taskId&&t.taskId!==e.id&&g(t)&&t.start===p&&kc(y,t).end===m);if(v)throw Error("已有其他任务安排在同一时段，请调整时间。")
 ;const w=u.filter(e=>e.id!==f?.id&&g(e)&&e.date===y&&e.start===p&&e.end===m);if(w.length&&(!f||f.date!==y||f.start!==p||f.end!==m)){const t=w.find(t=>t.label===e.title&&(!d.cat||d.cat===t.cat))
 ;if(!f&&t&&!d.append)f=t;else throw Error("时序中已有相同时间，请直接关联该时段或调整时间。")}if(l&&l.id!==f?.id)r(l);const b=m!=="00:00"&&m<p;const k=f?.parts||[];const x=k[0]?.row;const I=!x||x.src==="task"
-;const E=n?d.label:I&&!x?.editedLabel?e.title:x.label;const D={...x||{src:"task"},id:x?.id||X(),cat:d.cat||x?.cat||yc(),start:p,end:b||m==="00:00"?"24:00":m,label:E||"",taskId:e.id}
-;if(typeof d.flex==="boolean")D.flex=d.flex;if(I&&n&&d.label!==x?.label)D.editedLabel=true;if(b)D.spanId=x?.spanId||X();else delete D.spanId;const O=[{date:y,row:D}];if(b)O.push({date:U(y,1),row:{
-...D,id:k[1]?.row.id||X(),start:"00:00",end:m}});for(const e of k){if(!O.some(t=>t.date===e.date&&t.row.id===e.row.id))s(e.date,e.row.id,null)}for(const e of O)s(e.date,e.row.id,e.row);const M=i()
+;const E=n?d.label:I&&!x?.editedLabel?e.title:x.label;const D={...x||{src:"task"},id:x?.id||Z(),cat:d.cat||x?.cat||yc(),start:p,end:b||m==="00:00"?"24:00":m,label:E||"",taskId:e.id}
+;if(typeof d.flex==="boolean")D.flex=d.flex;if(I&&n&&d.label!==x?.label)D.editedLabel=true;if(b)D.spanId=x?.spanId||Z();else delete D.spanId;const O=[{date:y,row:D}];if(b)O.push({date:U(y,1),row:{
+...D,id:k[1]?.row.id||Z(),start:"00:00",end:m}});for(const e of k){if(!O.some(t=>t.date===e.date&&t.row.id===e.row.id))s(e.date,e.row.id,null)}for(const e of O)s(e.date,e.row.id,e.row);const M=i()
 ;const j=S.meta.timer;if(j?.planId&&!j.taskId&&k.some(({row:e})=>e.id===j.planId)){const t={...j,taskId:e.id};if(b)t.planDates=Object.fromEntries(O.map(e=>[e.date,e.row.id]))
 ;M.push(["meta","timer",t])}return M}function Dc(e,t=new Date){const n=Sc(e),a=S.meta.timer;const s=new Set(n.flatMap(e=>e.parts.map(e=>e.row.id)));const i=t=>t.taskId?t.taskId===e.id:s.has(t.planId)
 ;const r=!!a&&i(a);let o=0,c=0;for(const e of Object.values(S.days)){for(const t of e.tl||[])if(i(t))o+=Or(t);for(const t of e.tlShort||[])if(i(t))c+=Or(t)}
-o=typeof Cc==="undefined"?o+c:Cc.facts(null,i).ms;const l={planned:n.reduce((e,t)=>e+t.minutes,0),actual:Math.floor(o/6e4),running:r,...c?{shortMs:c}:{},
+o=typeof qc==="undefined"?o+c:qc.facts(null,i).ms;const l={planned:n.reduce((e,t)=>e+t.minutes,0),actual:Math.floor(o/6e4),running:r,...c?{shortMs:c}:{},
 live:r?Math.max(0,Math.floor((+t-Date.parse(a.startISO))/6e4)):0};return Object.defineProperty(l,"elapsedMs",{value:o})}function Oc(e){return e?.elapsedMs?Mr(e.elapsedMs):""}function Mc(e,t=[]){
 const n=wc().find(t=>t.id===e);const a=t.find(([e,t])=>e==="meta"&&t==="planning");const s=a?a[2]?.tasks?.find(t=>t.id===e):n;if(!bc(s)||n&&!bc(n))throw Error("这件事已完成、取消或已变动，请先到计划中恢复。");return s}
-function Ac(e,t){const n=typeof Lf!=="undefined"&&Lf.action?.(e)?.step;const a=typeof Nc==="function"&&Nc(e.id)?.note;return n||a||t?.editedLabel&&t.label||e.first||e.title}
+function Ac(e,t){const n=typeof Nf!=="undefined"&&Nf.action?.(e)?.step;const a=typeof Nc==="function"&&Nc(e.id)?.note;return n||a||t?.editedLabel&&t.label||e.first||e.title}
 function jc(e,t=false,n={}){if(!e?.id)return false;if(!bc(e))throw Error("这件事已经完成或取消，请先恢复任务。");e=Mc(e.id,n.rows);const a=Sc(e)
 ;const s=n.planId?a.find(e=>e.parts.some(e=>e.row.id===n.planId)):a.length===1&&!n.unbound?a[0]:null;if(n.planId&&!s)throw Error("时段已变动，请重新选择");const i=S.meta.timer
 ;if(i&&(i.taskId===e.id||s?.parts.some(e=>e.row.id===i.planId)))return false;if(i&&!t){to.switchIntent={task:e,options:n,current:i,planning:S.meta.planning,interruptions:S.meta.interruptions,
 steps:S.meta.actionSteps,schedule:s?.parts.map(e=>[e.date,S.days[e.date]])}
-;eo("<h2>正在计时</h2><p>"+R(i.label||Wr(i.cat).name)+"</p>"+"<p>切换到「"+R(e.title)+"」。切换会把这次投入记入时序，任务保持原状态。</p>"+'<p id="j-error" role="alert"></p>'+Zr("tlSwitchTask","结束计时并切换",Gr("id",e.id),"btn")+" "+Zr("jClose","继续当前计时"))
-;return false}const r=n.step||Ac(e,s);return Ko(s?.cat||yc(),n.label||e.title,s?.id,null,new Date,e.id,n.afterCommit,n.rows||[],r,t,n.actualPlace)}Zo.tlSwitchTask=e=>{const t=to.switchIntent
+;eo("<h2>正在计时</h2><p>"+R(i.label||Wr(i.cat).name)+"</p>"+"<p>切换到「"+R(e.title)+"」。切换会把这次投入记入时序，任务保持原状态。</p>"+'<p id="j-error" role="alert"></p>'+Xr("tlSwitchTask","结束计时并切换",Gr("id",e.id),"btn")+" "+Xr("jClose","继续当前计时"))
+;return false}const r=n.step||Ac(e,s);return Ko(s?.cat||yc(),n.label||e.title,s?.id,null,new Date,e.id,n.afterCommit,n.rows||[],r,t,n.actualPlace)}Xo.tlSwitchTask=e=>{const t=to.switchIntent
 ;if(!t||t.task.id!==e.dataset.id)return false
 ;if(t.current!==S.meta.timer||t.planning!==S.meta.planning||t.interruptions!==S.meta.interruptions||t.steps!==S.meta.actionSteps||t.schedule?.some(([e,t])=>S.days[e]!==t))throw Error("计时或任务已改变，请重新选择。")
-;return jc(t.task,true,t.options)};function qc(e){const t=S.meta.timer;if(!t)return false;return Ko(null,"",null,null,new Date,null,()=>{if(typeof e==="function")e(t.taskId)})}const Cc=(()=>{
+;return jc(t.task,true,t.options)};function Cc(e){const t=S.meta.timer;if(!t)return false;return Ko(null,"",null,null,new Date,null,()=>{if(typeof e==="function")e(t.taskId)})}const qc=(()=>{
 const e=(e,t)=>e?.find(e=>e.id===t);const t=e=>e&&!["已取消","已完成","搁置"].includes(e.state);function n(e,t=Date.now()){if(e.done)return"已完成";if(e.cancelled)return e.rule?"已跳过":"已撤下"
 ;if(e.forward)return"已转后续";if(e.held)return"已搁置";if(e.id===S.meta.timer?.taskId)return"进行中";if(e.pending)return"待补结果";if(typeof Nc==="function"&&Nc(e.id))return"已暂停"
 ;if(e.outcome==="完成了一部分")return"部分完成";if(!e.started){const n=Sc(e);if(n.length&&n.every(e=>c(e)<t)&&!g(null,v([e])).ms)return"待确认"}return"待执行"}function a(e){const t=new Map;for(const a of e){
@@ -1711,7 +1713,7 @@ const t=[],n=[],a=e.versions||[],s=a[0];let i=false,c=false,l=false;for(const{da
 ;a.push([Math.max(e,f),Math.min(n,p)])}}const d=e=>!c||i?"无法比较":Mr(y(e));return{original:!s||s.missing?"原定缺失":s.slots.length?d(t):"最初未定时",current:c&&!i&&!l?"当时未定时":d(n)}}function k(e){
 const n=e.find(([e,t])=>e==="meta"&&t==="planning"),a=e.find(([e,t])=>e==="meta"&&t==="timer")
 ;const s=S.meta.planning,i=S.meta.timer||e.some(([e,t])=>e==="meta"&&t==="pendingTimer")&&S.meta.pendingTimer?.timer;const r=new Map(e.filter(([e])=>e==="days").map(([,e,t])=>[e,t]))
-;const o=(e,t)=>JSON.stringify(e)===JSON.stringify(t);if(!n&&!a&&![...r].some(([e,t])=>["plan","tl","tlShort"].some(n=>!o(t?.[n],S.days[e]?.[n]))))return;const c=Z(n?n[2]:s);if(n)n[2]=c
+;const o=(e,t)=>JSON.stringify(e)===JSON.stringify(t);if(!n&&!a&&![...r].some(([e,t])=>["plan","tl","tlShort"].some(n=>!o(t?.[n],S.days[e]?.[n]))))return;const c=X(n?n[2]:s);if(n)n[2]=c
 ;if(!c?.tasks)return;const l=new Map(s?.tasks?.map(e=>[e.id,e]));const d=(e,t)=>({day:e.day,title:e.title,place:e.placeName||"",places:e.places||[],estimate:e.estimate||"",
 slots:[e.day,U(e.day,1)].flatMap(n=>((t?.has(n)?t.get(n):S.days[n])?.plan||[]).filter(t=>t.taskId===e.id).map(e=>({...e,date:n})))});const u=new Set,f=new Set,p=a?a[2]:S.meta.timer
 ;for(const e of r.keys()){const t=S.days[e];for(const e of[...t?.tl||[],...t?.tlShort||[]])if(e.taskId)f.add(e.taskId)}const m={...S.days,...Object.fromEntries(r)};const h=new Map
@@ -1723,13 +1725,13 @@ if(n&&t.rule&&n.rule===t.rule)t.exception=true;t.versions=[...n?.versions||[],{.
 if(m||t.done||t.feedback||t.outcome==="完成了一部分")y.add(t.source);if(!bc(t)&&c.primary?.[t.day]===t.id)delete c.primary[t.day]}for(const e of c.sources||[]){if(!t(e))continue
 ;if(y.has(e.id)&&e.state==="未开始"){e.state="推进中";e.derivedProgress=true}else if(!y.has(e.id)&&e.derivedProgress){e.state="未开始";delete e.derivedProgress}}
 const g=c.sources===undefined&&c.rules===undefined&&!c.tasks.some(e=>e.source||e.rule);if((n||!o(c,s))&&(g||c.sources&&c.rules))c.flowVersion=1;if(!n&&!o(c,s))e.push(["meta","planning",c])}
-function x(e,t,n={},a={}){if(!se(t))throw Error("请确认日期");const s={id:X(),day:t,createdAt:Date.now(),title:n.title,source:n.id||"",sourceTitle:n.title||"",
-...Object.fromEntries(["places","placeId","placeName","items","estimate","criteria","focusId","first","before","arrival","mini","when","uncertain"].filter(e=>n[e]!=null).map(e=>[e,Z(n[e])])),...a}
+function x(e,t,n={},a={}){if(!se(t))throw Error("请确认日期");const s={id:Z(),day:t,createdAt:Date.now(),title:n.title,source:n.id||"",sourceTitle:n.title||"",
+...Object.fromEntries(["places","placeId","placeName","items","estimate","criteria","focusId","first","before","arrival","mini","when","uncertain"].filter(e=>n[e]!=null).map(e=>[e,X(n[e])])),...a}
 ;if(s.rule){s.directionId=n.directionId||"";s.stage=n.stage||""}if(!s.title?.trim())throw Error("请写下要做的事");e.tasks.push(s);return s}function I(e,t){if(t<e.start||e.until&&t>e.until||e.paused)return""
 ;const n=(F(t).getDay()+6)%7+1;if(e.mode==="quota"||e.mode==="budget")return"";if(e.mode==="month"){if(+t.slice(-2)!==+e.month&&!(e.last&&+t.slice(-2)<+e.month&&U(t,1).endsWith("-01")))return""
 }else if(e.mode==="work"?n>5:e.mode!=="daily"&&!e.days.includes(String(n)))return"";const a=Math.round((F(W(t))-F(W(e.start)))/6048e5);return e.mode==="cycle"&&a%e.period===0&&e.alt||e.title}
 function E(e,t){const n=new Set(e.tasks.filter(e=>e.origin).map(e=>(e.series||e.rule)+"/"+e.origin));let a=0;for(const s of e.rules||[])for(const i of t){const t=I(s,i),r=(s.series||s.id)+"/"+i
-;if(!t||n.has(r))continue;n.add(r);a++;x(e,i,{...s,id:""},{title:t,rule:s.id,origin:i,series:s.series||s.id,instance:X()})}return a}function D(e,t,n,a=J()){const i=W(n),r=new Set,o=new Set
+;if(!t||n.has(r))continue;n.add(r);a++;x(e,i,{...s,id:""},{title:t,rule:s.id,origin:i,series:s.series||s.id,instance:Z()})}return a}function D(e,t,n,a=J()){const i=W(n),r=new Set,o=new Set
 ;for(const n of e.tasks.filter(e=>e.series===(t.series||t.id))){const e=n.instance||n.id;if(n.done&&W(n.finishedDay||n.day)===i)r.add(e);if(s(n)&&n.day>=a&&W(n.day)===i)o.add(e)}
 for(const e of r)o.delete(e);return{done:r.size,pending:o.size,allocate:Math.max(0,t.count-r.size-o.size),remaining:Math.max(0,t.count-r.size)}}return{phase:n,counts:a,deadline:f,conflict:p,
 scheduleRisks:m,outstanding:u,active:t,usable:s,scheduled:i,range:d,rows:h,facts:g,linked:v,explain:w,compare:b,create:x,batch:k,generate:E,quota:D,occurrence:I,end:c,belongs:l}})()
@@ -1741,7 +1743,7 @@ t.push(["meta",e,S.meta[e]])}const s=n.has("timer")?n.get("timer"):S.meta.timer;
 ;r=_c(r,e,[...a.slice(0,-1),Rc(s,t,n)])};if(n.has("planning")){const e=new Map((n.get("planning")?.tasks||[]).map(e=>[e.id,e]));for(const t of Object.keys(i.byTask)){const n=e.get(t)
 ;if(!n||n.cancelled||n.done)o(t,n?.done?"done":"cancelled",(new Date).toISOString())}}const c=n.get("timer");if(c?.taskId&&(c.startISO!==S.meta.timer?.startISO||c.taskId!==S.meta.timer?.taskId)){
 o(c.taskId,"resumed",c.startISO)}if(r!==i)e=[...e,["meta","interruptions",r]];return{changes:e,check:t}}function Hc(e,t=false){const n=(new Date).toISOString();if(!bc(e))throw Error("请先选择一件尚未完成的事。")
-;e=Mc(e.id);const a=Lc(e.id);if(t&&!a)throw Error("没有可修改的说明。");return{id:X(),taskId:e.id,at:t?a.at:n,edit:!!t,note:t?a.note:"",timerStart:!t&&Dc(e).running?S.meta.timer.startISO:"",
+;e=Mc(e.id);const a=Lc(e.id);if(t&&!a)throw Error("没有可修改的说明。");return{id:Z(),taskId:e.id,at:t?a.at:n,edit:!!t,note:t?a.note:"",timerStart:!t&&Dc(e).running?S.meta.timer.startISO:"",
 previousId:a?.id||"",previousRev:a?.rev||0}}const zc=new Set;async function Bc(e,t){if(!e?.id||!e.taskId||typeof e.note!=="string")throw Error("无法读取恢复说明。")
 ;const{id:n,taskId:a,timerStart:s,edit:i,at:r}=e;if(zc.has(n))return false;const o=Tc(a),c=Lc(a);if(o.some(e=>e.id===n||e.editId===n)){t?.();return true}const l=wc().find(e=>e.id===a)
 ;if(!bc(l))throw Error("任务已完成或取消，输入仍保留在草稿中。");if((c?.id||"")!==e.previousId||(c?.rev||0)!==e.previousRev)throw Error("上次的说明已改变，请核对后再保存。");const d=e.note.trim(),u=new Date(r),f=new Date
@@ -1754,7 +1756,7 @@ const e=Dc(l).running;if(e?S.meta.timer.startISO!==s:!!s)throw Error("原计时�
 ;function o(e,{minutes:n=null,mini:i=false}={}){if(!bc(e))return r("closed","");const o=S.meta.timer,c=Ic(e);const l=o&&(o.taskId?o.taskId===e.id:c?.parts.some(e=>e.row.id===o.planId))
 ;if(l)return r("running",o.actionStep||o.label||e.title);const d=Nc(e.id),u=t()[e.id];if(i&&e.mini&&!d)return r("mini",e.mini);if(u?.step&&u.taskId===e.id&&u.basis===s(e))return r(u.source,u.step)
 ;if(d?.note)return r("resume",d.note);if(a(c))return r("scheduled",c.label);if(n&&n<=15&&e.mini)return r("mini",e.mini);return e.first?r("first",e.first):r("title",e.title)}function c(n,a){const s={
-...t()};if(a)s[n]=a;else delete s[n];return["meta",e,{version:1,byTask:s}]}function l(e,t,n){return{id:X(),taskId:e.id,basis:s(e),step:t,source:n,confirmedAt:(new Date).toISOString()}}
+...t()};if(a)s[n]=a;else delete s[n];return["meta",e,{version:1,byTask:s}]}function l(e,t,n){return{id:Z(),taskId:e.id,basis:s(e),step:t,source:n,confirmedAt:(new Date).toISOString()}}
 async function d(e,t,n){if(!bc(e)||i(e)!==n||Dc(e).running)throw Error("任务已改变，请返回查看最新进度。");const a=t.trim();if(!a)throw Error("请写下要保留的一步。");const s=[e.day,U(e.day,1)].map(e=>["days",e,S.days[e]])
 ;await ao([c(e.id,l(e,a,"chosen"))],s)}function u(a,i){const r=new Map(a.filter(([e])=>e==="meta").map(([,e,t])=>[e,t]));const o=["planning","timer","interruptions",e];if(!o.some(e=>r.has(e)))return{
 changes:a,check:i};const c=new Set(i.filter(([e])=>e==="meta").map(([,e])=>e));for(const e of o)if(!c.has(e)&&!r.has(e))i=[...i,["meta",e,S.meta[e]]];if(r.has(e))return{changes:a,check:i}
@@ -1764,21 +1766,21 @@ const p=r.get("timer");if(p?.taskId&&p.actionStep&&(p.taskId!==S.meta.timer?.tas
 const t=r.get("interruptions")?.byTask?.[e.id]?.at(-1);const n=l(e,p.actionStep,"previous");if(t)n.basis=s(e,t);f(e.id,n)}}if(u)a=[...a,["meta",e,{version:1,byTask:u}]];return{changes:a,check:i}}
 return{resolve:o,accept:d,batch:u,draftBasis:i}})();function Jc(e,t){return Fc.batch(e,t)}const Uc=new WeakMap;function Wc(e,t,n){
 const a=chat.doc.cards[t],s=Gr("key",t),i=a?.status==="added",r=chat.busy.has(chat.doc.id+":"+t)||n||!!chat.request;const o=chat.edits.get(chat.doc.id+":"+t),c=Kr(a?.text||e.text)||[]
-;let l='<article class="chat-card" data-card-key="'+R(t)+'"><strong>'+R(mu(e.date))+" 的时间计划</strong>";if(o!==undefined){
+;let l='<article class="chat-card" data-card-key="'+R(t)+'"><strong>'+R(hu(e.date))+" 的时间计划</strong>";if(o!==undefined){
 l+='<textarea aria-label="编辑计划行" rows="5" data-chat-edit="'+R(t)+'">'+R(o)+"</textarea>"}else{
 l+='<div class="plan-table">'+c.map(e=>"<div><time>"+e.start+"–"+e.end+"</time><span>"+R(e.name+" "+e.label)+"</span></div>").join("")+"</div>"}if(i){
-l+='<a class="linkbtn" href="#tl?date='+R(e.date)+'">已加到 '+R(mu(e.date))+" 的计划 ›</a>"+(bu(a)?Zr("planUndo","撤销",s,"linkbtn"):"")}else{
-l+='<div class="row">'+Zr("planAdd","加入时间计划",s+(r?" disabled":""),"btn sm")+Zr("chatEdit","改一下",s+(r?" disabled":""),"linkbtn")+"</div>"}return l+"</article>"}async function Kc(e,t){
-if(!dd||!chat.doc)return;const n=chat.doc,a=Lu(e),s=n.id+":"+e;if(!Bf()||!a||a.type!=="plan"||n.cards[e]?.status==="added"||chat.request||chat.busy.size||chat.queues.size){return}
+l+='<a class="linkbtn" href="#tl?date='+R(e.date)+'">已加到 '+R(hu(e.date))+" 的计划 ›</a>"+(ku(a)?Xr("planUndo","撤销",s,"linkbtn"):"")}else{
+l+='<div class="row">'+Xr("planAdd","加入时间计划",s+(r?" disabled":""),"btn sm")+Xr("chatEdit","改一下",s+(r?" disabled":""),"linkbtn")+"</div>"}return l+"</article>"}async function Kc(e,t){
+if(!ud||!chat.doc)return;const n=chat.doc,a=Nu(e),s=n.id+":"+e;if(!Ff()||!a||a.type!=="plan"||n.cards[e]?.status==="added"||chat.request||chat.busy.size||chat.queues.size){return}
 const i=chat.edits.get(s)??a.text,r=Kr(i);if(!r){le("每行填写「开始-结束 类别 内容」，最多 12 行。");return}const o=Q(a.date),c=o.plan||[];if(c.length&&!t){
-eo("<h2>当天已有计划</h2>"+Zr("planReplace","替换当天的计划",Gr("key",e))+" "+Zr("planAppend","加在后面",Gr("key",e))+" "+Zr("jClose","取消"));return}chat.busy.add(s);try{const l=Ur().slice(),d=[]
-;let u=l.find(e=>e.name==="杂事");if(!u&&r.some(e=>!l.some(t=>t.name===e.name))){u={id:X(),name:"杂事",color:Fr[9]};l.push(u);d.push(["meta","tlcats",l])}const f=r.map(e=>({id:X(),start:e.start,end:e.end,
+eo("<h2>当天已有计划</h2>"+Xr("planReplace","替换当天的计划",Gr("key",e))+" "+Xr("planAppend","加在后面",Gr("key",e))+" "+Xr("jClose","取消"));return}chat.busy.add(s);try{const l=Ur().slice(),d=[]
+;let u=l.find(e=>e.name==="杂事");if(!u&&r.some(e=>!l.some(t=>t.name===e.name))){u={id:Z(),name:"杂事",color:Fr[9]};l.push(u);d.push(["meta","tlcats",l])}const f=r.map(e=>({id:Z(),start:e.start,end:e.end,
 cat:(l.find(t=>t.name===e.name)||u).id,label:e.label,src:{type:"chat",chatId:n.id}}));o.plan=(t==="replace"?[]:c).concat(f);const p={status:"added",type:"plan",text:i,ref:{date:a.date,
-ids:f.map(e=>e.id)},undoUntil:Date.now()+1e4,...t==="replace"?{replaced:c}:{}};await ju(n,e,p,[["days",a.date,o],...d],[["meta","tlcats",S.meta.tlcats]]);Uc.set(p,Z(f));chat.edits.delete(s)
-;setTimeout(()=>{if(ye==="chat"){render(true)}},10100);Qr()}catch{le("计划没有保存成功，请核对后重试。")}finally{chat.busy.delete(s);render(true)}}async function Vc(e){if(!dd||!chat.doc)return
-;const t=chat.doc,n=t.cards[e],a=t.id+":"+e;if(n?.type!=="plan"||n.status!=="added"||!bu(n)||chat.request||chat.busy.size||chat.queues.size){return}chat.busy.add(a);try{
+ids:f.map(e=>e.id)},undoUntil:Date.now()+1e4,...t==="replace"?{replaced:c}:{}};await Cu(n,e,p,[["days",a.date,o],...d],[["meta","tlcats",S.meta.tlcats]]);Uc.set(p,X(f));chat.edits.delete(s)
+;setTimeout(()=>{if(ye==="chat"){render(true)}},10100);Qr()}catch{le("计划没有保存成功，请核对后重试。")}finally{chat.busy.delete(s);render(true)}}async function Vc(e){if(!ud||!chat.doc)return
+;const t=chat.doc,n=t.cards[e],a=t.id+":"+e;if(n?.type!=="plan"||n.status!=="added"||!ku(n)||chat.request||chat.busy.size||chat.queues.size){return}chat.busy.add(a);try{
 const a=Q(n.ref.date),s=(a.plan||[]).filter(e=>!n.ref.ids.includes(e.id));const i=(a.plan||[]).filter(e=>n.ref.ids.includes(e.id));if(JSON.stringify(i)!==JSON.stringify(Uc.get(n))){le("计划已经修改，未撤销。")
-;return}const r=n.replaced||[];a.plan=r.filter(e=>!s.some(t=>t.id===e.id)).concat(s);await ju(t,e,{type:"plan",text:n.text,status:"undone"},[["days",n.ref.date,a]])}catch{le("撤销没有保存成功，请核对后重试。")
+;return}const r=n.replaced||[];a.plan=r.filter(e=>!s.some(t=>t.id===e.id)).concat(s);await Cu(t,e,{type:"plan",text:n.text,status:"undone"},[["days",n.ref.date,a]])}catch{le("撤销没有保存成功，请核对后重试。")
 }finally{chat.busy.delete(a);render(true)}}const Yc={planAdd:e=>Kc(e.dataset.key),planAppend:e=>Kc(e.dataset.key,"append"),planReplace:e=>Kc(e.dataset.key,"replace"),planUndo:e=>Vc(e.dataset.key)}
 ;const $c=(()=>{const e=new TextEncoder,t=crypto.subtle,n=e=>crypto.getRandomValues(new Uint8Array(e))
 ;const a=e=>btoa(String.fromCharCode(...new Uint8Array(e))).replaceAll("+","-").replaceAll("/","_").replaceAll("=","")
@@ -1794,22 +1796,22 @@ const s=new Uint8Array(await t.digest("SHA-256",e)),i=s[0]<<2|s[1]>>6;return(a+d
 ;if([...n].some(e=>!d.includes(e))||d.indexOf(n[0])>7)throw Error("恢复码格式不正确。");let a=0n;for(const e of n.slice(0,26))a=a<<5n|BigInt(d.indexOf(e));const s=new Uint8Array(16);for(let e=15;e>=0;e--){
 s[e]=Number(a&255n);a>>=8n}if((await u(s)).replaceAll("-","")!==n)throw Error("恢复码抄写有误。");try{return{auth:await i(s,"recovery-auth"),kek:await i(s,"recovery-wrap",true)}}finally{s.fill(0)}}
 async function p(e){return{dek:await t.importKey("raw",e.slice(0,32),"AES-GCM",false,["encrypt","decrypt"]),mack:await t.importKey("raw",e.slice(32),{name:"HMAC",hash:"SHA-256"
-},false,["sign","verify"])}}return{defaultIter:r,password:o,wrap:c,unwrap:l,recovery:f,keys:p,code:()=>u(n(16)),salt:()=>a(n(16)),data:()=>n(64)}})();const Xc={view:"",overview:null,note:"",
-pending:null,invite:null,busy:false};async function Zc(e,t){m();const n=await fetch("/api/"+e,{method:t===undefined?"GET":"POST",cache:"no-store",headers:t===undefined?{}:{
+},false,["sign","verify"])}}return{defaultIter:r,password:o,wrap:c,unwrap:l,recovery:f,keys:p,code:()=>u(n(16)),salt:()=>a(n(16)),data:()=>n(64)}})();const Zc={view:"",overview:null,note:"",
+pending:null,invite:null,busy:false};async function Xc(e,t){m();const n=await fetch("/api/"+e,{method:t===undefined?"GET":"POST",cache:"no-store",headers:t===undefined?{}:{
 "content-type":"application/json"},body:t===undefined?undefined:JSON.stringify(t)});const a=await n.json();if(!n.ok){const e=a.error?.code
 ;throw Error(e==="locked"?"尝试过多，请在 "+Math.ceil(a.error.retryAfter/60)+" 分钟后重试。":{invalid_credentials:"用户名、凭证或邀请码不正确，或账号已停用。",invalid_reset:"重置已过期，请重新输入恢复码。",no_session:"登录已过期，请刷新后重新登录。",
 forbidden:"此账号没有权限。",protected_admin:"不能对管理员执行此操作。",invalid:"请检查输入的格式。",accounts_unavailable:"账号服务暂不可用；仍可在本机记录。"}[e]||"请求失败，请稍后重试。")}return a}async function Gc(e,t){const n=await We({id:e});try{
 await new Promise((e,a)=>{const s=n.transaction("control","readwrite",{durability:"strict"});s.oncomplete=e;s.onabort=()=>a(s.error);s.objectStore("control").put(t,"accountKeys")})}finally{n.close()}}
-function Qc(){Xc.note="";Xc.view="";Xc.invite=null;Xc.overview=null;Xc.pending=null}function el(e,t,n=""){return'<button class="btn ghost sm" type="button" data-account="'+e+'" '+n+">"+t+"</button>"}
-const tl=(e,t,n="text",a="")=>'<label class="f">'+t+'<input id="ac-'+e+'" type="'+n+'" '+a+"></label>";function nl(){if(!e)return"";const t=Xc.view,n=c
+function Qc(){Zc.note="";Zc.view="";Zc.invite=null;Zc.overview=null;Zc.pending=null}function el(e,t,n=""){return'<button class="btn ghost sm" type="button" data-account="'+e+'" '+n+">"+t+"</button>"}
+const tl=(e,t,n="text",a="")=>'<label class="f">'+t+'<input id="ac-'+e+'" type="'+n+'" '+a+"></label>";function nl(){if(!e)return"";const t=Zc.view,n=c
 ;let a=n?"<p>当前账号：<b>"+R(n.username)+"</b> "+R(n.nickname||"")+"</p>":"<p>用邀请码注册，也可以不登录，继续只存本机。</p>";if(n){try{const e=y.getItem("zwgcb-kdf-ms")
 ;if(e!==null&&/^\d+$/.test(e))a+='<p id="ac-kdf-time" class="fine">这台设备计算一次密码用时 '+(Number(e)/1e3).toFixed(2)+" 秒</p>"}catch{}}a+='<p class="fine">访客和每个账号分别保存。登录不会转移访客记录。要在另一台设备恢复，请在下方开启账号同步。</p>'
 ;if(!t)a+=n?el("password","修改密码")+el("logout","退出登录")+(n.role==="admin"?el("manage","管理账号和邀请码"):""):el("login","登录")+el("register","用邀请码注册")+el("recover","忘记密码");else if(t==="receipt"){
-a+="<p>注册成功。这台设备计算一次密码用时 "+(Xc.pending.p.ms/1e3).toFixed(2)+' 秒。请抄下七组恢复码，离开后不会再显示。如果密码和恢复码都丢了，云端记录无法解开。</p><code id="ac-receipt">'+R(Xc.pending.code)+'</code><label><input type="checkbox" id="ac-ack">我已抄下恢复码</label>'+el("ack","继续登录","disabled")
-}else if(t==="logout")a+="<p>保留记录退出后，同一浏览器重新登录仍可使用。本机有记录、保留副本或草稿时不能清除。</p>"+el("keep","保留这台设备上的记录")+el("clear","同时清除这台设备上的记录");else if(t==="manage"&&n?.role==="admin"&&Xc.overview){
-const e=Xc.overview,t=e=>new Date(e).toLocaleDateString("zh-CN",{timeZone:globalThis.StreamZone?.selected||undefined})
+a+="<p>注册成功。这台设备计算一次密码用时 "+(Zc.pending.p.ms/1e3).toFixed(2)+' 秒。请抄下七组恢复码，离开后不会再显示。如果密码和恢复码都丢了，云端记录无法解开。</p><code id="ac-receipt">'+R(Zc.pending.code)+'</code><label><input type="checkbox" id="ac-ack">我已抄下恢复码</label>'+el("ack","继续登录","disabled")
+}else if(t==="logout")a+="<p>保留记录退出后，同一浏览器重新登录仍可使用。本机有记录、保留副本或草稿时不能清除。</p>"+el("keep","保留这台设备上的记录")+el("clear","同时清除这台设备上的记录");else if(t==="manage"&&n?.role==="admin"&&Zc.overview){
+const e=Zc.overview,t=e=>new Date(e).toLocaleDateString("zh-CN",{timeZone:globalThis.StreamZone?.selected||undefined})
 ;a+='<h3>数据库总量</h3><p class="'+(e.db_bytes>4e8?"warn":"fine")+'">'+(e.db_bytes/1e6).toFixed(2)+" / 500 MB</p><h3>邀请码</h3>"+el("issue","生成邀请码")
-;if(Xc.invite)a+="<p>仅本次显示：<code>"+R(Xc.invite)+"</code> "+el("copy","复制")+"</p>"
+;if(Zc.invite)a+="<p>仅本次显示：<code>"+R(Zc.invite)+"</code> "+el("copy","复制")+"</p>"
 ;for(const n of e.invites)a+="<p>"+t(n.expires_at)+" 到期 · "+(n.used_by?"已被 "+R(n.used_by)+" 使用":n.revoked?"已撤销":n.expires_at<=Date.now()?"已过期":"未使用 "+el("revoke","撤销",'data-id="'+R(n.id)+'"'))+"</p>"
 ;a+="<h3>用户</h3>";for(const n of e.users){const e='data-id="'+R(n.id)+'"'
 ;a+='<article class="card"><b>'+R(n.username)+"</b> "+R(n.nickname)+" · "+(n.disabled?"已停用":n.role==="admin"?"管理员":"已启用")+'<p class="fine">注册 '+t(n.created_at)+" · 最近使用 "+t(n.last_seen)+"<br>云端 "+n.doc_count+" 条 · "+n.used_bytes+" B，配额 "+n.quota_bytes/1048576+" MiB</p>"+el("quota","改配额",e)+(n.role==="admin"?"":el(n.disabled?"enable":"disable",n.disabled?"启用":"停用",e)+el("delete","删除账号",e))+"</article>"
@@ -1818,36 +1820,36 @@ const e=Xc.overview,t=e=>new Date(e).toLocaleDateString("zh-CN",{timeZone:global
 ;if(t==="recover")a+=tl("code","恢复码","password",'autocomplete="off"');if(t==="password")a+=tl("old","当前密码","password",'autocomplete="current-password"')
 ;a+=tl("pass",t==="login"?"密码":"新密码（至少 8 位）","password",t==="login"?'autocomplete="current-password"':'autocomplete="new-password"')
 ;if(t!=="login")a+=tl("confirm","再输入一次新密码","password",'autocomplete="new-password"');a+=el("submit",{login:"登录",register:"注册",password:"保存新密码",recover:"重置密码"}[t])}
-if(t&&t!=="receipt")a+=el("back","返回");return'<section class="card" id="account-card"><h2 class="stage">账号</h2>'+a+'<p class="fine" role="status" id="ac-note">'+R(Xc.note)+"</p></section>"}
-function al(){const e=_("#account-card");if(e)e.outerHTML=nl();if(Xc.view==="receipt"){const e=_("#account-card"),t=document.createElement("dialog");t.setAttribute("aria-label","抄下恢复码")
-;t.append(...e.childNodes);t.addEventListener("cancel",e=>e.preventDefault());e.append(t);t.showModal()}}async function sl(e,s){if(pe)await yt();const i=await Zc("auth/login",{username:e,
+if(t&&t!=="receipt")a+=el("back","返回");return'<section class="card" id="account-card"><h2 class="stage">账号</h2>'+a+'<p class="fine" role="status" id="ac-note">'+R(Zc.note)+"</p></section>"}
+function al(){const e=_("#account-card");if(e)e.outerHTML=nl();if(Zc.view==="receipt"){const e=_("#account-card"),t=document.createElement("dialog");t.setAttribute("aria-label","抄下恢复码")
+;t.append(...e.childNodes);t.addEventListener("cancel",e=>e.preventDefault());e.append(t);t.showModal()}}async function sl(e,s){if(pe)await yt();const i=await Xc("auth/login",{username:e,
 authKey:s.authKey});try{if(!a(i.user)||i.user.username!==e)throw Error("账号返回异常");const r=await $c.unwrap(s.kek,i.wrapped_keys);try{await Gc(i.user.id,await $c.keys(r))}finally{r.fill(0)}m()
-;n.setItem(t,JSON.stringify(i.user))}catch{await Zc("auth/logout",{});throw Error("无法在这台设备上保存钥匙，未完成登录。")}try{n.setItem("zwgcb-kdf-ms:"+i.user.id,String(s.ms))}catch{}o.abort()
-;location.replace("#settings");location.reload()}async function il(e,a){const i=e=>_("#ac-"+e)?.value||"",r=i("user").trim(),p=i("pass"),y=Xc.view,g=$c
-;if(["login","register","recover","password","logout","back"].includes(e)){Qc();if(e!=="back")Xc.view=e;al();return}
-if(e==="manage"||["issue","revoke","quota","delete","disable","enable","copy"].includes(e)){if(c?.role!=="admin")return;if(e==="copy"){await navigator.clipboard.writeText(Xc.invite);return}
-Xc.invite=null;if(e==="issue")Xc.invite=(await Zc("admin/invite",{})).code;if(e==="revoke")await Zc("admin/revoke",{id:a.dataset.id});if(["quota","delete","disable","enable"].includes(e)){
-const I=a.dataset.id,E=Xc.overview.users.find(e=>e.id===I),D={action:e,id:I};if(e==="delete"){D.confirm=await gr("永久删除云端数据，无法恢复。请输入用户名 "+E.username+" 确认：");if(D.confirm!==E.username)return}
-if(e==="quota"){const O=await gr("新配额（MiB）",String(E.quota_bytes/1048576));if(O===null)return;if(!/^[0-9]+$/.test(O))throw Error("配额须为非负整数。");D.bytes=Number(O)*1048576}await Zc("admin/user",D)}
-Xc.overview=await Zc("admin/overview");Xc.view="manage";al();return}if(e==="keep"||e==="clear"){if(!c)throw Error("请刷新后重试。");const M=pe?await yt():null;async function j(){
+;n.setItem(t,JSON.stringify(i.user))}catch{await Xc("auth/logout",{});throw Error("无法在这台设备上保存钥匙，未完成登录。")}try{n.setItem("zwgcb-kdf-ms:"+i.user.id,String(s.ms))}catch{}o.abort()
+;location.replace("#settings");location.reload()}async function il(e,a){const i=e=>_("#ac-"+e)?.value||"",r=i("user").trim(),p=i("pass"),y=Zc.view,g=$c
+;if(["login","register","recover","password","logout","back"].includes(e)){Qc();if(e!=="back")Zc.view=e;al();return}
+if(e==="manage"||["issue","revoke","quota","delete","disable","enable","copy"].includes(e)){if(c?.role!=="admin")return;if(e==="copy"){await navigator.clipboard.writeText(Zc.invite);return}
+Zc.invite=null;if(e==="issue")Zc.invite=(await Xc("admin/invite",{})).code;if(e==="revoke")await Xc("admin/revoke",{id:a.dataset.id});if(["quota","delete","disable","enable"].includes(e)){
+const I=a.dataset.id,E=Zc.overview.users.find(e=>e.id===I),D={action:e,id:I};if(e==="delete"){D.confirm=await gr("永久删除云端数据，无法恢复。请输入用户名 "+E.username+" 确认：");if(D.confirm!==E.username)return}
+if(e==="quota"){const O=await gr("新配额（MiB）",String(E.quota_bytes/1048576));if(O===null)return;if(!/^[0-9]+$/.test(O))throw Error("配额须为非负整数。");D.bytes=Number(O)*1048576}await Xc("admin/user",D)}
+Zc.overview=await Xc("admin/overview");Zc.view="manage";al();return}if(e==="keep"||e==="clear"){if(!c)throw Error("请刷新后重试。");const M=pe?await yt():null;async function j(){
 if(!pe||!Ae.db||!navigator.locks||ve?.dirty||!d)throw Error("无法确认记录已保存，请选择保留记录退出。");const e=()=>{throw Error("有未上传的记录、保留副本或草稿，请选择保留记录退出。")};const a=({m:t,snap:n})=>{
 if(t.previous||Object.keys(t.list).length!==1||Object.keys(n.del).length||Object.values(n.drafts).some(e=>e&&Object.keys(e).length)||ue.some(e=>Object.keys(n.cols[e]).length)||Ge().some(e=>e!==null))e()
 };a(M);d();await u;try{await navigator.locks.request(l,{ifAvailable:true},async i=>{if(!i)throw Error("请关闭此账号的其他标签页，再清除本机记录。");a(await yt())
 ;await Ye(["docs","editions","control"],false,async(t,n,a)=>{He(a,M.m);if(await Ve(t.objectStore("docs").count())||await Ve(t.objectStore("editions").count()))e()});pe=false;try{
-await Zc("auth/logout",{});o.abort()}catch(e){pe=true;throw e}m();Ae.db.close();try{await new Promise((e,t)=>{const n=indexedDB.deleteDatabase(De());n.onsuccess=e;n.onerror=()=>t(n.error)})
-;for(const e of[Ie,Ee,L,...Ce,"stream20-claude-history-v1","stream20-claude-tests-v1","stream20-ui","stream20-vault-log","stream20-switch","stream20-source-change","zwgcb-kdf-ms"])n.removeItem(h(e))
-}finally{if(s()?.id===c.id)n.removeItem(t);location.reload()}})}catch(e){await f();throw e}}if(e==="clear")return j();await Zc("auth/logout",{});o.abort();if(s()?.id===c.id)n.removeItem(t)
-;location.reload();return}if(e==="ack"){if(!_("#ac-ack")?.checked)return;return sl(Xc.pending.username,Xc.pending.p)}if(e!=="submit")return
+await Xc("auth/logout",{});o.abort()}catch(e){pe=true;throw e}m();Ae.db.close();try{await new Promise((e,t)=>{const n=indexedDB.deleteDatabase(De());n.onsuccess=e;n.onerror=()=>t(n.error)})
+;for(const e of[Ie,Ee,L,...qe,"stream20-claude-history-v1","stream20-claude-tests-v1","stream20-ui","stream20-vault-log","stream20-switch","stream20-source-change","zwgcb-kdf-ms"])n.removeItem(h(e))
+}finally{if(s()?.id===c.id)n.removeItem(t);location.reload()}})}catch(e){await f();throw e}}if(e==="clear")return j();await Xc("auth/logout",{});o.abort();if(s()?.id===c.id)n.removeItem(t)
+;location.reload();return}if(e==="ack"){if(!_("#ac-ack")?.checked)return;return sl(Zc.pending.username,Zc.pending.p)}if(e!=="submit")return
 ;if(y!=="password"&&!/^[a-z0-9_]{3,20}$/.test(r))throw Error("用户名格式不正确。");if(y!=="login"&&(p.length<8||p!==i("confirm")))throw Error("密码至少 8 位，两次输入必须一致。");const v=async(e,t)=>{
-const n=await Zc("auth/salt?u="+encodeURIComponent(e));return g.password(t,n.kdf_salt,n.kdf_iter)};if(y==="login")return sl(r,await v(r,p));const w=g.defaultIter,b=g.salt(),k=await g.password(p,b,w)
-;let x;try{if(y==="register"){const q=await g.code(),C=await g.recovery(q);x=g.data();await Zc("auth/register",{username:r,nickname:i("nick"),invite:i("invite"),kdf_salt:b,kdf_iter:w,
-authKey:k.authKey,wrapped_keys:await g.wrap(k.kek,x),recovery_wrapped:await g.wrap(C.kek,x),recoveryAuth:C.auth});Xc.pending={code:q,username:r,p:k};Xc.view="receipt";al();return}if(y==="recover"){
-const T=await g.recovery(i("code").trim());const N=await Zc("auth/recover/start",{username:r,recoveryAuth:T.auth});x=await g.unwrap(T.kek,N.recovery_wrapped);await Zc("auth/recover/finish",{
-token:N.token,kdf_salt:b,kdf_iter:w,authKey:k.authKey,wrapped_keys:await g.wrap(k.kek,x)})}else if(y==="password"){const R=await v(c.username,i("old"));const P=await Zc("auth/keys",{
-currentAuth:R.authKey});x=await g.unwrap(R.kek,P.wrapped_keys);await Zc("auth/password",{currentAuth:R.authKey,authKey:k.authKey,kdf_salt:b,kdf_iter:w,wrapped_keys:await g.wrap(k.kek,x)})}Qc()
-;Xc.note="密码已更新，其他设备需要重新登录。";al()}finally{x?.fill(0)}}document.addEventListener("change",e=>{if(e.target.id==="ac-ack")_('#account-card [data-account="ack"]').disabled=!e.target.checked})
-;document.addEventListener("click",async e=>{const t=e.target.closest?.("[data-account]");if(!t||Xc.busy)return;Xc.busy=true;t.disabled=true;const n=_("#ac-note");if(n)n.textContent="处理中…";try{
-await il(t.dataset.account,t);if(n?.isConnected)n.textContent=""}catch(e){if(n?.isConnected)n.textContent=e.name==="TypeError"?"连接失败，请检查网络后重试。":e.message}finally{Xc.busy=false;t.disabled=false}})
+const n=await Xc("auth/salt?u="+encodeURIComponent(e));return g.password(t,n.kdf_salt,n.kdf_iter)};if(y==="login")return sl(r,await v(r,p));const w=g.defaultIter,b=g.salt(),k=await g.password(p,b,w)
+;let x;try{if(y==="register"){const C=await g.code(),q=await g.recovery(C);x=g.data();await Xc("auth/register",{username:r,nickname:i("nick"),invite:i("invite"),kdf_salt:b,kdf_iter:w,
+authKey:k.authKey,wrapped_keys:await g.wrap(k.kek,x),recovery_wrapped:await g.wrap(q.kek,x),recoveryAuth:q.auth});Zc.pending={code:C,username:r,p:k};Zc.view="receipt";al();return}if(y==="recover"){
+const T=await g.recovery(i("code").trim());const N=await Xc("auth/recover/start",{username:r,recoveryAuth:T.auth});x=await g.unwrap(T.kek,N.recovery_wrapped);await Xc("auth/recover/finish",{
+token:N.token,kdf_salt:b,kdf_iter:w,authKey:k.authKey,wrapped_keys:await g.wrap(k.kek,x)})}else if(y==="password"){const R=await v(c.username,i("old"));const P=await Xc("auth/keys",{
+currentAuth:R.authKey});x=await g.unwrap(R.kek,P.wrapped_keys);await Xc("auth/password",{currentAuth:R.authKey,authKey:k.authKey,kdf_salt:b,kdf_iter:w,wrapped_keys:await g.wrap(k.kek,x)})}Qc()
+;Zc.note="密码已更新，其他设备需要重新登录。";al()}finally{x?.fill(0)}}document.addEventListener("change",e=>{if(e.target.id==="ac-ack")_('#account-card [data-account="ack"]').disabled=!e.target.checked})
+;document.addEventListener("click",async e=>{const t=e.target.closest?.("[data-account]");if(!t||Zc.busy)return;Zc.busy=true;t.disabled=true;const n=_("#ac-note");if(n)n.textContent="处理中…";try{
+await il(t.dataset.account,t);if(n?.isConnected)n.textContent=""}catch(e){if(n?.isConnected)n.textContent=e.name==="TypeError"?"连接失败，请检查网络后重试。":e.message}finally{Zc.busy=false;t.disabled=false}})
 ;const rl={site:3e4,health:2e4,headers:9e4,idle:12e4,firstSignal:15e4,firstText:48e4,progress:18e4,heartbeat:15e3,clientIdle:6e4,chat:6e5,explore:6e5,summary:3e5,hyps:3e5,memory:12e4,grace:45e3,
 attempts:3,retryBudget:3e4,errorBody:5e3,backoff:600,jitter:250};const ol=["input_tokens","output_tokens","cache_read_input_tokens","cache_creation_input_tokens","cache_hit"]
 ;const cl=["end_turn","max_tokens","length","stop_sequence","refusal","tool_use","pause_turn","model_context_window_exceeded"];function ll(e,t){const n=t?.error||t
@@ -1892,8 +1894,8 @@ const El=e=>["health","probe"].includes(e)?"stream20-claude-tests-v1":"stream20-
 ;return[...a.values()].sort((e,t)=>t.start-e.start).slice(0,30)}function Al(e){if(o.signal.aborted||e.cleared)return;const t=Il(e);if(!t)return;const n=El(e.mode)
 ;const a=[t,...Ml(e.mode).filter(e=>e.id!==t.id)].sort((e,t)=>t.start-e.start).slice(0,30);try{y.setItem(n,JSON.stringify(a));Dl.delete(e.id)}catch{Ol=true;Dl.set(e.id,t)
 ;if(Dl.size>60)Dl.delete(Dl.keys().next().value)}}function jl(e,t,n){const a=Math.max(0,Date.now()-e.start);if(e.events.length<32||!["hidden","visible"].includes(t))e.events.push({name:t,ms:a,n:n})
-;Al(e)}function ql(e){const t=e.split("/").pop();const n={v:1,id:"REQ-"+crypto.randomUUID(),mode:t,start:Date.now(),online:navigator.onLine,result:"unknown",attempts:[],events:[]}
-;if(!["health","probe"].includes(t))ai.diag=n;jl(n,"start");return n}function Cl(){for(const e of["chat","health"])y.removeItem(El(e));Dl.clear();Ol=false
+;Al(e)}function Cl(e){const t=e.split("/").pop();const n={v:1,id:"REQ-"+crypto.randomUUID(),mode:t,start:Date.now(),online:navigator.onLine,result:"unknown",attempts:[],events:[]}
+;if(!["health","probe"].includes(t))ai.diag=n;jl(n,"start");return n}function ql(){for(const e of["chat","health"])y.removeItem(El(e));Dl.clear();Ol=false
 ;for(const e of[ai.request,ai.hypRequest,chat.request,ai.test])if(e?.diag)e.diag.cleared=true;ai.diag=null}const Tl=e=>e==null?"未获取":new Date(e).toLocaleString("zh-CN",{hour12:false,
 timeZone:globalThis.StreamZone?.selected||undefined});const Ll=e=>e==null?"未获取":(e/1e3).toFixed(3)+" 秒";const Nl=e=>e==null?"未获取":e?"是":"否";function _l(e){const t=Il(e);if(!t)return""
 ;const n=t.attempts,a=n.at(-1),s=t.mode==="health",i=!s&&t.mode!=="hyps";const r=e=>e==null?"未获取":e?"正常":"异常"
@@ -1912,39 +1914,39 @@ return!!(ai.restoring||ai.request||ai.hypRequest||ai.test||typeof chat!=="undefi
 return window.confirm((e?"将参考原问题、材料和已收到的正文发起新请求续写，可能出现重复。":"将按原问题和当时的材料重新请求，原请求可能已被受理。")+"可能产生新的 API 调用费用。是否继续？")}function Fl(e,t){if(!e)return t;if(e.length>=12&&t.startsWith(e))return t
 ;const n=e.slice(-4096);if(t.length>=12){const a=t.slice(0,12);for(let s=n.indexOf(a);s>=0;s=n.indexOf(a,s+1)){if(t.startsWith(n.slice(s)))return e+t.slice(n.length-s)}}return e+t}
 function Jl(e,t,n,a){const s=t?.generation;const i={id:e.id,version:n?s.version||s.id:e.id,state:"unknown"};if(n)i.contributors=[...s.contributors||[],s.id].slice(-29)
-;if(s?.previous)i.previous=Z(s.previous);else if(!n&&s&&(t.content||t.text)){const{base:e,hyps:n,...r}=s;i.previous={text:t.content||t.text,generation:Z(r)};if(t.at)i.previous.at=t.at
-;if(t.stopReason)i.previous.stopReason=t.stopReason;if(a)i.previous.cards=Z(a)}return i}function Ul(e){return typeof e.previous==="string"?{text:e.previous,generation:{
-id:"legacy-"+crypto.randomUUID(),state:"unknown"}}:Z(e.previous)}function Wl(e){return!!e.generated?.trim()&&e.text!==e.prefix}function Kl(e){return!o.signal.aborted&&c?.id===e.owner}function Vl(e,t){
+;if(s?.previous)i.previous=X(s.previous);else if(!n&&s&&(t.content||t.text)){const{base:e,hyps:n,...r}=s;i.previous={text:t.content||t.text,generation:X(r)};if(t.at)i.previous.at=t.at
+;if(t.stopReason)i.previous.stopReason=t.stopReason;if(a)i.previous.cards=X(a)}return i}function Ul(e){return typeof e.previous==="string"?{text:e.previous,generation:{
+id:"legacy-"+crypto.randomUUID(),state:"unknown"}}:X(e.previous)}function Wl(e){return!!e.generated?.trim()&&e.text!==e.prefix}function Kl(e){return!o.signal.aborted&&c?.id===e.owner}function Vl(e,t){
 e.messages.push({role:"assistant",content:t},{role:"user",content:"请紧接上文自然续写，不要重复已有文字。"})}function Yl(e,t){for(const n of ol)if(vl(t?.[n])!=null)e[n]=t[n]
 ;if(typeof t?.cache_hit==="boolean")e.cache_hit=t.cache_hit}function $l(e,t,n){if(n.type==="error")throw{code:ll(200,n)};const a=dl(n),s=Math.max(0,Date.now()-t.start);if(n.type==="message_start"){
 e.model=t.returned=bl(n.message?.model);e.createdTokens=vl(n.message?.usage?.cache_creation_input_tokens)||0;Yl(t,n.message?.usage)}if(n.type==="message_delta"){Yl(t,n.usage)
 ;const a=n.delta?.stop_reason;if(a!=null){const n=cl.includes(a)?a:"unknown";if(e.stopReason&&e.stopReason!==n)throw{code:"data_error"};e.stopReason=t.stopReason=n}}if(n.type==="message_stop"){
 e.ended=t.ended=true;jl(t,"stop");return}if(!a)return;t.stream=true;if(t.firstSignal==null){t.firstSignal=s;jl(t,"model")}const i=n.content_block||n.delta;if(a==="thinking"){
 if(typeof i.thinking==="string")e.thinking+=i.thinking;e.phase="正在思考";if(!t.thinking){t.thinking=true;jl(t,"thinking")}}if(a==="text"){if(t.firstText==null){t.firstText=s
-;e.firstText=performance.now()||1;jl(t,"text")}e.generated=(e.generated||"")+i.text;e.text=Fl(e.prefix,e.generated);return true}}function Xl(e,t){
+;e.firstText=performance.now()||1;jl(t,"text")}e.generated=(e.generated||"")+i.text;e.text=Fl(e.prefix,e.generated);return true}}function Zl(e,t){
 const n=e.diag,a=n.attempts.at(-1),s=Date.now()-n.start;if(t.step==="authorized"){n.configured=n.authorized=true;n.model=bl(t.model);n.max=t.max;n.effort=t.effort;e.phase="正在等待响应"
 }else if(t.step==="attempt"){if(a?.delay!=null)a.wait=vl(t.wait);n.attempts.push({n:t.n,node:t.node,start:s});n.after=undefined;n.sent=true
 ;e.phase=t.n===1?"正在等待响应":(t.node==="backup"?"正在尝试备用连接":"正在重新连接")+" · 第 "+(t.n-1)+" 次"}else if(t.step==="headers"&&a){a.status=t.status;a.ms=t.ms;e.phase="正在等待响应"}else if(t.step==="outcome"&&a){
 Object.assign(a,{code:t.code,delay:t.delay,after:t.after,duration:t.duration});n.after=t.after
 ;if(t.delay!=null)e.phase=(t.code==="rate_limited"?"请求较为频繁，等待重试":t.next==="backup"?"正在尝试备用连接":"正在重新连接")+" · 第 "+t.n+" 次"}else if(t.step==="failure")throw{code:wl(t.code,yl)||"unknown"};else return
-;jl(n,t.step,t.n)}async function Zl(e,t,n=()=>{}){const a=e.diag,s=a.mode,i=s==="health",r=s==="probe",c=r?"chat":s;const l=AbortSignal.any([o.signal,e.ctl.signal]);let d,u,f,p="client",m,h=()=>{}
+;jl(n,t.step,t.n)}async function Xl(e,t,n=()=>{}){const a=e.diag,s=a.mode,i=s==="health",r=s==="probe",c=r?"chat":s;const l=AbortSignal.any([o.signal,e.ctl.signal]);let d,u,f,p="client",m,h=()=>{}
 ;const y=t=>{if(!l.aborted){e.failure=t;e.ctl.abort()}};const g=(e,t)=>setTimeout(()=>y(t),e);const refresh=()=>{const t=_('[data-claude-status="'+a.id+'"]');if(t)t.textContent=Rl(e)};const v=()=>{
 refresh();u=setTimeout(v,1e3)};const w=()=>{const t=document.visibilityState==="hidden";if(t)e.flush?.();jl(a,t?"hidden":"visible");refresh()};const b=()=>{jl(a,"offline");y("offline")};let k=false,x
 ;const I=()=>{k=true;e.flush?.();clearTimeout(x);x=setTimeout(()=>{k=false},1500)};const E=()=>{e.flush?.();e.unconfirmed=true;e.ctl.abort()};const D=()=>{
 if(a.response!=null&&document.visibilityState==="visible")M(rl.clientIdle)};const O=()=>e.flush?.();const M=e=>{clearTimeout(d);d=g(e,"link_timeout")};const j=()=>l.throwIfAborted();try{j()
 ;if(navigator.onLine===false)throw{code:"offline"};const o=i?undefined:JSON.stringify(t);if(o&&(new TextEncoder).encode(o).length>(c==="chat"?262144:65536))throw{code:"too_large"};p="site"
 ;document.addEventListener("visibilitychange",w);document.addEventListener("visibilitychange",D);document.addEventListener("freeze",O);window.addEventListener("offline",b)
-;window.addEventListener("pagehide",E);window.addEventListener("beforeunload",I);if(!i)h=Vd(e);v();f=g(i?rl.health:rl[c]+rl.grace,i?"site_timeout":"total_timeout");d=g(rl.site,"site_timeout")
-;const u=ud("/api/"+c,{cache:"no-store",method:i?"GET":"POST",headers:{"x-ai-protocol":"1","x-ai-request-id":a.id,...i?{}:{"Content-Type":"application/json"}},body:o,signal:l});let y
+;window.addEventListener("pagehide",E);window.addEventListener("beforeunload",I);if(!i)h=Yd(e);v();f=g(i?rl.health:rl[c]+rl.grace,i?"site_timeout":"total_timeout");d=g(rl.site,"site_timeout")
+;const u=fd("/api/"+c,{cache:"no-store",method:i?"GET":"POST",headers:{"x-ai-protocol":"1","x-ai-request-id":a.id,...i?{}:{"Content-Type":"application/json"}},body:o,signal:l});let y
 ;const k=new Promise((e,t)=>{y=()=>t(l.reason);l.addEventListener("abort",y,{once:true})});let x;try{x=await Promise.race([u,k])}finally{l.removeEventListener("abort",y)}j();a.status=x.status
 ;a.response=Date.now()-a.start;jl(a,"response");M(rl.clientIdle);e.phase="正在等待响应";refresh();if(!x.ok){const e=await x.json().catch(()=>null)
 ;const t=wl(e?.error?.code,yl)||(x.status===413?"too_large":"site");if(["forbidden","unauthorized","no_session","identity_changed","accounts_unavailable"].includes(t))p="access"
 ;if(["forbidden","unauthorized","no_session"].includes(t))a.authorized=false;if(t==="not_configured"){a.authorized=true;a.configured=false}
-if(/^\d+$/.test(x.headers.get("retry-after")))a.after=Number(x.headers.get("retry-after"))*1e3;throw{code:t}}const q=x.headers.get("x-ai-protocol")==="1";if(i){const e=await x.json();j()
+if(/^\d+$/.test(x.headers.get("retry-after")))a.after=Number(x.headers.get("retry-after"))*1e3;throw{code:t}}const C=x.headers.get("x-ai-protocol")==="1";if(i){const e=await x.json();j()
 ;if(!e.ok||!e.chat||!e.summary)throw{code:"not_configured"};a.configured=a.authorized=true;a.model=bl(e.chat.model);a.summaryModel=bl(e.summary.model);a.effort=e.chat.effort;a.max=e.chat.max
-;a.backup=e.backup;ai.models=e.models;jl(a,"authorized")}else if(s==="hyps"&&!q){m=await x.json();j()}else{if(!x.body||!x.headers.get("content-type")?.includes("text/event-stream"))throw{
-code:"data_error"};p="relay";await ul(x.body,l,t=>{j();if(q){if(t.type!=="journal")throw{code:"data_error"};if(t.step==="result"&&s==="hyps"){m=t.result;a.returned=bl(t.model);Yl(a,t.usage)
-;a.stopReason="end_turn";jl(a,"result");return true}if(t.step!=="model"){Xl(e,t);refresh();return}t=t.event}p="stream";a.ended??=false;a.thinking??=false;if($l(e,a,t)){if(!e.painted){e.painted=true
+;a.backup=e.backup;ai.models=e.models;jl(a,"authorized")}else if(s==="hyps"&&!C){m=await x.json();j()}else{if(!x.body||!x.headers.get("content-type")?.includes("text/event-stream"))throw{
+code:"data_error"};p="relay";await ul(x.body,l,t=>{j();if(C){if(t.type!=="journal")throw{code:"data_error"};if(t.step==="result"&&s==="hyps"){m=t.result;a.returned=bl(t.model);Yl(a,t.usage)
+;a.stopReason="end_turn";jl(a,"result");return true}if(t.step!=="model"){Zl(e,t);refresh();return}t=t.event}p="stream";a.ended??=false;a.thinking??=false;if($l(e,a,t)){if(!e.painted){e.painted=true
 ;refresh()}n()}else if(!e.firstText)refresh();return e.ended},()=>M(rl.clientIdle));j()}if(s==="hyps"){
 if(!Array.isArray(m?.hyps)||m.hyps.length>3||m.hyps.some(e=>typeof e?.text!=="string"||!e.text.trim()||e.text.length>300||typeof e.why!=="string"||!e.why.trim()||e.why.length>600))throw{
 code:"data_error"}}else if(!i){p="output";if(!e.ended)throw{code:"incomplete"};if(["max_tokens","length"].includes(e.stopReason))throw{code:e.generated?.trim()?"max_tokens":"thinking_limit"}
@@ -1962,7 +1964,7 @@ return kl(e)?'<button type="button" class="linkbtn" data-claude="'+e+'">'+t+"</b
 ;if(n.length)t+="<details><summary>此前续写诊断</summary>"+n.map((e,t)=>Gl(e,"续写 "+(t+1))).join("")+"</details>"}return t+Gl(e.lastFailure,"最近失败诊断")}function ed(e,t,n){const{id:a,previous:s}=t
 ;const i=(t,n)=>'<button type="button" class="linkbtn" data-act="'+e+'Recover" data-id="'+R(a)+'" data-op="'+n+'">'+t+"</button>"
 ;return'<div class="claude-actions">'+(n?i("继续生成","continue"):"")+i(n?"重新生成":"重试","retry")+(s?i("恢复原回答","restore"):"")+Ql(t)+"</div>"}function td(){if(!e)return""
-;return'<section class="card" id="'+(dd?"settings-ai":"settings-claude")+'" ><h2 class="stage">Claude 服务</h2><button type="button" class="btn ghost sm" data-claude="open">服务状态与故障诊断</button></section>'
+;return'<section class="card" id="'+(ud?"settings-ai":"settings-claude")+'" ><h2 class="stage">Claude 服务</h2><button type="button" class="btn ghost sm" data-claude="open">服务状态与故障诊断</button></section>'
 }function nd(e){if(!e)return'<p class="fine">该回答对应的诊断记录已不在当前保存范围内，可能已清空或超过保留上限。</p>';let t="";return'<dl class="claude-facts">'+_l(e).split("\n").map(e=>{
 const n=e.indexOf("  "),a=e.slice(0,n),s=e.slice(n+2);const i={"浏览器联网信号":"连接与输出","请求模型":"模型配置","对话模型":"模型配置","连接耗时":"阶段耗时",input_tokens:"用量与节点","第 1 次":"节点尝试"
 }[a]||(a.startsWith("+")&&t!=="时间线"?"时间线":"");if(i)t=i;return(i?"</dl><h3>"+i+'</h3><dl class="claude-facts">':"")+"<dt>"+R(a)+"</dt><dd>"+R(s)+"</dd>"}).join("")+"</dl>"}const ad={filter:"all",
@@ -1976,210 +1978,227 @@ all:"全部",...pl
 }).map(([e,t])=>'<option value="'+e+'"'+(e===ad.filter?" selected":"")+">"+t+"</option>").join("")+'</select><input id="claude-search" placeholder="按请求编号查找" aria-label="请求编号" value="'+R(ad.query)+'"></div>'+'<div class="claude-actions">'+s("batch","复制筛选结果")+s("clear","清空诊断记录")+'</div><div id="claude-list">'+id(n.filter(sd))+"</div>"
 ;const r=()=>{ad.filter=_("#claude-filter").value;ad.query=_("#claude-search").value.trim();_("#claude-list").innerHTML=id(n.filter(sd))};_("#claude-filter").onchange=r;_("#claude-search").oninput=r}
 if(Ol)t.insertAdjacentHTML("afterbegin",'<p class="ai-error">本机诊断存储异常，部分记录可能仅本次可见。</p>');if(!t.open)t.showModal();t.scrollTop=0}async function od(e){if(zl()||o.signal.aborted)return
-;if(e==="probe"&&!window.confirm("真实模型检测将发送一次简短的 Claude 请求，可能产生少量 API 调用费用。继续吗？"))return;const t=ai.test={ctl:new AbortController,text:"",thinking:"",diag:ql(e)};rd();try{await Zl(t,e==="probe"?{
+;if(e==="probe"&&!window.confirm("真实模型检测将发送一次简短的 Claude 请求，可能产生少量 API 调用费用。继续吗？"))return;const t=ai.test={ctl:new AbortController,text:"",thinking:"",diag:Cl(e)};rd();try{await Xl(t,e==="probe"?{
 messages:[{role:"user",content:"只回复 OK"}]}:null)}finally{ai.test=null;if(_("#claude-center").open&&!o.signal.aborted&&!ad.current)rd(t.diag.id)}}document.addEventListener("click",async e=>{
 const t=e.target.closest?.("[data-claude]")?.dataset.claude;if(!t||o.signal.aborted)return;e.preventDefault();const n=_("#claude-center");if(t==="close")n.close();if(t==="open"){ad.filter="all"
 ;ad.query="";rd()}if(t==="back")rd();if(kl(t))rd(t);if(t==="health"||t==="probe")await od(t);if(t==="stop"&&ai.test){ai.test.stopped=true;ai.test.ctl.abort()}
-if(t==="clear"&&window.confirm("清空本机本账号的业务诊断和检测记录？聊天、复盘和设置会保留。")){try{Cl();rd()}catch{le("清空失败，请检查存储权限。")}}if(t==="copy"||t==="batch"){
+if(t==="clear"&&window.confirm("清空本机本账号的业务诊断和检测记录？聊天、复盘和设置会保留。")){try{ql();rd()}catch{le("清空失败，请检查存储权限。")}}if(t==="copy"||t==="batch"){
 const e=t==="batch"?Ml().filter(sd):[...Ml(),...Ml("health")].filter(e=>e.id===ad.current);if(!e.length)return le("没有可复制的记录。");const a=e.map(_l).join("\n\n——\n\n");try{
 await navigator.clipboard.writeText(a);if(n.open)n.querySelector('[data-claude="'+t+'"]').textContent="已复制 "+e.length+" 条"}catch{if(n.open){const e=document.createElement("textarea");e.readOnly=true
 ;e.value=a;n.prepend(e);e.select()}}}});o.signal.addEventListener("abort",()=>{Dl.clear();ai.diag=null;ai.test?.ctl.abort();_("#claude-center")?.replaceChildren?.()})
-;_("#claude-center")?.addEventListener("close",()=>{if(ai.test){ai.test.stopped=true;ai.test.ctl.abort()}});const cd=yl
-;const ld=[["review","当天复盘"],["preds","预测"],["caps","随手记"],["events","单件复盘"],["archives","对话存档"],["hyps","当天关联的假设"],["timeline","时序"]];const ai={sessions:new Map,date:null,models:null,request:null,
-confirm:null,texts:new Map,diag:null,hypResults:new Map,hypRequest:null};let dd=v;function ud(e,t){const n=AbortSignal.any([o.signal,t.signal]);return fetch(e,{...t,signal:n,headers:{...t.headers,
-"x-journal-owner":c?.id||"guest"}})}if(e&&!dd)document.documentElement?.classList.add("journal-no-ai");function fd(e=ai.date){if(!ai.sessions.has(e)){
-const t=be["ai-explore:"+e]||{},n=Array.isArray(t.messages)?t.messages.filter(e=>["user","assistant"].includes(e.role)&&typeof e.content==="string"):[];let a=typeof t.input==="string"?t.input:""
-;if(n.at(-1)?.role==="user"&&!a)a=n.pop().content;ai.sessions.set(e,{date:e,tab:"summary",messages:n,input:a,materials:t.materials||null,selection:t.selection||null,
-contextSummary:t.contextSummary||"",roundModel:t.model||"",roundId:t.id||X(),consent:null,summaryPreview:be["ai-summary:"+e]?.text||null,summaryNotice:"",exploreNotice:n.length||a?"已恢复本机草稿":"",
-summaryError:"",exploreError:"",retry:null,tokens:0})}return ai.sessions.get(e)}function pd(){return Object.assign({review:true,preds:true,caps:true,events:false,timeline:false,archives:false,
-hyps:false},$s.aiMaterials||{})}function md(e){const t=e.evening;if(!t)return"";const n=t.raw||{},a=[],s=(e,t)=>{if(t)a.push(e+"："+String(t))};if(t.mode==="min"){s("不一样的一刻",n.q1);s("在乎的",n.q2)}else{
-const e=n.A||{},t=n.C||{},a=n.E||{};s("时间最多的三块",[e.b0,e.b1,e.b2].filter(Boolean).join(" / "));s("主动做的事",e.self);s("意外回看",n.surprise)
+;_("#claude-center")?.addEventListener("close",()=>{if(ai.test){ai.test.stopped=true;ai.test.ctl.abort()}});const cd=(()=>{const e=()=>h("stream20-ai-time-once");const t=()=>$s.aiTimeAuto!==false
+;let n=null,a=false;function s(){if(!a){a=true;try{const t=JSON.parse(sessionStorage.getItem(e()))
+;if(se(t?.date)&&typeof t.clock==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t.clock)&&H.options.has(t.zone)&&Number.isInteger(t.offset)&&t.offset>=-720&&t.offset<=840)n=t}catch{}}return n}
+function i(t){n=t;a=true;try{if(t)sessionStorage.setItem(e(),JSON.stringify(t));else sessionStorage.removeItem(e())}catch{}}function r(){const{date:e,clock:t}=H.parts()
+;return H.options.get(H.selected)+" · "+e+" "+t}function o(e){return e.date+" "+e.clock+" · "+H.options.get(e.zone)}function c(){const e=s()
+;return'<div class="ai-time-summary"><div><strong>AI 参考时间</strong><p class="fine" data-clock-now>'+R(r())+"</p></div>"+'<button type="button" class="linkbtn" data-act="clockEdit">'+(e?"修改":"指定时间")+" ›</button></div>"+(e?d():'<p class="fine" data-time-mode>默认跟随项目时钟。'+(t()?"AI 可根据问题临时切换。":"AI 自动切换已关闭。")+"</p>")
+}function l(){return ud?'<section class="card" id="ai-time-settings">'+c()+"</section>":""}function d(){const e=s();if(!e)return""
+;return'<div class="ai-time-once"><button type="button" class="linkbtn" data-act="clockEdit">下次提问 · '+R(o(e))+"</button>"+'<button type="button" class="linkbtn" data-act="clockClear">取消</button></div>'
+}function u(){const e=_("#chat-dialog"),n=s()||H.parts()
+;e.innerHTML='<div class="ai-time-panel"><header class="row"><h2>AI 参考时间</h2><button type="button" class="icon-button" data-act="chatDialogClose" aria-label="关闭">×</button></header>'+'<p class="fine">项目时钟</p><p data-clock-now>'+R(r())+"</p>"+'<label class="chat-toggle"><input type="checkbox" id="ai-time-auto"'+(t()?" checked":"")+">允许 AI 根据问题临时切换</label>"+'<p class="fine">默认按项目时间回答。例如问“假设现在是明早八点”，AI 可以按那个时间回答。只影响本次提问。</p>'+'<fieldset><legend>仅指定下一次提问</legend><label>日期<input id="ai-time-date" type="date" min="1000-01-01" max="9999-12-31" value="'+R(n.date)+'"></label>'+'<label>时分<input id="ai-time-clock" type="time" step="60" value="'+R(n.clock)+'"></label></fieldset>'+'<p class="fine">手动指定优先，按当前项目时区解释。用于下一条聊天或复盘探索，不会切换记录日期或发送该日记录。</p>'+'<p role="alert" id="ai-time-error" class="ai-error"></p><div class="row"><button class="btn ghost sm" type="button" data-act="clockFollow">跟随项目</button><button class="btn sm" type="button" data-act="clockApply">用于下次提问</button></div></div>'
+;if(!e.open)e.showModal();e.scrollTop=0}function f(e){let t=null;if(e){const e=_("#ai-time-date").value,n=_("#ai-time-clock").value,a=_("#ai-time-error")
+;if(!se(e)||e<"1000-01-01"||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(n)){a.textContent="请选择完整的日期和时分。";return}const s=H.instant(e+"T"+n),i=H.parts(s);if(!Number.isFinite(s)||i.date!==e||i.clock!==n){
+a.textContent="这个时区当天没有这个时刻，请换一个时间。";return}t={date:e,clock:n,zone:H.selected,offset:H.offset(s)/6e4}}p();i(t);_("#chat-dialog").close();render(true);le(t?"已指定下次提问的参考时间。":"已跟随项目时钟。")}function p(){
+$s.aiTimeAuto=_("#ai-time-auto").checked;ba();for(const e of document.querySelectorAll("[data-time-mode]"))e.textContent="默认跟随项目时钟。"+(t()?"AI 可根据问题临时切换。":"AI 自动切换已关闭。")}
+document.addEventListener("change",e=>{if(e.target.id==="ai-time-auto")p()});function m(){i(null);if(_("#chat-dialog").open)_("#chat-dialog").close();render(true)}function y(e,n,a,i){
+const r=e.projectTime=H.forAI(n);r.allowAuto=t();const o=a?s():i;if(o)r.reference={date:o.date,clock:o.clock,zone:o.zone,offset:o.offset};return o}function g(e){if(e&&e===s())i(null)}function v(){
+for(const e of document.querySelectorAll("[data-clock-now]"))e.textContent=r()}for(const e of["stream:minute","stream:zone"])window.addEventListener(e,v);return{prepare:y,consume:g,pending:s,card:l,
+chip:d,options:c,edit:u,apply:f,clear:m,label:o}})();const ld=yl;const dd=[["review","当天复盘"],["preds","预测"],["caps","随手记"],["events","单件复盘"],["archives","对话存档"],["hyps","当天关联的假设"],["timeline","时序"]]
+;const ai={sessions:new Map,date:null,models:null,request:null,confirm:null,texts:new Map,diag:null,hypResults:new Map,hypRequest:null};let ud=v;function fd(e,t){
+const n=AbortSignal.any([o.signal,t.signal]);return fetch(e,{...t,signal:n,headers:{...t.headers,"x-journal-owner":c?.id||"guest"}})}if(e&&!ud)document.documentElement?.classList.add("journal-no-ai")
+;function pd(e=ai.date){if(!ai.sessions.has(e)){const t=be["ai-explore:"+e]||{},n=Array.isArray(t.messages)?t.messages.filter(e=>["user","assistant"].includes(e.role)&&typeof e.content==="string"):[]
+;let a=typeof t.input==="string"?t.input:"";if(n.at(-1)?.role==="user"&&!a)a=n.pop().content;ai.sessions.set(e,{date:e,tab:"summary",messages:n,input:a,materials:t.materials||null,
+selection:t.selection||null,contextSummary:t.contextSummary||"",roundModel:t.model||"",roundId:t.id||Z(),consent:null,summaryPreview:be["ai-summary:"+e]?.text||null,summaryNotice:"",
+exploreNotice:n.length||a?"已恢复本机草稿":"",summaryError:"",exploreError:"",retry:null,tokens:0})}return ai.sessions.get(e)}function md(){return Object.assign({review:true,preds:true,caps:true,
+events:false,timeline:false,archives:false,hyps:false},$s.aiMaterials||{})}function hd(e){const t=e.evening;if(!t)return"";const n=t.raw||{},a=[],s=(e,t)=>{if(t)a.push(e+"："+String(t))}
+;if(t.mode==="min"){s("不一样的一刻",n.q1);s("在乎的",n.q2)}else{const e=n.A||{},t=n.C||{},a=n.E||{};s("时间最多的三块",[e.b0,e.b1,e.b2].filter(Boolean).join(" / "));s("主动做的事",e.self);s("意外回看",n.surprise)
 ;[["那一刻","fact"],["脑子里的原话","quote"],["身体感觉","body"],["做了什么","did"],["在乎的","care"],["第三人称回看","third"]].forEach(([e,n])=>s(e,t[n]));s("明天留意",a.watch);s("明天的预测",a.tmr)}s("写下的假设",t.D&&t.D.text)
-;return a.join("\n")}function hd(e){const t=S.days[e]||G(e),n=Zt(e),a=Qt(e),s=new Set;(t.preds||[]).forEach(e=>{if(e.hid)s.add(e.hid)});(t.caps||[]).forEach(e=>{if(e.hyp)s.add(e.hyp)})
+;return a.join("\n")}function yd(e){const t=S.days[e]||G(e),n=Xt(e),a=Qt(e),s=new Set;(t.preds||[]).forEach(e=>{if(e.hid)s.add(e.hid)});(t.caps||[]).forEach(e=>{if(e.hyp)s.add(e.hyp)})
 ;if(t.evening&&t.evening.D&&t.evening.D.hid)s.add(t.evening.D.hid);n.forEach(e=>{if(e.Dres&&e.Dres.hid)s.add(e.Dres.hid)})
-;const i=Object.values(S.hyps).filter(t=>s.has(t.id)||(t.ev||[]).some(t=>t.date===e));return{timeline:yo(t,e),review:md(t),preds:(t.preds||[]).map(e=>({text:e.text||"",result:e.result||"",
+;const i=Object.values(S.hyps).filter(t=>s.has(t.id)||(t.ev||[]).some(t=>t.date===e));return{timeline:yo(t,e),review:hd(t),preds:(t.preds||[]).map(e=>({text:e.text||"",result:e.result||"",
 actual:e.actual||""})),caps:(t.caps||[]).filter(t=>ti(e,t)).map(e=>({time:K(e.at),fact:e.fact||"",emos:e.emos||[],inten:e.inten||0,quote:e.quote||"",care:e.care||""})),events:n.map(or).join("\n\n"),
 archives:a.map(e=>{const t=e.data||{},n=t.summary||{},a=t.deep_dive||{};return[n.headline,...n.points||[],a.moment,...a.timeline||[],...t.open_questions||[]].filter(Boolean).join("\n")}).join("\n\n"),
-hyps:i.map(e=>({no:e.no||0,text:ae(e),sup:Kt(e,"sup"),con:Kt(e,"con")}))}}function yd(e,t){const n=hd(e),a=[];["review","events","archives"].forEach(e=>{
-if(t[e]&&n[e])a.push(ld.find(t=>t[0]===e)[1]+"\n"+n[e])});return{...t.timeline?{timeline:n.timeline}:{},review:a.join("\n\n"),preds:t.preds?n.preds:[],caps:t.caps?n.caps:[],hyps:t.hyps?n.hyps:[]}}
-function gd(e){if(e.materials){const t=e.materials
+hyps:i.map(e=>({no:e.no||0,text:ae(e),sup:Kt(e,"sup"),con:Kt(e,"con")}))}}function gd(e,t){const n=yd(e),a=[];["review","events","archives"].forEach(e=>{
+if(t[e]&&n[e])a.push(dd.find(t=>t[0]===e)[1]+"\n"+n[e])});return{...t.timeline?{timeline:n.timeline}:{},review:a.join("\n\n"),preds:t.preds?n.preds:[],caps:t.caps?n.caps:[],hyps:t.hyps?n.hyps:[]}}
+function vd(e){if(e.materials){const t=e.materials
 ;return[t.timeline?.length?"时序 "+t.timeline.length+" 项":"",t.review?"当天文字材料":"",t.preds.length?"预测 "+t.preds.length+" 条":"",t.caps.length?"随手记 "+t.caps.length+" 条":"",t.hyps.length?"当天关联假设 "+t.hyps.length+" 条":""].filter(Boolean).join("、")+"（本轮已固定）"
-}const t=e.selection||pd(),n=hd(e.date)
-;return ld.filter(([e])=>t[e]&&(typeof n[e]==="string"?n[e].length:n[e].length)).map(([e,t])=>t+(Array.isArray(n[e])?" "+n[e].length+" 条":"")).join("、")||"尚未选择材料"}function vd(e,t,n,a=[]){
-const s=n.map(e=>({role:e.role,content:e.content,...e.partial?{partial:true}:{},...e.stopReason?{stopReason:e.stopReason}:{},...e.generation?{generation:Z(e.generation)}:{}}))
-;const i=a.find(t=>t.id===e);if(i){if(JSON.stringify(i.messages)===JSON.stringify(s))return i;e=crypto.randomUUID()}return{id:e,at:(new Date).toISOString(),model:t||"",messages:s}}function wd(e){
+}const t=e.selection||md(),n=yd(e.date)
+;return dd.filter(([e])=>t[e]&&(typeof n[e]==="string"?n[e].length:n[e].length)).map(([e,t])=>t+(Array.isArray(n[e])?" "+n[e].length+" 条":"")).join("、")||"尚未选择材料"}function wd(e,t,n,a=[]){
+const s=n.map(e=>({role:e.role,content:e.content,...e.partial?{partial:true}:{},...e.stopReason?{stopReason:e.stopReason}:{},...e.generation?{generation:X(e.generation)}:{}}))
+;const i=a.find(t=>t.id===e);if(i){if(JSON.stringify(i.messages)===JSON.stringify(s))return i;e=crypto.randomUUID()}return{id:e,at:(new Date).toISOString(),model:t||"",messages:s}}function bd(e){
 if(!e.messages.length&&!e.input){delete be["ai-explore:"+e.date];return Nt()}const t=ai.request&&ai.request.session===e&&ai.request.mode==="explore"&&!ai.request.finished?ai.request:null
-;const n=Z(e.messages).concat(t?[{role:"assistant",content:t.text,partial:true,generation:Z(t.generation)}]:e.retry?.generation?[{role:"assistant",content:"",partial:true,
-generation:Z(e.retry.generation)}]:[]);const a=S.days[e.date]?.ai?.explores;if(a?.some(t=>t.id===e.roundId)&&(!t||Wl(t))){e.roundId=vd(e.roundId,e.roundModel,n,a).id}be["ai-explore:"+e.date]={
-id:e.roundId,messages:n,input:e.input,materials:Z(e.materials),selection:Z(e.selection),contextSummary:e.contextSummary,model:e.roundModel};const s=Nt();if(!s)e.exploreNotice="草稿未存成功，请先保留页面。";return s
-}function bd(e){const t=S.days[e]||{}
-;return!!(t.tl?.length||t.tlShort?.length||t.plan?.length||t.evening||(t.preds||[]).length||(t.caps||[]).length||Zt(e).length||Qt(e).length||t.ai||be["ai-explore:"+e]||be["ai-summary:"+e])}
-function kd(e){if(!e)return"还没总结";if(e.stopped)return"上次总结已停止";if(["max_tokens","length"].includes(e.stopReason))return"上次总结已截断";return e.generation?.state==="ok"?"已总结":"已有总结"}function xd(e){
-if(!bd(e))return"";if(!dd)return'<button type="button" class="ai-entry" data-act="aiOpen" data-key="'+e+'">和 Claude 聊一聊</button>'
-;const t=(S.days[e]||{}).ai||{},n=(t.explores||[]).length,a=kd(t.summary)+(n?" · 探索 "+n+" 次":"");const s=be["ai-explore:"+e]
+;const n=X(e.messages).concat(t?[{role:"assistant",content:t.text,partial:true,generation:X(t.generation)}]:e.retry?.generation?[{role:"assistant",content:"",partial:true,
+generation:X(e.retry.generation)}]:[]);const a=S.days[e.date]?.ai?.explores;if(a?.some(t=>t.id===e.roundId)&&(!t||Wl(t))){e.roundId=wd(e.roundId,e.roundModel,n,a).id}be["ai-explore:"+e.date]={
+id:e.roundId,messages:n,input:e.input,materials:X(e.materials),selection:X(e.selection),contextSummary:e.contextSummary,model:e.roundModel};const s=Nt();if(!s)e.exploreNotice="草稿未存成功，请先保留页面。";return s
+}function kd(e){const t=S.days[e]||{}
+;return!!(t.tl?.length||t.tlShort?.length||t.plan?.length||t.evening||(t.preds||[]).length||(t.caps||[]).length||Xt(e).length||Qt(e).length||t.ai||be["ai-explore:"+e]||be["ai-summary:"+e])}
+function xd(e){if(!e)return"还没总结";if(e.stopped)return"上次总结已停止";if(["max_tokens","length"].includes(e.stopReason))return"上次总结已截断";return e.generation?.state==="ok"?"已总结":"已有总结"}function Sd(e){
+if(!kd(e))return"";if(!ud)return'<button type="button" class="ai-entry" data-act="aiOpen" data-key="'+e+'">和 Claude 聊一聊</button>'
+;const t=(S.days[e]||{}).ai||{},n=(t.explores||[]).length,a=xd(t.summary)+(n?" · 探索 "+n+" 次":"");const s=be["ai-explore:"+e]
 ;return'<button type="button" class="ai-entry" data-act="aiOpen" data-key="'+e+'"><span>和 Claude 聊一聊</span><small>'+(s?"继续探索草稿":!navigator.onLine?"离线阅读":!t.summary&&!n?"还没聊过":a)+'</small><span aria-hidden="true">›</span></button>'
-}function Sd(e,t,n=""){ai.texts.set(e,String(t||""));return'<div class="ai-prose '+n+'" id="'+e+'"></div>'}function Id(e){if(!dd)return"";const t=(S.days[e]||{}).ai&&S.days[e].ai.summary
+}function Id(e,t,n=""){ai.texts.set(e,String(t||""));return'<div class="ai-prose '+n+'" id="'+e+'"></div>'}function Ed(e){if(!ud)return"";const t=(S.days[e]||{}).ai&&S.days[e].ai.summary
 ;if(!t||!t.text)return""
-;return'<button type="button" class="ai-summary-link" data-act="aiOpen" data-key="'+e+'" aria-label="阅读 AI 总结"><span class="ai-eyebrow">Claude 的总结'+" · "+kd(t)+"</span>"+Sd("ai-card-summary",t.text,"ai-six-lines")+'<span class="ai-summary-foot">查看总结 <span aria-hidden="true">›</span></span></button>'
-}function Ed(e,t){if(!e)return;const n=document.createDocumentFragment();String(t||"").split(/\n\s*\n/).forEach(e=>{const t=document.createElement("p");t.textContent=e;n.append(t)})
-;e.replaceChildren(n)}function Dd(){pu();ai.texts.forEach((e,t)=>Ed(document.getElementById(t),e));if(ye==="ai")Od()}function Od(){const e=ai.request;if(!e||ye!=="ai"||e.session.date!==ai.date)return
-;const t=_("#ai-live-"+e.mode);if(!t)return;const n=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-160;Ed(t,e.text);t.classList.toggle("is-streaming",true)
-;if(n&&e.mode==="explore")_("#ai-stream-anchor")?.scrollIntoView({block:"nearest",behavior:"auto"})}function Md(){render(true)}function Ad(e,t="summary"){if(!dd||!se(e))return;ai.date=e;fd(e).tab=t
-;ge=e;const n="#ai?day="+e;if(location.hash===n){ye="ai";Md()}else location.hash=n}function jd(e){
+;return'<button type="button" class="ai-summary-link" data-act="aiOpen" data-key="'+e+'" aria-label="阅读 AI 总结"><span class="ai-eyebrow">Claude 的总结'+" · "+xd(t)+"</span>"+Id("ai-card-summary",t.text,"ai-six-lines")+'<span class="ai-summary-foot">查看总结 <span aria-hidden="true">›</span></span></button>'
+}function Dd(e,t){if(!e)return;const n=document.createDocumentFragment();String(t||"").split(/\n\s*\n/).forEach(e=>{const t=document.createElement("p");t.textContent=e;n.append(t)})
+;e.replaceChildren(n)}function Od(){mu();ai.texts.forEach((e,t)=>Dd(document.getElementById(t),e));if(ye==="ai")Md()}function Md(){const e=ai.request;if(!e||ye!=="ai"||e.session.date!==ai.date)return
+;const t=_("#ai-live-"+e.mode);if(!t)return;const n=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-160;Dd(t,e.text);t.classList.toggle("is-streaming",true)
+;if(n&&e.mode==="explore")_("#ai-stream-anchor")?.scrollIntoView({block:"nearest",behavior:"auto"})}function Ad(){render(true)}function jd(e,t="summary"){if(!ud||!se(e))return;ai.date=e;pd(e).tab=t
+;ge=e;const n="#ai?day="+e;if(location.hash===n){ye="ai";Ad()}else location.hash=n}function Cd(e){
 return["max_tokens","length"].includes(e?.stopReason)?'<p class="fine" role="status">回答到上限被截断了</p>':e?.partial?'<p class="fine">未完成</p>':""}function qd(e,t){
 const n=t==="summary",a=n?be["ai-summary:"+e.date]:e.messages.at(-1);const s=!n&&e.retry?e.retry.generation:a?.generation,i=ai.request?.session===e&&ai.request.mode===t;let r=e[t+"Error"],o=""
 ;if(!i&&s&&s.state!=="ok"){const i=Ml().find(e=>e.id===(s.lastFailure||s.id));r||=i&&i.result!=="ok"?Hl(i):s.state==="stopped"?"已停止生成。":"本次回答未确认完成。";if(n){
 if(!e.summaryUnsaved&&["max_tokens","length"].includes(s.stopReason))r="本次总结已达到输出长度限制，尚未完整生成。"+(s.lastFailure?r:"");if(a.text&&!e.summaryUnsaved)r+="已保留未完成草稿。"
 ;if(S.days[e.date]?.ai?.summary)r+=S.days[e.date].ai.summary.generation?.state==="ok"?"上一次完整总结仍然保留。":"上一次总结仍然保留。"}o=ed(t,s,n?a.text:e.retry?"":a.content)
 ;if(r&&e[t+"Id"]&&![s.id,s.lastFailure].includes(e[t+"Id"]))o=Gl(e[t+"Id"])+o}else if(!i&&r&&e[t+"Id"])o=Gl(e[t+"Id"]);return(r?'<div class="ai-error" role="status">'+R(r)+"</div>":"")+o}
-function Cd(e){return'<p class="ai-material-line">将发送：'+R(gd(e))+' <button type="button" class="linkbtn" data-act="aiMaterials">修改</button></p>'}function Td(e){
+function Td(e){return'<p class="ai-material-line">将发送：'+R(vd(e))+' <button type="button" class="linkbtn" data-act="aiMaterials">修改</button></p>'}function Ld(e){
 const t=(S.days[e.date]||{}).ai&&S.days[e.date].ai.summary,n=ai.request&&ai.request.session===e&&ai.request.mode==="summary"?ai.request:null;let a='<section class="ai-summary-pane" aria-label="总结">'
-;if(n)a+=Pl(n)+Sd("ai-live-summary",n.text,"is-streaming")+'<button type="button" class="btn ghost" data-act="aiStop">停止</button>'+(t?'<p class="fine">完整生成后才会替换上次总结。</p>':"");else if(t&&t.text)a+=(e.summaryPreview?'<button type="button" class="linkbtn" data-act="aiViewSaved">查看上次总结</button>':"")+'<p class="ai-eyebrow">从今天的材料里，看见一点线索</p>'+Sd("ai-saved-summary",t.text)+jd(t)+Ql(t.generation)+'<p class="ai-generated">'+V(e.date)+" · "+K(t.at)+" 生成"+(t.stopped?" · 已停止":"")+'</p><div class="ai-summary-actions"><button type="button" class="btn" data-act="aiToExplore">带着总结去探索 <span aria-hidden="true">↗</span></button><button type="button" class="btn ghost" data-act="aiGenerate"'+(ai.request?" disabled":"")+">重新生成</button></div>";else a+='<div class="ai-empty"><span class="ai-date-note">'+V(e.date)+' · 给这一天留一点回声</span><h2>把零散的片段，<br>连成一条线。</h2><p>从你选的记录里，回看发生了什么、<br>什么值得再观察。不急着给自己下结论。</p><button type="button" class="btn" data-act="aiGenerate"'+(ai.request||!navigator.onLine?" disabled":"")+'>生成总结 <span aria-hidden="true">↗</span></button></div>'
-;if(!n&&e.summaryPreview)a+='<details class="ai-partial"'+Ni("ai:partial:"+e.date)+"><summary>本次未完成的文字</summary>"+Sd("ai-summary-partial",e.summaryPreview)+"</details>"
-;if(e.summaryNotice)a+='<p class="fine" role="status">'+R(e.summaryNotice)+"</p>";return a+qd(e,"summary")+Cd(e)+"</section>"}function Ld(e){
+;if(n)a+=Pl(n)+Id("ai-live-summary",n.text,"is-streaming")+'<button type="button" class="btn ghost" data-act="aiStop">停止</button>'+(t?'<p class="fine">完整生成后才会替换上次总结。</p>':"");else if(t&&t.text)a+=(e.summaryPreview?'<button type="button" class="linkbtn" data-act="aiViewSaved">查看上次总结</button>':"")+'<p class="ai-eyebrow">从今天的材料里，看见一点线索</p>'+Id("ai-saved-summary",t.text)+Cd(t)+Ql(t.generation)+'<p class="ai-generated">'+V(e.date)+" · "+K(t.at)+" 生成"+(t.stopped?" · 已停止":"")+'</p><div class="ai-summary-actions"><button type="button" class="btn" data-act="aiToExplore">带着总结去探索 <span aria-hidden="true">↗</span></button><button type="button" class="btn ghost" data-act="aiGenerate"'+(ai.request?" disabled":"")+">重新生成</button></div>";else a+='<div class="ai-empty"><span class="ai-date-note">'+V(e.date)+' · 给这一天留一点回声</span><h2>把零散的片段，<br>连成一条线。</h2><p>从你选的记录里，回看发生了什么、<br>什么值得再观察。不急着给自己下结论。</p><button type="button" class="btn" data-act="aiGenerate"'+(ai.request||!navigator.onLine?" disabled":"")+'>生成总结 <span aria-hidden="true">↗</span></button></div>'
+;if(!n&&e.summaryPreview)a+='<details class="ai-partial"'+Ni("ai:partial:"+e.date)+"><summary>本次未完成的文字</summary>"+Id("ai-summary-partial",e.summaryPreview)+"</details>"
+;if(e.summaryNotice)a+='<p class="fine" role="status">'+R(e.summaryNotice)+"</p>";return a+qd(e,"summary")+Td(e)+"</section>"}function Nd(e){
 const t=ai.request&&ai.request.session===e&&ai.request.mode==="explore"?ai.request:null,n=(S.days[e.date]||{}).ai||{},a=n.explores||[];let s='<section class="ai-explore-pane" aria-label="探索">'
 ;if(!e.messages.length){
 s+='<div class="ai-explore-intro"><p class="ai-eyebrow">不用一次想明白</p><h2>从一个小问题开始。</h2><p class="fine">'+(n.summary?"会带上当天的总结，和你选的材料一起聊。":"会从你选的当天材料出发，一次只聊一个问题。")+'</p><div class="ai-starters">'+["哪条预测的落空，最值得再看一眼？","有没有一个小细节，和我对自己的判断不同？","明天可以做什么小尝试，验证今天的发现？"].map((e,t)=>'<button type="button" data-act="aiStarter" data-v="'+t+'"><span>'+e+'</span><span aria-hidden="true">↗</span></button>').join("")+"</div></div>"
 }
-s+='<div class="ai-messages">'+e.messages.map((t,n)=>'<article class="ai-message '+t.role+'"><span class="ai-eyebrow">'+(t.role==="user"?"我":"Claude")+"</span>"+Sd("ai-message-"+n,t.content)+jd(t)+(t.generation?.state==="ok"||n<e.messages.length-1?Ql(t.generation):"")+"</article>").join("")+(t?'<article class="ai-message assistant"><span class="ai-eyebrow">Claude</span>'+Pl(t)+Sd("ai-live-explore",t.text,"is-streaming")+"</article>":"")+'</div><div id="ai-stream-anchor"></div>'
+s+='<div class="ai-messages">'+e.messages.map((t,n)=>'<article class="ai-message '+t.role+'"><span class="ai-eyebrow">'+(t.role==="user"?"我":"Claude")+"</span>"+Id("ai-message-"+n,t.content)+Cd(t)+(t.generation?.state==="ok"||n<e.messages.length-1?Ql(t.generation):"")+"</article>").join("")+(t?'<article class="ai-message assistant"><span class="ai-eyebrow">Claude</span>'+Pl(t)+Id("ai-live-explore",t.text,"is-streaming")+"</article>":"")+'</div><div id="ai-stream-anchor"></div>'
 ;if(e.tokens>=3e4||e.messages.length>=58)s+='<p class="ai-error">这轮内容已经很长了。先保存，再开新一轮继续探索。</p>';if(e.exploreNotice)s+='<p class="fine" role="status">'+R(e.exploreNotice)+"</p>";s+=qd(e,"explore")
-;s+='<div class="ai-composer"><label class="sr-only" for="ai-question">继续探索</label><textarea id="ai-question" rows="2" placeholder="写下你的想法，或一个还没想清楚的问题…"'+(t?" disabled":"")+">"+R(e.input)+'</textarea><div class="ai-compose-tools"><span class="fine">仅本机草稿</span><button type="button" class="btn" data-act="'+(t?"aiStop":"aiSend")+'"'+(!t&&(ai.request||!navigator.onLine)?" disabled":"")+">"+(t?"停止":e.retry&&!e.input?"重试这次追问":"发送")+"</button></div></div>"+Cd(e)
-;if(e.messages.length)s+='<div class="ai-round-actions"><button type="button" class="btn ghost" data-act="aiSaveExplore"'+(ai.request?" disabled":"")+">保存这次探索</button>"+nu(e.roundId,e.messages.filter(e=>e.role==="assistant").length>=2)+'<button type="button" class="linkbtn" data-act="aiNewRound"'+(ai.request?" disabled":"")+">开新一轮</button></div>"+au(e.roundId)
-;const i=a.length?a.slice().reverse().map((t,n)=>'<article class="ai-history-item" data-chat-id="'+R(t.id)+'"><div class="row"><span class="fine">'+V(e.date)+" · "+K(t.at)+" · "+t.messages.filter(e=>e.role==="user").length+" 次追问</span>"+nu(t.id,true)+'<button type="button" class="linkbtn" data-act="aiDeleteExplore" data-id="'+R(t.id)+'">删除</button></div>'+au(t.id)+t.messages.map((e,t)=>'<div class="ai-message '+e.role+'"><span class="ai-eyebrow">'+(e.role==="user"?"我":"Claude")+"</span>"+Sd("ai-history-"+n+"-"+t,e.content)+jd(e)+Ql(e.generation)+"</div>").join("")+"</article>").join(""):'<p class="fine">保存后，这一轮会收进当天记录。</p>'
-;return s+Zs("ai:history:"+e.date,"ai-history","之前的探索（"+a.length+"）",i,{close:"收起之前的探索（"+a.length+"）",className:"ai-history"})+"</section>"}function Nd(){if(!ai.date){
-const e=new URLSearchParams(location.hash.split("?")[1]||"").get("day");ai.date=se(e)?e:ge}const e=fd();fu(e)
-;return'<div class="ai-page"><div class="ai-tabs" role="tablist" aria-label="聊天方式">'+[["summary","总结"],["explore","探索"]].map(([t,n])=>'<button type="button" role="tab" aria-selected="'+(e.tab===t)+'" data-act="aiTab" data-v="'+t+'">'+n+"</button>").join("")+"</div>"+(!navigator.onLine?'<p class="ai-error" role="status">需要联网。已有内容仍可阅读。</p>':"")+(ai.request&&ai.request.mode!==e.tab?'<p class="fine">'+(ai.request.mode==="summary"?"总结":"探索")+'正在生成 <button type="button" class="linkbtn" data-act="aiStop">停止</button></p>':"")+(e.tab==="summary"?Td(e):Ld(e))+"</div>"
-}function _d(){const e=ye==="ai";document.body.classList.toggle("ai-mode",e);_("#ai-shell").hidden=!e;if(!e)return;document.body.classList.add("writing-mode");_("#writing-shell").hidden=true
-;_("#ai-title").textContent="和 Claude 聊一聊 · "+V(ai.date);_("#day-shell").hidden=true;_("#week-shell").hidden=true}function Rd(){
-return e?"":'<section class="card" id="settings-ai"><h2 class="stage">AI</h2><p class="fine">AI 只在 zwgcb.cn 上可用。</p></section>'}function Pd(e){return{selection:e.selection||pd(),
-materials:e.materials||yd(e.date,pd())}}function Hd(e){return!!(e.timeline?.length||e.review.trim()||e.preds.length||e.caps.length||e.hyps.length)}function zd(e=null,chat=null){if(e==="hyps"){ru(chat)
-;return}const t=e==="chat"?{date:chat.date}:fd(),n=e==="chat"?{selection:pd(),materials:yd(t.date,pd())}:Pd(t),a=hd(t.date),s=!!t.materials;ai.confirm={mode:e,selection:Z(n.selection),...e==="chat"?{
+;s+='<div class="ai-composer">'+(typeof cd==="undefined"?"":cd.chip())+'<label class="sr-only" for="ai-question">继续探索</label><textarea id="ai-question" rows="2" placeholder="写下你的想法，或一个还没想清楚的问题…"'+(t?" disabled":"")+">"+R(e.input)+'</textarea><div class="ai-compose-tools"><span class="fine">仅本机草稿</span><button type="button" class="btn" data-act="'+(t?"aiStop":"aiSend")+'"'+(!t&&(ai.request||!navigator.onLine)?" disabled":"")+">"+(t?"停止":e.retry&&!e.input?"重试这次追问":"发送")+"</button></div></div>"+Td(e)
+;if(e.messages.length)s+='<div class="ai-round-actions"><button type="button" class="btn ghost" data-act="aiSaveExplore"'+(ai.request?" disabled":"")+">保存这次探索</button>"+au(e.roundId,e.messages.filter(e=>e.role==="assistant").length>=2)+'<button type="button" class="linkbtn" data-act="aiNewRound"'+(ai.request?" disabled":"")+">开新一轮</button></div>"+su(e.roundId)
+;const i=a.length?a.slice().reverse().map((t,n)=>'<article class="ai-history-item" data-chat-id="'+R(t.id)+'"><div class="row"><span class="fine">'+V(e.date)+" · "+K(t.at)+" · "+t.messages.filter(e=>e.role==="user").length+" 次追问</span>"+au(t.id,true)+'<button type="button" class="linkbtn" data-act="aiDeleteExplore" data-id="'+R(t.id)+'">删除</button></div>'+su(t.id)+t.messages.map((e,t)=>'<div class="ai-message '+e.role+'"><span class="ai-eyebrow">'+(e.role==="user"?"我":"Claude")+"</span>"+Id("ai-history-"+n+"-"+t,e.content)+Cd(e)+Ql(e.generation)+"</div>").join("")+"</article>").join(""):'<p class="fine">保存后，这一轮会收进当天记录。</p>'
+;return s+Xs("ai:history:"+e.date,"ai-history","之前的探索（"+a.length+"）",i,{close:"收起之前的探索（"+a.length+"）",className:"ai-history"})+"</section>"}function _d(){if(!ai.date){
+const e=new URLSearchParams(location.hash.split("?")[1]||"").get("day");ai.date=se(e)?e:ge}const e=pd();pu(e)
+;return'<div class="ai-page"><div class="ai-tabs" role="tablist" aria-label="聊天方式">'+[["summary","总结"],["explore","探索"]].map(([t,n])=>'<button type="button" role="tab" aria-selected="'+(e.tab===t)+'" data-act="aiTab" data-v="'+t+'">'+n+"</button>").join("")+"</div>"+(!navigator.onLine?'<p class="ai-error" role="status">需要联网。已有内容仍可阅读。</p>':"")+(ai.request&&ai.request.mode!==e.tab?'<p class="fine">'+(ai.request.mode==="summary"?"总结":"探索")+'正在生成 <button type="button" class="linkbtn" data-act="aiStop">停止</button></p>':"")+(e.tab==="summary"?Ld(e):Nd(e))+"</div>"
+}function Rd(){const e=ye==="ai";document.body.classList.toggle("ai-mode",e);_("#ai-shell").hidden=!e;if(!e)return;document.body.classList.add("writing-mode");_("#writing-shell").hidden=true
+;_("#ai-title").textContent="和 Claude 聊一聊 · "+V(ai.date);_("#day-shell").hidden=true;_("#week-shell").hidden=true}function Pd(){
+return e?"":'<section class="card" id="settings-ai"><h2 class="stage">AI</h2><p class="fine">AI 只在 zwgcb.cn 上可用。</p></section>'}function Hd(e){return{selection:e.selection||md(),
+materials:e.materials||gd(e.date,md())}}function zd(e){return!!(e.timeline?.length||e.review.trim()||e.preds.length||e.caps.length||e.hyps.length)}function Bd(e=null,chat=null){if(e==="hyps"){ou(chat)
+;return}const t=e==="chat"?{date:chat.date}:pd(),n=e==="chat"?{selection:md(),materials:gd(t.date,md())}:Hd(t),a=yd(t.date),s=!!t.materials;ai.confirm={mode:e,selection:X(n.selection),...e==="chat"?{
 chatDate:t.date}:{}};const i=_("#ai-confirm")
-;i.innerHTML='<header class="row"><div><p class="ai-eyebrow">'+V(t.date)+' · 仅这一天</p><h2 id="ai-confirm-title">这次发给 Claude 的内容</h2></div><button type="button" class="icon-button" data-act="aiConsentCancel" aria-label="关闭发送确认">×</button></header><p class="fine">'+(e==="chat"?"所选材料会保留在这段对话中，后续消息也会带上。":"由你选择；本机其他日期的记录不会发送。")+'</p><div class="ai-checklist">'+ld.map(([e,t])=>'<label><input type="checkbox" data-ai-check="'+e+'"'+(n.selection[e]?" checked":"")+(s||!a[e].length?" disabled":"")+"><span>"+t+"</span><small>"+(!a[e].length?"无记录":Array.isArray(a[e])?a[e].length+" 条":"已写")+"</small></label>").join("")+"</div>"+(s?'<p class="fine">这轮材料已固定。保存后开新一轮，才能更换材料。</p>':"")+'<details class="ai-preview"><summary>查看实际发送的文字</summary><div id="ai-material-preview" class="ai-prose"></div></details><p class="ai-error" id="ai-consent-error" role="status"></p><button type="button" class="btn" data-act="aiConsentAccept">'+(e==="chat"?"确认带到下一条消息":e?"确认并发送":"保存选择")+"</button>"
-;Bd();i.showModal()}function Bd(){if(ai.confirm.chatDate){_("#ai-material-preview").textContent=JSON.stringify({date:ai.confirm.chatDate,materials:yd(ai.confirm.chatDate,ai.confirm.selection)},null,2)
-;return}const e=fd(),t=e.materials||yd(e.date,ai.confirm.selection);let n=JSON.stringify({date:e.date,materials:t},null,2)
+;i.innerHTML='<header class="row"><div><p class="ai-eyebrow">'+V(t.date)+' · 仅这一天</p><h2 id="ai-confirm-title">这次发给 Claude 的内容</h2></div><button type="button" class="icon-button" data-act="aiConsentCancel" aria-label="关闭发送确认">×</button></header><p class="fine">发送时会带上项目时间。'+(e==="chat"?"所选材料会保留在这段对话中，后续消息也会带上。":"由你选择；本机其他日期的记录不会发送。")+'</p><div class="ai-checklist">'+dd.map(([e,t])=>'<label><input type="checkbox" data-ai-check="'+e+'"'+(n.selection[e]?" checked":"")+(s||!a[e].length?" disabled":"")+"><span>"+t+"</span><small>"+(!a[e].length?"无记录":Array.isArray(a[e])?a[e].length+" 条":"已写")+"</small></label>").join("")+"</div>"+(s?'<p class="fine">这轮材料已固定。保存后开新一轮，才能更换材料。</p>':"")+'<details class="ai-preview"><summary>查看实际发送的文字</summary><div id="ai-material-preview" class="ai-prose"></div></details><p class="ai-error" id="ai-consent-error" role="status"></p><button type="button" class="btn" data-act="aiConsentAccept">'+(e==="chat"?"确认带到下一条消息":e?"确认并发送":"保存选择")+"</button>"
+;Fd();i.showModal()}function Fd(){if(ai.confirm.chatDate){_("#ai-material-preview").textContent=JSON.stringify({date:ai.confirm.chatDate,materials:gd(ai.confirm.chatDate,ai.confirm.selection)},null,2)
+;return}const e=pd(),t=e.materials||gd(e.date,ai.confirm.selection);let n=JSON.stringify({date:e.date,materials:t},null,2)
 ;if(ai.confirm.mode==="explore")n+="\n\n已有总结：\n"+(e.materials?e.contextSummary:(S.days[e.date]||{}).ai?.summary?.text||"")+"\n\n本轮对话：\n"+e.messages.map(e=>(e.role==="user"?"我":"Claude")+"："+e.content).join("\n\n")+"\n\n我："+(e.input||e.retry?.question||"")
-;_("#ai-material-preview").textContent=n}function Fd(e,t){return JSON.stringify({date:e.date,selection:t.selection,materials:t.materials})}function Jd(e){const t=fd();if(!dd||zl())return
-;t[e+"Error"]="";if(e==="summary"&&be["ai-summary:"+t.date]&&!window.confirm("使用当前选择重新总结会替换未完成的草稿，并可能产生调用费用。要继续吗？"))return;if(e==="explore"&&!t.input.trim()&&t.retry){Yd("explore",{dataset:{
-op:"retry",id:t.retry.generation.id}});return}if(e==="explore"&&!t.input.trim()&&!t.retry){t.exploreError="写下一点想法，再发给 Claude。";Md();_("#ai-question")?.focus();return}
-if(e==="explore"&&(t.tokens>=3e4||t.messages.length>=58)){t.exploreError="这轮内容已经很长了，保存后开新一轮吧。";Md();return}const n=Pd(t);if(!Hd(n.materials)){zd(e);return}if(t.consent!==Fd(t,n)){zd(e);return}
-$d(e,t,n)}async function Ud(e,t=[]){await ao([["days",e.date,e]],[],t)}async function Wd(e,t){const n=e.session,a=Q(n.date)
+;_("#ai-material-preview").textContent=n}function Jd(e,t){return JSON.stringify({date:e.date,selection:t.selection,materials:t.materials})}function Ud(e){const t=pd();if(!ud||zl())return
+;t[e+"Error"]="";if(e==="summary"&&be["ai-summary:"+t.date]&&!window.confirm("使用当前选择重新总结会替换未完成的草稿，并可能产生调用费用。要继续吗？"))return;if(e==="explore"&&!t.input.trim()&&t.retry){$d("explore",{dataset:{
+op:"retry",id:t.retry.generation.id}});return}if(e==="explore"&&!t.input.trim()&&!t.retry){t.exploreError="写下一点想法，再发给 Claude。";Ad();_("#ai-question")?.focus();return}
+if(e==="explore"&&(t.tokens>=3e4||t.messages.length>=58)){t.exploreError="这轮内容已经很长了，保存后开新一轮吧。";Ad();return}const n=Hd(t);if(!zd(n.materials)){Bd(e);return}if(t.consent!==Jd(t,n)){Bd(e);return}
+Zd(e,t,n)}async function Wd(e,t=[]){await ao([["days",e.date,e]],[],t)}async function Kd(e,t){const n=e.session,a=Q(n.date)
 ;if(ai.request!==e||!Kl(e)||ai.sessions.get(n.date)!==n||e.diag.result!=="ok"||!e.ended||e.stopReason!=="end_turn"||!Wl(e)||e.stopped||e.unconfirmed||be[t]?.generation?.id!==e.diag.id||JSON.stringify(a.ai?.summary)!==e.basis)throw Error("总结已变化")
 ;const{previous:s,...i}=e.generation;a.ai={...a.ai,summary:{text:e.text,at:(new Date).toISOString(),model:e.model||ai.models?.summary||"",stopped:false,stopReason:e.stopReason,generation:i}}
-;await Ud(a,[[N,t]])}async function Kd(e){if(!e)return false;if(typeof Ae==="undefined")return true;await Promise.allSettled([...Ae.pending]);return!Ae.errors.has(N)}function Vd(e){
+;await Wd(a,[[N,t]])}async function Vd(e){if(!e)return false;if(typeof Ae==="undefined")return true;await Promise.allSettled([...Ae.pending]);return!Ae.errors.has(N)}function Yd(e){
 let t=null,n=false,a=false;const s=async()=>{if(a||n||t||e.ctl.signal.aborted||document.visibilityState!=="visible"||!navigator.wakeLock?.request)return;n=true;try{
 const n=await navigator.wakeLock.request("screen");if(a||e.ctl.signal.aborted){await n.release();return}t=n;n.addEventListener("release",()=>{if(t===n)t=null})}catch{}finally{n=false}};const i=()=>{
 if(a)return;a=true;document.removeEventListener("visibilitychange",s);e.ctl.signal.removeEventListener("abort",i);const n=t;t=null;if(n)Promise.resolve(n.release()).catch(()=>{})}
-;document.addEventListener("visibilitychange",s);e.ctl.signal.addEventListener("abort",i,{once:true});void s();return i}async function Yd(e,t){if(!dd||zl()||o.signal.aborted||ai.restoring)return
-;const n=fd(),a=e==="summary",s=a?be["ai-summary:"+n.date]:n.messages.at(-1);const i=!a&&n.retry?n.retry.generation:s?.generation,r=t.dataset.op;if(!i||i.id!==t.dataset.id||i.state==="ok")return
+;document.addEventListener("visibilitychange",s);e.ctl.signal.addEventListener("abort",i,{once:true});void s();return i}async function $d(e,t){if(!ud||zl()||o.signal.aborted||ai.restoring)return
+;const n=pd(),a=e==="summary",s=a?be["ai-summary:"+n.date]:n.messages.at(-1);const i=!a&&n.retry?n.retry.generation:s?.generation,r=t.dataset.op;if(!i||i.id!==t.dataset.id||i.state==="ok")return
 ;if(!a&&!n.retry&&n.messages.at(-2)?.role!=="user")return;if(r==="restore"&&i.previous){const t=Ul(i),r="ai-summary:"+n.date;const c={generation:t.generation};if(a){be[r]={...c,text:t.text,
 materials:s.materials};n.summaryPreview=t.text}else{n.messages[n.messages.length-1]={...c,role:"assistant",partial:true,content:t.text,...t.stopReason?{stopReason:t.stopReason}:{}}}ai.restoring=true
-;const l=await Kd(a?Nt():wd(n));ai.restoring=false;if(o.signal.aborted)return;if(!l){if(a){be[r]=s;n.summaryPreview=s.text}else n.messages[n.messages.length-1]=s;n[e+"Error"]="原回答未保存，请保留页面重试。"}else{
-n[e+"Id"]=t.generation.id;n[e+"Error"]="";n[e+"Thinking"]=""}Md();return}if(!Bl(r==="continue"))return;return $d(e,n,{materials:a?s.materials:n.materials,selection:n.selection},{op:r,
-text:a?s.text:n.retry?"":s.content})}async function $d(e,t,n,a){if(!dd||zl()||o.signal.aborted||ai.sessions.get(t.date)!==t)return;const s=e==="summary",i="ai-summary:"+t.date;const r={date:t.date,
-materials:Z(n.materials)},l=a?.op==="continue"?a.text:"";let d,u;if(!s){d=Z(a?t.retry?.base||t.messages.slice(0,-2):t.messages);u=a?t.retry?.question||t.messages.at(-2).content:t.input.trim()
+;const l=await Vd(a?Nt():bd(n));ai.restoring=false;if(o.signal.aborted)return;if(!l){if(a){be[r]=s;n.summaryPreview=s.text}else n.messages[n.messages.length-1]=s;n[e+"Error"]="原回答未保存，请保留页面重试。"}else{
+n[e+"Id"]=t.generation.id;n[e+"Error"]="";n[e+"Thinking"]=""}Ad();return}if(!Bl(r==="continue"))return;return Zd(e,n,{materials:a?s.materials:n.materials,selection:n.selection},{op:r,
+text:a?s.text:n.retry?"":s.content})}async function Zd(e,t,n,a){if(!ud||zl()||o.signal.aborted||ai.sessions.get(t.date)!==t)return;const s=e==="summary",i="ai-summary:"+t.date;const r={date:t.date,
+materials:X(n.materials)},l=a?.op==="continue"?a.text:"";let d,u;if(!s){d=X(a?t.retry?.base||t.messages.slice(0,-2):t.messages);u=a?t.retry?.question||t.messages.at(-2).content:t.input.trim()
 ;if(d.at(-1)?.role==="user")d.pop();r.summary=t.materials?t.contextSummary:(S.days[t.date]||{}).ai?.summary?.text||"";r.messages=[...d.filter(e=>e.content.trim()).map(e=>({role:e.role,
-content:e.content})),{role:"user",content:u}];if(l)Vl(r,l)}else if(l)r.continueFrom=l;const f=ql(e);t[e+"Id"]=f.id;t[e+"Error"]="";t[e+"Notice"]=""
-;if((new TextEncoder).encode(JSON.stringify(r)).length>65536||r.messages?.length>60){Object.assign(f,{result:"failed",code:"too_large",stage:"client",end:Date.now(),elapsed:Date.now()-f.start})
-;jl(f,"finish");t[e+"Error"]=cd.too_large;Md();return}const p=s?be[i]:a&&!t.retry?t.messages.at(-1):null;const m=a||s&&p&&JSON.stringify(p.materials)===JSON.stringify(r.materials)
-;let h=Jl(f,m?p:null,!!l);const y=ai.request={mode:e,session:t,owner:c?.id,basis:JSON.stringify(S.days[t.date]?.ai?.summary),ctl:new AbortController,diag:f,generation:h,prefix:l,text:l,thinking:"",
-start:performance.now()};if(!s){t.materials=Z(n.materials);t.selection=Z(n.selection);t.contextSummary=r.summary;t.messages=[...d,{role:"user",content:u}];if(!a)t.input="";t.retry=null
-}else t.summaryPreview=null;y.flush=()=>{if(ai.request!==y||!Kl(y))return false;if(p&&!y.finished&&!Wl(y))return true;if(!s)return wd(t);be[i]={text:y.text,materials:y.materials||r.materials,
-generation:Z(h)};return Nt()};y.flush();Md();await Zl(y,r,()=>{if(!Kl(y)||ai.request!==y)return;if(!y.frame)y.frame=requestAnimationFrame(()=>{y.frame=null;Od()});if(!y.checkpoint){y.checkpoint=true
-;y.flush()}else if(!y.draftTimer)y.draftTimer=setTimeout(()=>{y.draftTimer=null;y.flush()},800)});clearTimeout(y.draftTimer);cancelAnimationFrame(y.frame);y.finished=true;if(ai.request!==y||!Kl(y)){
-if(ai.request===y)ai.request=null;return}h.state=f.result;if(y.stopReason)h.stopReason=y.stopReason;if(!Wl(y)&&(p?.content||p?.text)){y.text=p.content||p.text;y.materials=p.materials
-;y.stopReason=p.stopReason||p.generation.stopReason;y.generation=h={...p.generation,lastFailure:f.id}}t[e+"Thinking"]=y.thinking;if(f.result!=="ok"&&f.code!=="max_tokens")t[e+"Error"]=Hl(f);if(s){
-if(f.result==="ok")h.state="unknown";t.summaryPreview=y.text;t.summaryUnsaved=!await Kd(y.flush());if(t.summaryUnsaved)t.summaryError="草稿没有存成功，请先保留页面。"
-;if(f.result==="ok"&&!t.summaryUnsaved&&ai.request===y&&Kl(y)){try{h.state="ok";await Wd(y,i);if(ai.request===y&&Kl(y)&&be[i]?.generation.id===f.id){delete be[i];t.summaryPreview=null
-;t.summaryError="";t.summaryUnsaved=false;Nt()}}catch{h.state="unknown";t.summaryError="总结没存成功，请先保留这个页面。"}}}else{if(y.text.trim()||a){t.messages.push({role:"assistant",content:y.text,generation:h,
-...f.result!=="ok"?{partial:true}:{},...y.stopReason?{stopReason:y.stopReason}:{}})}else{t.retry={base:d,question:u,generation:h}}t.roundModel=y.model||t.roundModel
-;t.tokens=(f.input_tokens||0)+(f.cache_read_input_tokens||0)+(y.createdTokens||0);const e=h.previous;if(f.result==="ok")delete h.previous;const n=await Kd(wd(t));if(!n&&e){h.previous=e
-;h.state="unknown";t.messages.at(-1).partial=true}t.exploreNotice=n?"草稿已存 · "+K(new Date):"草稿未存成功，请先保留页面。"}if(ai.request===y)ai.request=null;if(Kl(y)&&ye==="ai")Md()}async function Xd(){const e=fd()
-;if(ai.request)return false;if(!e.messages.some(e=>e.role==="assistant")){e.exploreError="还没有可保存的回复。";Md();return false}const t=Q(e.date),n=t.ai||{},a=n.explores||[]
-;const s=vd(e.roundId,e.roundModel,e.messages,a);t.ai={...n,explores:a.includes(s)?a:[...a,s]};const i=e.input?[]:[[N,"ai-explore:"+e.date]];try{await Ud(t,i)}catch{e.exploreError="这次探索没存成功，请先保留草稿。"
-;Md();return false}if(typeof yf!=="undefined")yf.additional("explore",t.date,t.ai.explores.indexOf(s));const r=e.input;Zd(e,r);le("这次探索已收进当天记录。");Md();return true}function Zd(e,t=""){Object.assign(e,{
-messages:[],input:t,materials:null,selection:null,contextSummary:"",roundId:X(),roundModel:"",retry:null,tokens:0,exploreError:"",exploreNotice:"",consent:null});wd(e)}function Gd(){
-const e=_("#ai-confirm");if(e.open)e.close();ai.confirm=null}function Qd(){const e=fd();if(ai.request)return;if(!e.messages.length&&!e.input){Zd(e);Md();return}
-const t=e.messages.some(e=>e.role==="assistant");ai.confirm={newRound:true};const n=_("#ai-confirm")
+content:e.content})),{role:"user",content:u}];if(l)Vl(r,l)}else if(l)r.continueFrom=l;const f=a&&!s?t.messages.filter(e=>e.role==="user").at(-1)?.timeRef:null
+;const p=typeof cd!=="undefined"?cd.prepare(r,t.date,!s&&!a,f):null;const m=Cl(e);t[e+"Id"]=m.id;t[e+"Error"]="";t[e+"Notice"]=""
+;if((new TextEncoder).encode(JSON.stringify(r)).length>65536||r.messages?.length>60){Object.assign(m,{result:"failed",code:"too_large",stage:"client",end:Date.now(),elapsed:Date.now()-m.start})
+;jl(m,"finish");t[e+"Error"]=ld.too_large;Ad();return}const h=s?be[i]:a&&!t.retry?t.messages.at(-1):null;const y=a||s&&h&&JSON.stringify(h.materials)===JSON.stringify(r.materials)
+;let g=Jl(m,y?h:null,!!l);const v=ai.request={mode:e,session:t,owner:c?.id,basis:JSON.stringify(S.days[t.date]?.ai?.summary),ctl:new AbortController,diag:m,generation:g,prefix:l,text:l,thinking:"",
+start:performance.now()};if(!s){t.materials=X(n.materials);t.selection=X(n.selection);t.contextSummary=r.summary;if(p&&!a)cd.consume(p);t.messages=[...d,{role:"user",content:u,...p?{
+timeRef:r.projectTime.reference}:{}}];if(!a)t.input="";t.retry=null}else t.summaryPreview=null;v.flush=()=>{if(ai.request!==v||!Kl(v))return false;if(h&&!v.finished&&!Wl(v))return true
+;if(!s)return bd(t);be[i]={text:v.text,materials:v.materials||r.materials,generation:X(g)};return Nt()};v.flush();Ad();await Xl(v,r,()=>{if(!Kl(v)||ai.request!==v)return
+;if(!v.frame)v.frame=requestAnimationFrame(()=>{v.frame=null;Md()});if(!v.checkpoint){v.checkpoint=true;v.flush()}else if(!v.draftTimer)v.draftTimer=setTimeout(()=>{v.draftTimer=null;v.flush()},800)})
+;clearTimeout(v.draftTimer);cancelAnimationFrame(v.frame);v.finished=true;if(ai.request!==v||!Kl(v)){if(ai.request===v)ai.request=null;return}g.state=m.result;if(v.stopReason)g.stopReason=v.stopReason
+;if(!Wl(v)&&(h?.content||h?.text)){v.text=h.content||h.text;v.materials=h.materials;v.stopReason=h.stopReason||h.generation.stopReason;v.generation=g={...h.generation,lastFailure:m.id}}
+t[e+"Thinking"]=v.thinking;if(m.result!=="ok"&&m.code!=="max_tokens")t[e+"Error"]=Hl(m);if(s){if(m.result==="ok")g.state="unknown";t.summaryPreview=v.text;t.summaryUnsaved=!await Vd(v.flush())
+;if(t.summaryUnsaved)t.summaryError="草稿没有存成功，请先保留页面。";if(m.result==="ok"&&!t.summaryUnsaved&&ai.request===v&&Kl(v)){try{g.state="ok";await Kd(v,i)
+;if(ai.request===v&&Kl(v)&&be[i]?.generation.id===m.id){delete be[i];t.summaryPreview=null;t.summaryError="";t.summaryUnsaved=false;Nt()}}catch{g.state="unknown";t.summaryError="总结没存成功，请先保留这个页面。"}}
+}else{if(v.text.trim()||a){t.messages.push({role:"assistant",content:v.text,generation:g,...m.result!=="ok"?{partial:true}:{},...v.stopReason?{stopReason:v.stopReason}:{}})}else{t.retry={base:d,
+question:u,generation:g}}t.roundModel=v.model||t.roundModel;t.tokens=(m.input_tokens||0)+(m.cache_read_input_tokens||0)+(v.createdTokens||0);const e=g.previous;if(m.result==="ok")delete g.previous
+;const n=await Vd(bd(t));if(!n&&e){g.previous=e;g.state="unknown";t.messages.at(-1).partial=true}t.exploreNotice=n?"草稿已存 · "+K(new Date):"草稿未存成功，请先保留页面。"}if(ai.request===v)ai.request=null
+;if(Kl(v)&&ye==="ai")Ad()}async function Xd(){const e=pd();if(ai.request)return false;if(!e.messages.some(e=>e.role==="assistant")){e.exploreError="还没有可保存的回复。";Ad();return false}
+const t=Q(e.date),n=t.ai||{},a=n.explores||[];const s=wd(e.roundId,e.roundModel,e.messages,a);t.ai={...n,explores:a.includes(s)?a:[...a,s]};const i=e.input?[]:[[N,"ai-explore:"+e.date]];try{
+await Wd(t,i)}catch{e.exploreError="这次探索没存成功，请先保留草稿。";Ad();return false}if(typeof gf!=="undefined")gf.additional("explore",t.date,t.ai.explores.indexOf(s));const r=e.input;Gd(e,r);le("这次探索已收进当天记录。")
+;Ad();return true}function Gd(e,t=""){Object.assign(e,{messages:[],input:t,materials:null,selection:null,contextSummary:"",roundId:Z(),roundModel:"",retry:null,tokens:0,exploreError:"",
+exploreNotice:"",consent:null});bd(e)}function Qd(){const e=_("#ai-confirm");if(e.open)e.close();ai.confirm=null}function eu(){const e=pd();if(ai.request)return;if(!e.messages.length&&!e.input){Gd(e)
+;Ad();return}const t=e.messages.some(e=>e.role==="assistant");ai.confirm={newRound:true};const n=_("#ai-confirm")
 ;n.innerHTML='<h2 id="ai-confirm-title">先收好这一轮？</h2><p class="fine">'+(t?"保存后可在“之前的探索”里阅读；新一轮会重新选择材料。":"还没收到回复，输入已保存在本机草稿。可以继续这一轮，或放下它重新开始。")+'</p><div class="ai-dialog-actions"><button type="button" class="btn" data-act="aiSaveAndNew"'+(t?"":" disabled")+'>保存并开新一轮</button><button type="button" class="btn ghost" data-act="aiDiscardRound">不保存，开新一轮</button><button type="button" class="linkbtn" data-act="aiConsentCancel">继续这一轮</button></div>'
-;n.showModal()}const eu={aiHypExtract(e){iu(e.dataset.chat)},aiHypEdit(e){lu(e)},aiHypCancel(e){const t=cu(e);if(t&&!t.saving){delete t.edit;Md()}},aiHypAdd(e){du(e)},aiHypJump(e){we.hypFilter="all"
-;ai.jumpHyp=e.dataset.id;if(location.hash==="#hyps")Md();else location.hash="#hyps"},aiHypSource(e){const t=S.hyps[e.dataset.id]?.src;if(t?.type==="ai"){
-const e="#ai?day="+t.date+"&chat="+encodeURIComponent(t.chatId);if(location.hash===e){ai.sourceHash=null;Md()}else location.hash=e}},aiOpen(e){const t=e.dataset.key
-;Ad(t,e.classList.contains("ai-entry")&&be["ai-explore:"+t]?"explore":"summary")},aiBack(){ge=ai.date;location.hash="#review"},aiTab(e){fd().tab=e.dataset.v;Md()},aiToExplore(){fd().tab="explore";Md()
-},aiViewSaved(){_("#ai-saved-summary")?.scrollIntoView({block:"start"})},aiGenerate(){Jd("summary")},aiSend(){Jd("explore")},aiStop(){if(ai.request){ai.request.stopped=true;ai.request.ctl.abort()}},
-aiStarter(e){fd().input=e.querySelector("span").textContent;fd().tab="explore";wd(fd());Md();_("#ai-question")?.focus()},summaryRecover(e){Yd("summary",e)},exploreRecover(e){Yd("explore",e)},
-aiHypStop(){if(ai.hypRequest){ai.hypRequest.stopped=true;ai.hypRequest.ctl.abort()}},aiHypRetry(e){const t=ai.hypResults.get(tu(e.dataset.chat))?.retry;if(t&&!zl()&&Bl(false))ou(t)},aiMaterials(){zd()
-},aiConsentCancel(){Gd()},aiConsentAccept(){const e=fd(),t=ai.confirm;if(!t)return;if(t.mode==="hyps"){Gd();ou(t);return}if(t.chatDate){const e=yd(t.chatDate,t.selection);if(!Hd(e)){
-_("#ai-consent-error").textContent="至少选择一项有内容的材料。";return}chat.attachment={date:t.chatDate,materials:e};Mu();Gd();render(true);return}const n={selection:t.selection,
-materials:e.materials||yd(e.date,t.selection)};if(!Hd(n.materials)){_("#ai-consent-error").textContent="至少选择一项有内容的材料。";return}$s.aiMaterials=Z(t.selection);ba();e.consent=Fd(e,n);const a=t.mode;Gd()
-;if(a)$d(a,e,n);else Md()},aiSaveExplore(){Xd()},aiNewRound(){Qd()},async aiSaveAndNew(){if(await Xd())Gd()},aiDiscardRound(){Zd(fd());Gd();Md()},aiDeleteExplore(e){const t=e.dataset.id;ai.confirm={
+;n.showModal()}const tu={aiHypExtract(e){ru(e.dataset.chat)},aiHypEdit(e){du(e)},aiHypCancel(e){const t=lu(e);if(t&&!t.saving){delete t.edit;Ad()}},aiHypAdd(e){uu(e)},aiHypJump(e){we.hypFilter="all"
+;ai.jumpHyp=e.dataset.id;if(location.hash==="#hyps")Ad();else location.hash="#hyps"},aiHypSource(e){const t=S.hyps[e.dataset.id]?.src;if(t?.type==="ai"){
+const e="#ai?day="+t.date+"&chat="+encodeURIComponent(t.chatId);if(location.hash===e){ai.sourceHash=null;Ad()}else location.hash=e}},aiOpen(e){const t=e.dataset.key
+;jd(t,e.classList.contains("ai-entry")&&be["ai-explore:"+t]?"explore":"summary")},aiBack(){ge=ai.date;location.hash="#review"},aiTab(e){pd().tab=e.dataset.v;Ad()},aiToExplore(){pd().tab="explore";Ad()
+},aiViewSaved(){_("#ai-saved-summary")?.scrollIntoView({block:"start"})},aiGenerate(){Ud("summary")},aiSend(){Ud("explore")},aiStop(){if(ai.request){ai.request.stopped=true;ai.request.ctl.abort()}},
+aiStarter(e){pd().input=e.querySelector("span").textContent;pd().tab="explore";bd(pd());Ad();_("#ai-question")?.focus()},summaryRecover(e){$d("summary",e)},exploreRecover(e){$d("explore",e)},
+aiHypStop(){if(ai.hypRequest){ai.hypRequest.stopped=true;ai.hypRequest.ctl.abort()}},aiHypRetry(e){const t=ai.hypResults.get(nu(e.dataset.chat))?.retry;if(t&&!zl()&&Bl(false))cu(t)},aiMaterials(){Bd()
+},aiConsentCancel(){Qd()},aiConsentAccept(){const e=pd(),t=ai.confirm;if(!t)return;if(t.mode==="hyps"){Qd();cu(t);return}if(t.chatDate){const e=gd(t.chatDate,t.selection);if(!zd(e)){
+_("#ai-consent-error").textContent="至少选择一项有内容的材料。";return}chat.attachment={date:t.chatDate,materials:e};Au();Qd();render(true);return}const n={selection:t.selection,
+materials:e.materials||gd(e.date,t.selection)};if(!zd(n.materials)){_("#ai-consent-error").textContent="至少选择一项有内容的材料。";return}$s.aiMaterials=X(t.selection);ba();e.consent=Jd(e,n);const a=t.mode;Qd()
+;if(a)Zd(a,e,n);else Ad()},aiSaveExplore(){Xd()},aiNewRound(){eu()},async aiSaveAndNew(){if(await Xd())Qd()},aiDiscardRound(){Gd(pd());Qd();Ad()},aiDeleteExplore(e){const t=e.dataset.id;ai.confirm={
 deleteId:t};const n=_("#ai-confirm")
 ;n.innerHTML='<h2 id="ai-confirm-title">删除这次探索？</h2><p class="fine">当天复盘和总结会保留。</p><div class="row"><button type="button" class="btn ghost" data-act="aiConsentCancel">取消</button><button type="button" class="btn" data-act="aiDeleteConfirm">删除</button></div>'
-;n.showModal()},async aiDeleteConfirm(){const e=Q(ai.date);if(!e.ai)return;e.ai.explores=(e.ai.explores||[]).filter(e=>e.id!==ai.confirm.deleteId);try{await Ud(e);Gd();Md()}catch{
-le("删除没存成功，请保留页面后再试。")}}};document.addEventListener("input",e=>{if(e.target.dataset.aiHypEdit!==undefined){const t=cu(e.target);if(t)t.edit=e.target.value}if(e.target.id==="ai-question"&&ai.date){
-const t=fd();t.input=e.target.value;wd(t)}});document.addEventListener("change",e=>{if(e.target.dataset.aiCheck&&ai.confirm){ai.confirm.selection[e.target.dataset.aiCheck]=e.target.checked;Bd()}})
-;document.addEventListener("keydown",e=>{if(e.target.id==="ai-question"&&(e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!e.isComposing){e.preventDefault();Jd("explore")}})
-;_("#ai-confirm").addEventListener("cancel",e=>{e.preventDefault();Gd()});window.addEventListener("pagehide",()=>{if(ai.date&&!ai.request)wd(fd())});window.addEventListener("offline",()=>{
-if(["ai","review"].includes(ye))Md()});window.addEventListener("online",()=>{if(["ai","review"].includes(ye))Md()});function tu(e){return ai.date+"|"+e}function nu(e,t){
-return t?'<button type="button" class="btn ghost sm" data-act="aiHypExtract" data-chat="'+R(e)+'"'+(zl()?" disabled":"")+">提炼假设</button>":""}function au(e){const t=ai.hypResults.get(tu(e))
+;n.showModal()},async aiDeleteConfirm(){const e=Q(ai.date);if(!e.ai)return;e.ai.explores=(e.ai.explores||[]).filter(e=>e.id!==ai.confirm.deleteId);try{await Wd(e);Qd();Ad()}catch{
+le("删除没存成功，请保留页面后再试。")}}};document.addEventListener("input",e=>{if(e.target.dataset.aiHypEdit!==undefined){const t=lu(e.target);if(t)t.edit=e.target.value}if(e.target.id==="ai-question"&&ai.date){
+const t=pd();t.input=e.target.value;bd(t)}});document.addEventListener("change",e=>{if(e.target.dataset.aiCheck&&ai.confirm){ai.confirm.selection[e.target.dataset.aiCheck]=e.target.checked;Fd()}})
+;document.addEventListener("keydown",e=>{if(e.target.id==="ai-question"&&(e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!e.isComposing){e.preventDefault();Ud("explore")}})
+;_("#ai-confirm").addEventListener("cancel",e=>{e.preventDefault();Qd()});window.addEventListener("pagehide",()=>{if(ai.date&&!ai.request)bd(pd())});window.addEventListener("offline",()=>{
+if(["ai","review"].includes(ye))Ad()});window.addEventListener("online",()=>{if(["ai","review"].includes(ye))Ad()});function nu(e){return ai.date+"|"+e}function au(e,t){
+return t?'<button type="button" class="btn ghost sm" data-act="aiHypExtract" data-chat="'+R(e)+'"'+(zl()?" disabled":"")+">提炼假设</button>":""}function su(e){const t=ai.hypResults.get(nu(e))
 ;if(!t)return"";const n=' data-chat="'+R(e)+'"';let a='<div class="ai-hyp-results" data-results-chat="'+R(e)+'" aria-live="polite">'
 ;if(t.busy)return a+Pl(ai.hypRequest)+'<button type="button" class="linkbtn" data-act="aiHypStop">停止</button></div>'
 ;if(t.error)a+='<p class="ai-error" role="status">'+R(t.error)+'</p><button type="button" class="linkbtn" data-act="aiHypRetry"'+n+">重试</button>"+Gl(t.failureId||t.requestId)
 ;if(t.hyps?.length===0)a+='<p class="fine">这次对话里没有找到适合验证的假设</p>';return a+(t.hyps||[]).map((e,t)=>{const a=n+' data-index="'+t+'"'
 ;return'<article class="ai-hyp-card"><p class="ai-hyp-text">'+R(e.text)+'</p><p class="fine">依据：'+R(e.why)+"</p>"+(e.near?'<p class="fine">和 #'+e.near+" 相近</p>":"")+(e.added?'<button type="button" class="linkbtn" data-act="aiHypJump" data-id="'+R(e.added.id)+'">已加入 #'+e.added.no+" ↗</button>":e.edit!==undefined?'<label>确认假设文字<textarea data-ai-hyp-edit=""'+a+' rows="3" maxlength="300"'+(e.saving?" disabled":"")+">"+R(e.edit)+'</textarea></label><p class="fine">确认后会保留来源对话，方便以后回看。只保存这条猜测，不把模型的依据记成证据。</p><div class="row"><button type="button" class="btn sm" data-act="aiHypAdd"'+a+(e.saving?" disabled":"")+">"+(e.saving?"正在保存…":"确认加入")+'</button><button type="button" class="linkbtn" data-act="aiHypCancel"'+a+(e.saving?" disabled":"")+">取消</button></div>":'<button type="button" class="btn ghost sm" data-act="aiHypEdit"'+a+">加入我的假设</button>")+(e.error?'<p class="ai-error">'+R(e.error)+"</p>":"")+"</article>"
-}).join("")+"</div>"}function su(e){const t=fd(),n=(S.days[t.date]?.ai?.explores||[]).find(t=>t.id===e);if(e===t.roundId)return{id:e,date:t.date,model:t.roundModel,messages:Z(t.messages)};return n?{
-...Z(n),date:t.date}:null}function iu(e){if(!dd||zl())return;const chat=su(e);if(!chat)return;if(!navigator.onLine){le(cd.offline);return}zd("hyps",chat)}function ru(chat){const e={
+}).join("")+"</div>"}function iu(e){const t=pd(),n=(S.days[t.date]?.ai?.explores||[]).find(t=>t.id===e);if(e===t.roundId)return{id:e,date:t.date,model:t.roundModel,messages:X(t.messages)};return n?{
+...X(n),date:t.date}:null}function ru(e){if(!ud||zl())return;const chat=iu(e);if(!chat)return;if(!navigator.onLine){le(ld.offline);return}Bd("hyps",chat)}function ou(chat){const e={
 messages:chat.messages.map(e=>({role:e.role,content:e.content})),hyps:Object.values(S.hyps).map(e=>({no:e.no,text:ae(e)}))};ai.confirm={mode:"hyps",chat:chat,payload:e};const t=_("#ai-confirm")
 ;t.innerHTML='<header class="row"><h2 id="ai-confirm-title">提炼前，确认发送内容</h2><button type="button" class="icon-button" data-act="aiConsentCancel" aria-label="关闭发送确认">×</button></header><p class="fine">会发送这次对话的全文和现有假设的文字。提炼结果只在本次打开期间保留，你确认加入后才会写入记录。</p><details class="ai-preview"><summary>查看实际发送的文字</summary><div id="ai-material-preview" class="ai-prose"></div></details><button type="button" class="btn" data-act="aiConsentAccept">确认并提炼</button>'
-;_("#ai-material-preview").textContent=JSON.stringify(e,null,2);t.showModal()}async function ou(e){if(!dd||zl()||o.signal.aborted)return
-;const t=e.chat.date+"|"+e.chat.id,n=ai.hypResults.get(t),a=ql("hyps");const s={chat:e.chat,busy:true,hyps:n?.hyps,requestId:n?.requestId||a.id};ai.hypResults.set(t,s);const i=ai.hypRequest={
-owner:c?.id,ctl:new AbortController,diag:a};Md();try{const t=await Zl(i,e.payload);if(!Kl(i)||ai.hypRequest!==i)return;if(t){s.requestId=a.id;s.hyps=t.hyps.map(t=>({text:t.text,why:t.why,
+;_("#ai-material-preview").textContent=JSON.stringify(e,null,2);t.showModal()}async function cu(e){if(!ud||zl()||o.signal.aborted)return
+;const t=e.chat.date+"|"+e.chat.id,n=ai.hypResults.get(t),a=Cl("hyps");const s={chat:e.chat,busy:true,hyps:n?.hyps,requestId:n?.requestId||a.id};ai.hypResults.set(t,s);const i=ai.hypRequest={
+owner:c?.id,ctl:new AbortController,diag:a};Ad();try{const t=await Xl(i,e.payload);if(!Kl(i)||ai.hypRequest!==i)return;if(t){s.requestId=a.id;s.hyps=t.hyps.map(t=>({text:t.text,why:t.why,
 near:Number.isInteger(t.near)&&e.payload.hyps.some(e=>e.no===t.near)?t.near:null}))}else{if(n?.hyps)s.chat=n.chat;s.failureId=a.id;s.error=Hl(a);s.retry=e}}finally{s.busy=false
-;if(ai.hypRequest===i)ai.hypRequest=null;if(Kl(i)&&ye==="ai")Md()}}function cu(e){return ai.hypResults.get(tu(e.dataset.chat))?.hyps?.[Number(e.dataset.index)]}function lu(e){const t=cu(e)
-;if(!t||t.added||t.saving)return;t.edit=t.text;t.error="";Md()}async function du(e){const t=ai.hypResults.get(tu(e.dataset.chat)),n=cu(e)
-;if(!dd||!t||!n||n.added||n.saving||n.edit===undefined||!Bf())return;const a=n.edit.trim();if(!a||a.length>300){n.error="请写下 1–300 字的假设。";Md();return}n.saving=true;n.error="";Md();try{
-const chat=t.chat,e=Q(chat.date),s=e.ai||{},i=[];const r=s.explores||[];const o=vd(t.sourceId||chat.id,chat.model,chat.messages,r);if(!r.includes(o)){e.ai={...s,explores:[...r,o]}
+;if(ai.hypRequest===i)ai.hypRequest=null;if(Kl(i)&&ye==="ai")Ad()}}function lu(e){return ai.hypResults.get(nu(e.dataset.chat))?.hyps?.[Number(e.dataset.index)]}function du(e){const t=lu(e)
+;if(!t||t.added||t.saving)return;t.edit=t.text;t.error="";Ad()}async function uu(e){const t=ai.hypResults.get(nu(e.dataset.chat)),n=lu(e)
+;if(!ud||!t||!n||n.added||n.saving||n.edit===undefined||!Ff())return;const a=n.edit.trim();if(!a||a.length>300){n.error="请写下 1–300 字的假设。";Ad();return}n.saving=true;n.error="";Ad();try{
+const chat=t.chat,e=Q(chat.date),s=e.ai||{},i=[];const r=s.explores||[];const o=wd(t.sourceId||chat.id,chat.model,chat.messages,r);if(!r.includes(o)){e.ai={...s,explores:[...r,o]}
 ;i.push(["days",chat.date,e])}const c=cn({text:a,src:{type:"ai",date:chat.date,chatId:o.id}});await ao([...i,["hyps",c.id,c],["meta","counters",{...S.meta.counters,hypSeq:c.no
-}]],[["days",chat.date,S.days[chat.date]]]);t.sourceId=o.id;n.text=a;n.added={id:c.id,no:c.no};delete n.edit}catch{n.error="没有保存成功，请保留页面并重试。"}finally{n.saving=false;Md()}}function uu(e){
-if(!dd)return"";const t=e.src
+}]],[["days",chat.date,S.days[chat.date]]]);t.sourceId=o.id;n.text=a;n.added={id:c.id,no:c.no};delete n.edit}catch{n.error="没有保存成功，请保留页面并重试。"}finally{n.saving=false;Ad()}}function fu(e){
+if(!ud)return"";const t=e.src
 ;return t?.type==="ai"&&se(t.date)&&typeof t.chatId==="string"?'<button type="button" class="linkbtn fine" data-act="aiHypSource" data-id="'+R(e.id)+'">来自 '+t.date.slice(5).replace("-","/")+" 的对话</button>":""
-}function fu(e){const t=new URLSearchParams(location.hash.split("?")[1]||"").get("chat");if(!t||ai.sourceHash===location.hash)return;ai.sourceHash=location.hash;e.tab="explore"
-;const n=(S.days[e.date]?.ai?.explores||[]).some(e=>e.id===t);if(n){Li("ai:history:"+e.date,true);ai.jumpChat=t}else le("来源对话已删除或不在这台设备上。")}function pu(){
+}function pu(e){const t=new URLSearchParams(location.hash.split("?")[1]||"").get("chat");if(!t||ai.sourceHash===location.hash)return;ai.sourceHash=location.hash;e.tab="explore"
+;const n=(S.days[e.date]?.ai?.explores||[]).some(e=>e.id===t);if(n){Li("ai:history:"+e.date,true);ai.jumpChat=t}else le("来源对话已删除或不在这台设备上。")}function mu(){
 const e=ye==="hyps"?ai.jumpHyp:ye==="ai"?ai.jumpChat:null;if(!e)return;ai.jumpHyp=null;ai.jumpChat=null;requestAnimationFrame(()=>{
 const t=ye==="hyps"?"data-hyp-id":"data-chat-id",n=Array.from(document.querySelectorAll("["+t+"]")).find(n=>n.getAttribute(t)===e);if(n){n.tabIndex=-1;n.focus({preventScroll:true});n.scrollIntoView({
 block:"start"})}})}const chat={doc:null,input:"",attachment:null,request:null,error:"",thoughts:new Map,edits:new Map,busy:new Set,queues:new Map,follow:true,search:"",jump:null}
-;const mu=e=>String(e??"").slice(5).replace("-","/")
-;const hu=()=>Object.entries(S.meta).filter(([e,t])=>e.startsWith("chat:")&&t&&typeof t.id==="string"&&Array.isArray(t.messages)).map(([,e])=>e).sort((e,t)=>String(t.updated).localeCompare(String(e.updated)))
-;function yu(){const e=(new Date).toISOString();return{id:X(),title:"新对话",created:e,updated:e,messages:[],cards:{}}}function gu(){const e=hu(),t=new Set(e.map(e=>e.id))
+;const hu=e=>String(e??"").slice(5).replace("-","/")
+;const yu=()=>Object.entries(S.meta).filter(([e,t])=>e.startsWith("chat:")&&t&&typeof t.id==="string"&&Array.isArray(t.messages)).map(([,e])=>e).sort((e,t)=>String(t.updated).localeCompare(String(e.updated)))
+;function gu(){const e=(new Date).toISOString();return{id:Z(),title:"新对话",created:e,updated:e,messages:[],cards:{}}}function vu(){const e=yu(),t=new Set(e.map(e=>e.id))
 ;for(const[n,a]of Object.entries(be)){if(!n.startsWith("chat:")||t.has(n.slice(5))||!a.input&&!a.attachment)continue;e.unshift({id:n.slice(5),title:a.input?.trim()||"已选择的材料",messages:[],
-localDraft:true})}return e}const vu=new WeakSet;function wu(e,t=false){if(!e?.operation||e.type!=="ev")return false;try{const n="chat-undo:"+(c?.id||"guest")+":"+e.operation;if(t){
+localDraft:true})}return e}const wu=new WeakSet;function bu(e,t=false){if(!e?.operation||e.type!=="ev")return false;try{const n="chat-undo:"+(c?.id||"guest")+":"+e.operation;if(t){
 sessionStorage.setItem(n,String(e.undoUntil));setTimeout(()=>{try{sessionStorage.removeItem(n)}catch{}},10100)}return sessionStorage.getItem(n)===String(e.undoUntil)}catch{return false}}
-const bu=e=>!!e&&!e.existing&&e.status==="added"&&Number.isFinite(e.undoUntil)&&Date.now()<=e.undoUntil&&(vu.has(e)||wu(e));function ku(e,t){
-return Object.fromEntries(Object.entries(e.cards).filter(([e])=>e.startsWith(t+":")))}function xu(e,t,n={}){for(const n of Object.keys(ku(e,t)))delete e.cards[n]
-;for(const[a,s]of Object.entries(n))if(a.startsWith(t+":"))e.cards[a]=s;for(const n of chat.edits.keys())if(n.startsWith(e.id+":"+t+":"))chat.edits.delete(n)}function Su(e){
-return e?.generation?.version||e?.generation?.id}function Iu(e){const t=[];for(const n of Object.values(S.hyps)){for(const a of n.ev||[])if(a.id===e)t.push({h:n,e:a})
-;for(const a of n.history||[])if(a.ev?.some(t=>t.id===e))t.push({h:n})}return t}function Eu(e,t,n,a){const s=e.ref
-;return!!n&&t.id===s.hypId&&t.no===s.no&&n.kind===a.kind&&t.no===+a.no&&n.note===e.text&&n.src==="chat:"+chat.doc.id&&(!e.operation||n.operation===e.operation)}function Du(e,t){const n=Iu(e.ref.id)
-;if(!n.length)return"missing";const{h:a,e:s}=n[0];return n.length===1&&Eu(e,a,s,t)?"added":"changed"}function Ou(){if(!dd||o.signal.aborted)return null
+const ku=e=>!!e&&!e.existing&&e.status==="added"&&Number.isFinite(e.undoUntil)&&Date.now()<=e.undoUntil&&(wu.has(e)||bu(e));function xu(e,t){
+return Object.fromEntries(Object.entries(e.cards).filter(([e])=>e.startsWith(t+":")))}function Su(e,t,n={}){for(const n of Object.keys(xu(e,t)))delete e.cards[n]
+;for(const[a,s]of Object.entries(n))if(a.startsWith(t+":"))e.cards[a]=s;for(const n of chat.edits.keys())if(n.startsWith(e.id+":"+t+":"))chat.edits.delete(n)}function Iu(e){
+return e?.generation?.version||e?.generation?.id}function Eu(e){const t=[];for(const n of Object.values(S.hyps)){for(const a of n.ev||[])if(a.id===e)t.push({h:n,e:a})
+;for(const a of n.history||[])if(a.ev?.some(t=>t.id===e))t.push({h:n})}return t}function Du(e,t,n,a){const s=e.ref
+;return!!n&&t.id===s.hypId&&t.no===s.no&&n.kind===a.kind&&t.no===+a.no&&n.note===e.text&&n.src==="chat:"+chat.doc.id&&(!e.operation||n.operation===e.operation)}function Ou(e,t){const n=Eu(e.ref.id)
+;if(!n.length)return"missing";const{h:a,e:s}=n[0];return n.length===1&&Du(e,a,s,t)?"added":"changed"}function Mu(){if(!ud||o.signal.aborted)return null
 ;const e=new URLSearchParams(location.hash.split("?")[1]||"").get("id");if(chat.doc&&(!e||chat.doc.id===e))return chat.doc;const t=e&&S.meta["chat:"+e],n=e&&be["chat:"+e]
-;const a=e&&chat.request?.doc.id===e?chat.request.doc:null;chat.doc=a||Z(t)||yu();chat.doc.cards||={};if(!t&&n&&e)chat.doc.id=e;const s=n?.index,i=n?.reply
+;const a=e&&chat.request?.doc.id===e?chat.request.doc:null;chat.doc=a||X(t)||gu();chat.doc.cards||={};if(!t&&n&&e)chat.doc.id=e;const s=n?.index,i=n?.reply
 ;if(!a&&i?.role==="assistant"&&Number.isInteger(s)&&s>0&&chat.doc.messages[s-1]?.at===n.userAt){const e=chat.doc.messages[s]
-;if(s===chat.doc.messages.length||s===chat.doc.messages.length-1&&i.generation?.base&&i.generation.base===e?.generation?.id){if(e)Qu(chat.doc,s);if(e&&Su(e)!==Su(i))xu(chat.doc,s)
-;chat.doc.messages[s]=Z(i)}}chat.errorId=null;chat.input=n?.input||"";chat.attachment=n?.attachment||null;chat.error=e&&!t&&!n?"这次对话已删除或不在这台设备上。":"";chat.follow=true;chat.scrollTop=0;return chat.doc}
-function Mu(e=chat.doc,t=false){if(!e||o.signal.aborted)return;const n=chat.request?.doc===e?chat.request:null;if(n&&!t){const e=performance.now();if(e-n.lastDraft<1e3)return;n.lastDraft=e}
-const a="chat:"+e.id,s=be[a]||{},i=e===chat.doc;if(i){s.input=chat.input;s.attachment=Z(chat.attachment)}if(n&&!n.preparing&&(!n.prior||n.finishedAt||Wl(n))){const t=e.messages[n.index]
-;if(t?.content||t?.generation){s.index=n.index;s.userAt=e.messages[n.index-1]?.at;s.reply=Z(t);if(!n.finishedAt)s.reply.partial=true}}if(s.input||s.attachment||s.reply)be[a]=s;else delete be[a]
+;if(s===chat.doc.messages.length||s===chat.doc.messages.length-1&&i.generation?.base&&i.generation.base===e?.generation?.id){if(e)ef(chat.doc,s);if(e&&Iu(e)!==Iu(i))Su(chat.doc,s)
+;chat.doc.messages[s]=X(i)}}chat.errorId=null;chat.input=n?.input||"";chat.attachment=n?.attachment||null;chat.error=e&&!t&&!n?"这次对话已删除或不在这台设备上。":"";chat.follow=true;chat.scrollTop=0;return chat.doc}
+function Au(e=chat.doc,t=false){if(!e||o.signal.aborted)return;const n=chat.request?.doc===e?chat.request:null;if(n&&!t){const e=performance.now();if(e-n.lastDraft<1e3)return;n.lastDraft=e}
+const a="chat:"+e.id,s=be[a]||{},i=e===chat.doc;if(i){s.input=chat.input;s.attachment=X(chat.attachment)}if(n&&!n.preparing&&(!n.prior||n.finishedAt||Wl(n))){const t=e.messages[n.index]
+;if(t?.content||t?.generation){s.index=n.index;s.userAt=e.messages[n.index-1]?.at;s.reply=X(t);if(!n.finishedAt)s.reply.partial=true}}if(s.input||s.attachment||s.reply)be[a]=s;else delete be[a]
 ;if(!Nt())chat.error="聊天草稿未保存，请先保留页面。";if(i&&ye==="chat"&&!new URLSearchParams(location.hash.split("?")[1]||"").has("id"))history.replaceState(null,"","#chat?id="+encodeURIComponent(e.id))}
-function Au(e){for(const t of Object.values(e.cards||{}))if(t.type==="plan"&&t.replaced&&Date.now()>t.undoUntil)delete t.replaced;e.updated=(new Date).toISOString();const t=Z(e),n=e.id,a="chat:"+n
+function ju(e){for(const t of Object.values(e.cards||{}))if(t.type==="plan"&&t.replaced&&Date.now()>t.undoUntil)delete t.replaced;e.updated=(new Date).toISOString();const t=X(e),n=e.id,a="chat:"+n
 ;const s=c?.id;const i=(chat.queues.get(n)||Promise.resolve()).catch(()=>{}).then(()=>{if(o.signal.aborted||s!==c?.id)throw Error("账号已变化");return ao([["meta",a,t]])});chat.queues.set(n,i)
 ;return i.then(()=>{if(o.signal.aborted||s!==c?.id)return;const e=be[a];if(!e)return
 ;if(e.reply&&(JSON.stringify(t.messages[e.index])===JSON.stringify(e.reply)||t.messages[e.index]?.generation?.state==="ok"&&t.messages[e.index].generation.id===e.reply.generation?.id)){delete e.reply
-;delete e.index;delete e.userAt}if(!e.input&&!e.attachment&&!e.reply)delete be[a];Nt()}).finally(()=>{if(chat.queues.get(n)===i)chat.queues.delete(n)})}async function ju(e,t,n,a,s=[]){
+;delete e.index;delete e.userAt}if(!e.input&&!e.attachment&&!e.reply)delete be[a];Nt()}).finally(()=>{if(chat.queues.get(n)===i)chat.queues.delete(n)})}async function Cu(e,t,n,a,s=[]){
 if(o.signal.aborted||chat.request||chat.queues.has(e.id))throw Error("对话已变化");const i=S.meta["chat:"+e.id],r=Number(t.split(":")[0]);const c=e.messages[r],l=i?.messages[r]
-;if(l&&Su(l)!==Su(c)&&c.generation?.base!==l.generation?.id)throw Error("回答已变化");if(n.status==="added"&&n.type!=="plan")n.source=Tu(t,e)?.text;const d=Z(e);d.cards[t]=Z(n)
+;if(l&&Iu(l)!==Iu(c)&&c.generation?.base!==l.generation?.id)throw Error("回答已变化");if(n.status==="added"&&n.type!=="plan")n.source=Lu(t,e)?.text;const d=X(e);d.cards[t]=X(n)
 ;d.updated=(new Date).toISOString();if(n.type!=="plan"&&!n.existing&&n.status==="added"){Xu(d,r,c,Number(t.split(":")[1]),n,d.updated)}await ao([...a,["meta","chat:"+e.id,d]],s)
 ;if(o.signal.aborted)return;const u=S.meta["chat:"+e.id];e.cards[t]=n;e.updated=d.updated;if(d.messages[r-1]?.sourceId)e.messages[r-1].sourceId=d.messages[r-1].sourceId
-;if(u?.sources)e.sources=Z(u.sources);else delete e.sources;if(n.status==="added"&&!n.existing){vu.add(n);wu(n,true)}}function qu(e,t=true){const n=[],a=[];let s=0,i=false
+;if(u?.sources)e.sources=X(u.sources);else delete e.sources;if(n.status==="added"&&!n.existing){wu.add(n);bu(n,true)}}function qu(e,t=true){const n=[],a=[];let s=0,i=false
 ;const r=String(e).split("\n");const o=e=>{if(n.at(-1)?.type==="text")n.at(-1).text+=e;else n.push({type:"text",text:e})};for(let e=0;e<r.length;e++){const c=r[e],l=c.trim(),d=e<r.length-1?"\n":""
 ;if(!t&&e===r.length-1&&("<plan".startsWith(l)||l.startsWith("<plan ")&&!l.includes(">")))break;const u=/^<plan date="(\d{4}-\d{2}-\d{2})">$/.exec(l);if(u){
 const a=r.findIndex((t,n)=>n>e&&t.trim()==="</plan>");if(a<0){if(t)o(r.slice(e).join("\n"));break}const s=r.slice(e+1,a),c=[],l=[];for(const e of s)(Kr(e)?c:l).push(e)
@@ -2190,179 +2209,181 @@ if(!t&&e===r.length-1&&(/^<(?:hyp|pred|ev|ask)\b/.test(l)||["<","<h","<hy","<p",
 ;if(p==="hyp"||p==="ask")g=g&&!Object.keys(y).length;if(p==="pred")g=g&&Object.keys(y).length===1&&se(y.date)
 ;if(p==="ev")g=g&&Object.keys(y).length===2&&/^[1-9]\d*$/.test(y.no||"")&&Number.isSafeInteger(+y.no)&&["sup","con"].includes(y.kind);if(p==="ask"){
 g=g&&a.length<2&&r.slice(e+1).every(e=>!e.trim()||/^<ask>[^\n]*<\/ask>$/.test(e.trim()));if(g){a.push(h.trim());continue}}else if(g&&s<2){n.push({type:p,text:h.trim(),...y,index:s++});continue}o(c+d)}
-return{parts:n,asks:a}}function Cu(e){if(e.type==="hyp")return Object.values(S.hyps).find(t=>Tn(ae(t),e.text));if(e.type==="pred")return(S.days[e.date]?.preds||[]).find(t=>Tn(t.text,e.text))
-;return null}function Tu(e,t=chat.doc){const[n,a]=e.split(":").map(Number);return qu(t.messages[n]?.content||"").parts.find(e=>e.type!=="text"&&e.index===a)}function Lu(e){
-const t=Tu(e),n=chat.doc.cards[e];if(t&&n?.text)t.text=n.text;return t}function Nu(e,t,n=false){if(e.type==="plan")return Wc(e,t,n);let a=chat.doc.cards[t]
+return{parts:n,asks:a}}function Tu(e){if(e.type==="hyp")return Object.values(S.hyps).find(t=>Tn(ae(t),e.text));if(e.type==="pred")return(S.days[e.date]?.preds||[]).find(t=>Tn(t.text,e.text))
+;return null}function Lu(e,t=chat.doc){const[n,a]=e.split(":").map(Number);return qu(t.messages[n]?.content||"").parts.find(e=>e.type!=="text"&&e.index===a)}function Nu(e){
+const t=Lu(e),n=chat.doc.cards[e];if(t&&n?.text)t.text=n.text;return t}function _u(e,t,n=false){if(e.type==="plan")return Wc(e,t,n);let a=chat.doc.cards[t]
 ;if(a&&(a.type!==e.type||a.source&&a.source!==e.text))return'<article class="chat-card"><p>'+R(e.text)+'</p><span class="fine">卡片内容已变化，请核对已保存的记录。</span></article>'
 ;if(a?.status==="added"&&(a.type==="hyp"&&!S.hyps[a.ref.id]||a.type==="pred"&&!S.days[a.ref.date]?.preds?.some(e=>e.id===a.ref.id)))return'<article class="chat-card"><p>'+R(a.text||e.text)+'</p><span class="fine">关联记录已不存在。</span></article>'
-;if(a?.type==="ev"&&a.status==="added"){const t=Du(a,e);if(t==="changed")return'<article class="chat-card"><p>'+R(e.text)+'</p><span class="fine">证据或关联已变化，请到假设库核对。</span></article>'
-;if(t==="missing")a={...a,status:"missing"}}if(a?.text)e={...e,text:a.text};const s=Cu(e),i=e.type==="ev"?Object.values(S.hyps).find(t=>t.no===+e.no):null
-;const r=e.type==="hyp"?"假设":e.type==="pred"?e.date===U(J(),1)?"明天的预测":mu(e.date)+" 的预测":"给 H"+e.no+" 加"+(e.kind==="sup"?"支持证据":"反例")
+;if(a?.type==="ev"&&a.status==="added"){const t=Ou(a,e);if(t==="changed")return'<article class="chat-card"><p>'+R(e.text)+'</p><span class="fine">证据或关联已变化，请到假设库核对。</span></article>'
+;if(t==="missing")a={...a,status:"missing"}}if(a?.text)e={...e,text:a.text};const s=Tu(e),i=e.type==="ev"?Object.values(S.hyps).find(t=>t.no===+e.no):null
+;const r=e.type==="hyp"?"假设":e.type==="pred"?e.date===U(J(),1)?"明天的预测":hu(e.date)+" 的预测":"给 H"+e.no+" 加"+(e.kind==="sup"?"支持证据":"反例")
 ;const o=' data-key="'+t+'"',c=chat.busy.has(chat.doc.id+":"+t),l=chat.edits.get(chat.doc.id+":"+t)
 ;let d='<article class="chat-card '+(a?.status==="added"?"is-added":"")+'" data-card-key="'+t+'"><span class="ai-eyebrow">'+R(r)+"</span>"
 ;d+=l!==undefined?'<label class="sr-only" for="chat-edit-'+t+'">编辑卡片文字</label><textarea id="chat-edit-'+t+'" data-chat-edit="'+t+'" rows="3" maxlength="300">'+R(l)+"</textarea>":"<p>"+R(e.text)+"</p>"
-;if(a?.status==="added"){const e=a.type==="pred"?(a.existing?"已有 ":"已加到 ")+mu(a.ref.date)+" 的预测":(a.existing?"已有 H":"已加入 H")+a.ref.no
-;d+='<button class="linkbtn" type="button" data-act="chatCardJump"'+o+">"+R(e)+" ›</button>";if(bu(a))d+='<button class="linkbtn" type="button" data-act="chatUndo"'+o+(c?" disabled":"")+">撤销</button>"
-}else if(s&&l===undefined){d+='<button class="linkbtn" type="button" data-act="chatExisting"'+o+">"+R(e.type==="hyp"?"已有 H"+s.no:"已有 "+mu(e.date)+" 的预测")+" ›</button>"
+;if(a?.status==="added"){const e=a.type==="pred"?(a.existing?"已有 ":"已加到 ")+hu(a.ref.date)+" 的预测":(a.existing?"已有 H":"已加入 H")+a.ref.no
+;d+='<button class="linkbtn" type="button" data-act="chatCardJump"'+o+">"+R(e)+" ›</button>";if(ku(a))d+='<button class="linkbtn" type="button" data-act="chatUndo"'+o+(c?" disabled":"")+">撤销</button>"
+}else if(s&&l===undefined){d+='<button class="linkbtn" type="button" data-act="chatExisting"'+o+">"+R(e.type==="hyp"?"已有 H"+s.no:"已有 "+hu(e.date)+" 的预测")+" ›</button>"
 }else if(e.type==="ev"&&!i)d+='<span class="fine">找不到 H'+R(e.no)+"</span>";else d+='<div class="row"><button type="button" class="btn sm" data-act="chatAdd"'+o+(c||n||chat.request?" disabled":"")+">"+(c?"正在加入…":"加入")+'</button><button type="button" class="linkbtn" data-act="chatEdit"'+o+(c||n||chat.request?" disabled":"")+">改一下</button></div>"
-;return d+"</article>"}function _u(e,t){const n=t?chat.request:chat.thoughts.get(chat.doc.id+":"+e);if(!n)return""
+;return d+"</article>"}function Ru(e,t){const n=t?chat.request:chat.thoughts.get(chat.doc.id+":"+e);if(!n)return""
 ;const a=n.thinking||"",s=Math.max(1,Math.round(((n.firstText||n.finishedAt||performance.now())-n.start)/1e3))
 ;if(t&&!n.firstText)return'<div class="chat-thinking is-thinking" role="status">'+Pl(n)+"<div>"+R(a)+"</div></div>";if(!a)return""
-;return'<details class="chat-thinking"'+(n.open?" open":"")+' data-thought="'+e+'"><summary>想了 '+s+" 秒</summary><div>"+R(a)+"</div></details>"}function Ru(e,t){if(!e.partial)return Ql(e.generation)
+;return'<details class="chat-thinking"'+(n.open?" open":"")+' data-thought="'+e+'"><summary>想了 '+s+" 秒</summary><div>"+R(a)+"</div></details>"}function Pu(e,t){if(!e.partial)return Ql(e.generation)
 ;const n=e.generation;if(!n)return'<p class="fine">这条回复未完成，已保留收到的文字。</p>';const a=t===chat.doc.messages.length-1&&Ml().find(e=>e.id===(n.lastFailure||n.id))
 ;const s=n.state==="stopped"?"已停止生成，回答未完成。":n.state==="unknown"?"未确认完成。":"这条回复未完成。";const i=a&&a.result!=="ok"?Hl(a):s
-;return'<div class="fine">'+R(i)+"</div>"+(t===chat.doc.messages.length-1?ed("chat",n,e.content):Ql(n))}function Pu(e){const t=chat.doc,n=t.messages.map(e=>e.role).lastIndexOf("assistant")
+;return'<div class="fine">'+R(i)+"</div>"+(t===chat.doc.messages.length-1?ed("chat",n,e.content):Ql(n))}function Hu(e){const t=chat.doc,n=t.messages.map(e=>e.role).lastIndexOf("assistant")
 ;return t.messages.map((a,s)=>{if(e!=null&&s!==e)return"";const i=chat.request?.doc===t&&chat.request.index===s,r=a.role==="assistant"?qu(a.content,!i):null
-;let o=r?r.parts.map(e=>e.type==="text"?'<div class="ai-prose">'+R(e.text)+"</div>":Nu(e,s+":"+e.index,i)).join(""):'<div class="ai-prose">'+R(a.content)+"</div>"
-;if(r&&!i&&typeof yf!=="undefined")o+=yf.sources(a.generation)
+;let o=r?r.parts.map(e=>e.type==="text"?'<div class="ai-prose">'+R(e.text)+"</div>":_u(e,s+":"+e.index,i)).join(""):'<div class="ai-prose">'+R(a.content)+"</div>"
+;if(r&&!i&&typeof gf!=="undefined")o+=gf.sources(a.generation)
 ;if(r&&s===n&&!i)o+='<div class="chat-asks">'+r.asks.map(e=>'<button type="button" class="chip" data-act="chatAsk" data-text="'+R(e)+'">'+R(e)+"</button>").join("")+"</div>"
-;return'<article class="chat-message '+(a.role==="assistant"?"assistant":"user")+'" data-message="'+s+'">'+(a.ctx?'<span class="chat-context">带了 '+R(mu(a.ctx.date))+" 的记录</span>":"")+(a.role==="assistant"?_u(s,i):"")+o+(!i?Ru(a,s)+(a.stopReason==="max_tokens"&&!a.generation?'<p class="fine">回答到上限被截断了</p>':""):"")+"</article>"
-}).join("")}function Hu(){Ou();const e=chat.request?.doc===chat.doc
+;return'<article class="chat-message '+(a.role==="assistant"?"assistant":"user")+'" data-message="'+s+'">'+(a.timeRef&&typeof cd!=="undefined"?'<span class="chat-context">本次参考 · '+R(cd.label(a.timeRef))+"</span>":"")+(a.ctx?'<span class="chat-context">带了 '+R(hu(a.ctx.date))+" 的记录</span>":"")+(a.role==="assistant"?Ru(s,i):"")+o+(!i?Pu(a,s)+(a.stopReason==="max_tokens"&&!a.generation?'<p class="fine">回答到上限被截断了</p>':""):"")+"</article>"
+}).join("")}function zu(){Mu();const e=chat.request?.doc===chat.doc
 ;const t=chat.doc.messages.some(e=>e.role==="user")?'<button type="button" class="chat-title" data-act="chatRename">'+R(chat.doc.title)+"</button>":'<span aria-hidden="true"></span>'
-;return'<section class="chat-page"><header class="chat-top"><a class="home-link" href="#home" aria-label="回到今天">今天</a><button type="button" class="linkbtn" data-act="chatList">对话列表</button>'+t+'<button type="button" class="linkbtn" data-act="chatNew">新对话</button></header><div id="chat-feed" tabindex="0" aria-label="聊天消息">'+(chat.doc.messages.length?Pu():'<div class="chat-empty"><span class="ai-eyebrow">和 Claude 聊聊</span><h1>从此刻想到的说起。</h1><p>不必先整理好。发送前可在下方查看记忆。</p>'+["有件事让我反复想，想和你理一理。","我发现自己有个重复的反应。","帮我把一个想法变成可以验证的小尝试。"].map(e=>'<button type="button" data-act="chatAsk" data-text="'+R(e)+'">'+e+" <span>↗</span></button>").join("")+"</div>")+'</div><button type="button" id="chat-latest" class="chip" data-act="chatLatest"'+(chat.follow?" hidden":"")+'>回到最新 ↓</button><footer class="chat-composer">'+(chat.error?'<p class="ai-error" role="status">'+R(chat.error)+Gl(chat.errorId)+mf()+"</p>":"")+(chat.attachment?'<div class="chat-context">下一条带上 '+R(mu(chat.attachment.date))+' 的记录 <button type="button" class="linkbtn" data-act="chatDetach">移除</button></div>':"")+'<div class="chat-input-row"><button type="button" class="icon-button" data-act="chatOptions" aria-label="添加记录和聊天设置">＋</button><label class="sr-only" for="chat-input">给 Claude 发消息</label><textarea id="chat-input" rows="1" placeholder="聊聊你想到的…">'+R(chat.input)+'</textarea><button type="button" class="btn sm" data-act="'+(e?"chatStop":"chatSend")+'"'+(chat.request&&!e?" disabled":"")+">"+(e?"停止":"发送")+'</button></div><p class="fine chat-pref">'+(typeof yf!=="undefined"?yf.entry()+" · ":"")+($s.chatHyps===false?"假设已关":"带上假设")+' · <button type="button" class="linkbtn" data-act="chatOptions">设置</button></p></footer></section>'
-}function zu(){document.body.classList.toggle("chat-mode",ye==="chat");if(ye!=="chat")return;const e=_("#chat-feed");e.addEventListener("scroll",()=>{if(!e.isConnected||ye!=="chat")return
-;chat.scrollTop=e.scrollTop;chat.follow=e.scrollHeight-e.scrollTop-e.clientHeight<90;_("#chat-latest").hidden=chat.follow},{passive:true});Fu();if(typeof yf!=="undefined")yf.refresh()
+;return'<section class="chat-page"><header class="chat-top"><a class="home-link" href="#home" aria-label="回到今天">今天</a><button type="button" class="linkbtn" data-act="chatList">对话列表</button>'+t+'<button type="button" class="linkbtn" data-act="chatNew">新对话</button></header><div id="chat-feed" tabindex="0" aria-label="聊天消息">'+(chat.doc.messages.length?Hu():'<div class="chat-empty"><span class="ai-eyebrow">和 Claude 聊聊</span><h1>从此刻想到的说起。</h1><p>不必先整理好。发送前可在下方查看记忆。</p>'+["有件事让我反复想，想和你理一理。","我发现自己有个重复的反应。","帮我把一个想法变成可以验证的小尝试。"].map(e=>'<button type="button" data-act="chatAsk" data-text="'+R(e)+'">'+e+" <span>↗</span></button>").join("")+"</div>")+'</div><button type="button" id="chat-latest" class="chip" data-act="chatLatest"'+(chat.follow?" hidden":"")+'>回到最新 ↓</button><footer class="chat-composer">'+(chat.error?'<p class="ai-error" role="status">'+R(chat.error)+Gl(chat.errorId)+hf()+"</p>":"")+(chat.attachment?'<div class="chat-context">下一条带上 '+R(hu(chat.attachment.date))+' 的记录 <button type="button" class="linkbtn" data-act="chatDetach">移除</button></div>':"")+(typeof cd!=="undefined"?cd.chip():"")+'<div class="chat-input-row"><button type="button" class="icon-button" data-act="chatOptions" aria-label="添加记录和聊天设置">＋</button><label class="sr-only" for="chat-input">给 Claude 发消息</label><textarea id="chat-input" rows="1" placeholder="聊聊你想到的…">'+R(chat.input)+'</textarea><button type="button" class="btn sm" data-act="'+(e?"chatStop":"chatSend")+'"'+(chat.request&&!e?" disabled":"")+">"+(e?"停止":"发送")+'</button></div><p class="fine chat-pref">'+(typeof gf!=="undefined"?gf.entry()+" · ":"")+($s.chatHyps===false?"假设已关":"带上假设")+' · <button type="button" class="linkbtn" data-act="chatOptions">设置</button></p></footer></section>'
+}function Bu(){document.body.classList.toggle("chat-mode",ye==="chat");if(ye!=="chat")return;const e=_("#chat-feed");e.addEventListener("scroll",()=>{if(!e.isConnected||ye!=="chat")return
+;chat.scrollTop=e.scrollTop;chat.follow=e.scrollHeight-e.scrollTop-e.clientHeight<90;_("#chat-latest").hidden=chat.follow},{passive:true});Ju();if(typeof gf!=="undefined")gf.refresh()
 ;const t=new URLSearchParams(location.hash.split("?")[1]||""),n=t.get("msg");if(n!==null&&chat.jump!==location.hash){const a=chat.doc,s=t.get("source"),i=a.sources?.find(e=>e.id===s)
-;const r=s?Zu(a,i):Number(n);chat.jump=location.hash;if(s&&r<1){af(a,i);return}if(!Number.isInteger(r)||r<0||!a.messages[r]||(s||t.get("recall")!=="1")&&(r<1||a.messages[r].role!=="assistant")){
+;const r=s?Gu(a,i):Number(n);chat.jump=location.hash;if(s&&r<1){sf(a,i);return}if(!Number.isInteger(r)||r<0||!a.messages[r]||(s||t.get("recall")!=="1")&&(r<1||a.messages[r].role!=="assistant")){
 le("原始回答已无法完整恢复。");return}requestAnimationFrame(()=>{if(chat.doc!==a||ye!=="chat"||!e.isConnected)return;const t=e.querySelector('[data-message="'+r+'"]');if(t){t.classList.add("chat-cited")
-;t.scrollIntoView({block:"center"})}})}else e.scrollTop=chat.follow?e.scrollHeight:chat.scrollTop||0}function Bu(){if(ye!=="chat"||chat.request?.doc!==chat.doc)return;const e=_("#chat-feed")
-;if(!e)return;const t=e.scrollTop,n=chat.follow,a=chat.request.index;const s=e.querySelector('[data-message="'+a+'"]');if(s){s.outerHTML=Pu(a);e.lastElementChild.style.animation="none"}
-const i=e.querySelector(".is-thinking>div");if(i)i.scrollTop=i.scrollHeight;e.scrollTop=n?e.scrollHeight:t;_("#chat-latest").hidden=n}function Fu(){const e=_("#chat-input");if(!e)return
-;e.style.height="auto";e.style.height=Math.min(128,e.scrollHeight)+"px"}async function Ju(e){if(zl()||!dd||!Bf()||chat.busy.size||chat.queues.size||o.signal.aborted)return
-;const t=chat.doc,n=t.messages.at(-1),a=n?.generation,s=e.dataset.op;if(!n?.partial||!a||a.id!==e.dataset.id)return;if(s!=="restore"&&!Bl(s==="continue"))return;const i=Z(t),r=t.messages.length-1
-;Qu(i,r);if(JSON.stringify(i.sources)!==JSON.stringify(t.sources)){try{await Au(i)}catch{chat.error="原回答来源未能保存，已取消替换。";render(true);return}if(chat.doc!==t||o.signal.aborted)return;Object.assign(t,i)}
-if(s==="restore"&&a.previous){const e=Ul(a),s=Z(t),i=s.messages.length-1;const r={...e.generation,...a.hyps?{hyps:a.hyps}:{}};s.messages[i]={role:"assistant",at:e.at||n.at,content:e.text,partial:true,
-generation:r,...e.stopReason?{stopReason:e.stopReason}:{}};xu(s,i,e.cards);try{await Au(s);if(chat.doc!==t||o.signal.aborted)return;Object.assign(t,s);chat.error="";chat.errorId=null
-;chat.thoughts.delete(t.id+":"+i);const e=be["chat:"+t.id];if(e?.reply){delete e.reply;delete e.index;delete e.userAt;Mu(t)}}catch{chat.error="原回答未保存，请保留页面重试。"}render(true);return}
-if(s!=="restore")await Uu("",true,s)}async function Uu(e=chat.input,t=false,n=""){if(!dd||zl()||!Bf()||chat.busy.size||chat.queues.size||o.signal.aborted)return;const a=Ou(),s=String(e||"").trim()
-;if(!t&&!s)return;const i=n?a.messages.at(-1):null,r=a.messages.length-(i?1:0);const l=t?a.messages[r-1]:{role:"user",content:s,at:(new Date).toISOString(),...chat.attachment?{ctx:Z(chat.attachment)
+;t.scrollIntoView({block:"center"})}})}else e.scrollTop=chat.follow?e.scrollHeight:chat.scrollTop||0}function Fu(){if(ye!=="chat"||chat.request?.doc!==chat.doc)return;const e=_("#chat-feed")
+;if(!e)return;const t=e.scrollTop,n=chat.follow,a=chat.request.index;const s=e.querySelector('[data-message="'+a+'"]');if(s){s.outerHTML=Hu(a);e.lastElementChild.style.animation="none"}
+const i=e.querySelector(".is-thinking>div");if(i)i.scrollTop=i.scrollHeight;e.scrollTop=n?e.scrollHeight:t;_("#chat-latest").hidden=n}function Ju(){const e=_("#chat-input");if(!e)return
+;e.style.height="auto";e.style.height=Math.min(128,e.scrollHeight)+"px"}async function Uu(e){if(zl()||!ud||!Ff()||chat.busy.size||chat.queues.size||o.signal.aborted)return
+;const t=chat.doc,n=t.messages.at(-1),a=n?.generation,s=e.dataset.op;if(!n?.partial||!a||a.id!==e.dataset.id)return;if(s!=="restore"&&!Bl(s==="continue"))return;const i=X(t),r=t.messages.length-1
+;ef(i,r);if(JSON.stringify(i.sources)!==JSON.stringify(t.sources)){try{await ju(i)}catch{chat.error="原回答来源未能保存，已取消替换。";render(true);return}if(chat.doc!==t||o.signal.aborted)return;Object.assign(t,i)}
+if(s==="restore"&&a.previous){const e=Ul(a),s=X(t),i=s.messages.length-1;const r={...e.generation,...a.hyps?{hyps:a.hyps}:{}};s.messages[i]={role:"assistant",at:e.at||n.at,content:e.text,partial:true,
+generation:r,...e.stopReason?{stopReason:e.stopReason}:{}};Su(s,i,e.cards);try{await ju(s);if(chat.doc!==t||o.signal.aborted)return;Object.assign(t,s);chat.error="";chat.errorId=null
+;chat.thoughts.delete(t.id+":"+i);const e=be["chat:"+t.id];if(e?.reply){delete e.reply;delete e.index;delete e.userAt;Au(t)}}catch{chat.error="原回答未保存，请保留页面重试。"}render(true);return}
+if(s!=="restore")await Wu("",true,s)}async function Wu(e=chat.input,t=false,n=""){if(!ud||zl()||!Ff()||chat.busy.size||chat.queues.size||o.signal.aborted)return;const a=Mu(),s=String(e||"").trim()
+;if(!t&&!s)return;const i=n?a.messages.at(-1):null,r=a.messages.length-(i?1:0);const l=t?a.messages[r-1]:{role:"user",content:s,at:(new Date).toISOString(),...chat.attachment?{ctx:X(chat.attachment)
 }:{}};if(l?.role!=="user")return;const d=(t?a.messages.slice(0,r):[...a.messages,l]).map(e=>({role:e.role,content:e.content,...e.role==="user"&&e.ctx?{ctx:{date:e.ctx.date,materials:e.ctx.materials}
 }:{}})).filter(e=>e.content.trim());const u=i?i.generation.hyps:$s.chatHyps===false?undefined:Object.values(S.hyps).map(e=>({no:e.no,text:ae(e)}));const f={messages:d,...u?{hyps:u}:{}
-},p=n==="continue"?i.content:"";if(p)Vl(f,p);const m=t?p?i.generation.refs:null:typeof yf==="undefined"?null:yf.attach(f,s);if(!t&&typeof yf!=="undefined"&&yf.skipTurn())l.noRecall=true
-;const h=!t&&typeof yf!=="undefined"?yf.ticket():undefined;const y=ql("chat");if(d.length>200||(new TextEncoder).encode(JSON.stringify(f)).length>256*1024){Object.assign(y,{result:"failed",
-code:"too_large",stage:"client",end:Date.now(),elapsed:Date.now()-y.start});jl(y,"finish");chat.error="这次对话太长了，开一个新对话继续";chat.errorId=y.id;render(true);return}
-const g=a.title,v=chat.input,w=chat.attachment;if(!t){a.messages.push(l);if(a.title==="新对话")a.title=[...s].slice(0,20).join("")}chat.error="";chat.errorId=null;chat.follow=true;chat.unsaved=null
-;history.replaceState(null,"","#chat?id="+encodeURIComponent(a.id));const b=chat.request={doc:a,owner:c?.id,prior:i,index:t?r:a.messages.length,diag:y,ctl:new AbortController,prefix:p,text:p,
-thinking:"",start:performance.now(),lastDraft:performance.now(),preparing:true};try{try{await Au(a)}catch(e){const t=e?.name==="InvalidStateError"&&typeof Ke==="function"&&await Ke()
-;if(e?.name!=="AbortError"&&!t||!Kl(b)||chat.request!==b||b.ctl.signal.aborted)throw e;y.localRetry=true;await Au(a)}}catch(e){if(!Kl(b)||chat.request!==b){if(chat.request===b)chat.request=null;return
-}const n=Sl(y,e,"before");Object.assign(y,{result:"failed",code:"storage",stage:"client",end:Date.now(),elapsed:Date.now()-y.start});jl(y,"finish");if(!t){a.messages.pop();a.title=g
-;if(chat.doc===a&&!chat.input&&!v)chat.input=s}chat.request=null;Mu(a);if(chat.doc===a){chat.errorId=y.id;chat.error="未发送。"+n;chat.unsaved={doc:a,id:y.id,text:l.content}}if(ye==="chat")render(true)
-;return}if(chat.request!==b||!Kl(b)){if(chat.request===b)chat.request=null;return}if(chat.doc===a&&!t){if(typeof yf!=="undefined")yf.reset();if(chat.input===v)chat.input=""
-;if(chat.attachment===w)chat.attachment=null}const k=i?ku(a,b.index):{};const x=Jl(y,i,!!p,k);if(u)x.hyps=u;if(m)x.refs=m;if(i)x.base=i.generation.id;if(i&&!p)xu(a,b.index);const I={role:"assistant",
-content:p,at:(new Date).toISOString(),partial:true,generation:x};a.messages[b.index]=I;b.preparing=false;b.flush=()=>Mu(a,true);b.flush();let E=-Infinity;if(ye==="chat"&&chat.doc===a)render(true)
-;await Zl(b,f,()=>{if(chat.request!==b||!Kl(b))return;I.content=b.text;const e=performance.now();if(e-E>80){E=e;Bu()}if(!b.checkpoint||e-b.lastDraft>=1e3){b.checkpoint=true;b.lastDraft=e;b.flush()}})
-;if(chat.request!==b||!Kl(b)){if(chat.request===b)chat.request=null;return}b.finishedAt=performance.now();chat.thoughts.set(a.id+":"+b.index,{thinking:b.thinking,firstText:b.firstText,start:b.start,
-finishedAt:b.finishedAt});x.state=y.result;if(b.stopReason)I.stopReason=b.stopReason;if(y.result!=="ok"&&!Wl(b)&&i?.content){i.generation.lastFailure=y.id;a.messages[b.index]=i;xu(a,b.index,k)
-;chat.thoughts.delete(a.id+":"+b.index)}a.updated=(new Date).toISOString();if(y.result==="ok"){I.partial=true;x.state="unknown"}b.flush();if(y.result==="ok"){delete I.partial;x.state="ok"}
-const D=x.previous;if(y.result==="ok"){delete x.hyps;delete x.previous}try{await Au(a);if(h!==undefined&&y.result==="ok")yf.onChat(h,a,b.index-1,m)}catch(e){const t=Sl(y,e,"after");Al(y)
-;if(y.result==="ok"){I.partial=true;x.state="unknown";if(D)x.previous=D;if(u)x.hyps=u;b.flush()}if(chat.doc===a){chat.errorId=y.id;chat.error=(y.result==="ok"?"已收到回复，未存好。请先复制回复，勿重复发送。":"对话未存好。")+t
-;chat.unsaved={doc:a,id:y.id,text:I.content||l.content}}}if(chat.request===b)chat.request=null;if(ye==="chat")render(true)}async function Wu(e){const t=chat.doc,n=Lu(e),a=t.id+":"+e
-;if(!dd||!n||n.type==="plan"||chat.request||chat.busy.size||chat.queues.size||!Bf()||o.signal.aborted)return;const s=t.cards[e];if(s&&(s.type!==n.type||s.source&&s.source!==Tu(e)?.text)){
-le("卡片内容已变化，请核对。");return}if(s?.status==="added"){if(s.type!=="ev")return;const e=Du(s,n);if(e!=="missing"){le(e==="added"?"这条证据已存在。":"证据关联已变化，请核对。");return}}const i=chat.edits.get(a)
-;if(i!==undefined)n.text=i.trim();if(!n.text||[...n.text].length>300){le("请保留 1–300 字的文字。");return}let r=Cu(n),c={};const l=[],d=[];chat.busy.add(a);render(true);let u;try{
+},p=n==="continue"?i.content:"";const m=typeof cd!=="undefined"?cd.prepare(f,l.ctx?.date||ge,!t,l.timeRef):null;if(!t&&m)l.timeRef=f.projectTime.reference;if(p)Vl(f,p)
+;const h=t?p?i.generation.refs:null:typeof gf==="undefined"?null:gf.attach(f,s);if(!t&&typeof gf!=="undefined"&&gf.skipTurn())l.noRecall=true;const y=!t&&typeof gf!=="undefined"?gf.ticket():undefined
+;const g=Cl("chat");if(d.length>200||(new TextEncoder).encode(JSON.stringify(f)).length>256*1024){Object.assign(g,{result:"failed",code:"too_large",stage:"client",end:Date.now(),
+elapsed:Date.now()-g.start});jl(g,"finish");chat.error="这次对话太长了，开一个新对话继续";chat.errorId=g.id;render(true);return}const v=a.title,w=chat.input,b=chat.attachment;if(!t){a.messages.push(l)
+;if(a.title==="新对话")a.title=[...s].slice(0,20).join("")}chat.error="";chat.errorId=null;chat.follow=true;chat.unsaved=null;history.replaceState(null,"","#chat?id="+encodeURIComponent(a.id))
+;const k=chat.request={doc:a,owner:c?.id,prior:i,index:t?r:a.messages.length,diag:g,ctl:new AbortController,prefix:p,text:p,thinking:"",start:performance.now(),lastDraft:performance.now(),
+preparing:true};try{try{await ju(a)}catch(e){const t=e?.name==="InvalidStateError"&&typeof Ke==="function"&&await Ke()
+;if(e?.name!=="AbortError"&&!t||!Kl(k)||chat.request!==k||k.ctl.signal.aborted)throw e;g.localRetry=true;await ju(a)}}catch(e){if(!Kl(k)||chat.request!==k){if(chat.request===k)chat.request=null;return
+}const n=Sl(g,e,"before");Object.assign(g,{result:"failed",code:"storage",stage:"client",end:Date.now(),elapsed:Date.now()-g.start});jl(g,"finish");if(!t){a.messages.pop();a.title=v
+;if(chat.doc===a&&!chat.input&&!w)chat.input=s}chat.request=null;Au(a);if(chat.doc===a){chat.errorId=g.id;chat.error="未发送。"+n;chat.unsaved={doc:a,id:g.id,text:l.content}}if(ye==="chat")render(true)
+;return}if(chat.request!==k||!Kl(k)){if(chat.request===k)chat.request=null;return}if(!t&&m)cd.consume(m);if(chat.doc===a&&!t){if(typeof gf!=="undefined")gf.reset();if(chat.input===w)chat.input=""
+;if(chat.attachment===b)chat.attachment=null}const x=i?xu(a,k.index):{};const I=Jl(g,i,!!p,x);if(u)I.hyps=u;if(h)I.refs=h;if(i)I.base=i.generation.id;if(i&&!p)Su(a,k.index);const E={role:"assistant",
+content:p,at:(new Date).toISOString(),partial:true,generation:I};a.messages[k.index]=E;k.preparing=false;k.flush=()=>Au(a,true);k.flush();let D=-Infinity;if(ye==="chat"&&chat.doc===a)render(true)
+;await Xl(k,f,()=>{if(chat.request!==k||!Kl(k))return;E.content=k.text;const e=performance.now();if(e-D>80){D=e;Fu()}if(!k.checkpoint||e-k.lastDraft>=1e3){k.checkpoint=true;k.lastDraft=e;k.flush()}})
+;if(chat.request!==k||!Kl(k)){if(chat.request===k)chat.request=null;return}k.finishedAt=performance.now();chat.thoughts.set(a.id+":"+k.index,{thinking:k.thinking,firstText:k.firstText,start:k.start,
+finishedAt:k.finishedAt});I.state=g.result;if(k.stopReason)E.stopReason=k.stopReason;if(g.result!=="ok"&&!Wl(k)&&i?.content){i.generation.lastFailure=g.id;a.messages[k.index]=i;Su(a,k.index,x)
+;chat.thoughts.delete(a.id+":"+k.index)}a.updated=(new Date).toISOString();if(g.result==="ok"){E.partial=true;I.state="unknown"}k.flush();if(g.result==="ok"){delete E.partial;I.state="ok"}
+const O=I.previous;if(g.result==="ok"){delete I.hyps;delete I.previous}try{await ju(a);if(y!==undefined&&g.result==="ok")gf.onChat(y,a,k.index-1,h)}catch(e){const t=Sl(g,e,"after");Al(g)
+;if(g.result==="ok"){E.partial=true;I.state="unknown";if(O)I.previous=O;if(u)I.hyps=u;k.flush()}if(chat.doc===a){chat.errorId=g.id;chat.error=(g.result==="ok"?"已收到回复，未存好。请先复制回复，勿重复发送。":"对话未存好。")+t
+;chat.unsaved={doc:a,id:g.id,text:E.content||l.content}}}if(chat.request===k)chat.request=null;if(ye==="chat")render(true)}async function Ku(e){const t=chat.doc,n=Nu(e),a=t.id+":"+e
+;if(!ud||!n||n.type==="plan"||chat.request||chat.busy.size||chat.queues.size||!Ff()||o.signal.aborted)return;const s=t.cards[e];if(s&&(s.type!==n.type||s.source&&s.source!==Lu(e)?.text)){
+le("卡片内容已变化，请核对。");return}if(s?.status==="added"){if(s.type!=="ev")return;const e=Ou(s,n);if(e!=="missing"){le(e==="added"?"这条证据已存在。":"证据关联已变化，请核对。");return}}const i=chat.edits.get(a)
+;if(i!==undefined)n.text=i.trim();if(!n.text||[...n.text].length>300){le("请保留 1–300 字的文字。");return}let r=Tu(n),c={};const l=[],d=[];chat.busy.add(a);render(true);let u;try{
 const i=(new Date).toISOString(),o=J();if(r){u=n.type==="hyp"?{id:r.id,no:r.no}:{id:r.id,date:n.date};d.push(n.type==="hyp"?["hyps",u.id,r]:["days",u.date,S.days[u.date]])}else if(n.type==="hyp"){
 const e=cn({text:n.text,src:{type:"chat",chatId:t.id,date:o}});u={id:e.id,no:e.no};l.push(["hyps",e.id,e],["meta","counters",{...S.meta.counters,hypSeq:e.no}])}else if(n.type==="pred"){
-const e=Q(n.date),a={id:X(),kind:"specific",text:n.text,hid:null,at:i,src:"chat",chatId:t.id,result:"",actual:""};(e.preds||=[]).push(a);u={id:a.id,date:n.date};l.push(["days",e.date,e])}else{
+const e=Q(n.date),a={id:Z(),kind:"specific",text:n.text,hid:null,at:i,src:"chat",chatId:t.id,result:"",actual:""};(e.preds||=[]).push(a);u={id:a.id,date:n.date};l.push(["days",e.date,e])}else{
 const a=Object.values(S.hyps).filter(e=>e.no===+n.no);if(a.length!==1){le("找不到唯一的 H"+n.no);return}if(s?.ref?.hypId&&s.ref.hypId!==a[0].id){le("假设编号归属已变化，请核对。");return}
-const f=Z(a[0]),[p,m]=e.split(":"),h=Su(t.messages[p]);const y="chat:"+t.id+":"+e;const g=h&&h.length<=200?"chat-ev:"+h+":"+m:"chat-ev:"+crypto.randomUUID();const v=Iu(g);u={id:g,hypId:f.id,no:f.no}
-;if(v.length){const e=v[0];if(v.length!==1||!Eu({ref:u,text:n.text},e.h,e.e,n)){le("证据编号冲突，未写入，请核对假设库。");return}r=e.e}else{if(!t.messages[p]?.generation?.version&&Iu(y).length){
+const f=X(a[0]),[p,m]=e.split(":"),h=Iu(t.messages[p]);const y="chat:"+t.id+":"+e;const g=h&&h.length<=200?"chat-ev:"+h+":"+m:"chat-ev:"+crypto.randomUUID();const v=Eu(g);u={id:g,hypId:f.id,no:f.no}
+;if(v.length){const e=v[0];if(v.length!==1||!Du({ref:u,text:n.text},e.h,e.e,n)){le("证据编号冲突，未写入，请核对假设库。");return}r=e.e}else{if(!t.messages[p]?.generation?.version&&Eu(y).length){
 le("历史证据归属无法确认，已保留原记录，请核对。");return}c={operation:crypto.randomUUID(),kind:n.kind,date:o};f.ev=(f.ev||[]).concat({id:g,...c,note:n.text,str:"weak",src:"chat:"+t.id});f.updated=i;l.push(["hyps",f.id,f])
-}d.push(["hyps",f.id,a[0]])}const f={status:"added",type:n.type,text:n.text,ref:u,...c,...r?{existing:true}:{undoUntil:Date.now()+1e4}};await ju(t,e,f,l,d);chat.edits.delete(a);chat.error=""
-;if(!r)setTimeout(()=>{if(chat.doc===t&&ye==="chat")render(true)},10100)}catch{chat.error="没有保存成功，请保留页面后重试。";Mu(t)}finally{chat.busy.delete(a);render(true)}}async function Ku(e){
-const t=chat.doc,n=t.cards[e],a=t.id+":"+e;if(!dd||n?.status!=="added"||n.type==="plan"||n.existing||!bu(n)||chat.busy.size||chat.request||chat.queues.size||o.signal.aborted)return;chat.busy.add(a)
+}d.push(["hyps",f.id,a[0]])}const f={status:"added",type:n.type,text:n.text,ref:u,...c,...r?{existing:true}:{undoUntil:Date.now()+1e4}};await Cu(t,e,f,l,d);chat.edits.delete(a);chat.error=""
+;if(!r)setTimeout(()=>{if(chat.doc===t&&ye==="chat")render(true)},10100)}catch{chat.error="没有保存成功，请保留页面后重试。";Au(t)}finally{chat.busy.delete(a);render(true)}}async function Vu(e){
+const t=chat.doc,n=t.cards[e],a=t.id+":"+e;if(!ud||n?.status!=="added"||n.type==="plan"||n.existing||!ku(n)||chat.busy.size||chat.request||chat.queues.size||o.signal.aborted)return;chat.busy.add(a)
 ;try{const a=n.ref,s=[];if(n.type==="hyp"){const e=S.hyps[a.id];if(e?.src?.chatId===t.id){
 const t=Object.values(S.days).some(e=>e.evening?.D?.hid===a.id||e.caps?.some(e=>e.hyp===a.id)||e.preds?.some(e=>e.hid===a.id))||Object.values(S.events||{}).some(e=>e.Dres?.hid===a.id)
 ;if(t||e.text!==n.text||e.history?.length||e.ev?.length||e.status!=="test"){le("这条假设已有后续记录，请在假设页核对。");return}s.push(["hyps",a.id,undefined])}}else if(n.type==="pred"){
 const e=Q(a.date),i=e.preds?.find(e=>e.id===a.id);if(i?.chatId===t.id){if(i.text!==n.text||i.hid||i.result||i.actual){le("这条预测已有后续记录，请在预测页核对。");return}e.preds=e.preds.filter(e=>e.id!==a.id)
-;s.push(["days",e.date,e])}}else{const i=Lu(e),r=Z(S.hyps[a.hypId])
-;const o=hu().some(n=>n.messages.some(e=>Object.values(e.generation?.previous?.cards||{}).some(e=>e.status==="added"&&e.ref?.id===a.id))||Object.entries(n.cards||{}).some(([s,i])=>(n.id!==t.id||s!==e)&&i.status==="added"&&i.ref?.id===a.id))
-;if(o||!n.operation||!i||Du(n,i)!=="added"){le("证据已变化或另有引用，未撤销，请核对。");return}const c=r.ev.findIndex(e=>e.id===a.id);const l={id:a.id,operation:n.operation,kind:n.kind,date:n.date,note:n.text,
+;s.push(["days",e.date,e])}}else{const i=Nu(e),r=X(S.hyps[a.hypId])
+;const o=yu().some(n=>n.messages.some(e=>Object.values(e.generation?.previous?.cards||{}).some(e=>e.status==="added"&&e.ref?.id===a.id))||Object.entries(n.cards||{}).some(([s,i])=>(n.id!==t.id||s!==e)&&i.status==="added"&&i.ref?.id===a.id))
+;if(o||!n.operation||!i||Ou(n,i)!=="added"){le("证据已变化或另有引用，未撤销，请核对。");return}const c=r.ev.findIndex(e=>e.id===a.id);const l={id:a.id,operation:n.operation,kind:n.kind,date:n.date,note:n.text,
 str:"weak",src:"chat:"+t.id};if(Object.keys(r.ev[c]).length!==Object.keys(l).length||Object.entries(l).some(([e,t])=>r.ev[c][e]!==t)){le("证据已经修改，未撤销。");return}r.ev.splice(c,1);s.push(["hyps",r.id,r])}
-const i={...n,status:"undone"};delete i.undoUntil;await ju(t,e,i,s);chat.error="";if(n.type==="hyp"&&s.length&&typeof Pt==="function")Pt({type:"hyp",id:a.id})}catch{chat.error="撤销没存成功，请保留页面重试。";Mu(t)
-}finally{chat.busy.delete(a);render(true)}}function Vu(e,t){if(e==="pred"){if(!se(t?.date))return;ge=t.date;chat.target={type:e,id:t.id};location.hash="#pred?date="+t.date}else{we.hypFilter="all"
-;chat.target={type:"hyp",id:t.hypId||t.id};location.hash="#hyps"}}function Yu(e,t,n,a){return e.type===t&&e.id===n&&e.operation===a}function $u(e,t,n){const a=e.messages[t-1],s=n.generation
+const i={...n,status:"undone"};delete i.undoUntil;await Cu(t,e,i,s);chat.error="";if(n.type==="hyp"&&s.length&&typeof Pt==="function")Pt({type:"hyp",id:a.id})}catch{chat.error="撤销没存成功，请保留页面重试。";Au(t)
+}finally{chat.busy.delete(a);render(true)}}function Yu(e,t){if(e==="pred"){if(!se(t?.date))return;ge=t.date;chat.target={type:e,id:t.id};location.hash="#pred?date="+t.date}else{we.hypFilter="all"
+;chat.target={type:"hyp",id:t.hypId||t.id};location.hash="#hyps"}}function $u(e,t,n,a){return e.type===t&&e.id===n&&e.operation===a}function Zu(e,t,n){const a=e.messages[t-1],s=n.generation
 ;if(a?.role!=="user"||!n.content)return;const i=n.partial?s?.state==="stopped"?"stopped":s?.state==="partial"?"partial":"unknown":s?.state==="ok"||n.stopReason==="end_turn"?"ok":"unknown"
-;const r=n.stopReason||s?.stopReason;return{question:a.content,answer:n.content,state:i,...n.at?{at:n.at}:{},...s?.id?{request:s.id,version:Su(n)}:{},...r?{stopReason:r}:{}}}function Xu(e,t,n,a,s,i){
-const r=$u(e,t,n);if(!r)throw Error("无法核对原问题");const o=e.messages[t-1],c=e.sources||=[];if(c.some(e=>e.links.some(e=>Yu(e,s.type,s.ref.id,s.operation))))return;o.sourceId||=crypto.randomUUID()
+;const r=n.stopReason||s?.stopReason;return{question:a.content,answer:n.content,state:i,...n.at?{at:n.at}:{},...s?.id?{request:s.id,version:Iu(n)}:{},...r?{stopReason:r}:{}}}function Xu(e,t,n,a,s,i){
+const r=Zu(e,t,n);if(!r)throw Error("无法核对原问题");const o=e.messages[t-1],c=e.sources||=[];if(c.some(e=>e.links.some(e=>$u(e,s.type,s.ref.id,s.operation))))return;o.sourceId||=crypto.randomUUID()
 ;let l=c.find(e=>e.questionId===o.sourceId&&e.request===r.request&&e.answer===r.answer);if(!l){l={id:crypto.randomUUID(),questionId:o.sourceId,...r,links:[]};c.push(l)}l.links.push({type:s.type,
-id:s.ref.id,slot:a,...i?{linkedAt:i}:{},...s.type==="ev"?{hypId:s.ref.hypId,...s.operation?{operation:s.operation}:{}}:{}})}function Zu(e,t){if(!t)return-1
+id:s.ref.id,slot:a,...i?{linkedAt:i}:{},...s.type==="ev"?{hypId:s.ref.hypId,...s.operation?{operation:s.operation}:{}}:{}})}function Gu(e,t){if(!t)return-1
 ;const n=e.messages.findIndex(e=>e.role==="user"&&e.sourceId===t.questionId);const a=e.messages[n+1]
-;return n>=0&&e.messages[n].content===t.question&&a?.role==="assistant"&&a.generation?.id===t.request&&a.content===t.answer?n+1:-1}function Gu(e,t){const n=e.messages[t],a=n?.generation?.previous,s=[]
+;return n>=0&&e.messages[n].content===t.question&&a?.role==="assistant"&&a.generation?.id===t.request&&a.content===t.answer?n+1:-1}function Qu(e,t){const n=e.messages[t],a=n?.generation?.previous,s=[]
 ;if(n?.role!=="assistant"||e.messages[t-1]?.role!=="user")return s;const i=(n,a,i)=>{if(n.generation?.contributors?.length)return;for(const[r,o]of Object.entries(a||{})){
 if(!r.startsWith(t+":")||!o.ref||o.existing||o.status!=="added"||o.type==="plan")continue;const a=Number(r.split(":")[1]);const c=qu(n.content).parts.find(e=>e.index===a)
 ;if(c?.type!==o.type||c.text!==(o.source??o.text))continue;const l=S.hyps[o.ref.hypId];if(o.type==="ev"){
 const t=[...l?.ev||[],...(l?.history||[]).flatMap(e=>e.ev||[])].find(e=>e.id===o.ref.id&&e.operation===o.operation);if(!t||t.src!=="chat:"+e.id||+c.no!==o.ref.no||c.kind!==(o.kind||t.kind))continue
-;if(o.operation&&o.ref.id!=="chat-ev:"+Su(n)+":"+a)continue;if(!o.operation&&(t.note!==o.text||o.ref.id!=="chat:"+e.id+":"+r))continue}if(o.type==="hyp"&&S.hyps[o.ref.id]?.src?.chatId!==e.id)continue
+;if(o.operation&&o.ref.id!=="chat-ev:"+Iu(n)+":"+a)continue;if(!o.operation&&(t.note!==o.text||o.ref.id!=="chat:"+e.id+":"+r))continue}if(o.type==="hyp"&&S.hyps[o.ref.id]?.src?.chatId!==e.id)continue
 ;if(o.type==="pred"&&!S.days[o.ref.date]?.preds?.some(t=>t.id===o.ref.id&&t.chatId===e.id))continue;s.push({mi:t,reply:n,slot:a,c:o,current:i})}};i(n,e.cards,true);if(a?.cards)i({...a,content:a.text,
-partial:true},a.cards,false);return s}function Qu(e,t){for(const{reply:n,slot:a,c:s}of Gu(e,t))Xu(e,t,n,a,s)}function ef(e,t,n,a){const s=e.sources?.find(e=>e.links.some(e=>Yu(e,t,n,a)));if(s)return{
-source:s,index:Zu(e,s)};const i=[];const r=new Set(Object.keys(e.cards||{}).filter(t=>e.cards[t].ref?.id===n).map(e=>Number(e.split(":")[0])));e.messages.forEach((e,t)=>{
-if(e.generation?.previous?.cards)r.add(t)});for(const s of r)for(const r of Gu(e,s)){const{c:e}=r;if(Yu({type:e.type,id:e.ref.id,operation:e.operation},t,n,a))i.push(r)}if(i.length!==1)return{index:-1
+partial:true},a.cards,false);return s}function ef(e,t){for(const{reply:n,slot:a,c:s}of Qu(e,t))Xu(e,t,n,a,s)}function tf(e,t,n,a){const s=e.sources?.find(e=>e.links.some(e=>$u(e,t,n,a)));if(s)return{
+source:s,index:Gu(e,s)};const i=[];const r=new Set(Object.keys(e.cards||{}).filter(t=>e.cards[t].ref?.id===n).map(e=>Number(e.split(":")[0])));e.messages.forEach((e,t)=>{
+if(e.generation?.previous?.cards)r.add(t)});for(const s of r)for(const r of Qu(e,s)){const{c:e}=r;if($u({type:e.type,id:e.ref.id,operation:e.operation},t,n,a))i.push(r)}if(i.length!==1)return{index:-1
 };const{mi:o,reply:c,current:l}=i[0];const d=be["chat:"+e.id],u=chat.doc?.id===e.id?chat.doc.messages[o]:null;const f=u||(d?.index===o&&d.reply?.generation?.base===c.generation?.id?d.reply:null)
-;const p=f&&(f.content!==c.content||f.generation?.id!==c.generation?.id);return{source:$u(e,o,c),index:l&&!p?o:-1}}function tf(e){const t=new Map;function n(e,n,a){if(!e||!a.id)return
+;const p=f&&(f.content!==c.content||f.generation?.id!==c.generation?.id);return{source:Zu(e,o,c),index:l&&!p?o:-1}}function nf(e){const t=new Map;function n(e,n,a){if(!e||!a.id)return
 ;if(!t.has(e))t.set(e,[]);t.get(e).push({type:n,id:a.id,operation:a.operation})}const a=e=>[...e?.ev||[],...(e?.history||[]).flatMap(e=>e.ev||[])];for(const[t,s,i]of e){if(t==="hyps"){
 const e=S.hyps[s];if(!e)continue;if(e.src?.type==="chat"&&i?.src?.chatId!==e.src.chatId)n(e.src.chatId,"hyp",e);const t=a(i)
 ;for(const s of a(e))if(typeof s.src==="string"&&s.src.startsWith("chat:")&&!t.some(e=>e.id===s.id&&e.operation===s.operation&&e.src===s.src))n(s.src.slice(5),"ev",s)}else if(t==="days"){
 for(const e of S.days[s]?.preds||[])if(e.src==="chat"&&!i?.preds?.some(t=>t.id===e.id&&t.chatId===e.chatId))n(e.chatId,"pred",e)}}if(!t.size)return e;const s=e.slice();for(const[e,n]of t){
 const t="chat:"+e,a=s.findIndex(([e,n])=>e==="meta"&&n===t);const i=a<0?S.meta[t]:s[a][2];if(!i?.sources?.length)continue;const r=i.sources.map(e=>({...e,
-links:e.links.filter(e=>!n.some(t=>Yu(e,t.type,t.id,t.operation)))})).filter(e=>e.links.length);const o={...i,sources:r};if(!r.length)delete o.sources;s[a<0?s.length:a]=["meta",t,o]}return s}
-function nf(e,t){if(!dd)return""
+links:e.links.filter(e=>!n.some(t=>$u(e,t.type,t.id,t.operation)))})).filter(e=>e.links.length);const o={...i,sources:r};if(!r.length)delete o.sources;s[a<0?s.length:a]=["meta",t,o]}return s}
+function af(e,t){if(!ud)return""
 ;const n=e==="hyp"&&t.src?.type==="chat"?t.src.chatId:e==="pred"&&t.src==="chat"?t.chatId:e==="ev"&&typeof t.src==="string"&&t.src.startsWith("chat:")?t.src.slice(5):null;if(!n)return""
-;const a=S.meta["chat:"+n];if(!a)return'<span class="fine chat-source">对话已删除</span>';const{source:s,index:i}=ef(a,e,t.id,t.operation)
-;const r=e==="hyp"?t.src.date:e==="ev"?t.date:String(t.at||"").slice(0,10);const o=i>0?"来自 "+mu(r)+" 的聊天":s?"查看历史来源":"原始回答已无法完整恢复 · 查看所属对话"
+;const a=S.meta["chat:"+n];if(!a)return'<span class="fine chat-source">对话已删除</span>';const{source:s,index:i}=tf(a,e,t.id,t.operation)
+;const r=e==="hyp"?t.src.date:e==="ev"?t.date:String(t.at||"").slice(0,10);const o=i>0?"来自 "+hu(r)+" 的聊天":s?"查看历史来源":"原始回答已无法完整恢复 · 查看所属对话"
 ;return'<button type="button" class="linkbtn fine chat-source" data-act="chatSource" data-chat="'+R(n)+'" data-type="'+e+'" data-ref="'+R(t.id)+'" data-operation="'+R(t.operation||"")+'"'+(i>0?' data-msg="'+i+'"':"")+">"+R(o)+"</button>"
-}function af(e,t){const n=_("#chat-dialog")
+}function sf(e,t){const n=_("#chat-dialog")
 ;const a=t?.state==="ok"?"当时已完整生成。":t?.stopReason==="max_tokens"?"当时达到输出上限，仅显示已收到的内容。":t?.state==="stopped"?"当时已主动停止生成。":t?.state==="partial"?"当时生成中断，仅显示已收到的内容。":"当时未确认完整生成。"
 ;n.innerHTML='<section class="chat-origin"><h2>历史来源</h2>'+(t?'<p class="fine">'+(t.at?R(new Date(t.at).toLocaleString("zh-CN",{timeZone:globalThis.StreamZone?.selected||undefined
 }))+" · ":"")+"当前回答已变化。"+a+'</p><h3>当时的问题</h3><div class="ai-prose">'+R(t.question)+'</div><h3>当时的 Claude 回答</h3><div class="ai-prose">'+R(t.answer)+"</div>":"<p>原始回答已无法完整恢复。</p>")+'<div class="row"><button type="button" class="linkbtn" data-act="chatOpenCurrent" data-chat="'+R(e.id)+'">'+(t?"查看当前对话":"查看所属对话")+'</button><button type="button" class="btn ghost sm" data-act="chatDialogClose">返回</button></div></section>'
-;n.onclose=()=>{n.querySelector(".chat-origin")?.remove();n.onclose=null};n.showModal();n.scrollTop=0}function sf(e){if(o.signal.aborted||!dd)return
-;const{chat:t,type:n,ref:a,operation:s}=e.dataset,i=S.meta["chat:"+t];if(!i){le("对话已删除");return}const{source:r,index:c}=ef(i,n,a,s||undefined);if(c<1){af(i,r);return}chat.jump=null
-;location.hash="#chat?id="+encodeURIComponent(t)+"&msg="+c+(r.id?"&source="+encodeURIComponent(r.id):"")}function rf(){
-const e=e=>(new TextEncoder).encode(JSON.stringify(e)).length,t=hu(),n=e(t),a=e(S),s=t.length?n/t.length:8192;return{count:t.length,size:n,total:a,days:Math.max(0,Math.floor((3*1024*1024-a)/(2*s)))}}
-function of(){if(!dd)return"";const e=rf()
+;n.onclose=()=>{n.querySelector(".chat-origin")?.remove();n.onclose=null};n.showModal();n.scrollTop=0}function rf(e){if(o.signal.aborted||!ud)return
+;const{chat:t,type:n,ref:a,operation:s}=e.dataset,i=S.meta["chat:"+t];if(!i){le("对话已删除");return}const{source:r,index:c}=tf(i,n,a,s||undefined);if(c<1){sf(i,r);return}chat.jump=null
+;location.hash="#chat?id="+encodeURIComponent(t)+"&msg="+c+(r.id?"&source="+encodeURIComponent(r.id):"")}function of(){
+const e=e=>(new TextEncoder).encode(JSON.stringify(e)).length,t=yu(),n=e(t),a=e(S),s=t.length?n/t.length:8192;return{count:t.length,size:n,total:a,days:Math.max(0,Math.floor((3*1024*1024-a)/(2*s)))}}
+function cf(){if(!ud)return"";const e=of()
 ;return'<section class="card" id="settings-chat"><h2 class="stage">Claude 聊天</h2><p>聊天记录共 '+e.count+" 次、约 "+(e.size/1024).toFixed(1)+" KB</p>"+(fe==="idb"?"":'<p class="fine">全部记录约 '+(e.total/1024).toFixed(1)+" KB。按每天 2 次、"+(e.count?"当前对话平均大小":"每次约 8 KB 的假设")+"估算，约 "+e.days+" 天达到 3 MB。</p>"+(e.total>3*1024*1024?'<p class="ai-error">总数据已超过 3 MB，请导出备份并清理不再需要的聊天；本机备用存储的空间有限。</p>':""))+'<label class="chat-toggle"><input type="checkbox" data-chat-hyps'+($s.chatHyps!==false?" checked":"")+'>让 Claude 看到我的假设清单</label><p class="fine">只带编号和文字，不含证据。</p></section>'
-}function cf(){const e=chat.search.trim().toLowerCase(),t=gu().filter(t=>!e||(t.title+" "+t.messages.map(e=>e.content).join(" ")).toLowerCase().includes(e))
-;return t.map(e=>'<article class="chat-list-item"><button type="button" data-act="chatOpen" data-id="'+R(e.id)+'"><b>'+R(e.title)+"</b><small>"+(e.localDraft?"未发送草稿":R(mu(B(new Date(e.updated)))))+" · "+e.messages.filter(e=>e.role==="assistant").length+" 轮 · 已加入 "+Object.values(e.cards||{}).filter(e=>e.status==="added"&&!e.existing).length+' 张卡片</small></button><div class="row">'+(e.localDraft?"":'<button type="button" class="linkbtn" data-act="chatRename" data-id="'+R(e.id)+'">改名</button>')+'<button type="button" class="linkbtn" data-act="chatDelete" data-id="'+R(e.id)+'">删除</button></div></article>').join("")||'<p class="fine">'+(e?"没有找到相关对话。":"还没有保存的对话。")+"</p>"
-}function lf(){const e=_("#chat-list")
-;e.innerHTML='<header class="row"><h2>对话列表</h2><button type="button" class="icon-button" data-act="chatListClose" aria-label="关闭对话列表">×</button></header><label class="sr-only" for="chat-search">搜索标题和内容</label><input id="chat-search" type="search" placeholder="搜索标题和内容" value="'+R(chat.search)+'"><div id="chat-list-items">'+cf()+"</div>"
-;e.showModal()}function df(){const e=_("#chat-dialog")
-;e.innerHTML='<h2>记录与聊天设置</h2><p class="fine">跨对话记忆可在输入框下方查看。这里手动选中的材料会附在下一条消息上，之后在这段对话里继续发送。</p><label for="chat-date">带上某一天的记录</label><input id="chat-date" type="date" value="'+J()+'"><button type="button" class="btn" data-act="chatChooseDate">选择材料</button><label class="chat-toggle"><input type="checkbox" data-chat-hyps'+($s.chatHyps!==false?" checked":"")+'>让 Claude 看到我的假设清单</label><p class="fine">只发送编号和文字，不含证据。</p><button type="button" class="linkbtn" data-act="chatDialogClose">关闭</button>'
-;e.showModal()}function uf(e=chat.doc?.id){const t=e===chat.doc?.id?chat.doc:S.meta["chat:"+e];if(!t)return;_("#chat-list").close();const n=_("#chat-dialog")
+}function lf(){const e=chat.search.trim().toLowerCase(),t=vu().filter(t=>!e||(t.title+" "+t.messages.map(e=>e.content).join(" ")).toLowerCase().includes(e))
+;return t.map(e=>'<article class="chat-list-item"><button type="button" data-act="chatOpen" data-id="'+R(e.id)+'"><b>'+R(e.title)+"</b><small>"+(e.localDraft?"未发送草稿":R(hu(B(new Date(e.updated)))))+" · "+e.messages.filter(e=>e.role==="assistant").length+" 轮 · 已加入 "+Object.values(e.cards||{}).filter(e=>e.status==="added"&&!e.existing).length+' 张卡片</small></button><div class="row">'+(e.localDraft?"":'<button type="button" class="linkbtn" data-act="chatRename" data-id="'+R(e.id)+'">改名</button>')+'<button type="button" class="linkbtn" data-act="chatDelete" data-id="'+R(e.id)+'">删除</button></div></article>').join("")||'<p class="fine">'+(e?"没有找到相关对话。":"还没有保存的对话。")+"</p>"
+}function df(){const e=_("#chat-list")
+;e.innerHTML='<header class="row"><h2>对话列表</h2><button type="button" class="icon-button" data-act="chatListClose" aria-label="关闭对话列表">×</button></header><label class="sr-only" for="chat-search">搜索标题和内容</label><input id="chat-search" type="search" placeholder="搜索标题和内容" value="'+R(chat.search)+'"><div id="chat-list-items">'+lf()+"</div>"
+;e.showModal()}function uf(){const e=_("#chat-dialog")
+;e.innerHTML="<h2>记录与聊天设置</h2>"+(typeof cd!=="undefined"?cd.options():"")+'<p class="fine">跨对话记忆可在输入框下方查看。这里手动选中的材料会附在下一条消息上，之后在这段对话里继续发送。</p><label for="chat-date">带上某一天的记录</label><input id="chat-date" type="date" value="'+J()+'"><button type="button" class="btn" data-act="chatChooseDate">选择材料</button><label class="chat-toggle"><input type="checkbox" data-chat-hyps'+($s.chatHyps!==false?" checked":"")+'>让 Claude 看到我的假设清单</label><p class="fine">只发送编号和文字，不含证据。</p><button type="button" class="linkbtn" data-act="chatDialogClose">关闭</button>'
+;e.showModal()}function ff(e=chat.doc?.id){const t=e===chat.doc?.id?chat.doc:S.meta["chat:"+e];if(!t)return;_("#chat-list").close();const n=_("#chat-dialog")
 ;n.innerHTML='<h2>给对话改个名字</h2><label for="chat-name">对话标题</label><input id="chat-name" maxlength="80" value="'+R(t.title)+'"><button type="button" class="btn" data-act="chatRenameSave" data-id="'+R(t.id)+'">保存</button><button type="button" class="linkbtn" data-act="chatDialogClose">取消</button>'
-;n.showModal()}function ff(){if(chat.request&&chat.request.doc===chat.doc&&chat.input!==(be["chat:"+chat.doc.id]?.input||""))Mu(chat.doc,true)
+;n.showModal()}function pf(){if(chat.request&&chat.request.doc===chat.doc&&chat.input!==(be["chat:"+chat.doc.id]?.input||""))Au(chat.doc,true)
 ;for(const e of["chat-list","chat-dialog"])if(_("#"+e).open)_("#"+e).close();const e=new URLSearchParams(location.hash.split("?")[1]||"");if(ye==="pred"&&se(e.get("date")))ge=e.get("date")}
-function pf(){if(!chat.target)return;const e=chat.target;chat.target=null;requestAnimationFrame(()=>{
+function mf(){if(!chat.target)return;const e=chat.target;chat.target=null;requestAnimationFrame(()=>{
 const t=e.type==="pred"?"data-pred-id":"data-hyp-id",n=Array.from(document.querySelectorAll("["+t+"]")).find(n=>n.getAttribute(t)===e.id);if(n){n.tabIndex=-1;n.focus({preventScroll:true})
-;n.scrollIntoView({block:"center"})}})}function mf(){
+;n.scrollIntoView({block:"center"})}})}function hf(){
 if(chat.unsaved?.doc===chat.doc&&chat.unsaved?.id===chat.errorId&&chat.unsaved?.text)return'<button type="button" class="linkbtn" data-act="chatCopyUnsaved">复制未保存内容</button>'
-;return chat.doc.messages.at(-1)?.role==="user"?'<button type="button" class="linkbtn" data-act="chatRetry">重试</button>':""}const hf={chatMemory(e){return yf.handle(e)},async chatCopyUnsaved(){
-const e=chat.unsaved;if(!e||e.doc!==chat.doc||e.id!==chat.errorId||o.signal.aborted)return;try{await navigator.clipboard.writeText(e.text);le("已复制，请粘贴到安全位置。")}catch{le("无法访问剪贴板，请长按文字手动复制。")}},
-chatRecover:Ju,chatSend(){Uu()},chatRetry(){if(Bl(false))Uu("",true)},chatStop(){if(chat.request&&chat.request.doc===chat.doc){chat.request.stopped=true;chat.request.ctl.abort()}},chatAsk(e){
-Uu(e.dataset.text)},chatLatest(){chat.follow=true;const e=_("#chat-feed");e.scrollTop=e.scrollHeight;_("#chat-latest").hidden=true},chatNew(){if(chat.request){le("先停止当前回复，再开新对话。");return}chat.doc=yu()
-;chat.input="";chat.attachment=null;chat.error="";history.replaceState(null,"","#chat?id="+encodeURIComponent(chat.doc.id));render(true)},chatList:lf,chatListClose(){const e=_("#chat-list")
-;e.classList.add("closing");setTimeout(()=>{e.close();e.classList.remove("closing")},200)},chatOpen(e){_("#chat-list").close();location.hash="#chat?id="+encodeURIComponent(e.dataset.id)},
-chatRename(e){uf(e.dataset.id||chat.doc.id)},async chatRenameSave(e){const t=_("#chat-name").value.trim();if(!t)return;const n=e.dataset.id===chat.doc?.id?chat.doc:Z(S.meta["chat:"+e.dataset.id])
-;if(!n)return;n.title=t;try{if(n.messages.length)await Au(n);_("#chat-dialog").close();render(true)}catch{le("改名没有保存成功。")}},chatDelete(e){const t=_("#chat-dialog");_("#chat-list").close()
+;return chat.doc.messages.at(-1)?.role==="user"?'<button type="button" class="linkbtn" data-act="chatRetry">重试</button>':""}const yf={clockEdit(){cd.edit()},clockApply(){cd.apply(true)},clockFollow(){
+cd.apply(false)},clockClear(){cd.clear()},chatMemory(e){return gf.handle(e)},async chatCopyUnsaved(){const e=chat.unsaved;if(!e||e.doc!==chat.doc||e.id!==chat.errorId||o.signal.aborted)return;try{
+await navigator.clipboard.writeText(e.text);le("已复制，请粘贴到安全位置。")}catch{le("无法访问剪贴板，请长按文字手动复制。")}},chatRecover:Uu,chatSend(){Wu()},chatRetry(){if(Bl(false))Wu("",true)},chatStop(){
+if(chat.request&&chat.request.doc===chat.doc){chat.request.stopped=true;chat.request.ctl.abort()}},chatAsk(e){Wu(e.dataset.text)},chatLatest(){chat.follow=true;const e=_("#chat-feed")
+;e.scrollTop=e.scrollHeight;_("#chat-latest").hidden=true},chatNew(){if(chat.request){le("先停止当前回复，再开新对话。");return}chat.doc=gu();chat.input="";chat.attachment=null;chat.error=""
+;history.replaceState(null,"","#chat?id="+encodeURIComponent(chat.doc.id));render(true)},chatList:df,chatListClose(){const e=_("#chat-list");e.classList.add("closing");setTimeout(()=>{e.close()
+;e.classList.remove("closing")},200)},chatOpen(e){_("#chat-list").close();location.hash="#chat?id="+encodeURIComponent(e.dataset.id)},chatRename(e){ff(e.dataset.id||chat.doc.id)},
+async chatRenameSave(e){const t=_("#chat-name").value.trim();if(!t)return;const n=e.dataset.id===chat.doc?.id?chat.doc:X(S.meta["chat:"+e.dataset.id]);if(!n)return;n.title=t;try{
+if(n.messages.length)await ju(n);_("#chat-dialog").close();render(true)}catch{le("改名没有保存成功。")}},chatDelete(e){const t=_("#chat-dialog");_("#chat-list").close()
 ;t.innerHTML='<h2>删除这次对话？</h2><p>已加入的假设、预测和证据会保留，聊天及其历史来源将删除。</p><button type="button" class="btn" data-act="chatDeleteConfirm" data-id="'+R(e.dataset.id)+'">删除对话</button><button type="button" class="linkbtn" data-act="chatDialogClose">取消</button>'
-;t.showModal()},async chatDeleteConfirm(e){const t=e.dataset.id,n="chat:"+t;if(!dd||!Bf())return;if(chat.request?.doc.id===t||chat.queues.has(t)||[...chat.busy].some(e=>e.startsWith(t+":"))){
+;t.showModal()},async chatDeleteConfirm(e){const t=e.dataset.id,n="chat:"+t;if(!ud||!Ff())return;if(chat.request?.doc.id===t||chat.queues.has(t)||[...chat.busy].some(e=>e.startsWith(t+":"))){
 le("请等当前对话保存后再删除。");return}try{await ao([["meta",n,undefined]],[],[[N,n]]);delete be[n];Nt();for(const e of[chat.edits,chat.thoughts])for(const n of e.keys())if(n.startsWith(t+":"))e.delete(n)
-;if(chat.doc?.id===t){chat.doc=null;chat.input="";chat.attachment=null}_("#chat-dialog").close();history.replaceState(null,"","#chat");render(true)}catch{le("删除没存成功。")}},chatOptions:df,
-chatDialogClose(){_("#chat-dialog").close()},chatChooseDate(){const e=_("#chat-date").value;if(!se(e))return;_("#chat-dialog").close();zd("chat",{date:e})},chatDetach(){chat.attachment=null;Mu()
-;render(true)},chatEdit(e){const t=e.dataset.key;if(chat.busy.has(chat.doc.id+":"+t))return;chat.edits.set(chat.doc.id+":"+t,Lu(t).text);render(true)},chatAdd(e){Wu(e.dataset.key)},chatUndo(e){
-Ku(e.dataset.key)},chatCardJump(e){const t=chat.doc.cards[e.dataset.key];if(t)Vu(t.type,t.ref)},chatExisting(e){const t=Lu(e.dataset.key),n=Cu(t);if(n)Vu(t.type,t.type==="pred"?{id:n.id,date:t.date}:{
-id:n.id})},chatSource:sf,chatOpenCurrent(e){_("#chat-dialog").close();location.hash="#chat?id="+encodeURIComponent(e.dataset.chat)}};document.addEventListener("input",e=>{
-if(e.target.id==="chat-input"){chat.input=e.target.value;Fu();Mu();if(typeof yf!=="undefined")yf.refresh()}
-if(e.target.dataset.chatEdit)chat.edits.set(chat.doc.id+":"+e.target.dataset.chatEdit,e.target.value);if(e.target.id==="chat-search"){chat.search=e.target.value;_("#chat-list-items").innerHTML=cf()}})
+;if(chat.doc?.id===t){chat.doc=null;chat.input="";chat.attachment=null}_("#chat-dialog").close();history.replaceState(null,"","#chat");render(true)}catch{le("删除没存成功。")}},chatOptions:uf,
+chatDialogClose(){_("#chat-dialog").close()},chatChooseDate(){const e=_("#chat-date").value;if(!se(e))return;_("#chat-dialog").close();Bd("chat",{date:e})},chatDetach(){chat.attachment=null;Au()
+;render(true)},chatEdit(e){const t=e.dataset.key;if(chat.busy.has(chat.doc.id+":"+t))return;chat.edits.set(chat.doc.id+":"+t,Nu(t).text);render(true)},chatAdd(e){Ku(e.dataset.key)},chatUndo(e){
+Vu(e.dataset.key)},chatCardJump(e){const t=chat.doc.cards[e.dataset.key];if(t)Yu(t.type,t.ref)},chatExisting(e){const t=Nu(e.dataset.key),n=Tu(t);if(n)Yu(t.type,t.type==="pred"?{id:n.id,date:t.date}:{
+id:n.id})},chatSource:rf,chatOpenCurrent(e){_("#chat-dialog").close();location.hash="#chat?id="+encodeURIComponent(e.dataset.chat)}};document.addEventListener("input",e=>{
+if(e.target.id==="chat-input"){chat.input=e.target.value;Ju();Au();if(typeof gf!=="undefined")gf.refresh()}
+if(e.target.dataset.chatEdit)chat.edits.set(chat.doc.id+":"+e.target.dataset.chatEdit,e.target.value);if(e.target.id==="chat-search"){chat.search=e.target.value;_("#chat-list-items").innerHTML=lf()}})
 ;document.addEventListener("change",e=>{if(e.target.hasAttribute("data-chat-hyps")){$s.chatHyps=e.target.checked;ba()}});document.addEventListener("keydown",e=>{
-if(e.target.id==="chat-input"&&(e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!e.isComposing){e.preventDefault();Uu()}});document.addEventListener("toggle",e=>{if(e.target.dataset.thought!==undefined){
+if(e.target.id==="chat-input"&&(e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!e.isComposing){e.preventDefault();Wu()}});document.addEventListener("toggle",e=>{if(e.target.dataset.thought!==undefined){
 const t=+e.target.dataset.thought,n=chat.request?.index===t?chat.request:chat.thoughts.get(chat.doc.id+":"+t);if(n)n.open=e.target.open}},true);window.addEventListener("pagehide",()=>{
-if(!chat.request&&chat.input)Mu()});const yf=(()=>{const e={user:"我的原话",assistant:"AI 回答",review:"复盘",capture:"随手记",week:"周复盘",event:"单件复盘",explore:"AI 探索原话",saved:"长期记忆"}
+if(!chat.request&&chat.input)Au()});const gf=(()=>{const e={user:"我的原话",assistant:"AI 回答",review:"复盘",capture:"随手记",week:"周复盘",event:"单件复盘",explore:"AI 探索原话",saved:"长期记忆"}
 ;const t=[["认知变化",/以前以为|我意识到|我发现|我才明白|原来我|现在明白|现在觉得|我不再/],["困惑",/我.*(纠结|困惑|不明白|不知道|拿不准|担心|想不通|卡在|害怕)|为什么我/],["行为规律",/我.*(总是|常常|每次|往往|经常|习惯|反复|容易|一旦)|每当|每次.*我/],["目标",/我的目标|我想要|我希望|我打算|我计划|我准备|我决定|我想坚持|我想学|我想每天|我要坚持|我的长期/],["其他",null]]
 ;const n="stream20-chat-recall";function a(){try{return y.getItem(n)==="on"}catch{return false}}
 const s=()=>Object.keys(S.meta).filter(e=>e.startsWith("memory:")).map(e=>S.meta[e]).sort((e,t)=>t.updated.localeCompare(e.updated));function i(e){let t=2166136261
 ;for(let n=0;n<e.length;n++)t=Math.imul(t^e.charCodeAt(n),16777619);return(t>>>0).toString(36)}function r(e,t,n,a,s){s=s.trim();return{ref:{kind:e,key:t,index:n,stamp:i(s)},date:a,text:s}}
 function l(e,t){const n=e?.messages[t];if(!n||n.partial||n.generation&&n.generation.state!=="ok"||n.role==="user"&&e.messages[t+1]?.role!=="assistant")return
 ;const a=n.role==="user"?n.content:qu(n.content,true).parts.filter(e=>e.type==="text").map(e=>e.text).join("\n");return r(n.role,e.id,t,B(new Date(n.at||e.updated)),a)}function d(e,t){
-const n=S.days[e];if(!n)return;if(t<0)return r("review",e,0,e,md(n));const a=n.caps?.[t];if(a&&ti(e,a))return r("capture",e,t,e,[a.fact,a.quote,a.care].filter(Boolean).join(" · "))}function u(e){
+const n=S.days[e];if(!n)return;if(t<0)return r("review",e,0,e,hd(n));const a=n.caps?.[t];if(a&&ti(e,a))return r("capture",e,t,e,[a.fact,a.quote,a.care].filter(Boolean).join(" · "))}function u(e){
 return r("saved",e.id,0,B(new Date(e.updated)),(e.auto?"AI 整理 · ":"")+e.category+" · "+e.text)}function f(e,t,n=0){if(e==="event"){const n=S.events?.[t];if(n)return r(e,t,0,n.date,or({...n,Dres:null
 }))}if(e==="week"){const n=S.weeks?.[t];if(!n)return
 ;const a=[["预测偏差",n.dir],["我说在乎",n.said],["时间实际去了",n.did],["曾以为",n.was],["这周看到",n.saw]].map(([e,t])=>[e,Array.isArray(t)?t.filter(Boolean).join("、"):t]).filter(([,e])=>e).map(e=>e.join("：")).join("\n")
@@ -2372,7 +2393,7 @@ const n=[e.topic,...e.aliases||[]].filter(Boolean).join(" ").toLowerCase();retur
 const t=[...new Set(e.flatMap(e=>x(e.text)))].slice(0,180);return s().map(e=>({m:e,score:m(e,t)+I(u(e),t).score})).sort((e,t)=>t.score-e.score).slice(0,12).map(e=>e.m)}function v(e){
 const{kind:t,key:n,index:a}=e
 ;const s=t==="saved"?S.meta["memory:"+n]&&u(S.meta["memory:"+n]):["week","event","explore"].includes(t)?f(t,n,a):t==="review"||t==="capture"?d(n,t==="review"?-1:a):l(S.meta["chat:"+n],a)
-;if(s&&s.ref.kind===t&&s.ref.stamp===e.stamp)return s}const w=new WeakMap;function*b(e,t){for(const n of hu()){if(n.id===e)continue;if(!w.has(n))w.set(n,new Map);const a=w.get(n)
+;if(s&&s.ref.kind===t&&s.ref.stamp===e.stamp)return s}const w=new WeakMap;function*b(e,t){for(const n of yu()){if(n.id===e)continue;if(!w.has(n))w.set(n,new Map);const a=w.get(n)
 ;for(let e=n.messages.length-1;e>=0;e--){if(t&&(n.messages[e].role!=="user"||n.messages[e].noRecall))continue;if(!a.has(e))a.set(e,l(n,e));const s=a.get(e);if(s?.text)yield s}}
 for(const e of Object.keys(S.days).sort().reverse()){for(let t=(S.days[e].ai?.explores?.length||0)-1;t>=0;t--){const n=f("explore",e,t);if(n?.text)yield n}const t=d(e,-1);if(t?.text)yield t
 ;for(let t=(S.days[e].caps?.length||0)-1;t>=0;t--){const n=d(e,t);if(n?.text)yield n}}for(const e of Object.keys(S.weeks||{})){const t=f("week",e);if(t?.text)yield t}
@@ -2385,127 +2406,129 @@ const t=e.toLowerCase().slice(0,600).replace(/\d{4}-\d\d-\d\d|之前|以前|昨�
 if(e.length>=3&&e.length<=24)n.add(e);for(let t=1;t<e.length;t++)n.add(e.slice(t-1,t+1))}return[...n].slice(0,60)}function I(e,t,n){const a=e.text.toLowerCase();let s=0,i=-1,r=0;for(const e of t){
 const t=a.indexOf(e);if(t>=0){s+=Math.min(e.length,8);if(e.length>r){i=t;r=e.length}}}if(n&&n.score>s&&n.offset!=null&&n.offset<e.text.length)i=n.offset;let o=Math.max(0,i-72)
 ;if(/[\uDC00-\uDFFF]/.test(e.text.charAt(o)))o--;let c=o+300;if(/[\uD800-\uDBFF]/.test(e.text.charAt(c-1)))c--;return{...e,score:s*(e.ref.kind==="assistant"?.75:1),
-text:(o?"…":"")+e.text.slice(o,c)+(c<a.length?"…":"")}}function E(e){const t=x(e),n=(e,t)=>t.score-e.score||t.date.localeCompare(e.date)
-;const a=new Map,i=e=>JSON.stringify([e.kind,e.key,e.index,e.stamp]);const r=s().map(e=>{const n=I(u(e),t),s=m(e,t);n.score+=s;if(n.score)for(const t of[e,...e.history||[]]){if(!t.source)continue
-;const s=i(t.source),r=n.score*(t===e?.9:.6);if((a.get(s)?.score||0)<r)a.set(s,{score:r,offset:t.sourceOffset})}return n}).sort(n).slice(0,6);if(!e.trim())return r
-;const o=/上次|之前|前天|昨天|最近|上回|以前|聊过|聊了|说过|刚才|记得/.test(e);const c=/昨天/.test(e)?U(J(),-1):/前天/.test(e)?U(J(),-2):e.match(/\d{4}-\d\d-\d\d/)?.[0];const l=[],d=new Set;const f=!t.length&&(o||c)
-;if(!t.length&&!f)return r;for(const n of b(chat.doc?.id,false)){if(!pe()&&["event","week","explore"].includes(n.ref.kind))continue;if(c&&n.date!==c)continue;const s=a.get(i(n.ref)),r=I(n,t,s)
-;r.score+=s?.score||0;if(!r.score&&!f)continue;if(!r.score&&/复盘|随手记/.test(e)&&!["review","capture","week","event"].includes(n.ref.kind))continue
-;if(!r.score&&/聊|说过|对话/.test(e)&&!["user","assistant","explore"].includes(n.ref.kind))continue;if(!r.score&&/我说|我上次说/.test(e)&&n.ref.kind!=="user")continue;l.push(r)}const p=[]
-;for(const e of l.sort(n)){if(d.has(e.text)||r.some(t=>t.text.endsWith(" · "+e.text)))continue;d.add(e.text);p.push(e);if(p.length===5)break}return r.concat(p)}
-const D=(e,t,n="",a="linkbtn")=>'<button type="button" class="'+a+'" data-act="chatMemory" data-mem="'+e+'" data-key="'+R(String(n))+'">'+R(t)+"</button>"
-;const O=(e,t)=>D("source",t,JSON.stringify(e));const M=t=>t.date+" · "+e[t.ref.kind];const j=()=>_("#chat-dialog");let q=null,C,T,L=[],N=false;function P(){q=null;clearTimeout(C)}function H(e){
-if(!a())return[];if(!q||q.id!==chat.doc.id||q.q!==e){q={id:chat.doc.id,q:e,items:E(e),skip:new Set,privateTurn:q?.id===chat.doc.id&&q.privateTurn}}
-return q.items.filter((e,t)=>!q.skip.has(t)&&v(e.ref))}function refresh(){clearTimeout(C);const e=_('[data-mem="open"]');if(!e)return;if(!a()){P();e.textContent="开启跨对话记忆";return}
-if(!e.textContent.startsWith("记忆"))e.textContent="记忆 · 查看";C=setTimeout(()=>{if(!e.isConnected||!a())return;const t=H(chat.input.trim());const n=t.length?"记忆 · 将带上 "+t.length+" 条":"记忆 · 本次 0 条"
-;if(e.textContent!==n)e.textContent=n},240)}function z(e,t){const n=H(t);if(!n.length)return;e.memory=n.map(({ref:e,date:t,text:n})=>({kind:e.kind,date:t,text:n}));return n.map(e=>e.ref)}function F(){
-return D("open",a()?"记忆 · 查看":"开启跨对话记忆")}function W(e){if(!e?.refs?.length)return"";return'<details class="mem-refs"><summary>本次参考来源 · '+e.refs.length+"</summary>"+e.refs.map((e,t)=>{const n=v(e)
-;return n?O(e,"〔"+(t+1)+"〕"+M(n)):"<small>〔"+(t+1)+"〕原文已更改或移除</small>"}).join("")+"</details>"}function K(e,t){const n=j()
+text:(o?"…":"")+e.text.slice(o,c)+(c<a.length?"…":"")}}function E(){const e=typeof cd!=="undefined"&&cd.pending();return e?e.clock<"04:00"?U(e.date,-1):e.date:J()}function D(e){
+const t=x(e),n=(e,t)=>t.score-e.score||t.date.localeCompare(e.date);const a=new Map,i=e=>JSON.stringify([e.kind,e.key,e.index,e.stamp]);const r=s().map(e=>{const n=I(u(e),t),s=m(e,t);n.score+=s
+;if(n.score)for(const t of[e,...e.history||[]]){if(!t.source)continue;const s=i(t.source),r=n.score*(t===e?.9:.6);if((a.get(s)?.score||0)<r)a.set(s,{score:r,offset:t.sourceOffset})}return n
+}).sort(n).slice(0,6);if(!e.trim())return r;const o=/上次|之前|前天|昨天|最近|上回|以前|聊过|聊了|说过|刚才|记得/.test(e);const c=/昨天/.test(e)?U(E(),-1):/前天/.test(e)?U(E(),-2):e.match(/\d{4}-\d\d-\d\d/)?.[0]
+;const l=[],d=new Set;const f=!t.length&&(o||c);if(!t.length&&!f)return r;for(const n of b(chat.doc?.id,false)){if(!me()&&["event","week","explore"].includes(n.ref.kind))continue
+;if(c&&n.date!==c)continue;const s=a.get(i(n.ref)),r=I(n,t,s);r.score+=s?.score||0;if(!r.score&&!f)continue
+;if(!r.score&&/复盘|随手记/.test(e)&&!["review","capture","week","event"].includes(n.ref.kind))continue;if(!r.score&&/聊|说过|对话/.test(e)&&!["user","assistant","explore"].includes(n.ref.kind))continue
+;if(!r.score&&/我说|我上次说/.test(e)&&n.ref.kind!=="user")continue;l.push(r)}const p=[];for(const e of l.sort(n)){if(d.has(e.text)||r.some(t=>t.text.endsWith(" · "+e.text)))continue;d.add(e.text);p.push(e)
+;if(p.length===5)break}return r.concat(p)}const O=(e,t,n="",a="linkbtn")=>'<button type="button" class="'+a+'" data-act="chatMemory" data-mem="'+e+'" data-key="'+R(String(n))+'">'+R(t)+"</button>"
+;const M=(e,t)=>O("source",t,JSON.stringify(e));const j=t=>t.date+" · "+e[t.ref.kind];const C=()=>_("#chat-dialog");let q=null,T,L,N=[],P=false;function H(){q=null;clearTimeout(T)}function z(e){
+if(!a())return[];const t=/昨天|前天/.test(e)?E():"";if(!q||q.id!==chat.doc.id||q.q!==e||q.base!==t){const n=q?.id===chat.doc.id?q:null;q={id:chat.doc.id,q:e,base:t,items:D(e),skip:new Set,
+privateTurn:n?.privateTurn};if(n?.q===e&&n.skip.size){const e=new Set(n.items.filter((e,t)=>!n.skip.has(t)).map(e=>JSON.stringify(e.ref)));q.items.forEach((t,n)=>{
+if(!e.has(JSON.stringify(t.ref)))q.skip.add(n)})}}return q.items.filter((e,t)=>!q.skip.has(t)&&v(e.ref))}function refresh(){clearTimeout(T);const e=_('[data-mem="open"]');if(!e)return;if(!a()){H()
+;e.textContent="开启跨对话记忆";return}if(!e.textContent.startsWith("记忆"))e.textContent="记忆 · 查看";T=setTimeout(()=>{if(!e.isConnected||!a())return;const t=z(chat.input.trim())
+;const n=t.length?"记忆 · 将带上 "+t.length+" 条":"记忆 · 本次 0 条";if(e.textContent!==n)e.textContent=n},240)}function F(e,t){const n=z(t);if(!n.length)return;e.memory=n.map(({ref:e,date:t,text:n})=>({
+kind:e.kind,date:t,text:n}));return n.map(e=>e.ref)}function W(){return O("open",a()?"记忆 · 查看":"开启跨对话记忆")}function K(e){if(!e?.refs?.length)return""
+;return'<details class="mem-refs"><summary>本次参考来源 · '+e.refs.length+"</summary>"+e.refs.map((e,t)=>{const n=v(e);return n?M(e,"〔"+(t+1)+"〕"+j(n)):"<small>〔"+(t+1)+"〕原文已更改或移除</small>"
+}).join("")+"</details>"}function V(e,t){const n=C()
 ;n.innerHTML='<div class="mem-panel"><header class="row"><h2>'+e+'</h2><button class="icon-button" type="button" aria-label="关闭" data-act="chatDialogClose">×</button></header>'+t+"</div>"
-;if(!n.open)n.showModal();n.scrollTop=0}function V(){const e=a(),t=s().length
-;let n='<p class="fine">当前对话会保留上下文。开启后，每次提问会自动向 Claude 发送最多 6 条长期记忆和 5 段相关的历史对话、复盘或随手记。关闭后，已有回答仍保留。</p>'+'<div class="mem-row">'+D(e?"off":"on",e?"关闭跨对话记忆":"同意并开启","",e?"linkbtn":"btn sm")+D("manage","长期记忆 · "+t+" ›")+"</div>"
-;if(e){H(chat.input.trim());n+=je();if($())n+='<label class="chat-toggle"><input type="checkbox" data-no-memory'+(q.privateTurn?" checked":"")+">这条消息不用于自动整理</label>"
+;if(!n.open)n.showModal();n.scrollTop=0}function Y(){const e=a(),t=s().length
+;let n='<p class="fine">当前对话会保留上下文。开启后，每次提问会自动向 Claude 发送最多 6 条长期记忆和 5 段相关的历史对话、复盘或随手记。关闭后，已有回答仍保留。</p>'+'<div class="mem-row">'+O(e?"off":"on",e?"关闭跨对话记忆":"同意并开启","",e?"linkbtn":"btn sm")+O("manage","长期记忆 · "+t+" ›")+"</div>"
+;if(e){z(chat.input.trim());n+=Ce();if(X())n+='<label class="chat-toggle"><input type="checkbox" data-no-memory'+(q.privateTurn?" checked":"")+">这条消息不用于自动整理</label>"
 ;n+='<h3>下一条消息</h3><p class="fine">可取消勾选。修改问题后会按关键词和日期重新选择。</p>'
-;if(!q.items.length)n+="<p>"+(chat.input.trim()?"没有找到相关内容。":"先在聊天框里写下问题，就能在这里预览。")+"</p>";else n+=q.items.map((e,t)=>!v(e.ref)?"":'<div class="mem-item"><label><input type="checkbox" data-recall="'+t+'"'+(q.skip.has(t)?"":" checked")+"><span>"+R(M(e))+"</span></label><p>"+R(e.text)+"</p></div>").join("")+'<div class="mem-row mem-done">'+D("skip","本次全不带")+D("done","完成","","btn sm")+"</div>"
-}K("跨对话记忆",n)}const Y="stream20-chat-auto-memory";function $(){try{return a()&&["on","topics"].includes(y.getItem(Y))}catch{return false}}let Z=0,G=Promise.resolve(),Q,ee="",te=[],ne
-;const ae=e=>e.normalize("NFKC").toLowerCase().replace(/[\s，。,.!?！？、：:]+/g,"");function se(e){if(!e?.id)return{};const{id:t,_t:n,history:a=[],...s}=e;return{history:[s,...a].slice(0,10)}}
-function ie(e){ee=e;const t=_("#memory-status");if(t)t.textContent=e}function re(){Ie();ke=null;Z++;Q?.abort();ie("")}function oe(){return dd&&$()&&!o.signal.aborted}function ce(){
-return!!q?.privateTurn}function de(){if(oe()&&!q?.privateTurn)return Z}function ue(e,t,n,a){try{if(e!==Z||!oe())return;const s=l(S.meta["chat:"+t.id],n);if(!pe()&&s?.text.length>4e3){
-ie("请升级自动记忆以处理长文。");return}if(s)Oe([s],a?.filter(e=>e.kind==="saved")||[])}catch{ie("整理失败，聊天已保留。")}}function fe(e){if(!oe())return;try{const t=d(e,-1);if(!pe()&&t?.text.length>4e3){ie("请升级自动记忆以处理长文。")
-;return}if(t?.text)Oe([t])}catch{ie("整理失败，复盘已保留。")}}function pe(){try{return $()&&y.getItem(Y)==="topics"}catch{return false}}function me(e,t,n=0){if(!pe()||!oe())return;try{
-const a=e==="capture"?d(t,n):f(e,t,n);if(a?.text)Oe([a])}catch{ie("原记录已保存，记忆可稍后整理。")}}function he(e){const t=e.text.trim()
-;if(t.length<4||/不要记住|别记住|不要保存|不要记忆|别保存|密码|验证码|银行卡号|身份证号|密钥|api[ _-]?key|sk-[a-z0-9-]{12,}|\d{11,}/i.test(t))return;return{...e,text:t}}function ge(e){const t=[];let n=0
+;if(!q.items.length)n+="<p>"+(chat.input.trim()?"没有找到相关内容。":"先在聊天框里写下问题，就能在这里预览。")+"</p>";else n+=q.items.map((e,t)=>!v(e.ref)?"":'<div class="mem-item"><label><input type="checkbox" data-recall="'+t+'"'+(q.skip.has(t)?"":" checked")+"><span>"+R(j(e))+"</span></label><p>"+R(e.text)+"</p></div>").join("")+'<div class="mem-row mem-done">'+O("skip","本次全不带")+O("done","完成","","btn sm")+"</div>"
+}V("跨对话记忆",n)}const $="stream20-chat-auto-memory";function X(){try{return a()&&["on","topics"].includes(y.getItem($))}catch{return false}}let G=0,Q=Promise.resolve(),ee,te="",ne=[],ae
+;const se=e=>e.normalize("NFKC").toLowerCase().replace(/[\s，。,.!?！？、：:]+/g,"");function ie(e){if(!e?.id)return{};const{id:t,_t:n,history:a=[],...s}=e;return{history:[s,...a].slice(0,10)}}
+function re(e){te=e;const t=_("#memory-status");if(t)t.textContent=e}function oe(){Ee();xe=null;G++;ee?.abort();re("")}function ce(){return ud&&X()&&!o.signal.aborted}function de(){
+return!!q?.privateTurn}function ue(){if(ce()&&!q?.privateTurn)return G}function fe(e,t,n,a){try{if(e!==G||!ce())return;const s=l(S.meta["chat:"+t.id],n);if(!me()&&s?.text.length>4e3){
+re("请升级自动记忆以处理长文。");return}if(s)Me([s],a?.filter(e=>e.kind==="saved")||[])}catch{re("整理失败，聊天已保留。")}}function pe(e){if(!ce())return;try{const t=d(e,-1);if(!me()&&t?.text.length>4e3){re("请升级自动记忆以处理长文。")
+;return}if(t?.text)Me([t])}catch{re("整理失败，复盘已保留。")}}function me(){try{return X()&&y.getItem($)==="topics"}catch{return false}}function he(e,t,n=0){if(!me()||!ce())return;try{
+const a=e==="capture"?d(t,n):f(e,t,n);if(a?.text)Me([a])}catch{re("原记录已保存，记忆可稍后整理。")}}function ge(e){const t=e.text.trim()
+;if(t.length<4||/不要记住|别记住|不要保存|不要记忆|别保存|密码|验证码|银行卡号|身份证号|密钥|api[ _-]?key|sk-[a-z0-9-]{12,}|\d{11,}/i.test(t))return;return{...e,text:t}}function ve(e){const t=[];let n=0
 ;const{key:a,index:s,kind:r,stamp:o}=e.ref,c=i(JSON.stringify([r,a,s]));while(n<e.text.length){let a=Math.min(n+4e3,e.text.length);if(a<e.text.length){
 const t=e.text.slice(n+3e3,a).search(/[。！？\n][^。！？\n]*$/);if(t>=0)a=n+3e3+t+1;if(/[\uDC00-\uDFFF]/.test(e.text.charAt(a)))a--;if(e.text.length-a<8)a-=12;if(/[\uDC00-\uDFFF]/.test(e.text.charAt(a)))a--
-}const s=e.text.slice(n,a);if(s.trim())t.push({...e,text:s,start:n,token:c+":"+o+":"+n.toString(36)});n=a}return t}function ve(e){const t=new Set(S.meta["recall:v1"]?.done||[]),n=[]
-;let a=0,s=0,i=0,r=[],o=0;for(const c of e){const e=he(c);if(!e){a++;continue}for(const a of ge(e)){s++;if(t.has(a.token)){i++;continue}if(o+a.text.length>12e3||r.length>=10){n.push(r);r=[];o=0}
-r.push(a);o+=a.text.length}}if(r.length)n.push(r);return{batches:n,total:s,finished:i,skipped:a}}function we(){const e=[...b(null,true)].reverse();return e.sort((e,t)=>e.date.localeCompare(t.date))}
-let be=null,ke=null;function xe(){if(be)return Se();ke=ve(we());const{batches:e,total:t,finished:n,skipped:a}=ke
-;K("整理全部历史","<p>只整理你写的内容，包括聊天、每日和每周复盘、单件复盘、随手记及已保存的 AI 探索。</p>"+'<div class="mem-counts"><b>待整理 '+(t-n)+" 段</b><br>已完成 "+n+" 段 · 跳过 "+a+" 条<br>预计调用 Claude "+e.length+" 次</div>"+'<p class="fine">长文分段读完。已标记不整理、过短或含部分敏感提示的内容会跳过。旧版没有保留单次跳过标记，历史中仍可能包含私人内容。</p>'+'<p class="fine">开始后会分批发送原文和最多 12 条相关记忆给 Claude，消耗 AI 额度。每批进度随记录保存。请保持应用打开，退出后从这里继续。</p>'+'<div class="mem-row">'+D("manage","返回")+(e.length?D("start",n?"继续整理":"开始全部整理","","btn sm"):"<b>全部已完成</b>")+"</div>")
-}function Se(){const{finished:e,total:t,added:n}=be
-;K("正在整理历史",'<div class="mem-counts"><b>'+e+" / "+t+' 段</b><progress max="'+t+'" value="'+e+'"></progress>本次已新增或更新 '+n+" 条记忆</div>"+'<p class="fine">可关闭此面板继续使用。请保持应用打开，离开后可以接着整理。</p><div class="mem-row">'+D("pause","暂停整理")+D("done","收起","","btn sm")+"</div>")
-}function Ie(){if(!be)return;be.stop=true;be.wake?.();if(be.active)Q?.abort();be=null;ie("已暂停，完成的批次已保存。")}function Ee(e){if(be!==e)return;const t=j().open&&j().querySelector("[data-mem=pause]")
-;if(e.finished>=e.total){be=null;ie("历史整理完成，本次新增或更新 "+e.added+" 条记忆。");if(t)Re()}else{ie("正在整理历史 · "+e.finished+" / "+e.total+" 段");if(t)Se()}}async function De(e){
-if(!e?.batches.length||be||!pe()||!oe())return;ke=null;be=e;e.added=0;const t=Ae.active,n=Ae.epoch,a=Z;Ee(e);Se();try{for(const s of e.batches){
-if(e.stop||a!==Z||!oe()||!pe()||t!==Ae.active||n!==Ae.epoch)throw Error("paused");const i=Date.now();const r=await Me(s,null,e);if(e.stop)return;e.finished+=s.length;e.added+=r;Ee(e);if(be===e){
-const t=Math.max(200,8e3-(Date.now()-i));await new Promise(n=>{const a=setTimeout(n,t);e.wake=()=>{clearTimeout(a);n()}})}}}catch{if(be!==e)return;be=null;ie("整理中断。已完成的进度已保留，请稍后继续。")
-;if(j().open&&j().querySelector("[data-mem=pause]"))Re()}}function Oe(e,t){const{batches:n,skipped:a}=ve(e);if(!n.length){ie(a?"内容过短或有隐私提示，已跳过。":"这些记录已整理过。");return}const s=Z,i=Ae.active,r=Ae.epoch
-;async function o(){for(const e of n){if(s!==Z||!oe()||i!==Ae.active||r!==Ae.epoch)return;await Me(e,t,null)}}o().catch(()=>{if(s===Z)ie("自动整理未完成，原记录已保留。可从历史记录继续。")})}function Me(e,n,a){
-const i=Z,r=Ae.active,o=Ae.epoch,l=c?.id;function d(){if(a?.stop||i!==Z||!oe()||r!==Ae.active||o!==Ae.epoch||l!==c?.id||!e.every(e=>v(e.ref)))throw Error("changed")}const u=G.then(async()=>{d()
+}const s=e.text.slice(n,a);if(s.trim())t.push({...e,text:s,start:n,token:c+":"+o+":"+n.toString(36)});n=a}return t}function we(e){const t=new Set(S.meta["recall:v1"]?.done||[]),n=[]
+;let a=0,s=0,i=0,r=[],o=0;for(const c of e){const e=ge(c);if(!e){a++;continue}for(const a of ve(e)){s++;if(t.has(a.token)){i++;continue}if(o+a.text.length>12e3||r.length>=10){n.push(r);r=[];o=0}
+r.push(a);o+=a.text.length}}if(r.length)n.push(r);return{batches:n,total:s,finished:i,skipped:a}}function be(){const e=[...b(null,true)].reverse();return e.sort((e,t)=>e.date.localeCompare(t.date))}
+let ke=null,xe=null;function Se(){if(ke)return Ie();xe=we(be());const{batches:e,total:t,finished:n,skipped:a}=xe
+;V("整理全部历史","<p>只整理你写的内容，包括聊天、每日和每周复盘、单件复盘、随手记及已保存的 AI 探索。</p>"+'<div class="mem-counts"><b>待整理 '+(t-n)+" 段</b><br>已完成 "+n+" 段 · 跳过 "+a+" 条<br>预计调用 Claude "+e.length+" 次</div>"+'<p class="fine">长文分段读完。已标记不整理、过短或含部分敏感提示的内容会跳过。旧版没有保留单次跳过标记，历史中仍可能包含私人内容。</p>'+'<p class="fine">开始后会分批发送原文和最多 12 条相关记忆给 Claude，消耗 AI 额度。每批进度随记录保存。请保持应用打开，退出后从这里继续。</p>'+'<div class="mem-row">'+O("manage","返回")+(e.length?O("start",n?"继续整理":"开始全部整理","","btn sm"):"<b>全部已完成</b>")+"</div>")
+}function Ie(){const{finished:e,total:t,added:n}=ke
+;V("正在整理历史",'<div class="mem-counts"><b>'+e+" / "+t+' 段</b><progress max="'+t+'" value="'+e+'"></progress>本次已新增或更新 '+n+" 条记忆</div>"+'<p class="fine">可关闭此面板继续使用。请保持应用打开，离开后可以接着整理。</p><div class="mem-row">'+O("pause","暂停整理")+O("done","收起","","btn sm")+"</div>")
+}function Ee(){if(!ke)return;ke.stop=true;ke.wake?.();if(ke.active)ee?.abort();ke=null;re("已暂停，完成的批次已保存。")}function De(e){if(ke!==e)return;const t=C().open&&C().querySelector("[data-mem=pause]")
+;if(e.finished>=e.total){ke=null;re("历史整理完成，本次新增或更新 "+e.added+" 条记忆。");if(t)Pe()}else{re("正在整理历史 · "+e.finished+" / "+e.total+" 段");if(t)Ie()}}async function Oe(e){
+if(!e?.batches.length||ke||!me()||!ce())return;xe=null;ke=e;e.added=0;const t=Ae.active,n=Ae.epoch,a=G;De(e);Ie();try{for(const s of e.batches){
+if(e.stop||a!==G||!ce()||!me()||t!==Ae.active||n!==Ae.epoch)throw Error("paused");const i=Date.now();const r=await je(s,null,e);if(e.stop)return;e.finished+=s.length;e.added+=r;De(e);if(ke===e){
+const t=Math.max(200,8e3-(Date.now()-i));await new Promise(n=>{const a=setTimeout(n,t);e.wake=()=>{clearTimeout(a);n()}})}}}catch{if(ke!==e)return;ke=null;re("整理中断。已完成的进度已保留，请稍后继续。")
+;if(C().open&&C().querySelector("[data-mem=pause]"))Pe()}}function Me(e,t){const{batches:n,skipped:a}=we(e);if(!n.length){re(a?"内容过短或有隐私提示，已跳过。":"这些记录已整理过。");return}const s=G,i=Ae.active,r=Ae.epoch
+;async function o(){for(const e of n){if(s!==G||!ce()||i!==Ae.active||r!==Ae.epoch)return;await je(e,t,null)}}o().catch(()=>{if(s===G)re("自动整理未完成，原记录已保留。可从历史记录继续。")})}function je(e,n,a){
+const i=G,r=Ae.active,o=Ae.epoch,l=c?.id;function d(){if(a?.stop||i!==G||!ce()||r!==Ae.active||o!==Ae.epoch||l!==c?.id||!e.every(e=>v(e.ref)))throw Error("changed")}const u=Q.then(async()=>{d()
 ;const r=S.meta["recall:v1"];const o=new Set(r?.done||[]);e=e.filter(e=>!o.has(e.token));if(!e.length)return 0;const c=n?n.map(e=>v(e)&&S.meta["memory:"+e.key]).filter(Boolean):g(e);const l={
 topics:true,sources:e.map(({ref:e,date:t,text:n})=>({kind:e.kind,date:t,text:n})),existing:c.map(e=>({category:e.category,text:e.text,date:e.sourceDate||B(new Date(e.updated)),editable:e.auto===true,
-topic:e.topic}))};const u=Q=new AbortController;if(a)a.active=true;else ie("AI 正在整理记忆…");const f=await ud("/api/memory",{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},
+topic:e.topic}))};const u=ee=new AbortController;if(a)a.active=true;else re("AI 正在整理记忆…");const f=await fd("/api/memory",{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},
 signal:AbortSignal.any([u.signal,AbortSignal.timeout(125e3)]),body:JSON.stringify(l)});if(!f.ok)throw Error("memory");const{changes:m}=await f.json();d()
-;if(r!==S.meta["recall:v1"]||c.some(e=>S.meta["memory:"+e.id]!==e))throw Error("changed");if(!Array.isArray(m)||m.length>10)throw Error("format");const h=[],y=new Set(s().map(e=>ae(e.text))),w=new Set
+;if(r!==S.meta["recall:v1"]||c.some(e=>S.meta["memory:"+e.id]!==e))throw Error("changed");if(!Array.isArray(m)||m.length>10)throw Error("format");const h=[],y=new Set(s().map(e=>se(e.text))),w=new Set
 ;for(const n of m){
 if(!Number.isInteger(n.source)||!Number.isInteger(n.target)||n.target<0||typeof n.text!=="string"||!n.text.trim()||n.text.length>180||!t.some(([e])=>e===n.category))throw Error("format")
-;const a=e[n.source-1],s=c[n.target-1];if(!a||n.target&&(!s?.auto||w.has(n.target)||a.date<(s.sourceDate||B(new Date(s.updated)))))continue;const i=ae(n.text);if(!i||y.has(i))continue;y.add(i)
-;w.add(n.target);const r=s?.id||X();const o={id:r,text:n.text.trim(),category:n.category,source:a.ref,sourceDate:a.date,updated:(new Date).toISOString(),auto:true,...se(s)};if(n.topic!==undefined){
+;const a=e[n.source-1],s=c[n.target-1];if(!a||n.target&&(!s?.auto||w.has(n.target)||a.date<(s.sourceDate||B(new Date(s.updated)))))continue;const i=se(n.text);if(!i||y.has(i))continue;y.add(i)
+;w.add(n.target);const r=s?.id||Z();const o={id:r,text:n.text.trim(),category:n.category,source:a.ref,sourceDate:a.date,updated:(new Date).toISOString(),auto:true,...ie(s)};if(n.topic!==undefined){
 if(typeof n.topic!=="string"||!n.topic.trim()||n.topic.length>24||!Array.isArray(n.aliases)||n.aliases.length>6||n.aliases.some(e=>typeof e!=="string"||!e.trim()||e.length>20))throw Error("topic")
 ;o.topic=n.topic;o.aliases=n.aliases}if(Number.isInteger(n.offset)&&n.offset>=0&&n.offset<a.text.length)o.sourceOffset=a.start+n.offset;for(const t of n.earlier||[]){const n=e[t.source-1]
-;if(!n||!Number.isInteger(t.offset)||t.offset<0||!n.text.startsWith(t.text,t.offset)||n.date>a.date)continue;if((o.history||[]).some(e=>ae(e.text)===ae(t.text)))continue;const s={category:o.category,
+;if(!n||!Number.isInteger(t.offset)||t.offset<0||!n.text.startsWith(t.text,t.offset)||n.date>a.date)continue;if((o.history||[]).some(e=>se(e.text)===se(t.text)))continue;const s={category:o.category,
 updated:o.updated,sourceDate:n.date,auto:true,source:n.ref,sourceOffset:n.start+t.offset,text:t.text};if(o.topic)s.topic=o.topic;o.history=[s,...o.history||[]].slice(0,10)}
 h.push(["meta","memory:"+r,o])}const b=new Map;for(const t of e){const[e,n]=p(t.ref);b.set(e+n,[e,n,S[e][n]]);o.add(t.token)}const k=h.length;h.push(["meta","recall:v1",{done:[...o]}])
-;await ao(h,[...b.values()]);if(i!==Z||a?.stop)return k;if(!a)ie(k?"本次已保存 "+k+" 条记忆。":"这次没有需要新增或更新的记忆。");if(k){if(!q?.q&&!q?.privateTurn&&!j().open)P();refresh()
-;if(j().open&&j().querySelector("[data-mem=add]")&&!N)Re();if(!a&&ye==="chat"&&!j().open)le("AI 已整理 "+k+" 条长期记忆")}return k}).finally(()=>{if(a)a.active=false});G=u.catch(()=>{});return u}
-function je(){if(!a())return'<p class="fine">请先开启跨对话记忆，再启用 AI 自动整理。</p>'
-;return'<section class="mem-auto"><div class="mem-row"><b>AI 自动记忆</b>'+D($()?"autoOff":"explain",$()?"关闭":"了解并开启")+"</div>"+($()?'<p class="fine">'+(pe()?"聊天、复盘、随手记和探索保存后自动整理。":"已启用聊天和每日复盘。升级后可整理全部历史。")+"</p>"+'<div class="mem-row">'+(pe()?D("bulk",be?"查看进度":"整理全部历史","","btn sm"):D("explain","升级自动记忆","","btn sm"))+D("pick","自己选择 ›")+"</div>":'<p class="fine">自动提取、合并和更新，保留最近 10 个旧版本。</p>')+'<p id="memory-status" class="fine" role="status">'+R(ee)+"</p></section>"
+;await ao(h,[...b.values()]);if(i!==G||a?.stop)return k;if(!a)re(k?"本次已保存 "+k+" 条记忆。":"这次没有需要新增或更新的记忆。");if(k){if(!q?.q&&!q?.privateTurn&&!C().open)H();refresh()
+;if(C().open&&C().querySelector("[data-mem=add]")&&!P)Pe();if(!a&&ye==="chat"&&!C().open)le("AI 已整理 "+k+" 条长期记忆")}return k}).finally(()=>{if(a)a.active=false});Q=u.catch(()=>{});return u}
+function Ce(){if(!a())return'<p class="fine">请先开启跨对话记忆，再启用 AI 自动整理。</p>'
+;return'<section class="mem-auto"><div class="mem-row"><b>AI 自动记忆</b>'+O(X()?"autoOff":"explain",X()?"关闭":"了解并开启")+"</div>"+(X()?'<p class="fine">'+(me()?"聊天、复盘、随手记和探索保存后自动整理。":"已启用聊天和每日复盘。升级后可整理全部历史。")+"</p>"+'<div class="mem-row">'+(me()?O("bulk",ke?"查看进度":"整理全部历史","","btn sm"):O("explain","升级自动记忆","","btn sm"))+O("pick","自己选择 ›")+"</div>":'<p class="fine">自动提取、合并和更新，保留最近 10 个旧版本。</p>')+'<p id="memory-status" class="fine" role="status">'+R(te)+"</p></section>"
 }function qe(){
-K("开启 AI 自动记忆？","<p>这台设备会将新聊天中的原话、每日和每周复盘、单件复盘、随手记和已保存探索中的原话交给 Claude 整理。长文分批处理，会额外消耗 AI 额度。全部历史需要另行启动。</p>"+"<p>聊天时只对照本次带上的长期记忆。整理其他记录时，会对照最多 12 条相关记忆。新记忆会自动保存并用于后续聊天，可能有误，请定期核对。</p>"+'<p class="fine">可关闭自动整理，或在发送前选择本次不整理。已保存内容和最近 10 个旧版本随加密备份保留。</p><div class="mem-row">'+D("manage","返回")+D("autoOn","同意并开启","","btn sm")+"</div>")
-}function Ce(){te=[...b(null,true)].map(he).filter(Boolean).sort((e,t)=>t.date.localeCompare(e.date))
-;K("选择历史记录",'<p class="fine">只发送勾选的原文和最多 12 条相关记忆，长文自动分批。敏感提示和过短内容已跳过。</p>'+'<input id="memory-filter" type="search" placeholder="搜索日期或原话"><div id="memory-rows"></div>'+'<div class="mem-row mem-done">'+D("manage","返回")+D("collect","发送并整理","","btn sm")+'</div><p id="mem-error" role="status"></p>')
-;Te("")}function Te(e){const t=[];for(const[n,a]of te.entries()){if(!a.checked&&!(a.date+" "+a.text).toLowerCase().includes(e.trim().toLowerCase()))continue;if(!a.checked&&t.length>=25)continue
-;t.push('<label class="mem-item mem-choice"><input type="checkbox" data-select-memory="'+n+'"'+(a.checked?" checked":"")+"><span>"+R(M(a))+"<br>"+R(a.text)+"</span></label>")}
-_("#memory-rows").innerHTML=t.join("")||"<p>没有匹配的记录。</p>"}function Le(){if(!oe())return Re();const e=te.filter(e=>e.checked);if(!e.length||e.length>10){_("#mem-error").textContent="请选择 1 到 10 条。"
-;return}te=[];Oe(e);Re()}function Ne(e){ne=e
-;K("变化记录",'<div class="mem-counts"><b>'+R(e.topic||e.category)+"</b> · 当前<p>"+R(e.text)+'</p></div><p class="fine">保留最近 10 个旧版本。恢复的内容由你确认，AI 不再自动覆盖。</p>'+e.history.map((e,t)=>'<div class="mem-item"><b>'+R(e.sourceDate||B(new Date(e.updated)))+" · "+e.category+" · "+(e.auto?"AI 整理":"手动保存")+"</b><p>"+R(e.text)+'</p><div class="mem-row">'+(e.source?O(e.source,"查看原文"):"")+D("restore","恢复此版",t)+"</div></div>").join("")+D("manage","返回"))
-}function _e(e,t){const n=new Map;for(const t of e){const e=t.topic||t.category;if(!n.has(e))n.set(e,[]);n.get(e).push(t)}
-return[...n].map(([e,n])=>'<section class="mem-topic"><h4>'+R(e)+"</h4>"+n.map(t).join("")+"</section>").join("")}function Re(){L=k()
-;const e=(e,t)=>'<div class="mem-item"><b>'+R(e.sourceDate?e.sourceDate+" · ":"")+e.category+(e.id?e.auto?" · AI 整理":" · 已锁定":"")+"</b><p>"+R(e.text)+'</p><div class="mem-row">'+(e.source?O(e.source,"查看原文"):"<small>手动添加</small>")+(e.history?.length?D("past","历史",e.id):"")+(e.id?D("edit","编辑",e.id):D("review","确认内容",t))+"</div></div>"
+V("开启 AI 自动记忆？","<p>这台设备会将新聊天中的原话、每日和每周复盘、单件复盘、随手记和已保存探索中的原话交给 Claude 整理。长文分批处理，会额外消耗 AI 额度。全部历史需要另行启动。</p>"+"<p>聊天时只对照本次带上的长期记忆。整理其他记录时，会对照最多 12 条相关记忆。新记忆会自动保存并用于后续聊天，可能有误，请定期核对。</p>"+'<p class="fine">可关闭自动整理，或在发送前选择本次不整理。已保存内容和最近 10 个旧版本随加密备份保留。</p><div class="mem-row">'+O("manage","返回")+O("autoOn","同意并开启","","btn sm")+"</div>")
+}function Te(){ne=[...b(null,true)].map(ge).filter(Boolean).sort((e,t)=>t.date.localeCompare(e.date))
+;V("选择历史记录",'<p class="fine">只发送勾选的原文和最多 12 条相关记忆，长文自动分批。敏感提示和过短内容已跳过。</p>'+'<input id="memory-filter" type="search" placeholder="搜索日期或原话"><div id="memory-rows"></div>'+'<div class="mem-row mem-done">'+O("manage","返回")+O("collect","发送并整理","","btn sm")+'</div><p id="mem-error" role="status"></p>')
+;Le("")}function Le(e){const t=[];for(const[n,a]of ne.entries()){if(!a.checked&&!(a.date+" "+a.text).toLowerCase().includes(e.trim().toLowerCase()))continue;if(!a.checked&&t.length>=25)continue
+;t.push('<label class="mem-item mem-choice"><input type="checkbox" data-select-memory="'+n+'"'+(a.checked?" checked":"")+"><span>"+R(j(a))+"<br>"+R(a.text)+"</span></label>")}
+_("#memory-rows").innerHTML=t.join("")||"<p>没有匹配的记录。</p>"}function Ne(){if(!ce())return Pe();const e=ne.filter(e=>e.checked);if(!e.length||e.length>10){_("#mem-error").textContent="请选择 1 到 10 条。"
+;return}ne=[];Me(e);Pe()}function _e(e){ae=e
+;V("变化记录",'<div class="mem-counts"><b>'+R(e.topic||e.category)+"</b> · 当前<p>"+R(e.text)+'</p></div><p class="fine">保留最近 10 个旧版本。恢复的内容由你确认，AI 不再自动覆盖。</p>'+e.history.map((e,t)=>'<div class="mem-item"><b>'+R(e.sourceDate||B(new Date(e.updated)))+" · "+e.category+" · "+(e.auto?"AI 整理":"手动保存")+"</b><p>"+R(e.text)+'</p><div class="mem-row">'+(e.source?M(e.source,"查看原文"):"")+O("restore","恢复此版",t)+"</div></div>").join("")+O("manage","返回"))
+}function Re(e,t){const n=new Map;for(const t of e){const e=t.topic||t.category;if(!n.has(e))n.set(e,[]);n.get(e).push(t)}
+return[...n].map(([e,n])=>'<section class="mem-topic"><h4>'+R(e)+"</h4>"+n.map(t).join("")+"</section>").join("")}function Pe(){N=k()
+;const e=(e,t)=>'<div class="mem-item"><b>'+R(e.sourceDate?e.sourceDate+" · ":"")+e.category+(e.id?e.auto?" · AI 整理":" · 已锁定":"")+"</b><p>"+R(e.text)+'</p><div class="mem-row">'+(e.source?M(e.source,"查看原文"):"<small>手动添加</small>")+(e.history?.length?O("past","历史",e.id):"")+(e.id?O("edit","编辑",e.id):O("review","确认内容",t))+"</div></div>"
 ;const t=s()
-;K("长期记忆",'<p class="fine">记忆和修改历史随加密备份保存。关闭功能或删除原对话后，记忆仍会保留，可单独删除。</p><div class="mem-row">'+D("open","‹ 返回")+D("add","＋ 添加记忆")+"</div>"+je()+"<h3>已保存 · "+t.length+"</h3>"+_e(t,e)+"<h3>原话候选 · "+L.length+'</h3><p class="fine">从你的原话中挑选，最多显示最近 12 条。未经确认的内容不会作为长期记忆使用。</p>'+L.map(e).join(""))
-}function Pe(e,n){T={base:e,restore:n};e=n||e
-;K(n?"恢复记忆":e.id?"编辑记忆":"确认记忆",'<p class="fine">手动保存后，AI 不会自动改动这条记忆。</p><label>分类<select id="mem-category">'+t.map(([t])=>"<option"+(t===e.category?" selected":"")+">"+t+"</option>").join("")+"</select></label>"+'<label>主题<input id="mem-topic" maxlength="24" placeholder="例如，开始任务时的顾虑" value="'+R(e.topic||"")+'"></label><label>记住这句话<textarea id="mem-text" maxlength="180" rows="4" placeholder="例如，我想每天读书半小时。">'+R(e.text)+"</textarea></label>"+'<div class="mem-row">'+D("manage","取消")+(e.id?D("remove","删除"):"")+D("save","确认保存","","btn sm")+'</div><p id="mem-error" role="status"></p>')
-}async function He(e){const t=T?.base,n=T?.restore||t;if(!t||N)return;const a=_("#mem-text").value.trim(),s=_("#mem-category").value,i=_("#mem-error");if(!e&&(!a||a.length>180)){
-i.textContent="请填写 1 到 180 个字。";return}if(e&&!confirm("删除这条记忆及修改历史？原始记录和已有备份仍保留。"))return;const r=t.id||X(),o="memory:"+r;if(t.id&&S.meta[o]!==t){i.textContent="记忆已变化，请返回重新查看。";return}const c={id:r,
-text:a,category:s,updated:(new Date).toISOString(),...se(t),...n.source?{source:n.source}:{}};const l=_("#mem-topic").value.trim();if(l)c.topic=l;if(n.text===a&&n.aliases)c.aliases=n.aliases
-;if(n.sourceOffset!=null)c.sourceOffset=n.sourceOffset;if(n.sourceDate)c.sourceDate=n.sourceDate;N=true;try{await ao([e?["meta",o]:["meta",o,c]]);if(!q?.q&&!q?.privateTurn)P();refresh()
-;if(i.isConnected&&j().open)Re()}catch{i.textContent="没有保存成功，请保留内容后重试。"}finally{N=false}}function ze(e){if(!dd||!Bf()||o.signal.aborted||ye!=="chat"||N)return;const t=e.dataset.mem,a=e.dataset.key
-;if(t==="bulk"&&pe())return xe();if(t==="start")return De(ke);if(t==="pause"){Ie();Re();return}if(t==="explain")return qe();if(t==="autoOn"||t==="autoOff"){try{y.setItem(Y,t==="autoOn"?"topics":"off")
-}catch{le("记忆设置未保存。");return}re();Re();return}if(t==="pick")return Ce();if(t==="collect")return Le();if(t==="past")return Ne(S.meta["memory:"+a]);if(t==="restore")return Pe(ne,ne.history[Number(a)])
-;if(t==="source"){const e=JSON.parse(a),t=v(e);if(!t){le("原文已更改或移除。");return}if(["user","assistant"].includes(e.kind)){j().close()
+;V("长期记忆",'<p class="fine">记忆和修改历史随加密备份保存。关闭功能或删除原对话后，记忆仍会保留，可单独删除。</p><div class="mem-row">'+O("open","‹ 返回")+O("add","＋ 添加记忆")+"</div>"+Ce()+"<h3>已保存 · "+t.length+"</h3>"+Re(t,e)+"<h3>原话候选 · "+N.length+'</h3><p class="fine">从你的原话中挑选，最多显示最近 12 条。未经确认的内容不会作为长期记忆使用。</p>'+N.map(e).join(""))
+}function He(e,n){L={base:e,restore:n};e=n||e
+;V(n?"恢复记忆":e.id?"编辑记忆":"确认记忆",'<p class="fine">手动保存后，AI 不会自动改动这条记忆。</p><label>分类<select id="mem-category">'+t.map(([t])=>"<option"+(t===e.category?" selected":"")+">"+t+"</option>").join("")+"</select></label>"+'<label>主题<input id="mem-topic" maxlength="24" placeholder="例如，开始任务时的顾虑" value="'+R(e.topic||"")+'"></label><label>记住这句话<textarea id="mem-text" maxlength="180" rows="4" placeholder="例如，我想每天读书半小时。">'+R(e.text)+"</textarea></label>"+'<div class="mem-row">'+O("manage","取消")+(e.id?O("remove","删除"):"")+O("save","确认保存","","btn sm")+'</div><p id="mem-error" role="status"></p>')
+}async function ze(e){const t=L?.base,n=L?.restore||t;if(!t||P)return;const a=_("#mem-text").value.trim(),s=_("#mem-category").value,i=_("#mem-error");if(!e&&(!a||a.length>180)){
+i.textContent="请填写 1 到 180 个字。";return}if(e&&!confirm("删除这条记忆及修改历史？原始记录和已有备份仍保留。"))return;const r=t.id||Z(),o="memory:"+r;if(t.id&&S.meta[o]!==t){i.textContent="记忆已变化，请返回重新查看。";return}const c={id:r,
+text:a,category:s,updated:(new Date).toISOString(),...ie(t),...n.source?{source:n.source}:{}};const l=_("#mem-topic").value.trim();if(l)c.topic=l;if(n.text===a&&n.aliases)c.aliases=n.aliases
+;if(n.sourceOffset!=null)c.sourceOffset=n.sourceOffset;if(n.sourceDate)c.sourceDate=n.sourceDate;P=true;try{await ao([e?["meta",o]:["meta",o,c]]);if(!q?.q&&!q?.privateTurn)H();refresh()
+;if(i.isConnected&&C().open)Pe()}catch{i.textContent="没有保存成功，请保留内容后重试。"}finally{P=false}}function Be(e){if(!ud||!Ff()||o.signal.aborted||ye!=="chat"||P)return;const t=e.dataset.mem,a=e.dataset.key
+;if(t==="bulk"&&me())return Se();if(t==="start")return Oe(xe);if(t==="pause"){Ee();Pe();return}if(t==="explain")return qe();if(t==="autoOn"||t==="autoOff"){try{y.setItem($,t==="autoOn"?"topics":"off")
+}catch{le("记忆设置未保存。");return}oe();Pe();return}if(t==="pick")return Te();if(t==="collect")return Ne();if(t==="past")return _e(S.meta["memory:"+a]);if(t==="restore")return He(ae,ae.history[Number(a)])
+;if(t==="source"){const e=JSON.parse(a),t=v(e);if(!t){le("原文已更改或移除。");return}if(["user","assistant"].includes(e.kind)){C().close()
 ;location.hash="#chat?id="+encodeURIComponent(e.key)+"&msg="+e.index+"&recall=1"}else{const n=e.kind==="saved"&&S.meta["memory:"+e.key]?.source
-;K(M(t),'<p class="mem-body">'+R(t.text)+"</p>"+(n?O(n,"查看原文"):""))}return}if(t==="on"||t==="off"){if(t==="off")re();try{if(t==="off")y.setItem(Y,"off");y.setItem(n,t)}catch{le("记忆设置未保存。");return}P()
-;refresh();V();return}if(t==="manage")return Re();if(t==="edit")return Pe(S.meta["memory:"+a]);if(t==="add")return Pe({text:"",category:"其他"});if(t==="review")return Pe(L[Number(a)])
-;if(t==="save"||t==="remove")return He(t==="remove");if(t==="skip"&&q){q.privateTurn=true;q.items.forEach((e,t)=>q.skip.add(t))}if(t==="done"||t==="skip"){j().close();refresh();return}V()}
-document.addEventListener("input",e=>{if(e.target.id==="memory-filter")Te(e.target.value)});document.addEventListener("change",e=>{if(e.target.dataset.selectMemory!==undefined){
-te[Number(e.target.dataset.selectMemory)].checked=e.target.checked;return}if(q&&e.target.dataset.noMemory!==undefined){q.privateTurn=e.target.checked;return}
+;V(j(t),'<p class="mem-body">'+R(t.text)+"</p>"+(n?M(n,"查看原文"):""))}return}if(t==="on"||t==="off"){if(t==="off")oe();try{if(t==="off")y.setItem($,"off");y.setItem(n,t)}catch{le("记忆设置未保存。");return}H()
+;refresh();Y();return}if(t==="manage")return Pe();if(t==="edit")return He(S.meta["memory:"+a]);if(t==="add")return He({text:"",category:"其他"});if(t==="review")return He(N[Number(a)])
+;if(t==="save"||t==="remove")return ze(t==="remove");if(t==="skip"&&q){q.privateTurn=true;q.items.forEach((e,t)=>q.skip.add(t))}if(t==="done"||t==="skip"){C().close();refresh();return}Y()}
+document.addEventListener("input",e=>{if(e.target.id==="memory-filter")Le(e.target.value)});document.addEventListener("change",e=>{if(e.target.dataset.selectMemory!==undefined){
+ne[Number(e.target.dataset.selectMemory)].checked=e.target.checked;return}if(q&&e.target.dataset.noMemory!==undefined){q.privateTurn=e.target.checked;return}
 if(!q||e.target.dataset.recall===undefined)return;q.skip[e.target.checked?"delete":"add"](Number(e.target.dataset.recall));refresh()});window.addEventListener("storage",e=>{
-if(e.key!==h(n)&&e.key!==h(Y)&&e.key!==null)return;re();if(!a())P();refresh();if(j()?.open&&j().querySelector(".mem-auto"))V()});return{entry:F,refresh:refresh,attach:z,reset:P,sources:W,handle:ze,
-ticket:de,onChat:ue,onReview:fe,additional:me,skipTurn:ce}})();const gf=e=>/^#(?:ai|chat)(?:$|\?)/.test(e);const vf=_("#claude-access"),wf=_("#claude-code"),bf=_("#claude-error");let kf=null
-;function xf(e){dd=e;document.documentElement.classList.toggle("journal-no-ai",!e)}function Sf(){if(!kf)return;const{controller:e,focus:t}=kf;kf=null;e.abort();_("#claude-wait").hidden=true;vf.close()
-;wf.value="";bf.textContent="";t?.focus({preventScroll:true})}function If(){if(!kf)return;const{source:e}=kf;Sf();history.replaceState(null,"",e)}function Ef(e){const t=location.hash;if(kf){const e=kf
-;Sf();if(t===e.source||!t&&e.source==="#home")return true}if(!gf(t))return false;const n=e?.oldURL?new URL(e.oldURL).hash||"#home":t;Df(t,n);return true}function Df(e,t){history.replaceState({
-claudeFrom:t},"",e);const n=document.activeElement===document.body?_("#navOther"):document.activeElement;kf={dest:e,source:t,focus:n,controller:new AbortController,busy:false};void Of(kf)}
-async function Of(e,t){if(e.busy)return;e.busy=true;bf.textContent="";const n=_("#claude-ok");n.disabled=true;wf.readOnly=true;if(!vf.open)_("#claude-wait").hidden=false;try{
-const a=await g(e.controller.signal,t);if(kf!==e||location.hash!==e.dest)return;if(!a&&t!==undefined)throw Error("unavailable");xf(a);if(a){Sf();history.replaceState(null,"",location.href)
-;queueMicrotask(Zf);return}wf.hidden=false;_("#claude-hint").textContent="输入邀请码，开启对话";n.textContent="确认"}catch(a){if(kf!==e)return;if(a.message==="secure_site_required"){wf.hidden=true
+if(e.key!==h(n)&&e.key!==h($)&&e.key!==null)return;oe();if(!a())H();refresh();if(C()?.open&&C().querySelector(".mem-auto"))Y()});return{entry:W,refresh:refresh,attach:F,reset:H,sources:K,handle:Be,
+ticket:ue,onChat:fe,onReview:pe,additional:he,skipTurn:de}})();const vf=e=>/^#(?:ai|chat)(?:$|\?)/.test(e);const wf=_("#claude-access"),bf=_("#claude-code"),kf=_("#claude-error");let xf=null
+;function Sf(e){ud=e;document.documentElement.classList.toggle("journal-no-ai",!e)}function If(){if(!xf)return;const{controller:e,focus:t}=xf;xf=null;e.abort();_("#claude-wait").hidden=true;wf.close()
+;bf.value="";kf.textContent="";t?.focus({preventScroll:true})}function Ef(){if(!xf)return;const{source:e}=xf;If();history.replaceState(null,"",e)}function Df(e){const t=location.hash;if(xf){const e=xf
+;If();if(t===e.source||!t&&e.source==="#home")return true}if(!vf(t))return false;const n=e?.oldURL?new URL(e.oldURL).hash||"#home":t;Of(t,n);return true}function Of(e,t){history.replaceState({
+claudeFrom:t},"",e);const n=document.activeElement===document.body?_("#navOther"):document.activeElement;xf={dest:e,source:t,focus:n,controller:new AbortController,busy:false};void Mf(xf)}
+async function Mf(e,t){if(e.busy)return;e.busy=true;kf.textContent="";const n=_("#claude-ok");n.disabled=true;bf.readOnly=true;if(!wf.open)_("#claude-wait").hidden=false;try{
+const a=await g(e.controller.signal,t);if(xf!==e||location.hash!==e.dest)return;if(!a&&t!==undefined)throw Error("unavailable");Sf(a);if(a){If();history.replaceState(null,"",location.href)
+;queueMicrotask(Gf);return}bf.hidden=false;_("#claude-hint").textContent="输入邀请码，开启对话";n.textContent="确认"}catch(a){if(xf!==e)return;if(a.message==="secure_site_required"){bf.hidden=true
 ;_("#claude-hint").textContent="Claude 需要在 HTTPS 正式站打开。新标签页与当前页面的本地记录分开保存，原记录仍在这里。";n.textContent="打开正式站";return}const s={invalid_invite:"邀请码不正确，请重新输入",invite_unconfigured:"服务尚未配置邀请码，请联系管理员。",
-rate_limited:"尝试过多，请在 15 分钟后重试。",no_session:"登录已失效，请到账号设置重新登录。",identity_changed:"当前账号已变化，请刷新页面。",accounts_unavailable:"授权服务暂不可用，请稍后再试。"}[a.message];bf.textContent=s||"暂时无法确认权限，请检查网络后重试。"
-;if(t===undefined){wf.hidden=true;_("#claude-hint").textContent="未能确认使用权限";n.textContent="重试"}}finally{if(kf===e){_("#claude-wait").hidden=true;e.busy=false;n.disabled=false;wf.readOnly=false
-;if(!vf.open)vf.showModal();if(wf.hidden)n.focus();else{wf.focus();wf.select()}}}}_("#claude-form").onsubmit=t=>{t.preventDefault();if(!kf||kf.busy)return;if(!e){
-const e=kf.dest.startsWith("#ai")?"#ai":"#chat";window.open("https://zwgcb.cn/api/update"+e,"_blank","noopener,noreferrer");If();return}if(!wf.hidden&&!wf.value.trim()){bf.textContent="请输入邀请码"
-;wf.focus();return}void Of(kf,wf.hidden?undefined:wf.value.trim())};wf.oninput=()=>bf.textContent="";_("#claude-cancel").onclick=If;vf.oncancel=e=>{e.preventDefault();If()};Vr(vf,If)
-;window.addEventListener("keydown",e=>{if(e.key==="Escape"&&kf&&!vf.open)If()});o.signal.addEventListener("abort",()=>{xf(false);Sf()
-;for(const e of[ai.request,ai.hypRequest,chat.request])e?.ctl.abort();for(const e of document.querySelectorAll("dialog[open]"))e.close()});const Mf="checklist:v1";let Af=false,jf=false
-;window.addEventListener("storage",e=>{if(fe==="local"&&e.key===h(L)||e.key===null)Af=true});function qf(e){if(fe==="local"){if(Af)throw Error("另一个页面更新了记录，请刷新后再勾选。")
-;if(jf)throw Error("原记录暂时无法读取，已暂停保存。")}const t=[["meta",Mf,e]];if(e.completedTrip){t.push(["meta","tripHistory",{trips:[...S.meta.tripHistory?.trips||[],e.completedTrip]}]);delete e.completedTrip}
-return ao(t)}const Cf=window.createChecklist?.({read:()=>S.meta[Mf],readPlanning:()=>S.meta.planning,write:qf,dayKey:J,esc:R,toast:le,openJournalDialog:eo,jClose:Qr,md:V,wdOf:$,ymd:B});const Tf=(()=>{
+rate_limited:"尝试过多，请在 15 分钟后重试。",no_session:"登录已失效，请到账号设置重新登录。",identity_changed:"当前账号已变化，请刷新页面。",accounts_unavailable:"授权服务暂不可用，请稍后再试。"}[a.message];kf.textContent=s||"暂时无法确认权限，请检查网络后重试。"
+;if(t===undefined){bf.hidden=true;_("#claude-hint").textContent="未能确认使用权限";n.textContent="重试"}}finally{if(xf===e){_("#claude-wait").hidden=true;e.busy=false;n.disabled=false;bf.readOnly=false
+;if(!wf.open)wf.showModal();if(bf.hidden)n.focus();else{bf.focus();bf.select()}}}}_("#claude-form").onsubmit=t=>{t.preventDefault();if(!xf||xf.busy)return;if(!e){
+const e=xf.dest.startsWith("#ai")?"#ai":"#chat";window.open("https://zwgcb.cn/api/update"+e,"_blank","noopener,noreferrer");Ef();return}if(!bf.hidden&&!bf.value.trim()){kf.textContent="请输入邀请码"
+;bf.focus();return}void Mf(xf,bf.hidden?undefined:bf.value.trim())};bf.oninput=()=>kf.textContent="";_("#claude-cancel").onclick=Ef;wf.oncancel=e=>{e.preventDefault();Ef()};Vr(wf,Ef)
+;window.addEventListener("keydown",e=>{if(e.key==="Escape"&&xf&&!wf.open)Ef()});o.signal.addEventListener("abort",()=>{Sf(false);If()
+;for(const e of[ai.request,ai.hypRequest,chat.request])e?.ctl.abort();for(const e of document.querySelectorAll("dialog[open]"))e.close()});const Af="checklist:v1";let jf=false,Cf=false
+;window.addEventListener("storage",e=>{if(fe==="local"&&e.key===h(L)||e.key===null)jf=true});function qf(e){if(fe==="local"){if(jf)throw Error("另一个页面更新了记录，请刷新后再勾选。")
+;if(Cf)throw Error("原记录暂时无法读取，已暂停保存。")}const t=[["meta",Af,e]];if(e.completedTrip){t.push(["meta","tripHistory",{trips:[...S.meta.tripHistory?.trips||[],e.completedTrip]}]);delete e.completedTrip}
+return ao(t)}const Tf=window.createChecklist?.({read:()=>S.meta[Af],readPlanning:()=>S.meta.planning,write:qf,dayKey:J,esc:R,toast:le,openJournalDialog:eo,jClose:Qr,md:V,wdOf:$,ymd:B});const Lf=(()=>{
 const e=new WeakMap;let t=false;const n=(e,t)=>JSON.stringify(e)===JSON.stringify(t);const a=e=>{const t=vr(e);return t<240?t+1200:t-240};const s=e=>wr(((e+240)%1440+1440)%1440)
 ;const i=(e,t)=>U(e,Math.floor((t+240)/1440));const r=(e,t)=>s(e)+"–"+s(t);const o=(e,t)=>e.a<t.b&&t.a<e.b;const c=(e,t)=>JSON.stringify([e,t]);const l=e=>e.label||Wr(e.cat).name||"时序安排"
 ;const d=()=>S.meta.planning?.tasks||[];const u=()=>S.meta.reflows?.records||[];const f=(e,t)=>e.find(e=>e.id===t);const p=(e,t,n)=>{let a=e,s=0;for(const e of n.slice().sort((e,t)=>e.a-t.a)){
 if(a>=t)break;if(e.a>a)s+=Math.min(e.a,t)-a;a=Math.max(a,e.b)}return s+Math.max(0,t-a)};const m=e=>[-1,0,1,2].map(t=>U(e,t))
-;const h=e=>[...m(e).map(e=>["days",e,S.days[e]]),...["timer","planning","reflows",Mf,"tripHistory"].map(e=>["meta",e,S.meta[e]])]
+;const h=e=>[...m(e).map(e=>["days",e,S.days[e]]),...["timer","planning","reflows",Af,"tripHistory"].map(e=>["meta",e,S.meta[e]])]
 ;const y=(e,t)=>!!S.meta.timer&&(!!t&&t===S.meta.timer.taskId||!!S.meta.timer.planId&&(e?.id===S.meta.timer.planId||e?.parts?.some(e=>e.row.id===S.meta.timer.planId)))
 ;const g=e=>!!e&&e.flex===true&&(!e.parts||(!e.spanId||e.parts.length===2)&&e.parts.every(e=>e.row.flex===true));const v=e=>w(e,e?.taskId?f(d(),e.taskId):null);function w(e,t){if(!e)return false
 ;if(y(e,e.taskId)||!t||bc(t))return true;if(t.cancelled)return!!e.src&&e.src!=="task"&&!g(e);return!g(e)}function b(e,t=J()){const n=new Date,s=K(n),i=a(s);const r=new Map(d().map(e=>[e.id,e]))
@@ -2517,11 +2540,11 @@ if(e.endISO&&Date.parse(e.endISO)<=+n)continue;const t=a+vr(e.start),s=a+vr(e.en
 b:p,slot:n,task:m,title:h,occupied:w(n,m),date:s.date,endDate:i.row.end==="24:00"?U(i.date,1):i.date})}}f.sort((e,t)=>e.a-t.a);const D=[],O=f.filter(e=>e.occupied);function M(e,n){
 const a=n?.slot,s=e?.id||"";const r=s&&o.get(s)===1||!a?s:"slot:"+a.id;const c=n?.title||e.title;const l={id:r,title:c,taskId:s,label:a?.label||"",date:n?.date||t,endDate:n?.endDate||t,
 start:a?.start||"",end:a?.end||"",minutes:a?.minutes||0,primary:!!s&&x.primary?.[t]===s};const d=!!a&&!g(a);const u=y(a,s)
-;const f=e&&(!bc(e)||e.started||e.pending||e.outcome||typeof Cc!=="undefined"&&Dc(e).elapsedMs)||u||d||a&&(n.a<0||n.a>=1440||n.b>1440||a.taskId&&!e)||e&&(e.day!==t||o.get(s)>1);if(f){
+;const f=e&&(!bc(e)||e.started||e.pending||e.outcome||typeof qc!=="undefined"&&Dc(e).elapsedMs)||u||d||a&&(n.a<0||n.a>=1440||n.b>1440||a.taskId&&!e)||e&&(e.day!==t||o.get(s)>1);if(f){
 if(n&&n.b>i&&n.a<1440){const e=u?"计时中":d?"固定安排":"保留原安排";k.push({...l,flex:false,why:e,active:n.a<=i})}return}const p={...l,flex:true,why:a?"":"尚无时长"};D.push({task:e,x:n,row:p});b.push(p)}
 for(const e of O){if(e.a>=1440||e.b<=0)continue;M(e.task,e)}for(const e of d()){if(e.day!==t||!bc(e)||o.has(e.id))continue;M(e,null)}b.sort((e,t)=>Number(t.primary)-Number(e.primary))
-;const j=k[0]||null,q=j?j.active?0:Math.max(0,a(j.start)-i):null;const C=e&&!E.length?p(i,I,[...O,...h]):null;return{day:t,at:i,spans:f,occupied:O,actual:h,choices:D,cutoff:I,output:{day:t,now:s,
-next:j,gap:q,available:C,fixed:k,tasks:b,errors:E}}}const k=(e="")=>b(e).output;function x(e,t,n,a=false){const s=Math.max(t.a,n.a),o=Math.min(t.b,n.b),c=i(e,s)
+;const j=k[0]||null,C=j?j.active?0:Math.max(0,a(j.start)-i):null;const q=e&&!E.length?p(i,I,[...O,...h]):null;return{day:t,at:i,spans:f,occupied:O,actual:h,choices:D,cutoff:I,output:{day:t,now:s,
+next:j,gap:C,available:q,fixed:k,tasks:b,errors:E}}}const k=(e="")=>b(e).output;function x(e,t,n,a=false){const s=Math.max(t.a,n.a),o=Math.min(t.b,n.b),c=i(e,s)
 ;const l=c===e?"":c.slice(5,7)+"月"+c.slice(8)+"日 ";return"「"+t.title+"」与「"+n.title+"」在 "+l+r(s,o)+" 重叠 "+(o-s)+" 分钟。"+(a?"请先调整其中一个时段。":"请返回修改时间，或保留其中一项的原安排。")}function I(e,t,n,s){if(!t)return[]
 ;const i=m(n).map(e=>["days",e,S.days[e]]);const r=b("",n),c=a(t.start);const l={title:e.title,a:c,b:c+t.minutes};if(s&&e.done&&w(t,e))return i;for(const a of r.occupied){
 if(a.slot.id===t.id&&a.date===t.date){
@@ -2545,24 +2568,24 @@ if(!e.relocated)continue;const{move:t}=e;t.failed=true;Object.assign(t.out,{outc
 ;if(t.relocated)for(const e of y)w(t,e);for(let n=0;n<e;n++){if(t.relocated||g[n].relocated)w(g[n],t)}}for(const e of p){if(e.mode!=="fit"||!e.to||e.failed)continue;const{out:t,to:n,x:a}=e
 ;t.after=r(n.a,n.b);t.minutes=e.n;t.label=e.name;t.changed=!a||a.a!==n.a||a.b!==n.b||e.name!==(e.row.label||e.row.title);if(t.changed)t.outcome="adjusted"}const b=p.map(e=>e.out);return{moves:p,
 result:{...n,rows:b,collisions:v,changed:b.filter(e=>e.changed).length}}}function j(t={}){const n=b(t.until||"");const{moves:a,result:o}=M(n,t.edits||{})
-;if(typeof Cc!=="undefined")o.risks=a.flatMap(e=>{if(!e.task||!e.out.changed)return[];const t=S.meta.planning?.sources?.find(t=>t.id===e.task.source);const a=e.to?[{
-end:xr(i(n.day,e.to.b)+"T"+s(e.to.b)),label:i(n.day,e.to.a)+" "+r(e.to.a,e.to.b)}]:[];return Cc.conflict(t,{...e.task,day:e.mode==="tomorrow"?U(n.day,1):n.day},a)});e.set(o,{ctx:n,moves:a,
-options:Z(t),snapshot:JSON.stringify(h(n.day)),review:JSON.stringify(o)});return o}function q(t,i){const{ctx:r,options:o}=i;const c=new Date,l=a(K(c));if(J(c)!==r.day)throw Error("已经切换记录日，请返回重新选择。")
+;if(typeof qc!=="undefined")o.risks=a.flatMap(e=>{if(!e.task||!e.out.changed)return[];const t=S.meta.planning?.sources?.find(t=>t.id===e.task.source);const a=e.to?[{
+end:xr(i(n.day,e.to.b)+"T"+s(e.to.b)),label:i(n.day,e.to.a)+" "+r(e.to.a,e.to.b)}]:[];return qc.conflict(t,{...e.task,day:e.mode==="tomorrow"?U(n.day,1):n.day},a)});e.set(o,{ctx:n,moves:a,
+options:X(t),snapshot:JSON.stringify(h(n.day)),review:JSON.stringify(o)});return o}function C(t,i){const{ctx:r,options:o}=i;const c=new Date,l=a(K(c));if(J(c)!==r.day)throw Error("已经切换记录日，请返回重新选择。")
 ;if(JSON.stringify(h(r.day))!==i.snapshot)throw Error("相关任务、计时或日程已经变化，请返回核对后再预览。");let d=j(o);if(!d.errors.length&&n(d.rows,t.rows))return
-;const u=i.moves.filter(e=>e.mode==="fit"&&e.out.changed&&e.to&&e.to.a<l);const p=Z(o);const m=u.filter(e=>!!p.edits[e.row.id].start);if(m.length&&r.cutoff>l){
+;const u=i.moves.filter(e=>e.mode==="fit"&&e.out.changed&&e.to&&e.to.a<l);const p=X(o);const m=u.filter(e=>!!p.edits[e.row.id].start);if(m.length&&r.cutoff>l){
 for(const e of m)p.edits[e.row.id].start="";d=j(p);for(const t of m){const n=e.get(d).moves.find(e=>e.row.id===t.row.id);if(n?.to)p.edits[t.row.id].start=s(n.to.a)}d=j(p)}
 const y=u[0]||i.moves.find(e=>!n(e.out,f(d.rows,e.row.id)));const g=y&&e.get(d).moves.find(e=>e.row.id===y.row.id);let v;if(u.length){
 v="「"+y.row.title+"」原定 "+s(y.to.a)+" 开始，时间已过。"+(g?.to?"现在可以从 "+s(g.to.a)+" 开始，请核对后再确认。":"请返回调整开始时间或时长。")}else{v=d.errors[0]||(y?"「"+y.row.title+"」的可用时间已变化，请核对新安排。":"可用时间已变化，请重新预览。")}e.delete(t)
-;throw Object.assign(Error(v),{preview:d,options:p})}function C(e,t){if(!e.to)return[];const n=e.x?.slot.parts||[],a=n[0]?.row;const r=e.to.a,o=e.to.b,c=i(t,r);const l=i(t,o-1)!==c
-;const d=l?a?.spanId||X():null;const u=(t,s,i)=>{const r=n[t]?.row||a;const o={...r||{cat:yc(),src:"task",flex:true,taskId:e.task.id,label:e.task.title},id:n[t]?.row?.id||X(),start:s,end:i}
+;throw Object.assign(Error(v),{preview:d,options:p})}function q(e,t){if(!e.to)return[];const n=e.x?.slot.parts||[],a=n[0]?.row;const r=e.to.a,o=e.to.b,c=i(t,r);const l=i(t,o-1)!==c
+;const d=l?a?.spanId||Z():null;const u=(t,s,i)=>{const r=n[t]?.row||a;const o={...r||{cat:yc(),src:"task",flex:true,taskId:e.task.id,label:e.task.title},id:n[t]?.row?.id||Z(),start:s,end:i}
 ;if(d)o.spanId=d;else delete o.spanId;if(e.name&&e.name!==(e.row.label||e.row.title)){o.label=e.name;o.editedLabel=true}return o};const f=l||s(o)==="00:00"?"24:00":s(o);const p=[{date:c,
 row:u(0,s(r),f)}];if(l)p.push({date:U(c,1),row:u(1,"00:00",s(o))});return p}const T=()=>{const e=new Set;return u().slice().reverse().map(t=>{const n=!t.undoneAt&&!e.has(t.day)
-;if(!t.undoneAt)e.add(t.day);return{...Z(t),canUndo:n}})};function L(){if(Af||jf)throw Error("浏览器里的记录已变化，请先刷新。");if(t)throw Error("正在保存，请稍候。")}async function N(e,n){t=true;try{await ao(e,h(n))
+;if(!t.undoneAt)e.add(t.day);return{...X(t),canUndo:n}})};function L(){if(jf||Cf)throw Error("浏览器里的记录已变化，请先刷新。");if(t)throw Error("正在保存，请稍候。")}async function N(e,n){t=true;try{await ao(e,h(n))
 }finally{t=false}}function _(e,t){return Object.fromEntries(t.map(t=>[t,e.primary?.[t]||""]))}function R(e,t){if(!e.primary)e.primary={};for(const n of t){
 const t=e.tasks.filter(e=>e.day===n&&!e.done&&!e.cancelled);const a=f(t,e.primary[n])||(e.flowVersion?null:t[0]);if(a)e.primary[n]=a.id;else delete e.primary[n]}}function P(e,t,n,a){return{
-tasks:e.filter(e=>!!e.task).map(e=>Z(f(t.tasks,e.task.id))),primary:_(t,a),parts:e.flatMap(e=>e.parts.map(e=>({...Z(e),index:n(e.date).findIndex(t=>t.id===e.row.id)}))),
+tasks:e.filter(e=>!!e.task).map(e=>X(f(t.tasks,e.task.id))),primary:_(t,a),parts:e.flatMap(e=>e.parts.map(e=>({...X(e),index:n(e.date).findIndex(t=>t.id===e.row.id)}))),
 hadPlan:a.map(e=>[e,Array.isArray(S.days[e]?.plan)])}}function H(){const e=new Map;function t(t){if(!e.has(t)){const n=Q(t);n.plan=n.plan||[];e.set(t,n)}return e.get(t)}return{remove({date:e,row:n}){
-const a=t(e);a.plan=a.plan.filter(e=>e.id!==n.id)},insert({date:e,row:n,index:a}){const s=t(e);if(s.plan.some(e=>e.id===n.id))throw Error("有安排已改变，请刷新核对。");s.plan.splice(a??s.plan.length,0,Z(n))},
+const a=t(e);a.plan=a.plan.filter(e=>e.id!==n.id)},insert({date:e,row:n,index:a}){const s=t(e);if(s.plan.some(e=>e.id===n.id))throw Error("有安排已改变，请刷新核对。");s.plan.splice(a??s.plan.length,0,X(n))},
 rows(t){return e.get(t)?.plan||vc(t)},batch(t=[]){const n=new Map(t);return[...e].map(([e,t])=>{if(n.get(e)===false&&!t.plan.length)delete t.plan;return["days",e,t]})}}}
 const z=e=>(e.outing?.route||[]).map(e=>[e.id,e.scene]);const B=e=>[e.name,[...e.owners].sort(),e.sources.map(e=>[e.taskId,e.day,e.placeId]).sort()];function F(e,t,n){
 const a=new Set((t.requirements||[]).filter(e=>n.has(e.taskId)).map(e=>e.id));const s=t.checked.filter(e=>a.has(e)),i=t.skipped.filter(e=>a.has(e))
@@ -2572,30 +2595,30 @@ basis:B(a),...s?{mode:s.mode,scene:s.scene}:{}})}return{scene:t.scene,tripCount:
 ;const o=e.inventory(a).all,c=new Set;for(const s of i.items||[]){const{id:i,basis:r,mode:l,scene:d}=s,u=o.get(i)
 ;if(!u||!n(r,B(u))||e.decision(t,i)||t.checked.includes(i)||t.skipped.includes(i))continue;if(l){a=e.update(a,"decision",{id:i,mode:l,scene:d});if(e.decision(a,i)?.mode!==l)continue}c.add(i)}
 const l=new Set(e.items(a).map(e=>e.id));for(const e of["checked","skipped"]){
-for(const t of i[e])if((!i.items||c.has(t))&&!r.has(t)&&l.has(t)&&!a.checked.includes(t)&&!a.skipped.includes(t))a[e].push(t)}return a}function V(e,t,a,s=false){const i=Cf.model,r=i.current()
-;const o=(r.requirements||[]).filter(e=>t.has(e.taskId)&&e.used);if(!s){a.used=Z(o);if(!r.trip)a.marks=F(i,r,t)}else if(a.used?.length){r.requirements=[...r.requirements||[],...Z(a.used)]}
-let c=i.syncPlans(r,Z(e.tasks));if(s)c=W(i,r,c,a);if(!n(c.trip?.bag,r.trip?.bag))throw Error("随身物品有变化，请重新核对。");return["meta",Mf,c]}async function Y(t){L();const n=e.get(t)
-;if(!n||n.review!==JSON.stringify(t))throw Error("请重新预览后再确认。");const{moves:a,ctx:s}=n,i=s.day;if(t.errors.length)throw Error(t.errors[0]);if(!t.changed)throw Error("还没有需要更改的安排。");q(t,n)
-;const r=new Date;const o=a.filter(e=>e.out.changed),c=U(i,1);const l=[i,c,U(i,2)];const f=Z(S.meta.planning||{tasks:[]}),p=H();const m=o.map(e=>({...e,parts:e.x?.slot?.parts||[]}))
-;const h=P(m,f,vc,l);h.neighbours=h.parts.flatMap(e=>vc(e.date).filter(t=>t.id!==e.row.id&&qr(t,e.row)).map(t=>({date:e.date,row:Z(t)})));const y={id:X(),day:i,at:r.toISOString(),rows:Z(t.rows),
-fixed:Z(t.fixed),before:h};const g=new Set(o.filter(e=>e.mode==="tomorrow"&&e.task).map(e=>e.task.id));for(const e of h.parts)p.remove(e);const v=o.map(e=>({...e,parts:C(e,i)}))
+for(const t of i[e])if((!i.items||c.has(t))&&!r.has(t)&&l.has(t)&&!a.checked.includes(t)&&!a.skipped.includes(t))a[e].push(t)}return a}function V(e,t,a,s=false){const i=Tf.model,r=i.current()
+;const o=(r.requirements||[]).filter(e=>t.has(e.taskId)&&e.used);if(!s){a.used=X(o);if(!r.trip)a.marks=F(i,r,t)}else if(a.used?.length){r.requirements=[...r.requirements||[],...X(a.used)]}
+let c=i.syncPlans(r,X(e.tasks));if(s)c=W(i,r,c,a);if(!n(c.trip?.bag,r.trip?.bag))throw Error("随身物品有变化，请重新核对。");return["meta",Af,c]}async function Y(t){L();const n=e.get(t)
+;if(!n||n.review!==JSON.stringify(t))throw Error("请重新预览后再确认。");const{moves:a,ctx:s}=n,i=s.day;if(t.errors.length)throw Error(t.errors[0]);if(!t.changed)throw Error("还没有需要更改的安排。");C(t,n)
+;const r=new Date;const o=a.filter(e=>e.out.changed),c=U(i,1);const l=[i,c,U(i,2)];const f=X(S.meta.planning||{tasks:[]}),p=H();const m=o.map(e=>({...e,parts:e.x?.slot?.parts||[]}))
+;const h=P(m,f,vc,l);h.neighbours=h.parts.flatMap(e=>vc(e.date).filter(t=>t.id!==e.row.id&&Cr(t,e.row)).map(t=>({date:e.date,row:X(t)})));const y={id:Z(),day:i,at:r.toISOString(),rows:X(t.rows),
+fixed:X(t.fixed),before:h};const g=new Set(o.filter(e=>e.mode==="tomorrow"&&e.task).map(e=>e.task.id));for(const e of h.parts)p.remove(e);const v=o.map(e=>({...e,parts:q(e,i)}))
 ;for(const e of v)for(const t of e.parts)p.insert(t);const w=p.batch();if(g.size){for(const e of f.tasks){if(!g.has(e.id))continue;(f.moves??=[]).push({id:e.id,title:e.title,from:i,to:c,
-at:r.getTime(),adjustmentId:y.id});e.day=c;if(f.home?.selected===e.id){y.selected=Z(f.home);delete f.home.selected}}R(f,[i,c]);w.push(["meta","planning",f],V(f,g,y))}y.after=P(v,f,p.rows,l)
+at:r.getTime(),adjustmentId:y.id});e.day=c;if(f.home?.selected===e.id){y.selected=X(f.home);delete f.home.selected}}R(f,[i,c]);w.push(["meta","planning",f],V(f,g,y))}y.after=P(v,f,p.rows,l)
 ;delete y.after.hadPlan;const b={...S.meta.reflows,records:u().slice(),original:{...S.meta.reflows?.original}};if(!b.original[i]){b.original[i]={at:y.at,
-parts:s.spans.filter(e=>e.a<1440&&e.b>0).flatMap(e=>Z(e.slot.parts)),tasks:Z(d().filter(e=>e.day===i))}}b.records.push(y);w.push(["meta","reflows",b]);await N(w,i);e.delete(t);return Z(y)}
+parts:s.spans.filter(e=>e.a<1440&&e.b>0).flatMap(e=>X(e.slot.parts)),tasks:X(d().filter(e=>e.day===i))}}b.records.push(y);w.push(["meta","reflows",b]);await N(w,i);e.delete(t);return X(y)}
 async function $(e){L();const t=u(),a=t.findIndex(t=>t.id===e),s=t[a];if(!s||s.undoneAt||t.some((e,t)=>t>a&&e.day===s.day&&!e.undoneAt))throw Error("请先撤销这一天最近的一次调整。");const i={...S.meta.reflows,
 records:t.slice()},r={...s},{before:o,after:l,day:d}=r;i.records[a]=r;const p=()=>{throw Error("相关任务或时段已修改，已保留新的内容，不能直接撤销。")};const h=new Set(l.tasks.map(e=>e.id))
-;const y=new Set([...l.parts,...o.parts].map(e=>e.row.id));const g=S.meta.timer;if(g&&(h.has(g.taskId)||y.has(g.planId)))throw Error("相关任务还在计时，请先停止计时。");const w=Z(S.meta.planning||{tasks:[]})
+;const y=new Set([...l.parts,...o.parts].map(e=>e.row.id));const g=S.meta.timer;if(g&&(h.has(g.taskId)||y.has(g.planId)))throw Error("相关任务还在计时，请先停止计时。");const w=X(S.meta.planning||{tasks:[]})
 ;for(const e of l.tasks){const t=f(w.tasks,e.id);if(!t||!n({...e,versions:null},{...t,versions:null}))p()}const b=new Map(l.parts.map(e=>[c(e.date,e.row.id),e.row]));for(const e of m(d)){
 for(const t of vc(e)){if(!y.has(t.id)&&!h.has(t.taskId))continue;const a=c(e,t.id);if(!n(t,b.get(a)))p();b.delete(a)}}if(b.size)p();const k=H();for(const e of l.parts)k.remove(e)
-;for(const e of o.parts){for(const t of k.rows(e.date)){if(v(t)&&qr(e.row,t)&&!(o.neighbours||[]).some(a=>a.date===e.date&&n(t,a.row)))p()}}
+;for(const e of o.parts){for(const t of k.rows(e.date)){if(v(t)&&Cr(e.row,t)&&!(o.neighbours||[]).some(a=>a.date===e.date&&n(t,a.row)))p()}}
 for(const e of o.parts.slice().sort((e,t)=>e.index-t.index))k.insert(e);const x=k.batch(o.hadPlan),I=new Set;for(const e of o.tasks){const t=f(w.tasks,e.id);if(t.day===e.day)continue;I.add(e.id)
 ;t.day=e.day}if(I.size){w.moves=(w.moves||[]).filter(t=>t.adjustmentId!==e);for(const e of[d,U(d,1)]){if(l.primary[e]===o.primary[e])continue;if((w.primary[e]||"")!==l.primary[e])p()
 ;if(o.primary[e])w.primary[e]=o.primary[e];else delete w.primary[e]}if(r.selected&&w.home?.key===r.selected.key&&!w.home.selected)w.home.selected=r.selected.selected
-;x.push(["meta","planning",w],V(w,I,r,true))}r.undoneAt=(new Date).toISOString();x.push(["meta","reflows",i]);await N(x,d);return Z(r)}return{info:k,preview:j,apply:Y,undo:$,history:T,occupies:v,
-checkMove:E,checkRestore:D}})();const Lf=(()=>{const e="stream20-plan-drafts",t={day:J(),part:"pool",edit:null,busy:false,mini:"",stopped:"",lastDay:J()};const n=(()=>{try{
+;x.push(["meta","planning",w],V(w,I,r,true))}r.undoneAt=(new Date).toISOString();x.push(["meta","reflows",i]);await N(x,d);return X(r)}return{info:k,preview:j,apply:Y,undo:$,history:T,occupies:v,
+checkMove:E,checkRestore:D}})();const Nf=(()=>{const e="stream20-plan-drafts",t={day:J(),part:"pool",edit:null,busy:false,mini:"",stopped:"",lastDay:J()};const n=(()=>{try{
 return JSON.parse(pt.getItem(e))||{}}catch{return{}}})();document.addEventListener("stream20:loaded",()=>Object.assign(n,Ae.inputs[e]||{}));const a=()=>{try{pt.setItem(e,JSON.stringify(n))}catch{
-le("草稿仅在本页保留，请及时保存。")}};const s=(e,t)=>e.find(e=>e.id===t);const i=()=>({version:1,sources:[],rules:[],tasks:[],primary:{},directions:[],focuses:[],moves:[],...S.meta.planning});const r=()=>Cf.model
+le("草稿仅在本页保留，请及时保存。")}};const s=(e,t)=>e.find(e=>e.id===t);const i=()=>({version:1,sources:[],rules:[],tasks:[],primary:{},directions:[],focuses:[],moves:[],...S.meta.planning});const r=()=>Tf.model
 ;const o=(e,t=i())=>t.tasks.filter(t=>t.day===e);const c=bc;const l=(e,t)=>s(o(e,t).filter(c),t.primary[e])||o(e,t).find(c);const d=e=>e===J()?"今天":e===U(J(),1)?"明天":e===U(J(),-1)?"昨天":V(e)
 ;const u=(e,t)=>t.placeId?r().place(e,t.placeId):null;const f=(e,t)=>t.placeId&&!r().enabled(e.places).some(e=>e.id===t.placeId);const p=(e,t)=>(u(e,t)?.name||t.placeName||"原地点")+(u(e,t)?"已停用":"已删除")
 ;const m=(e,t)=>[e.when,u(t,e)?.name||e.placeName].filter(Boolean).map(R).join(" · ")
@@ -2604,16 +2627,16 @@ le("草稿仅在本页保留，请及时保存。")}};const s=(e,t)=>e.find(e=>e
 ;const x=e=>'<button type="submit" class="leaf-primary">'+e+"</button>";const I=(e,t,n)=>'<option value="'+R(e)+'"'+(e===n?" selected":"")+">"+R(t)+"</option>"
 ;const E=(e,t)=>'<section class="leaf" data-day="'+R(e)+'">'+t+"</section>";const D=(e,t)=>'<div class="leaf-head"><h1>'+e+"</h1>"+t+"</div>"
 ;const O=(e,t,n,a="",s=200)=>"<label>"+t+'<input name="'+e+'" maxlength="'+s+'" autocomplete="off" placeholder="'+R(n)+'" value="'+R(a)+'"></label>';const M=e=>'<p class="leaf-note">'+e+"</p>"
-;const j=(e,t,n,a)=>"<label>"+t+'<textarea maxlength="480" rows="2" name="'+e+'" placeholder="'+R(n)+'">'+R(a)+"</textarea></label>";function q(){if(Af||jf)throw Error("记录已变动或无法读取。请先刷新，草稿会保留。")}
-async function C(e,t=[],n=true,a=[],s=[]){q();const i=[["meta","planning",e],...t];if(n)i.push(["meta",Mf,r().syncPlans(r().current(),e.tasks)]);await ao(i,a,s)}function T(e){
+;const j=(e,t,n,a)=>"<label>"+t+'<textarea maxlength="480" rows="2" name="'+e+'" placeholder="'+R(n)+'">'+R(a)+"</textarea></label>";function C(){if(jf||Cf)throw Error("记录已变动或无法读取。请先刷新，草稿会保留。")}
+async function q(e,t=[],n=true,a=[],s=[]){C();const i=[["meta","planning",e],...t];if(n)i.push(["meta",Af,r().syncPlans(r().current(),e.tasks)]);await ao(i,a,s)}function T(e){
 return[J(),e.trip?.id||"room",e.scene,e.trip?.stop||0].join("/")}const L=()=>t.part==="week"?"week:"+t.day:t.day;const N=()=>n[L()];const P=()=>t.edit||N()?.id||"";function H(e){t.day=e;t.part="daily"
 ;t.edit=null;render(true)}function z(e){const t=Object.fromEntries(new FormData(e));if(e.id==="plan-form"){n[e.dataset.day]={id:e.dataset.edit,fields:t,
 details:!e.querySelector(".leaf-details").hidden,timing:!e.querySelector(".leaf-timing").hidden}}else{const a="week:"+e.dataset.day;n[a]={...n[a],[e.id]:t}}a()}function Y(e){return o(e).length>0}
 function G(e,t,n){const a=s(t.tasks,n),i=N()?.id===n?N():null,o=r().current();const c=a&&Ic(a);const u={title:"",...a,items:a?r().itemText(o,a):"",slot:c?.id||"",start:c?.start||"",end:c?.end||"",
 cat:c?.cat||yc(),flex:c?.flex===true?"flex":"fixed",...i?.fields};const m=xc(e,n),h=!!(i?.details||!i&&a&&(a.first||a.criteria||a.items?.length||a.placeId||a.mini||a.when||a.focusId))
 ;const y=!!(i?.timing||!i&&c);const g=r().enabled(o.places);const b=f(o,u);const E=t.focuses.filter(t=>t.week===W(e)||t.id===u.focusId);const D=a?"编辑这件事":!l(e,t)?d(e)+"，你最想完成什么？":"还想做些什么？"
-;const q=c?"时序 · "+c.start+" – "+c.end:"安排具体时间"
-;return'<form id="plan-form" data-day="'+e+'" data-edit="'+R(n)+'">'+'<div class="leaf-scroll"><h2 class="leaf-question">'+D+"</h2>"+'<textarea name="title" aria-label="计划内容" required rows="2" maxlength="240" enterkeyhint="done" placeholder="写下一件想完成的事">'+R(u.title)+"</textarea>"+(u.focusId?M("本周重点　"+R(s(t.focuses,u.focusId)?.title)):"")+k("details","第一步、地点与准备"+w,"leaf-fold",'aria-expanded="'+h+'"')+'<div class="leaf-details" '+(h?"":"hidden")+">"+j("first","坐下来，第一步做什么？","从一个看得见的动作开始",u.first)+j("mini","只有 10 分钟时","先做哪一小部分？",u.mini)+j("criteria","怎样才算完成？","写下你想看到的结果",u.criteria)+O("when","准备什么时候开始？","比如，午饭后",u.when)+'<label>在哪里做？<select name="placeId">'+I("",b?"不限定地点（当天各处）":"不限定地点",u.placeId)+g.map(e=>I(e.id,e.name,u.placeId)).join("")+(b?I(u.placeId,p(o,u)+" · 暂不关联",u.placeId):"")+"</select></label>"+(b?'<p class="leaf-missing" id="location-note">保留原地点时，物品不会加入出门清单。选好新地点后点「保存计划」。</p>':"")+O("items","需要带上什么？","用顿号分开，加入对应的出门清单",u.items,480)+(E.length?'<label>关联本周重点<select name="focusId">'+I("","独立安排",u.focusId)+E.map(e=>I(e.id,e.title,u.focusId)).join("")+"</select></label>":"")+"</div>"+k("timing",q+w,"leaf-fold",'aria-expanded="'+y+'"')+'<div class="leaf-timing" '+(y?"":"hidden")+">"+'<label>关联已有时序<select name="slot">'+I("","自行填写",u.slot)+m.map(e=>I(e.id,V(e.date)+" "+e.start+"–"+e.end+" "+e.label,u.slot)).join("")+"</select></label>"+'<div class="leaf-pair"><label>开始'+$r('name="start"',"开始时间",u.start,true)+"</label><label>结束"+$r('name="end"',"结束时间",u.end,true)+"</label></div>"+'<div class="leaf-pair"><label>时序分类<select name="cat">'+io(u.cat)+"</select></label>"+'<label>重新安排时<select name="flex">'+I("fixed","固定安排",u.flex)+I("flex","可以调整",u.flex)+"</select></label></div>"+M("结束早于开始时跨午夜。凌晨 4 点前开始的安排记在次日凌晨。")+k("unslot","清除时间关联","leaf-plain")+"</div>"+'<p class="leaf-error" role="alert"></p></div>'+'<div class="leaf-foot">'+(n==="new"&&!Y(e)?k("week","本周重点"+v):k("discard","取消编辑"))+x("保存计划")+"</div></form>"
+;const C=c?"时序 · "+c.start+" – "+c.end:"安排具体时间"
+;return'<form id="plan-form" data-day="'+e+'" data-edit="'+R(n)+'">'+'<div class="leaf-scroll"><h2 class="leaf-question">'+D+"</h2>"+'<textarea name="title" aria-label="计划内容" required rows="2" maxlength="240" enterkeyhint="done" placeholder="写下一件想完成的事">'+R(u.title)+"</textarea>"+(u.focusId?M("本周重点　"+R(s(t.focuses,u.focusId)?.title)):"")+k("details","第一步、地点与准备"+w,"leaf-fold",'aria-expanded="'+h+'"')+'<div class="leaf-details" '+(h?"":"hidden")+">"+j("first","坐下来，第一步做什么？","从一个看得见的动作开始",u.first)+j("mini","只有 10 分钟时","先做哪一小部分？",u.mini)+j("criteria","怎样才算完成？","写下你想看到的结果",u.criteria)+O("when","准备什么时候开始？","比如，午饭后",u.when)+'<label>在哪里做？<select name="placeId">'+I("",b?"不限定地点（当天各处）":"不限定地点",u.placeId)+g.map(e=>I(e.id,e.name,u.placeId)).join("")+(b?I(u.placeId,p(o,u)+" · 暂不关联",u.placeId):"")+"</select></label>"+(b?'<p class="leaf-missing" id="location-note">保留原地点时，物品不会加入出门清单。选好新地点后点「保存计划」。</p>':"")+O("items","需要带上什么？","用顿号分开，加入对应的出门清单",u.items,480)+(E.length?'<label>关联本周重点<select name="focusId">'+I("","独立安排",u.focusId)+E.map(e=>I(e.id,e.title,u.focusId)).join("")+"</select></label>":"")+"</div>"+k("timing",C+w,"leaf-fold",'aria-expanded="'+y+'"')+'<div class="leaf-timing" '+(y?"":"hidden")+">"+'<label>关联已有时序<select name="slot">'+I("","自行填写",u.slot)+m.map(e=>I(e.id,V(e.date)+" "+e.start+"–"+e.end+" "+e.label,u.slot)).join("")+"</select></label>"+'<div class="leaf-pair"><label>开始'+$r('name="start"',"开始时间",u.start,true)+"</label><label>结束"+$r('name="end"',"结束时间",u.end,true)+"</label></div>"+'<div class="leaf-pair"><label>时序分类<select name="cat">'+io(u.cat)+"</select></label>"+'<label>重新安排时<select name="flex">'+I("fixed","固定安排",u.flex)+I("flex","可以调整",u.flex)+"</select></label></div>"+M("结束早于开始时跨午夜。凌晨 4 点前开始的安排记在次日凌晨。")+k("unslot","清除时间关联","leaf-plain")+"</div>"+'<p class="leaf-error" role="alert"></p></div>'+'<div class="leaf-foot">'+(n==="new"&&!Y(e)?k("week","本周重点"+v):k("discard","取消编辑"))+x("保存计划")+"</div></form>"
 }function ee(e,t){const n=i(),a=s(n.focuses,e.focusId),o=s(n.directions,a?.directionId);const c=Ic(e),l=Dc(e),d=r().itemText(t,e)
 ;const u=[m(e,t),c?'<a href="#tl?date='+R(c.date)+'">'+R(c.start)+" – "+R(c.end)+"</a>":"",l.elapsedMs?"已投入 "+Oc(l):"",l.running?"计时中":""].filter(Boolean)
 ;return(u.length?M(u.join("　")):"")+(d?M("带上　"+R(d)):"")+(a?k("week","本周 · "+R(a.title)+v,"leaf-trace",'data-focus="'+R(a.id)+'" title="'+R(o?.title)+'"'):"")}function te(e,t,n,a,s){
@@ -2632,7 +2655,7 @@ const r=!c(e),o=Fc.resolve(e);const l=!r&&f(s,e);const d=l?'<p class="leaf-missi
 const a=n.tasks.filter(e=>e.focusId===t.id),i=s(n.directions,t.directionId)
 ;return'<article data-week="'+R(t.id)+'">'+(i?M("方向　"+R(i.title)+(i.paused?" · 已暂停":"")):"")+"<h2>"+R(t.title)+"</h2>"+a.map(e=>M(V(e.day)+"　"+R(e.title)+(e.done?"　已完成":e.cancelled?"　已取消":""))).join("")+k("derive","写成"+d(e)+"的行动"+v,"leaf-direct")+"</article>"
 }).join("")+'<form id="focus-form" data-day="'+e+'">'+O("title","这周希望推进什么？","写下一件具体的事",l.title)+(r.length?'<label>长期方向<select name="directionId">'+r.map(e=>I(e.id,e.title,l.directionId)).join("")+I("","暂不关联",l.directionId)+"</select></label>":"")+x("保存重点")+"</form><h3>长期方向</h3>"+n.directions.map(e=>'<article data-direction="'+R(e.id)+'">'+R(e.title)+(e.paused?"（已暂停）":"")+'<div class="leaf-tools">'+k("dirEdit","修改")+k("pause",e.paused?"恢复方向":"暂停方向")+"</div></article>").join("")+'<form id="direction-form" data-day="'+e+'">'+O("title",o?"修改长期方向":"未来想往哪里走？","可选，随时可以调整",c.title)+'<input type="hidden" name="directionKey" value="'+R(c.directionKey||c.id)+'">'+x(o?"保存修改":"添加方向")+"</form></div>")
-}const ie=(()=>{const c=Cc,l={mode:"day",filter:"全部",section:"pool",pack:false};document.addEventListener("stream20:loaded",()=>{try{const e=sessionStorage.getItem(h("calendar-mode"))
+}const ie=(()=>{const c=qc,l={mode:"day",filter:"全部",section:"pool",pack:false};document.addEventListener("stream20:loaded",()=>{try{const e=sessionStorage.getItem(h("calendar-mode"))
 ;if(["day","month","weekView","axis","locations"].includes(e))l.mode=e}catch{}if(ye==="tl"&&l.mode!=="axis"&&!location.hash.includes("date="))ge=J()})
 ;const d=(e,t,n="",a="",s="")=>'<button type="button" data-flow="'+e+'" data-key="'+R(n)+'" data-value="'+R(s)+'" class="'+a+'">'+R(t)+"</button>"
 ;const u=d,f=(e,t,n,a)=>u(e,t,n,"go",a),p=e=>e?"<p>"+R(String(e))+"</p>":"";const m=(e,t,n=false)=>t?"<details"+(n?" open":"")+"><summary>"+R(e)+"</summary>"+t+"</details>":""
@@ -2642,14 +2665,14 @@ const a=n.tasks.filter(e=>e.focusId===t.id),i=s(n.directions,t.directionId)
 ;const x=()=>r().enabled(r().current().places);const E=e=>e.places?.length?e.places:e.placeId?[e.placeId]:[]
 ;const D=e=>e.uncertain?"地点待定":E(e).map((t,n)=>s(x(),t)?.name||((e.placeName||"原地点").split(" / ")[n]||"地点")+"（请重选）").join(" / ")||"不限地点"
 ;const O=(e,t)=>t.trip?t.trip.phase==="arrived"?t.scene:"":e.here||"";const M=e=>r().itemText(r().current(),e);const j=e=>{const t=c.facts(null,c.linked([e]));return t.ms?Mr(t.ms)+c.explain(t):"耗时未记录"
-};const q=e=>{const t=c.phase(e);return t==="进行中"?"计时中":t==="待执行"?e.outcome||(Dc(e).elapsedMs?"已有投入":""):t};const T=e=>{const t=c.deadline(e)
+};const C=e=>{const t=c.phase(e);return t==="进行中"?"计时中":t==="待执行"?e.outcome||(Dc(e).elapsedMs?"已有投入":""):t};const T=e=>{const t=c.deadline(e)
 ;return t?.state==="尚未截止"&&t.limit-Date.now()<=36e5?"尚未截止 · 即将截止":t?.state}
 ;const L=e=>e?.due?(e.due===B(new Date)?"当天截止":e.due+" 截止")+(e.clock?" "+e.clock:"")+(c.outstanding(e)?" · "+(T(e)||"请核对日期"):""):""
 ;const N=(e,t)=>(e.state==="未开始"&&t.tasks.some(t=>t.source===e.id&&(t.started||t.done||Dc(t).elapsedMs))?"推进中":e.state)+(c.active(e)?c.scheduled(t,e.id)?" · 已安排":" · 待安排":"");const P=e=>Sc(e)
 ;const H=e=>(e.start<"04:00"?"次日凌晨 "+e.date+" ":"")+e.start+"–"+e.end+(e.flex?" 可调":" 固定")
 ;const z=e=>[e.next,Nc(e.id)?.note,...(e.continuations||[]).map(t=>t.note===e.title?"":t.note)].filter(Boolean).join(" · ");const Y=e=>{const t=s(i().sources,e.source)
 ;return t?.due&&t.due<e.day?"晚于期限":""}
-;const G=(e,t)=>[Y(e),t.primary[e.day]===e.id?"重点":"",q(e),D(e),e.estimate?e.estimate+" 分钟":"",e.when,...P(e).map(H),e.source?s(t.sources,e.source)?.title===e.title?"":s(t.sources,e.source)?.title||"来源缺失":e.rule?"固定任务":"",L(s(t.sources,e.source))].filter(Boolean).join(" · ")
+;const G=(e,t)=>[Y(e),t.primary[e.day]===e.id?"重点":"",C(e),D(e),e.estimate?e.estimate+" 分钟":"",e.when,...P(e).map(H),e.source?s(t.sources,e.source)?.title===e.title?"":s(t.sources,e.source)?.title||"来源缺失":e.rule?"固定任务":"",L(s(t.sources,e.source))].filter(Boolean).join(" · ")
 ;function ee(e,t,n=false){const a=bc(e)
 ;return'<article class="fx-row" data-step="'+R(e.id)+'"><div>'+u("detail",(n?V(e.day)+"　":"")+e.title,e.id,"fx-title")+p(G(e,t))+p(z(e))+(e.done||e.started||Dc(e).elapsedMs?p(j(e)):"")+"</div><div>"+(e.pending&&a?f("result","补结果",e.id):a&&e.id!==S.meta.timer?.taskId?u("start",e.day>J()?"提前做":e.day<J()?"今天继续":e.started?"继续":"开始",e.id,"fx-link"):"")+"</div></article>"
 }function te(e,t,n="",a){
@@ -2662,14 +2685,14 @@ const ae=(e,t)=>e.rules.filter(e=>!e.paused&&e.start<=t&&(!e.until||e.until>=t))
 goal:"长线方向"}),([e,t])=>'<button data-flow="section" data-section="'+e+'" data-key="'+e+'" aria-pressed="'+(e===d)+'" class="'+(e===d?"on":"")+'">'+t+"</button>")+"</div>";let g,v;if(d==="rule"){
 g=y(e.rules.filter(e=>!e.until||e.until>=t),n=>n.paused?u("rule",n.title+" · 已暂停",n.id):ie(n,e,t))||p("还没有固定任务。可以先安排一件想坚持的事。");v=f("rule","＋ 新建重复规则")}else if(d==="goal"){g=y(e.directions,t=>{
 const n=de(e,t.id),a=c.linked(n),s=c.rows().filter(({row:n})=>a(n)||n.budget&&e.rules.some(e=>e.id===n.budget&&e.directionId===t.id)).map(e=>e.date).sort().at(-1)
-;return"<article>"+u("goal",t.title,t.id,"fx-title")+p([t.stage,s?"最近投入 "+s:n.length?"已安排 · 暂无投入记录":"还没有安排"].filter(Boolean).join(" · "))+Ce(e,t,n)+"</article>"})||p("从一个想靠近的方向开始，阶段目标可以以后补。")
+;return"<article>"+u("goal",t.title,t.id,"fx-title")+p([t.stage,s?"最近投入 "+s:n.length?"已安排 · 暂无投入记录":"还没有安排"].filter(Boolean).join(" · "))+qe(e,t,n)+"</article>"})||p("从一个想靠近的方向开始，阶段目标可以以后补。")
 ;v=f("goal","＋ 添加方向")}else{const i=new Map;for(const n of e.tasks)if(n.source&&n.day>=t&&c.usable(n)&&(!i.has(n.source)||n.day<i.get(n.source).day))i.set(n.source,n)
 ;g=(r.length?m("待续写 · "+r.length,y(r,e=>u("draft",n[e].hint,e))):"")+'<div class="fx-tabs fx-filters">'+y(o,e=>u("filter",e,e,a===e?"on":""))+"</div>"+(y(s,t=>te(t,e,"",c.active(t)&&i.get(t.id)))||p(a==="全部"?"先收下一件事，日期可以以后再定。":"暂无匹配任务"))+m("近期安排",y(e.tasks.filter(e=>e.day>=t&&bc(e)).sort((e,t)=>e.day.localeCompare(t.day)).slice(0,10),t=>ee(t,e,true)))+u("legacy","快速写日任务 · 旧草稿")
 ;v=f("editSource","＋ 收集任务")}
 return'<section class="leaf fx fx-pool" data-panel="pool-'+d+(d==="pool"?"-"+a:"")+'"><div class="leaf-head"><h1>计划</h1>'+u("week","本周重点 ›")+"</div>"+h+'<div class="leaf-scroll">'+g+'</div><div class="leaf-foot">'+u("day","今日日计划",t)+v+"</div></section>"
 }function de(e,t){const n=e.sources.filter(e=>e.directionId===t);return t?e.tasks.filter(a=>a.directionId===t||n.some(e=>e.id===a.source)||e.focuses.some(e=>e.id===a.focusId&&e.directionId===t)):[]}
 function ue(e,t,n=Date.now()){const a=[];for(const e of[U(t,-1),t,U(t,1)])for(const s of vc(e)){const i=kc(e,s)
-;if(s.id!==i.id||i.flex||c.end(i)<=n||c.belongs(e,i.start)>t||c.belongs(e,i.start)<t&&fe(i)>n||!Tf.occupies(s))continue;a.push(i)}a.sort((e,t)=>fe(e)-fe(t))
+;if(s.id!==i.id||i.flex||c.end(i)<=n||c.belongs(e,i.start)>t||c.belongs(e,i.start)<t&&fe(i)>n||!Lf.occupies(s))continue;a.push(i)}a.sort((e,t)=>fe(e)-fe(t))
 ;const i=a.filter(e=>e===a[0]||fe(e)<c.end(a[0]));const r=i.map(t=>{const a=s(e.tasks,t.taskId)
 ;return'<div class="fx-remind">'+u("axis",(fe(t)<=n?"进行时段 ":"下一项 ")+H(t)+" · "+(a?a.title+" / "+D(a):t.label||"预留"),t.date,"",t.id)+"</div>"})
 ;return r.length>2?r[0]+m("另有 "+(r.length-1)+" 项时段重叠",r.slice(1).join("")):r.join("")}const fe=e=>xr(e.date+"T"+e.start);function me(e,t,n=false){
@@ -2693,33 +2716,33 @@ const s=o(a,n).filter(e=>!e.cancelled),i=n.sources.filter(e=>e.due===a&&c.active
 ;return v((w&&!t?p("点日期旁的 ＋ 安排「"+w.title+"」")+u("cancelPick","取消选择"):"")+h+(t?'<div class="fx-grid" data-no-page-swipe>'+y([..."一二三四五六日"],e=>"<b>"+e+"</b>")+"<i></i>".repeat((F(i).getDay()+6)%7)+d+"</div>"+g:y(n.focuses.filter(e=>e.week===i),t=>u("focusDay","本周重点 · "+t.title,t.id,"",e))+y(ae(n,e).filter(e=>e.mode==="quota"),t=>ie(t,n,e))+d+m("待安排",y(n.sources.filter(e=>c.active(e)&&!c.scheduled(n,e.id)),t=>te(t,n,e)))))
 }if(a==="locations"){const e=new Map;for(const t of r)for(const n of E(t).length?E(t):[t.uncertain?"?":""]){if(!e.has(n))e.set(n,[]);e.get(n).push(t)}
 return v(j+g+y([...e],([e,t])=>"<h3>"+R(s(x(),e)?.name||D(t[0]))+"</h3>"+y(t,e=>ee(e,n)+p([E(e).length>1?"任选一处":"",M(e),e.before,e.arrival].filter(Boolean).join(" · ")))))}
-const q=b.group("待执行"),C=s(q,n.primary[e]),T=q.filter(e=>e!==C)
+const C=b.group("待执行"),q=s(C,n.primary[e]),T=C.filter(e=>e!==q)
 ;const L=[["时间灵活",T.filter(e=>!P(e).length)],["已有时段",T.filter(e=>P(e).length)],...["进行中","已暂停","部分完成","待确认","待补结果","已搁置","已转后续","已完成","已撤下","已跳过"].map(t=>[t,t==="已撤下"||t==="已跳过"?o(e,n).filter(e=>e.cancelled&&c.phase(e)===t):b.group(t)])]
-;const N=b.group("进行中"),_=N[0]||q.find(e=>P(e).some(e=>fe(e)<=Date.now()&&c.end(e)>Date.now()))||C||T[0];const H=[...new Set([_,C].filter(Boolean))]
+;const N=b.group("进行中"),_=N[0]||C.find(e=>P(e).some(e=>fe(e)<=Date.now()&&c.end(e)>Date.now()))||q||T[0];const H=[...new Set([_,q].filter(Boolean))]
 ;return v(g+y(H,e=>ee(e,n))+ue(n,e)+me(n,e)+y(L,([e,t],a)=>{const s=t.filter(e=>!H.includes(e));return m(e+" · "+s.length,y(s,e=>ee(e,n)),a<7)
 })+m("当日统计 · 共 "+r.length+" 件",j+(O?p("已排时段 "+br(O)):""))+y(ae(n,e).filter(e=>["quota","budget"].includes(e.mode)),t=>ie(t,n,e))+m("以前未处理",y(n.tasks.filter(t=>t.day<e&&bc(t)),e=>ee(e,n,true)))+m("改期记录",y(n.moves.filter(t=>t.from===e),e=>u("detail",e.title+" → "+e.to,e.id)))+u("weekView","查看这一周 ›",e))
 }function we(e,t){if(t.trip?.phase==="leave")return false;return!l.pack&&(!t.trip||t.trip.phase==="arrived"||!!S.meta.timer||l.action)}function be(e,t){
 const n=J(),a=S.meta.timer,i=O(e,t),r=s(x(),i)?.name;const l=o(n,e).filter(bc),d=c.counts(l),h=s(l.filter(c.usable),e.primary[n]);const g=e=>!e.uncertain&&(!E(e).length||i&&E(e).includes(i))
 ;const v=e.choice?.day===n&&e.choice.place===i&&s(l.filter(e=>c.usable(e)&&g(e)),e.choice.id);const w=e=>P(e).find(e=>fe(e)<=Date.now()&&c.end(e)>Date.now());const b=e=>w(e)?0:e===h?1:E(e).length?2:3
-;const k=Tf.info(),I=k.gap;const q=typeof I==="number"&&I>0&&I<30
-;const C=l.filter(e=>g(e)&&!e.pending&&(!P(e).length||w(e)||e.started)).sort((e,t)=>b(e)-b(t)||(q?Number(!e.mini)-Number(!t.mini):0)||(w(e)?c.end(w(e)):Infinity)-(w(t)?c.end(w(t)):Infinity))
-;const T=a?s(e.tasks,a.taskId):v||C[0];const L=T?.id||"",N=T&&z(T);const _=a?J(new Date(a.startISO))!==n?"上个生活日仍在进行":"正在做":v?"已选行动":T?"建议做":"今天"
+;const k=Lf.info(),I=k.gap;const C=typeof I==="number"&&I>0&&I<30
+;const q=l.filter(e=>g(e)&&!e.pending&&(!P(e).length||w(e)||e.started)).sort((e,t)=>b(e)-b(t)||(C?Number(!e.mini)-Number(!t.mini):0)||(w(e)?c.end(w(e)):Infinity)-(w(t)?c.end(w(t)):Infinity))
+;const T=a?s(e.tasks,a.taskId):v||q[0];const L=T?.id||"",N=T&&z(T);const _=a?J(new Date(a.startISO))!==n?"上个生活日仍在进行":"正在做":v?"已选行动":T?"建议做":"今天"
 ;const H=T?.title||a?.label||(a?Wr(a.cat).name:"现在想做什么？");const F=e.tasks.filter(e=>e.day<n&&c.phase(e)==="待补结果");const U=ue(e,n),W=me(e,n,true);const K=d.group("待补结果")
 ;const V=!l.length&&o(n,e).some(e=>e.done);const Y=y(K.slice(0,1),t=>ee(t,e))+m("其余待补结果 · "+(K.length-1),y(K.slice(1),t=>ee(t,e)))
-;const $=a?_:K.length?"本次行动已结束":V?"今日安排已完成":T&&c.phase(T)==="已暂停"?"已暂停":_;const X="<h3>"+$+"</h3>"+(a||!K.length&&!V?"<h1>"+R(H)+"</h1>":"")
-;return oe.entry()+'<section class="leaf fx action-page" data-panel="action-'+(a?"timer":K.length?"result":"ready")+'" data-active="'+R(L)+'"><div class="leaf-head">'+u("here",r||"确认当前位置")+u("pack",t.trip?t.trip.phase==="transit"?"确认到达 ›":"离开时核对 ›":"出门检查 ›")+"</div>"+'<div class="leaf-scroll">'+X+(a?'<a href="#tl" class="tl-elapsed">'+Go()+"</a>"+Uo(a):Y)+W+U+ce(t)+(h&&h!==T?p("今日重点 · "+h.title+"　"+(g(h)?"":"到 "+D(h)+" 后做 ")+M(h)):"")+(e.choice&&!v?p("原选择已失效，按今天的地点重新推荐"):"")+(l.length?p(d.text):"")+(!a&&K.length&&T?"<h1>"+R(H)+"</h1>":"")+(T?p(q?"距下一项还有 "+I+" 分钟":"")+p(N||q&&T.mini||T.first||T.criteria)+p(G(T,e))+p(T.arrival)+(T.started&&Dc(T).elapsedMs?p("此前 · "+j(T)):"")+u("detail","查看与反馈",L)+(a?"":u("done","直接完成",L)+(T.mini?m("只有十分钟",p(T.mini)):"")+u("choose","换一件")):"")+(a?Y:"")+m("以前待补结果 · "+F.length,y(F,t=>ee(t,e,true)))+y(ae(e,n).filter(e=>e.mode==="budget"),t=>ie(t,e,n))+m("此处可做",y(C.filter(e=>e!==T),t=>ee(t,e)))+u("day","全部日任务",n)+u("free","只记实际")+u("pick","从任务堆选",n)+"</div>"+'<div class="leaf-foot">'+(a?(T?u("pause","暂停 · 被打断了",L):u("axis","时间轴",B(new Date)))+f("stop","结束计时",L):u("add","＋ 临时添加",n)+(K.length?f("result","填写执行结果",K[0].id):T?f("start",T.started?"继续行动":"开始行动",L):f("choose","选择行动")))+"</div></section>"
+;const $=a?_:K.length?"本次行动已结束":V?"今日安排已完成":T&&c.phase(T)==="已暂停"?"已暂停":_;const Z="<h3>"+$+"</h3>"+(a||!K.length&&!V?"<h1>"+R(H)+"</h1>":"")
+;return oe.entry()+'<section class="leaf fx action-page" data-panel="action-'+(a?"timer":K.length?"result":"ready")+'" data-active="'+R(L)+'"><div class="leaf-head">'+u("here",r||"确认当前位置")+u("pack",t.trip?t.trip.phase==="transit"?"确认到达 ›":"离开时核对 ›":"出门检查 ›")+"</div>"+'<div class="leaf-scroll">'+Z+(a?'<a href="#tl" class="tl-elapsed">'+Go()+"</a>"+Uo(a):Y)+W+U+ce(t)+(h&&h!==T?p("今日重点 · "+h.title+"　"+(g(h)?"":"到 "+D(h)+" 后做 ")+M(h)):"")+(e.choice&&!v?p("原选择已失效，按今天的地点重新推荐"):"")+(l.length?p(d.text):"")+(!a&&K.length&&T?"<h1>"+R(H)+"</h1>":"")+(T?p(C?"距下一项还有 "+I+" 分钟":"")+p(N||C&&T.mini||T.first||T.criteria)+p(G(T,e))+p(T.arrival)+(T.started&&Dc(T).elapsedMs?p("此前 · "+j(T)):"")+u("detail","查看与反馈",L)+(a?"":u("done","直接完成",L)+(T.mini?m("只有十分钟",p(T.mini)):"")+u("choose","换一件")):"")+(a?Y:"")+m("以前待补结果 · "+F.length,y(F,t=>ee(t,e,true)))+y(ae(e,n).filter(e=>e.mode==="budget"),t=>ie(t,e,n))+m("此处可做",y(q.filter(e=>e!==T),t=>ee(t,e)))+u("day","全部日任务",n)+u("free","只记实际")+u("pick","从任务堆选",n)+"</div>"+'<div class="leaf-foot">'+(a?(T?u("pause","暂停 · 被打断了",L):u("axis","时间轴",B(new Date)))+f("stop","结束计时",L):u("add","＋ 临时添加",n)+(K.length?f("result","填写执行结果",K[0].id):T?f("start",T.started?"继续行动":"开始行动",L):f("choose","选择行动")))+"</div></section>"
 }let xe,Se="",Ie,Ee;function De(e,t,s="",i="",r=""){Ie=S.meta.planning;Ee=[J(),B(new Date)].join("/");Se=s?"fx/"+[s,i,r].join("/"):"";const o=n[Se]
 ;eo('<form class="fx fx-form"><h2>'+R(e)+"</h2>"+t+'<p id="j-error" role="alert"></p><div class="fx-bottom">'+(s?f(s,"保存",i,r):"")+(o?u("discardFx","丢弃草稿"):"")+u("close","返回")+"</div></form>")
-;xe=Xr().querySelector(".fx-form");if(o)for(const e of xe.elements)if(e.name&&e.name in o.fields){if(e.type==="checkbox")e.checked=o.fields[e.name];else e.value=o.fields[e.name]}Xr().scrollTop=0
+;xe=Zr().querySelector(".fx-form");if(o)for(const e of xe.elements)if(e.name&&e.name in o.fields){if(e.type==="checkbox")e.checked=o.fields[e.name];else e.value=o.fields[e.name]}Zr().scrollTop=0
 ;xe.onsubmit=e=>{e.preventDefault();if(s)xe.querySelector('[data-flow="'+s+'"]')?.click()};xe.oninput=()=>{if(Se){
 const t=Object.fromEntries([...xe.elements].filter(e=>e.name).map(e=>[e.name,e.type==="checkbox"?e.checked:e.value]));n[Se]={fields:t,hint:e+" "+(t.title||""),stamp:Ie?._t||0};a()}
 if(xe.querySelector(".fx-preview")){const e=xe.querySelector(".fx-preview");try{e.textContent=He(Pe(Oe()),Oe().start)}catch(t){e.textContent=t.message}}}}
 const Oe=()=>Object.fromEntries(new FormData(xe));const Me=e=>v("day","执行日",e,"date")
 ;const Ae=(e={})=>k(v("startTime","开始",e.start,"time"),v("endTime","结束",e.end,"time"))+b("fixed","固定时段",e.id&&e.flex!==true);function je(e,t,n=false){const a=E(e)
 ;return v("estimate","预计分钟",e.estimate,"number",'min="1"')+m("地点 · "+D(e),p("可多选，任选一处。留空为不限地点。")+b("uncertain","暂未确定",e.uncertain)+y(x(),e=>b("p-"+e.id,e.name,a.includes(e.id)))+y(a.filter(e=>!s(x(),e)),t=>b("p-"+t,D(e),true)),!!a.length)+v("items","物品用顿号分隔，消耗品如 水×2",M(e))+v("before","出门前",e.before)+v("arrival","到达后",e.arrival)+v("when","时间提示",e.when)+v("first","第一步",e.first)+v("mini","只有十分钟",e.mini)+v("criteria","怎样算完成",e.criteria)+w("focusId","本周重点",I("","暂不关联",e.focusId)+g(t.focuses,e.focusId))+(n?w("directionId","长线方向",I("","独立任务",e.directionId)+g(t.directions,e.directionId)):"")
-}function qe(e,t){for(const n of["estimate","when","first","mini","criteria","before","arrival","focusId"])e[n]=t[n]?.trim()||"";const n=Object.keys(t).filter(e=>e.startsWith("p-")).map(e=>e.slice(2))
+}function Ce(e,t){for(const n of["estimate","when","first","mini","criteria","before","arrival","focusId"])e[n]=t[n]?.trim()||"";const n=Object.keys(t).filter(e=>e.startsWith("p-")).map(e=>e.slice(2))
 ;if(t.uncertain&&n.length)throw Error("地点待定时请取消指定地点");e.places=n;e.placeId=n[0]||"";e.uncertain=!!t.uncertain;e.placeName=n.map((t,n)=>s(x(),t)?.name||e.placeName?.split(" / ")[n]||"原地点").join(" / ")
-;if(t.items!==M(e))e.items=t.items}function Ce(e,t,n){if(!t.id)return"";const a=new Set(e.rules.filter(e=>e.directionId===t.id&&e.mode==="budget").map(e=>e.id))
+;if(t.items!==M(e))e.items=t.items}function qe(e,t,n){if(!t.id)return"";const a=new Set(e.rules.filter(e=>e.directionId===t.id&&e.mode==="budget").map(e=>e.id))
 ;const s=c.linked(n),i=e=>s(e)||a.has(e.budget);const r=c.facts(null,i);const o=W(J()),l=U(o,6);const d=c.facts(o,i,l),f=c.range(o,7);const h=f.map(e=>{const t=n.filter(t=>t.day===e&&!t.cancelled)
 ;const a=t.reduce((e,t)=>e+(Number(t.estimate)||0),0);return{day:e,target:a,planned:!!t.length,ms:c.facts(e,i).ms}});const g=h.reduce((e,t)=>e+t.target,0),v=h.filter(e=>e.ms).length
 ;const w=h.filter(e=>e.planned&&!e.ms&&e.day<=J()).length;const b=h.filter(e=>e.target>0&&e.ms>=e.target*6e4).length
@@ -2736,7 +2759,7 @@ timeZone:globalThis.StreamZone?.selected||undefined
 })))+(!e.versions?p("旧记录缺少原定快照"):"")+y(c.rows().filter(t=>t.row.taskId===e.id),({date:e,row:t})=>u("actual",e+" "+po(t)+" "+(t.actualPlace||""),t.id,"",e))+y(e.resultLog||[],e=>p(e.day+" · "+e.outcome+" "+e.feedback+" "+e.next))
 }function Re(e,t){const n=s(t.sources,e.source),a=bc(e),i=Dc(e).running
 ;De(e.title,p(e.day+" · "+G(e,t))+p([M(e),e.before,e.arrival,e.first,e.mini,e.criteria,e.feedback,z(e)].filter(Boolean).join(" · "))+(n?u("source","来源 · "+n.title,n.id):"")+(e.directionId?u("goal",[s(t.directions,e.directionId)?.title,e.stage].filter(Boolean).join(" · "),e.directionId):"")+(a?(i?f("stop","停止计时",e.id):f("start",e.started?"继续":"现在做",e.id)+u("done","完成这次",e.id)+u("result","记录结果",e.id))+u("edit","仅修改这次",e.id)+u("move","移到另一天",e.id)+u("primary",t.primary[e.day]===e.id?"取消重点":"设为重点",e.id):(e.forward?u("detail","已安排至 "+s(t.tasks,e.forward)?.day,e.forward):"")+u("undo","撤销结果 / 恢复",e.id))+m("计划时段 · "+P(e).length,y(P(e),t=>"<div>"+u("axis",H(t),t.date,"",t.id)+u("slot","调整",e.id,"",t.id)+u("unslot","撤下时段",e.id,"",t.id)+"</div>")+(a?u("slot","＋ 新增时段",e.id):""),true)+m("投入、调整与反馈",_e(e),true)+u("backfill","补记实际",e.id)+(e.rule?u("rule","修改后续规则",ae(t,e.day).find(t=>(t.series||t.id)===e.series)?.id||e.rule,"",e.day):m("任务堆与来源",u("link","关联或更换来源",e.id)+(!n?u("promote","加入任务堆并保留当天",e.id):"")))+(a&&(!Be(e)||e.rule||e.source)?u("withdraw",e.rule?"跳过本次":n?"撤下当天安排":"退回任务堆",e.id):"")+u("day","查看当天",e.day))
-}function Pe(e){const t=t=>Math.max(1,Math.floor(+e[t]||1));const n=s(i().directions,e.directionId),a={};qe(a,e);return{title:e.title.trim(),start:e.start,mode:e.mode,
+}function Pe(e){const t=t=>Math.max(1,Math.floor(+e[t]||1));const n=s(i().directions,e.directionId),a={};Ce(a,e);return{title:e.title.trim(),start:e.start,mode:e.mode,
 days:e.days.replace(/[^1-7]/g,""),count:t("count"),period:t("period"),month:Math.min(31,t("month")),last:!!e.last,alt:e.alt.trim(),...a,directionId:n?.id||"",stage:n?.stage||""}}function He(e,t){
 if(!se(t))return"请选择起始日";if(e.mode==="quota")return"每周 "+e.count+" 次，偏好日不自动占位";if(e.mode==="budget")return"每日额度，不产生待办"
 ;return c.range(t<e.start?e.start:t,190).filter(t=>c.occurrence(e,t)).slice(0,5).map(t=>V(t)+(e.mode==="cycle"?" "+c.occurrence(e,t):"")).join("、")||"暂无发生日期"}function ze(e={},t=J()){
@@ -2744,7 +2767,7 @@ const n=e.start>t?e.start:t;De("固定任务",v("title","名称",e.title)+w("mod
 }),([t,n])=>I(t,n,e.mode)))+v("start","起始日 · 修改从这天起生效",n,"date")+v("estimate","分钟",e.estimate,"number")+v("items","所需物品",M(e))+w("directionId","长线方向与阶段目标",I("","独立任务",e.directionId)+y(i().directions,t=>I(t.id,[t.title,t.stage].filter(Boolean).join(" · "),e.directionId)))+m("默认地点 · "+D(e),p("可多选，留空为不限地点。")+b("uncertain","暂未确定",e.uncertain)+y(x(),t=>b("p-"+t.id,t.name,E(e).includes(t.id))),!!E(e).length)+v("days","星期 / 偏好日（1 到 7）",e.days||"357")+m("次数、周期与月底",v("count","每周次数",e.count||3,"number")+v("period","每隔几周",e.period||2,"number")+v("alt","起始周及周期周的内容",e.alt)+v("month","每月几号",e.month||1,"number")+b("last","日期不存在时改到月末，否则略过",e.last),!!e.id)+'<p class="fx-preview">'+R(He({
 mode:"work",start:n,...e,paused:false},n))+"</p>"+(e.id?u("toggleRule",e.paused?"从今天恢复":"暂停规则",e.id):""),"saveRule",e.id)}
 const Be=e=>e.started||e.done||!!e.outcome||!!Lc(e.id)||Dc(e).elapsedMs>0||Dc(e).running;async function Fe(e,t,n){const a=n.start;if(!se(a)||t&&a<J())throw Error("修改后续请选今天或未来日期")
-;if(n.estimate&&!(+n.estimate>0))throw Error("预计时长请填写正数");if(!n.title||["cycle","days"].includes(n.mode)&&!n.days||n.mode==="budget"&&!(+n.estimate>0))throw Error("请确认名称、星期或额度");const s={...n,id:X()}
+;if(n.estimate&&!(+n.estimate>0))throw Error("预计时长请填写正数");if(!n.title||["cycle","days"].includes(n.mode)&&!n.days||n.mode==="budget"&&!(+n.estimate>0))throw Error("请确认名称、星期或额度");const s={...n,id:Z()}
 ;if(t?.until&&a>t.until)throw Error("此规则已有后续版本，请选择生效中的规则");if(t?.until)s.until=t.until;if(t){
 const n=e.tasks.filter(e=>e.series===(t.series||t.id)&&e.origin>=a&&(Be(e)||e.exception||e.cancelled&&!e.withdrawn||e.day!==e.origin||P(e).length))
 ;const i=t.mode==="quota"&&s.mode==="quota"?"生效周已完成 "+c.quota(e,t,a).done+" 次，目标 "+t.count+" → "+s.count+"，不按天折算。":""
@@ -2756,13 +2779,13 @@ if(n&&c.deadline(e)?.state==="已逾期"&&!await yr("「"+e.title+"」已逾期�
 async function Ue(e,t,n){if(!t.startTime&&!t.endTime)return[];const a=t.startTime,s=t.endTime,i=gc(e.day,a);if(!a||!s||a===s)throw Error("请填写完整且不同的起止时刻")
 ;if(a<"04:00"&&!await yr(i+" "+a+" 次日凌晨，归入 "+e.day+" 日计划。确认？"))return null;const r=Ec(e,{start:a,end:s,id:n,append:!n,flex:!t.fixed}),o=new Set;for(const[t,n,a]of r)if(t==="days"){
 const t=a.plan.filter(t=>t.taskId===e.id&&!vc(n).some(e=>JSON.stringify(e)===JSON.stringify(t)))
-;for(const e of t)for(const t of a.plan)if(t.id!==e.id&&qr(e,t)&&Tf.occupies(t))o.add(n+" "+t.start+"–"+t.end+" "+t.label)}
+;for(const e of t)for(const t of a.plan)if(t.id!==e.id&&Cr(e,t)&&Lf.occupies(t))o.add(n+" "+t.start+"–"+t.end+" "+t.label)}
 if(o.size&&!await yr(e.title+" 与下列时段重叠，仍保留两者？\n"+[...o].join("\n"),"保留重叠安排"))return null;return r}async function We(e,t,n="",a=false){if(Dc(e).running)throw Error("请先停止当前计时");const s=e=>{
 let n=t.find(([t,n])=>t==="days"&&n===e);if(!n){n=["days",e,Q(e)];t.push(n)}return n[2]};for(const t of P(e)){if(!n&&c.end(t)<=Date.now())continue
 ;if(a&&t.src!=="task")throw Error("独立预留不随行动移动，请取消保留钟点。");let i=!a&&t.src!=="task";if(!a&&!t.flex&&!i){const n=await hr({title:"如何处理固定约定？",body:t.date+" "+H(t)+" · "+e.title,
 options:[["keep","保留为独立约定"],["remove","一并撤下这次专用时段","仅移除本次预约",true]]});if(!n)throw Error("已取消，原安排未变");i=n==="keep"}if(!t.flex&&a&&!await yr("固定安排 "+H(t)+" 随任务移到 "+n+"？"))throw Error("未移动")
 ;for(const{row:r,date:o}of t.parts){const t=s(o);t.plan=t.plan.filter(e=>e.id!==r.id);if(i){const n={...r,detached:{taskId:e.id,at:Date.now(),date:o,start:r.start,end:r.end}};delete n.taskId
-;t.plan.push(n)}else if(a){const t=U(n,Math.round((F(o)-F(e.day))/864e5)),a=s(t);const i=(a.plan||[]).filter(e=>qr(r,e)&&Tf.occupies(e))
+;t.plan.push(n)}else if(a){const t=U(n,Math.round((F(o)-F(e.day))/864e5)),a=s(t);const i=(a.plan||[]).filter(e=>Cr(r,e)&&Lf.occupies(e))
 ;if(i.length&&!await yr(t+" "+e.title+" 与 "+i.map(e=>e.label+" "+e.start+"–"+e.end).join("、")+" 重叠，仍然移动？"))throw Error("未移动");(a.plan??=[]).push(r)}}}}async function Ke(e,t,n,a){
 const i=e.tasks.filter(e=>e.source===t.id&&!e.cancelled&&!e.done&&!e.forward);const r=i.find(e=>Dc(e).running||e.pending);if(r)throw Error("请先"+(r.pending?"补填结果":"结束计时")+" · "+r.title+"，原安排未变")
 ;const o=n==="已完成"?"完成整件":n==="搁置"?"搁置整件":"取消整件";const l=i.length;if(l){const n=i.map(e=>e.day+" "+e.title+" · "+c.phase(e)+(Be(e)?" · "+j(e):"")).join("\n");const r=await hr({title:o+"？",
@@ -2786,8 +2809,8 @@ title:t.title,from:t.day,to:n,at:Date.now()});if(e.primary[t.day]===t.id)delete 
 ;n.continuations=n.continuations.filter(e=>e!==a);if(a.created&&!i){n.cancelled=true;n.withdrawn="撤销接续"}delete t.forward}const n=s(e.sources,t.source);if(n&&!c.active(n)){
 if(!await yr("来源已关闭，同时重新启用该来源？"))return false;n.state="推进中";n.archived=false}if(t.withdrawn==="规则变动")delete t.withdrawn
 ;if(t.versions?.some(e=>e.slots.length)&&!P(t).length&&!await yr("仅恢复任务，不覆盖已有占用。可在详情重新排时间。"))return false;Object.assign(t,{done:false,cancelled:false,held:false,pending:false,completedAt:null,
-outcome:"",actionEpoch:X(),exception:true});return true}const Xe=(e,t=[])=>[["meta","planning",e],["meta",Mf,r().syncPlans(r().current(),e.tasks)],...t];async function Ze(e,t,n=[]){
-if(S.meta.timer?.taskId===t.id){Qr();location.hash="home";return}const a=await rt();await jc(t,false,{rows:Xe(e,n),unbound:true,actualPlace:a,afterCommit:()=>{l.pack=false;l.action=true
+outcome:"",actionEpoch:Z(),exception:true});return true}const Ze=(e,t=[])=>[["meta","planning",e],["meta",Af,r().syncPlans(r().current(),e.tasks)],...t];async function Xe(e,t,n=[]){
+if(S.meta.timer?.taskId===t.id){Qr();location.hash="home";return}const a=await rt();await jc(t,false,{rows:Ze(e,n),unbound:true,actualPlace:a,afterCommit:()=>{l.pack=false;l.action=true
 ;location.hash="home"}})}function Ge(e){
 De("这一步的结果",p(e.title+" · "+j(e))+(e.pending?p("实际时间已保存，可以稍后补填结果。"):"")+w("outcome","本次结果",I("","请选择本次进展","")+y(["完成了一部分","没有进展","今天稍后继续","暂时搁置","只保存时间","做完这一步",...e.source&&!e.rule?["整件任务也已完成"]:[]],e=>I(e,e,"")))+v("feedback","停在哪里 / 产生的效果",e.feedback)+v("next","下一步",e.next)+w("follow","接下来",I("","仅记录结果")+I("tomorrow","明天继续")+I("date","另日继续"))+v("later","接续日期",U(J(),1),"date")+v("finishedDay","实际完成生活日",J(),"date"),"saveResult",e.id)
 ;const t=xe,{outcome:s,follow:i,later:r,finishedDay:o}=t.elements;const c=()=>{const e=["做完这一步","整件任务也已完成"].includes(s.value);const n=(e,t)=>{e.disabled=!t;e.parentElement.hidden=!t};n(o,e)
@@ -2795,8 +2818,8 @@ De("这一步的结果",p(e.title+" · "+j(e))+(e.pending?p("实际时间已保�
 ;a.textContent=s.value==="整件任务也已完成"?"核对整件交付":"保存结果"};t.onchange=e=>{if(e.target===s){i.value="";if(n[Se]){n[Se].fields.follow="";a()}}c()};xe.querySelector("[data-flow=close]").textContent="稍后再填";c()}
 async function Qe(e,t,n,a){const i=e.tasks.filter(e=>e!==t&&e.day===n&&bc(e)&&(t.source&&t.source===e.source||t.series&&t.series===e.series));if(!i.length)return null;const r=await hr({
 title:"选择后续 · "+n,options:[["","另做一步"],...i.map(e=>[e.id,"接到「"+e.title+"」",D(e)+" · "+j(e)])]});if(r===null)throw Error("未保存，可重新选择");return s(i,r)||null}async function et(d){
-const{flow:g,key:w,value:k}=d.dataset,I=J(),q=S.meta.planning,T=Z(i()),L=s(T.tasks,w),N=s(T.sources,w),R=s(T.rules,w);if(!Xr().open||!xe?.isConnected){xe=null;Se=""}
-const z=xe?.isConnected?Oe():{},F=[];let W;const V=()=>{if(Xr().open)Qr();xe=null;Se=""};if(g==="close"){if(Se&&n[Se]){V();render(true);le("已保留草稿，可在任务堆继续填写");return}return V()}if(g==="discardFx"){
+const{flow:g,key:w,value:k}=d.dataset,I=J(),C=S.meta.planning,T=X(i()),L=s(T.tasks,w),N=s(T.sources,w),R=s(T.rules,w);if(!Zr().open||!xe?.isConnected){xe=null;Se=""}
+const z=xe?.isConnected?Oe():{},F=[];let W;const V=()=>{if(Zr().open)Qr();xe=null;Se=""};if(g==="close"){if(Se&&n[Se]){V();render(true);le("已保留草稿，可在任务堆继续填写");return}return V()}if(g==="discardFx"){
 if(!await yr("尚未提交的内容将丢失。","丢弃草稿",true))return;delete n[Se];a();V();render(true);return}if(g==="draft"){const[,e,t,n]=w.split("/");const a={saveTaskFx:"edit",saveDay:t?"arrange":"add",
 savePractice:"assign",saveSource:"editSource",saveRule:"rule",saveResult:"result",saveSlot:"slot",saveGoal:"goal",saveMove:"move",savePause:"pause"}[e];return et({dataset:{flow:a,key:a==="add"?n:t,
 value:n}})}if(d.closest?.(".fx-form")&&Ie!==S.meta.planning)throw Error("记录已变更，请重新打开核对")
@@ -2808,39 +2831,39 @@ value:n}})}if(d.closest?.(".fx-form")&&Ie!==S.meta.planning)throw Error("记录�
 if(ye!=="tl"){location.hash="tl?date="+e;return}if(ge!==e){ge=e;history.replaceState(null,"","#tl?date="+e)}render(true);_("#workspace").scrollTop=0
 ;if(g==="axis"&&k)requestAnimationFrame(()=>document.querySelector('[data-row="'+CSS.escape(k)+'"]')?.scrollIntoView({block:"center"}));return}if(g==="section"){l.section=w;render(true);return}
 if(g==="filter"||g==="legacy"||g==="pool"||g==="week"){t.part=g==="legacy"?"daily":g==="week"?"week":"pool";if(g==="filter")l.filter=w;V();render(true);return}if(g==="pack"){l.pack=true;l.action=false
-;V();return he(false)}if(g==="newPlace"){const e=await gr("新地点名称");if(!e?.trim())return;const t=r().copy(r().current());r().changePlace(t,"",e);await ao([["meta",Mf,t]]);return et({dataset:{
+;V();return he(false)}if(g==="newPlace"){const e=await gr("新地点名称");if(!e?.trim())return;const t=r().copy(r().current());r().changePlace(t,"",e);await ao([["meta",Af,t]]);return et({dataset:{
 flow:"here"}})}if(g==="here")return De("确认当前位置",p("只记录已到达的位置。目的地和路线在出门检查中管理。")+y(x(),e=>u("locate",e.name,e.id))+u("locate","暂不确定")+u("newPlace","＋ 新地点")+u("pack","管理地点与路线"))
-;if(g==="choose")return De("选择当前行动",y(o(I,T).filter(c.usable),e=>u("select",e.title+" · "+D(e),e.id))+u("add","临时添加",I));if(g==="free")return Xo(yc(),false);if(g==="source")return Ne(N,T)
+;if(g==="choose")return De("选择当前行动",y(o(I,T).filter(c.usable),e=>u("select",e.title+" · "+D(e),e.id))+u("add","临时添加",I));if(g==="free")return Zo(yc(),false);if(g==="source")return Ne(N,T)
 ;if(g==="editSource")return Le(T,N);if(g==="detail")return Re(L,T);if(g==="withdraw"&&Dc(L).running)throw Error("请先结束当前行动");if(g==="goal"){const e=s(T.directions,w)||{};const t=de(T,w)
 ;return De("长线方向",y(Object.entries({title:"能力期待",why:"原因",change:"希望的变化",stage:"阶段目标",sub:"子任务",progress:"进展",effect:"推进效果",start:"起始日",end:"结束日"
-}),([t,n])=>v(t,n,e[t],["start","end"].includes(t)?"date":"text"))+Ce(T,e,t)+m("接下来要做",y(t.filter(c.usable),e=>ee(e,T,true)))+m("最近实际做了",y(t.filter(Be),e=>ee(e,T,true)))+m("产生的效果",y(t.filter(e=>e.feedback),e=>u("detail",e.day+" "+e.feedback,e.id)))+u("week","本周重点"),"saveGoal",w)
+}),([t,n])=>v(t,n,e[t],["start","end"].includes(t)?"date":"text"))+qe(T,e,t)+m("接下来要做",y(t.filter(c.usable),e=>ee(e,T,true)))+m("最近实际做了",y(t.filter(Be),e=>ee(e,T,true)))+m("产生的效果",y(t.filter(e=>e.feedback),e=>u("detail",e.day+" "+e.feedback,e.id)))+u("week","本周重点"),"saveGoal",w)
 }if(g==="weekPick"){l.picking=w;return et({dataset:{flow:"weekView",key:I}})}if(g==="cancelPick"){l.picking="";render(true);return}if(g==="pick"&&l.picking&&l.mode==="weekView"&&ye==="tl"){
 const e=l.picking;l.picking="";return Te(T,null,w,s(T.sources,e))}if(g==="pick")return De("加入 "+w,y(T.sources.filter(c.active),e=>te(e,T,w))+u("add","直接添加",w))
 ;if(g==="arrange"||g==="add"||g==="edit"||g==="focusDay"||g==="assign"){
 if(g==="assign"&&R.mode!=="quota"&&T.tasks.some(e=>e.rule===w&&e.day===(k||I)&&bc(e)))return Re(T.tasks.find(e=>e.rule===w&&e.day===(k||I)&&bc(e)),T)
 ;return Te(T,g==="edit"?L:null,g==="add"?w:L?.day||k||I,N,R,g==="focusDay"?w:"")}if(g==="rule")return ze(R,k&&k>=I?k:I);if(g==="pause")return De("被打断了",v("note","回来时从哪里继续？"),"savePause",w)
-;if(g==="result")return Ge(L);if(g==="stop")return qc(e=>{V();render(true);if(e)Ge(s(i().tasks,e))});if(g==="actual")return Ho("tl",c.rows().find(e=>e.row.id===w).row,k)
+;if(g==="result")return Ge(L);if(g==="stop")return Cc(e=>{V();render(true);if(e)Ge(s(i().tasks,e))});if(g==="actual")return Ho("tl",c.rows().find(e=>e.row.id===w).row,k)
 ;if(g==="backfill")return Ho("tl",{taskId:w,start:"09:00",end:"09:30",label:L.title},L.day);if(g==="slot")return De("安排时间 · "+L.day,Ae(s(P(L),k))+p("00:00–03:59 归入次日凌晨 "+U(L.day,1)),"saveSlot",w,k)
 ;if(g==="link")return De("关联来源",p("随此行动一起归属的投入 · "+j(L))+y(T.sources.filter(c.active),e=>u("bind",e.title,w,"",e.id))+u("bind","解除关联",w))
 ;if(g==="move")return De(Be(L)?"安排剩余工作":"移到另一天",p(L.title+" · "+P(L).map(H).join("、"))+Me(U(I,1))+(Be(L)?v("next","下一步",L.next):b("keep","保留钟点，否则改为灵活",true)),"saveMove",w)
 ;if(g==="now"||g==="extra"||g==="practice"){if(N&&!c.active(N))throw Error("请先重新启用来源");if(N?.start&&I<N.start&&!await Je(N,I))return;const e=T.tasks.filter(e=>N?e.source===w:e.rule===w)
 ;const t=e.filter(e=>e.day===I&&bc(e));if(g==="now"&&e.length||g==="practice"&&t.length>1)return N?Ne(N,T,true):De("选择这一次",y(t,e=>ee(e,T)));const n=g==="practice"?t[0]||c.create(T,I,{...R,id:""},{
-rule:w,series:R.series||w,instance:X()}):c.create(T,I,N);if(g==="extra"){const e=await gr("今天额外做哪一步？",N.title);if(!e?.trim())return;n.title=e.trim();n.custom=true}return Ze(T,n)}if(g==="start"){
+rule:w,series:R.series||w,instance:Z()}):c.create(T,I,N);if(g==="extra"){const e=await gr("今天额外做哪一步？",N.title);if(!e?.trim())return;n.title=e.trim();n.custom=true}return Xe(T,n)}if(g==="start"){
 if(L.pending)return Ge(L);if(!await Je(s(T.sources,L.source),I,L.day===I))return;if(L.day>I){const e=await hr({title:"提前做「"+L.title+"」？",body:"原排 "+L.day,
-options:[["1","移动到今天","原日期不再安排"],["2","今天额外做一步","保留原安排"]]});if(e==="1"){if(!await Ve(T,L,I,F,false))return;if(L.cancelled){await C(T,F);V();render(true);return}
-}else if(e==="2")return Ze(T,c.create(T,I,L,{source:L.source||"",rule:L.rule||"",series:L.series||"",instance:X()}));else return}else if(L.day<I){const e=await Qe(T,L,I);await We(L,F)
-;return Ze(T,Ye(T,L,I,e),F)}return Ze(T,L,F)}if(g==="savePause"){const e=Hc(L);e.note=z.note;return Bc(e,()=>{delete n[Se];a();V();render(true)})}switch(g){case"saveGoal":{
-if(!z.title.trim())throw Error("请写下方向");if(w)Object.assign(s(T.directions,w),z);else T.directions.push({...z,id:X()});break}case"locate":if(tt())throw Error("出行中请通过到达或改道确认位置");T.here=w;delete T.choice
+options:[["1","移动到今天","原日期不再安排"],["2","今天额外做一步","保留原安排"]]});if(e==="1"){if(!await Ve(T,L,I,F,false))return;if(L.cancelled){await q(T,F);V();render(true);return}
+}else if(e==="2")return Xe(T,c.create(T,I,L,{source:L.source||"",rule:L.rule||"",series:L.series||"",instance:Z()}));else return}else if(L.day<I){const e=await Qe(T,L,I);await We(L,F)
+;return Xe(T,Ye(T,L,I,e),F)}return Xe(T,L,F)}if(g==="savePause"){const e=Hc(L);e.note=z.note;return Bc(e,()=>{delete n[Se];a();V();render(true)})}switch(g){case"saveGoal":{
+if(!z.title.trim())throw Error("请写下方向");if(w)Object.assign(s(T.directions,w),z);else T.directions.push({...z,id:Z()});break}case"locate":if(tt())throw Error("出行中请通过到达或改道确认位置");T.here=w;delete T.choice
 ;break;case"select":T.choice={id:w,day:I,place:O(T,r().current())};break;case"saveSource":{
-if(!z.title.trim()||z.clock&&(!z.due||!/^([01]\d|2[0-3]):[0-5]\d$/.test(z.clock)))throw Error("请填写标题，有具体时刻还需截止日");const e=Z(N),t=N||{id:X(),state:"未开始"}
-;for(const e of["title","due","clock","start","from","directionId","value","sub"])t[e]=z[e].trim();qe(t,z);if(!N)T.sources.unshift(t)
+if(!z.title.trim()||z.clock&&(!z.due||!/^([01]\d|2[0-3]):[0-5]\d$/.test(z.clock)))throw Error("请填写标题，有具体时刻还需截止日");const e=X(N),t=N||{id:Z(),state:"未开始"}
+;for(const e of["title","due","clock","start","from","directionId","value","sub"])t[e]=z[e].trim();Ce(t,z);if(!N)T.sources.unshift(t)
 ;const n=T.tasks.filter(e=>e.source===w&&w&&!Be(e)&&bc(e)&&e.day>=I);if(z.propagate&&n.length&&!await yr("核对以下未开始步骤，将分别更新仍沿用的地点和物品："+n.map(e=>e.day+e.title).join("、")))return;for(const a of n){
 if(!a.custom&&a.title===e.title)a.title=t.title;if(!z.propagate)continue
-;if(!a.inherited?.placeOverride&&JSON.stringify(E(a))===JSON.stringify(E(e))&&!!a.uncertain===!!e.uncertain)for(const e of["places","placeId","placeName","uncertain"])a[e]=Z(t[e])
-;if(!a.inherited?.itemOverride&&M(a)===M(e))a.items=Z(t.items)}if(z.attend){if(!z.startTime||!z.endTime)throw Error("请填写出席时段");if(!await Je(t,z.day))return;W=c.create(T,z.day,t);const e=await Ue(W,{
+;if(!a.inherited?.placeOverride&&JSON.stringify(E(a))===JSON.stringify(E(e))&&!!a.uncertain===!!e.uncertain)for(const e of["places","placeId","placeName","uncertain"])a[e]=X(t[e])
+;if(!a.inherited?.itemOverride&&M(a)===M(e))a.items=X(t.items)}if(z.attend){if(!z.startTime||!z.endTime)throw Error("请填写出席时段");if(!await Je(t,z.day))return;W=c.create(T,z.day,t);const e=await Ue(W,{
 ...z,fixed:true});if(!e)return;F.push(...e)}if(!N&&l.filter==="已归档")l.filter="全部";break}case"saveDay":case"savePractice":case"saveTaskFx":{if(z.estimate&&+z.estimate<1)throw Error("预计时长请填写正数")
 ;if(!z.title.trim()||!se(z.day))throw Error("请填写行动和日期");if(!await Je(N||s(T.sources,L?.source),z.day))return;W=L||c.create(T,z.day,N||(R?{...R,id:""}:{}),{title:z.title.trim(),...R?{rule:w,
-series:R.series||w,instance:X()}:{}});if(L&&L.day!==z.day)throw Error("日期已改变");const e=D(W),t=M(W);qe(W,z);W.inherited={placeOverride:!!W.inherited?.placeOverride||e!==D(W),
+series:R.series||w,instance:Z()}:{}});if(L&&L.day!==z.day)throw Error("日期已改变");const e=D(W),t=M(W);Ce(W,z);W.inherited={placeOverride:!!W.inherited?.placeOverride||e!==D(W),
 itemOverride:!!W.inherited?.itemOverride||t!==M(W)};W.title=z.title.trim();W.updatedAt=Date.now();W.custom=W.title!==s(T.sources,W.source)?.title;if(L)L.exception=true
 ;if(z.primary)T.primary[z.day]=W.id;else if(T.primary[z.day]===W.id)delete T.primary[z.day];const n=await Ue(W,z);if(!n)return;F.push(...n);break}case"saveRule":if(!await Fe(T,R,Pe(z)))return;break
 ;case"toggleRule":if(!await Fe(T,R,{...R,start:I,paused:!R.paused}))return;break;case"saveSlot":{if(!z.startTime)throw Error("请填写时刻");const e=await Ue(L,z,k);if(!e)return;F.push(...e);L.exception=true
@@ -2848,20 +2871,20 @@ itemOverride:!!W.inherited?.itemOverride||t!==M(W)};W.title=z.title.trim();W.upd
 if(T.primary[L.day]===w)delete T.primary[L.day];else T.primary[L.day]=w;break;case"saveMove":{if(!await Je(s(T.sources,L.source),z.day))return;if(Be(L)){await We(L,F);L.next=z.next
 ;W=Ye(T,L,z.day,await Qe(T,L,z.day))}else{if(!await Ve(T,L,z.day,F,z.keep))return;W=L}break}case"done":case"saveResult":{if(Dc(L).running||!bc(L))throw Error("请先停止计时或恢复行动")
 ;const e=g==="done"?"做完这一步":z.outcome;if(!e)throw Error("请先选择本次结果");L.pending=false;L.outcome=e;L.feedback=z.feedback??L.feedback??"";L.next=z.next??L.next??"";(L.resultLog??=[]).push({day:I,
-outcome:e,feedback:L.feedback,next:L.next,id:X()});const t=s(T.sources,L.source);if(c.active(t)&&["完成了一部分","做完这一步"].includes(e)){t.state="推进中";delete t.derivedProgress}
+outcome:e,feedback:L.feedback,next:L.next,id:Z()});const t=s(T.sources,L.source);if(c.active(t)&&["完成了一部分","做完这一步"].includes(e)){t.state="推进中";delete t.derivedProgress}
 if(["做完这一步","整件任务也已完成"].includes(e)){L.done=true;L.completedAt=Date.now();L.finishedDay=z.finishedDay||I;if(L.finishedDay>I)throw Error("不能补登未来完成");await We(L,F)
 ;if(e==="整件任务也已完成"&&!await Ke(T,t,"已完成",F))return}else if(e==="暂时搁置"){L.held=true;await We(L,F)}else if(z.follow){const e=z.follow==="tomorrow"?U(I,1):z.later;if(!await Je(t,e))return;await We(L,F)
-;W=Ye(T,L,e,await Qe(T,L,e))}break}case"withdraw":case"promote":if(!L.source&&!L.rule){const e={id:X(),title:L.title,state:Be(L)?"推进中":"未开始",places:E(L),placeId:L.placeId||"",
-placeName:L.placeName||"",items:Z(L.items)};T.sources.unshift(e);L.source=e.id}if(g==="withdraw"){if(!await yr(L.day+" "+L.title+" 将退出日程，历史投入保留。","撤下这一步",true))return;await We(L,F);L.cancelled=true
+;W=Ye(T,L,e,await Qe(T,L,e))}break}case"withdraw":case"promote":if(!L.source&&!L.rule){const e={id:Z(),title:L.title,state:Be(L)?"推进中":"未开始",places:E(L),placeId:L.placeId||"",
+placeName:L.placeName||"",items:X(L.items)};T.sources.unshift(e);L.source=e.id}if(g==="withdraw"){if(!await yr(L.day+" "+L.title+" 将退出日程，历史投入保留。","撤下这一步",true))return;await We(L,F);L.cancelled=true
 ;L.exception=true}break;case"bind":(L.sourceLog??=[]).push(L.source||"");L.source=k;break;case"undo":if(!await $e(T,L))return;break;case"closeSource":if(!await Ke(T,N,k,F))return;break;case"archive":
 N.archived=!N.archived;break;case"reopen":N.archived=false;N.state="推进中";break;default:throw Error("操作已失效")}if(T.choice){const e=s(T.tasks,T.choice.id)
 ;if(!e||!c.usable(e)||e.day!==T.choice.day||T.choice.day!==I||T.choice.place!==O(T,r().current()))delete T.choice}if(L&&!bc(L)&&T.primary[L.day]===w)delete T.primary[L.day]
-;if(q!==S.meta.planning||I!==J())throw Error("记录或日期已变，请重新核对");await C(T,F,true,[],Se?[[e,Se]]:[]);if(Se)delete n[Se];V();render(true);if(g==="saveResult")le("已保存执行结果")
+;if(C!==S.meta.planning||I!==J())throw Error("记录或日期已变，请重新核对");await q(T,F,true,[],Se?[[e,Se]]:[]);if(Se)delete n[Se];V();render(true);if(g==="saveResult")le("已保存执行结果")
 ;if(g==="closeSource")le("整件任务"+k+"，历史投入已保留");if(W&&W.day!==ge||W&&ye==="plan")De("已安排到 "+W.day,p(W.title)+f("day","查看当天",W.day))}function tt(){return r().current().trip}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-flow]");if(!t)return;e.preventDefault();ke(async()=>{try{await et(t)}catch(e){if(Xr().open)so(e.message);else le(e.message)}})})
+document.addEventListener("click",e=>{const t=e.target.closest("[data-flow]");if(!t)return;e.preventDefault();ke(async()=>{try{await et(t)}catch(e){if(Zr().open)so(e.message);else le(e.message)}})})
 ;let nt,at;async function st(){if(!pe||document.hidden)return;window.dispatchEvent(new Event("stream:minute"))
-;if(t.busy||to.busy||Xr().open||mr||document.body.classList.contains("page-sliding"))return;const e=J(),n=i(),a=n.rules.length?Z(n):n
-;if(a.rules.length&&c.generate(a,[...c.range(e,14),...ye==="tl"?c.range(W(ge),7):[]])){await ke(async()=>{await C(a);render(true)})}const s=Math.floor(Date.now()/6e4)
+;if(t.busy||to.busy||Zr().open||mr||document.body.classList.contains("page-sliding"))return;const e=J(),n=i(),a=n.rules.length?X(n):n
+;if(a.rules.length&&c.generate(a,[...c.range(e,14),...ye==="tl"?c.range(W(ge),7):[]])){await ke(async()=>{await q(a);render(true)})}const s=Math.floor(Date.now()/6e4)
 ;const r=[e,B(new Date),Fo(S.meta.timer),...a.sources.filter(e=>e.due&&c.outstanding(e)).map(T)].join("/")
 ;if(document.activeElement?.matches("input,textarea,select")||document.body.classList.contains("page-sliding"))return
 ;if((at!==undefined&&at!==r||nt!==undefined&&nt!==s&&(ye==="home"&&_(".fx.action-page")||ye==="tl"&&l.mode==="day"))&&["home","plan","tl"].includes(ye))render(true);at=r;nt=s}
@@ -2875,17 +2898,17 @@ if(document.hidden||!pe)return;const e=new Date;if(nt!==Math.floor(+e/6e4)||at?.
 ;_("#tl-owner").textContent=e+" "+a+" · "+(a<"04:00"?"次日凌晨 · ":"")+"归入 "+r+" 日计划";if(n==="tl"){const e=o?P(o):xc(r).filter(e=>!e.taskId)
 ;_("#tl-part").innerHTML=I("","不指定")+y(e,e=>I(e.id,e.date+" "+H(e)+" "+e.label,e.parts.some(e=>e.row.id===t.planId)?e.id:""))
 ;if(t.planId&&!_("#tl-part").value&&t.taskId===o?.id)_("#tl-part").insertAdjacentHTML("beforeend",I(t.planId,"保留旧关联",t.planId))}};_("#tl-link").onchange=a;_("#tl-start").onchange=a;a()}
-async function lt(e,t){const{date:n,row:a,kind:r}=t,o=Z(i()),d=_("#tl-link").value,u=c.belongs(n,e.start);if(t.base!==S.meta.planning)throw Error("计划已改变，请重新核对")
+async function lt(e,t){const{date:n,row:a,kind:r}=t,o=X(i()),d=_("#tl-link").value,u=c.belongs(n,e.start);if(t.base!==S.meta.planning)throw Error("计划已改变，请重新核对")
 ;if(t.opened!==J()+" "+B(new Date)&&!await yr("已跨日，仍保存至 "+n+" "+e.start+"？"))return false;if(r==="tl"){const t=_("#tl-part").value
 ;if((a.taskId||"")!==d||(a.planId||"")!==t)e.linkLog=[...a.linkLog||[],{taskId:a.taskId||"",planId:a.planId||"",at:Date.now()}];delete e.taskId;delete e.planId;if(d)e.taskId=d;if(t)e.planId=t
 ;e.actualPlace=_("#tl-place").value.trim();e.budget=_("#tl-budget").value;return}if(!d&&!a.taskId)return;if(!d){delete e.taskId;e.src="manual";return}const f=d==="new"?c.create(o,u,{},{title:e.label
 }):s(o.tasks,d);if(!bc(f)||f.day!==u)throw Error("请选择 "+u+" 的有效日任务");if(a.taskId&&a.taskId!==d)throw Error("请先解除原关联再改绑");const p=Ec(f,{...e,id:a.id||"",append:!a.taskId,label:e.label||f.title},true)
-;l.owner=u;l.civil=n;return Bo([],Xe(o,p))}return Object.assign(l,{detail:e=>Re(e,i()),legacy:(e,t)=>et({dataset:{flow:e,key:t}}),links:ot,bindLinks:ct,linkValue:lt,actualPlace:rt,
+;l.owner=u;l.civil=n;return Bo([],Ze(o,p))}return Object.assign(l,{detail:e=>Re(e,i()),legacy:(e,t)=>et({dataset:{flow:e,key:t}}),links:ot,bindLinks:ct,linkValue:lt,actualPlace:rt,
 otherDay:e=>Re(e,i()),pool:re,calendar:ve,deadlines:me,home:be,showHome:we,button:d,ensure:st})})();function re(){if(t.part==="pool")return ie.pool();const e=i()
 ;return t.part==="week"?ae(t.day,e):ne(t.day,e).replace('<div class="leaf-tabs">','<div class="leaf-tabs">'+ie.button("pool","任务堆"))}const oe=(()=>{
 const e="stream20-interrupt-draft",n="stream20-quick-draft",a="stream20-flow-draft";let l="",d="";const u=()=>{const e=S.meta.reflows?.records?.at(-1);return[e?.id,e?.undoneAt].join("/")}
-;function f(){try{if(D.flow){l||=X();const e=JSON.stringify({...D.flow,owner:l,revision:u()});pt.setItem(a,e)}else{if(m(a)?.owner===l)pt.removeItem(a);l="";d=""}}catch{le("浏览器无法保存日程草稿，请在关闭前核对。")}}
-function p(){d="";try{const e=m(a);if(e?.day===J()&&e.edits&&typeof e.edits==="object"){l=e.owner||X();if(e.revision===u()){const t=new Map(Tf.info().tasks.map(e=>[e.id,e]))
+;function f(){try{if(D.flow){l||=Z();const e=JSON.stringify({...D.flow,owner:l,revision:u()});pt.setItem(a,e)}else{if(m(a)?.owner===l)pt.removeItem(a);l="";d=""}}catch{le("浏览器无法保存日程草稿，请在关闭前核对。")}}
+function p(){d="";try{const e=m(a);if(e?.day===J()&&e.edits&&typeof e.edits==="object"){l=e.owner||Z();if(e.revision===u()){const t=new Map(Lf.info().tasks.map(e=>[e.id,e]))
 ;const n=Object.entries(e.edits).filter(([e,n])=>{const a=t.get(e);return a&&n.original===JSON.stringify([a.title,a.start,a.end])})
 ;d=n.length<Object.keys(e.edits).length?"有事项已变动，只恢复了仍匹配的输入。请重新核对。":"已找回上次的输入，请重新预览。";return{day:e.day,until:e.until,edits:Object.fromEntries(n)}}d="上次预览后日程已经更新。请按当前安排重新选择。"}}catch{
 d="上次的日程草稿未能读取。原计划未受影响。"}return{day:J(),until:"",edits:{}}}const m=e=>{try{return JSON.parse(pt.getItem(e)||"null")}catch{return null}};function h(e,t){try{
@@ -2910,15 +2933,15 @@ const i=L(s,x+(s==="pauseCancel"?"取消":s==="restartBack"?"今天":"返回"),"
 ;return ee(e.edit?"修改说明":"被打断了",'<p class="pause-task">'+R(t?.title||e.display||"原任务")+"</p>"+i+M(r),n?N("pauseSave","核对中断时间"):a?L("pauseCancel","返回今天")+N("copyPause","选中文字"):'<span class="pause-moment">'+(s?K(e.at)+"　停在这里":"")+"</span>"+N("pauseEmpty","先停下",!o||e.edit?"hidden":"")+N("pauseSave",e.edit?"保存修改":s?"保存并停下":"保存说明",o&&!e.edit?"hidden":""),"","pauseCancel")
 }function ne(){if(D.pause&&xt.pendingPause()?.id===D.pause.id){D.autofocus=false;G("");return}if(m(e)?.id===D.pause?.id)h(e,null);D.pause=null;D.autofocus=false;t.stopped="";t.mini="";G("")}
 function ae(t,n){const a=xt.pendingPause();if(a){D.pause={...a};G("pause",true);return}if(!t||!c(t))throw Error("请选择一件未完成的事。");D.pause={...Hc(t,n),display:t.title};h(e,D.pause);G("pause",true)}
-async function se(){const t=D.pause;if(!t)return;const n=_("#pause-note")?.value??t.note;t.note=n;h(e,t);if(xt.pendingPause()?.id===t.id){location.hash="records";return}q();await Bc({...t,
-note:n.trim()},ne)}const ie=e=>D.place??(e.trip?.phase==="arrived"?e.scene:e.trip?"":i().here||"");function re(e,t=Tf.info()){const n=new Set(t.fixed.filter(e=>!e.active&&e.taskId).map(e=>e.taskId))
+async function se(){const t=D.pause;if(!t)return;const n=_("#pause-note")?.value??t.note;t.note=n;h(e,t);if(xt.pendingPause()?.id===t.id){location.hash="records";return}C();await Bc({...t,
+note:n.trim()},ne)}const ie=e=>D.place??(e.trip?.phase==="arrived"?e.scene:e.trip?"":i().here||"");function re(e,t=Lf.info()){const n=new Set(t.fixed.filter(e=>!e.active&&e.taskId).map(e=>e.taskId))
 ;const a=i(),s=J(),r=ie(e);const l=e=>{const t=Nc(e.id);return(t?.note?32:t?12:0)+(e.id===a.primary[s]?16:0)+(e.placeId&&e.placeId===r?4:0)+(D.minutes<=15&&e.mini?2:0)}
 ;return o(s,a).filter(e=>c(e)&&!e.pending&&!e.uncertain&&!n.has(e.id)&&(!e.placeId||e.placeId===r||e.places?.includes(r))).sort((e,t)=>l(t)-l(e)||String(Nc(t.id)?.at||"").localeCompare(Nc(e.id)?.at||""))
 }function oe(e){const t=ie(e)
 ;return'<label class="leaf-picker restart-place">'+R(r().place(e,t)?.name||"选地点")+w+'<select id="restart-place" aria-label="我现在的位置">'+I("","不限地点",t)+r().enabled(e.places).map(e=>I(e.id,e.name,t)).join("")+"</select></label>"
 }const de=e=>e>=60?Math.floor(e/60)+" 小时"+(e%60?" "+e%60+" 分钟":""):e+" 分钟"
 ;const fe=()=>'<label for="quick-title" class="start-question">接下来想做什么？</label>'+'<textarea id="quick-title" rows="2" maxlength="240" enterkeyhint="done" placeholder="写下一件事">'+R(D.quick.title||"")+"</textarea>"
-;const me=()=>L("replan","调整接下来的安排"+v,"schedule-link")+L("rest","去看溪流");function he(e){const t=Tf.info(),n=t.gap,a=t.next;const s=re(e,t).length>0
+;const me=()=>L("replan","调整接下来的安排"+v,"schedule-link")+L("rest","去看溪流");function he(e){const t=Lf.info(),n=t.gap,a=t.next;const s=re(e,t).length>0
 ;const i='<div class="room"><div class="room-now"><span>现在</span><time>'+R(t.now)+"</time></div>"+(a?'<div class="next-fixed"><span>'+(n===0?"正在进行":"下一项固定安排")+"</span><b>"+R(a.start)+"　"+R(a.title)+"</b></div>":"")+"</div>"
 ;const r=a&&n!=null&&n>0?'<p class="open-gap">在这之前，还有 <b>'+de(n)+"</b></p>":M(n===0?"目前有固定安排，请按实际情况选择。":"还没有明确的下一项固定安排。")
 ;const l=e=>'<button type="button" data-minutes="'+e+'" '+(n>0&&e>n?"disabled":"")+">"+e+" <small>分钟</small></button>"
@@ -2926,7 +2949,7 @@ note:n.trim()},ne)}const ie=e=>D.place??(e.trip?.phase==="arrived"?e.scene:e.tri
 ;const u=D.custom?'<div class="own-minutes"><label><input id="own-minutes" type="number" inputmode="numeric" step="1" min="1" max="1440" placeholder="实际可用分钟" aria-label="实际可用分钟" value="'+R(D.own||"")+'"></label>'+L("useOwn","选好了"+v)+"</div>":""
 ;let f=i+(s?r+"<h2>现在可以拿出多长时间？</h2>"+d+u:(a?r:"")+(o(J()).some(t=>c(t)&&t.placeId&&ie(e)&&t.placeId!==ie(e))?M("这里暂时没有匹配的行动，可以切换地点。"):"")+fe())
 ;if(s)f+='<div class="fresh-links">'+L("writeQuick","直接写一件事"+v)+(S.meta.reflows?.records?.length?L("history","调整记录"):"")+"</div>";else f+='<div class="fresh-links">'+L("replan","调整安排"+v)+(S.meta.reflows?.records?.length?L("history","调整记录"):"")+"</div>"
-;return ee("重新开始",f,s?me():L("rest","去看溪流")+N("quickStart","开始行动"+b),oe(e))}function ge(e){if(!Number.isInteger(e)||e<1||e>1440)throw Error("请填入实际可用的分钟数。");const t=Tf.info()
+;return ee("重新开始",f,s?me():L("rest","去看溪流")+N("quickStart","开始行动"+b),oe(e))}function ge(e){if(!Number.isInteger(e)||e<1||e>1440)throw Error("请填入实际可用的分钟数。");const t=Lf.info()
 ;if(t.gap>0&&e>t.gap)throw Error("离下一项固定安排只有 "+t.gap+" 分钟，请缩短这一次。");D.minutes=e;D.day=t.day;D.fixedAtPick=t.next?.id;D.gapAtPick=t.gap;D.editStep=false;D.current=re(r().current(),t)[0]?.id
 ;G(D.current?"offer":"write",!D.current)}function ve(e,t){const a=m(n)||{};if(e){const n=a.drafts??={};if(t==null)delete n[e.id];else n[e.id]={version:D.editBasis,text:t}
 }else if(t==null)delete a.title;else a.title=t;delete a.steps;h(n,a);D.quick=a}const we=e=>Fc.resolve(e,{minutes:D.minutes});function be(e){const t=re(e),n=s(t,D.current)
@@ -2934,16 +2957,16 @@ note:n.trim()},ne)}const ie=e=>D.place??(e.trip?.phase==="arrived"?e.scene:e.tri
 ;const l=D.editStep&&!c,d=D.quick.drafts?.[n.id];const u=l&&d?.version===Fc.draftBasis(n)?d.text:a;const f=l?"写下眼前这一步":{mini:"可以先做这一小步",chosen:"这次先做",previous:"上次的行动",resume:"上次停在这里",
 scheduled:"这次的安排",running:"正在做"}[i]||"现在可以从这里开始"
 ;const p='<div class="offer-time">这次拿出 <b>'+D.minutes+" 分钟</b>"+L("chooseAgain","修改")+"</div>"+'<p class="leaf-kicker">'+f+"</p>"+(l?'<textarea id="quick-step" maxlength="480" aria-label="这次先做" rows="3">'+R(u)+"</textarea>":'<h2 class="offer-step">'+R(u)+"</h2>")+(u!==n.title?M("所属计划　"+R(n.title)):"")+(n.placeId?M("地点　"+R(r().place(e,n.placeId)?.name||n.placeName)):"")+(!l?'<div class="fresh-links">'+(c?"":L("shrink","再缩小一点"+v))+L("rest","去看溪流")+"</div>":"")
-;const m=l?L("keepOriginal","返回原行动")+N("shrink","保留这一步"):L("another","换一件")+N("quickStart",(c?"回到计时":o?"接着做":"开始行动")+b);return ee("重新开始",p,m,oe(e),"chooseAgain")}async function xe(){q()
-;const e=r().current(),n=Z(i()),a=J();const o=!!_("#quick-title");const c=_("#quick-title")?.value.trim();let l=s(n.tasks,D.current);if(o){if(!c)throw Error("写下一件现在想做的事。");l={id:X(),day:a,title:c,
+;const m=l?L("keepOriginal","返回原行动")+N("shrink","保留这一步"):L("another","换一件")+N("quickStart",(c?"回到计时":o?"接着做":"开始行动")+b);return ee("重新开始",p,m,oe(e),"chooseAgain")}async function xe(){C()
+;const e=r().current(),n=X(i()),a=J();const o=!!_("#quick-title");const c=_("#quick-title")?.value.trim();let l=s(n.tasks,D.current);if(o){if(!c)throw Error("写下一件现在想做的事。");l={id:Z(),day:a,title:c,
 placeId:"",first:"",mini:"",criteria:"",when:"",items:[],createdAt:Date.now(),done:false,cancelled:false};n.tasks.push(l);ue(n,a)}else{if(!l||!s(re(e),l.id))throw Error("今天的安排有变化，请返回重新选择。")
-;const t=Tf.info();if(t.day!==D.day||t.next?.id!==D.fixedAtPick||t.gap===0&&D.gapAtPick!==0)throw Error("已进入新的时段，请返回重新选择时间。")
+;const t=Lf.info();if(t.day!==D.day||t.next?.id!==D.fixedAtPick||t.gap===0&&D.gapAtPick!==0)throw Error("已进入新的时段，请返回重新选择时间。")
 ;if(t.next&&t.gap>0&&t.gap<D.minutes)throw Error("现在离下一项安排还有 "+t.gap+" 分钟，请重新选时间。")}if(D.editStep&&!o)throw Error("请先保留或返回原行动。");const d=o?c:we(l).step;n.home={key:T(e),selected:l.id,show:true,
 viaRestart:true,step:d};const u=[["meta","planning",n]];const f=()=>{ve(o?null:l,null);D.current=null;t.mini="";t.stopped="";G("")};if(Dc(l).running){await ao(u);f()}else await jc(l,false,{rows:u,
 afterCommit:f,label:d,step:d})}function Se(e){
 return e.fixed.length?'<h3>保持不变</h3><div class="fixed-times">'+e.fixed.map(e=>"<div><time>"+R(e.start+"–"+e.end)+"</time><span>"+R(e.title)+"</span><small>"+R(e.why||"固定")+"</small></div>").join("")+"</div>":""
 }function Ie(e){if(e.errors?.length)return R(e.errors[0]);if(e.available==null)return"由你决定最晚安排到几点。睡眠、用餐和路程请另留时间。";return"这段时间里，日程空白合计 "+de(e.available)+"。只安排你选的事。"}function Ee(){
-const e=D.flow,t=Tf.info(e.until);const n=t.tasks.map(t=>{const n=e.edits[t.id]||{},a=n.mode||"keep";const s=t.start?t.start+"–"+t.end+" · "+t.minutes+" 分钟":"未排时间"
+const e=D.flow,t=Lf.info(e.until);const n=t.tasks.map(t=>{const n=e.edits[t.id]||{},a=n.mode||"keep";const s=t.start?t.start+"–"+t.end+" · "+t.minutes+" 分钟":"未排时间"
 ;return'<article data-flow="'+R(t.id)+'" data-original="'+R(JSON.stringify([t.title,t.start,t.end]))+'"><div class="flow-line">'+"<div><strong>"+R(t.title)+"</strong><p>"+(t.primary?"重点　":"")+R(s)+"</p></div>"+'<select name="mode" aria-label="'+R(t.title)+' 的安排">'+I("keep","保留原样",a)+I("fit","调整时间",a)+(t.taskId?I("hold","暂时搁置",a):"")+I("tomorrow","移到明天",a)+"</select></div>"+'<div class="flow-fields" '+(a==="fit"?"":"hidden")+">"+'<div class="leaf-pair"><label>本次分钟数<input inputmode="numeric" type="number" min="1" max="1440" name="minutes" placeholder="手动填写" value="'+R(n.minutes??(t.minutes||""))+'"></label>'+'<label>从几点开始<input type="time" name="start" value="'+R(n.start)+'"></label></div>'+'<label>这次先做什么<input type="text" name="label" maxlength="160" placeholder="可选，保留原任务" value="'+R(n.label)+'"></label></div></article>'
 }).join("")
 ;const a=(d?M(d):"")+'<div class="flow-until"><label for="flow-until">今天最晚安排到</label><input id="flow-until" type="time" value="'+R(e.until)+'" aria-label="今天最晚安排到"></div>'+'<p id="free-total" class="leaf-note">'+Ie(t)+"</p>"+(n?"<h3>可以调整</h3>"+n:M("没有可调整的事项。可在计划或时序里标明哪些时间可以调整。"))+Se(t)+'<p class="leaf-note">原安排不会自动更改。填了截止时间，才会在这之前找连续空档。</p>'
@@ -2958,53 +2981,53 @@ failed:"未能按要求调整",adjusted:t?"已调整":"本次调整",held:"暂�
 ;return i.length?"<h3>"+t+"</h3>"+i.map(s).join(""):""}).join("")}function Me(){const e=D.preview
 ;const t=e.errors?.length?e.errors:!e.changed&&!e.rows.some(e=>e.outcome==="failed"||e.reason)?["没有需要变更的时段。"]:[];const n=[D.recheck,...t,...e.risks||[]].filter(Boolean)
 ;const a=(n.length?'<div class="review-alert" role="alert">'+[...new Set(n)].map(e=>M(R(e))).join("")+"</div>":"")+Oe(e)+Se(e)
-;return ee("调整前后",a,L("replan","返回修改")+N("applyFlow",D.recheck?"确认新安排":"确认应用",e.errors?.length||!e.changed?"disabled":""),L("restartBack","放弃"),"replan")}function Ae(e){const t=Tf.history()
+;return ee("调整前后",a,L("replan","返回修改")+N("applyFlow",D.recheck?"确认新安排":"确认应用",e.errors?.length||!e.changed?"disabled":""),L("restartBack","放弃"),"replan")}function Ae(e){const t=Lf.history()
 ;const n=t.map((e,t)=>{const n=e.rows.filter(e=>e.changed);const a=e.canUndo?L("undoFlow",g+"撤销本次调整","undo-link",'data-key="'+R(e.id)+'"'):e.undoneAt?M("已撤销"):""
 ;return'<details class="flow-log" '+(t?"":"open")+"><summary>"+V(e.day)+"　"+K(e.at)+"　"+n.length+" 项"+w+"</summary>"+Oe(e,true)+a+"</details>"}).join("")
 ;return ee(e?"已调整":"调整记录",n||M("还没有确认过日程调整。"),L("replan","再调整")+N("restartBack","回到今天"),"",e?"restartBack":"chooseAgain")}function je(n,a,s=false){if(!D.panel)return"";if(D.panel==="pause"){
 const n=D.pause,a=Lc(n.taskId);if(!t.busy&&a&&(a.id===n.id||a.editId===n.id)){if(s)return"";if(m(e)?.id===n.id)h(e,null);D.pause=null;D.panel="";return""}return te()}if(D.panel==="choose")return he(a)
-;if(D.panel==="offer"||D.panel==="write")return be(a);if(D.panel==="flow")return Ee();if(D.panel==="compare")return Me();return Ae(D.panel==="applied")}async function qe(e){
-if(!e||!c(e)||e.day>J())return;const n=Z(i()),a=r().current();if(e.day===J())n.choice={day:e.day,id:e.id,place:ie(a)};n.home={key:T(a),selected:e.id,show:true,viaRestart:true,fromPast:e.day<J()}
-;await C(n,[],false);t.mini="";t.stopped="";if(!D.pause)D.panel="";location.hash="home"}const Ce={interrupt:e=>ae(e,false),editResume:e=>ae(e,true),pauseCancel:ne,pauseSave:se,pauseEmpty:se,
+;if(D.panel==="offer"||D.panel==="write")return be(a);if(D.panel==="flow")return Ee();if(D.panel==="compare")return Me();return Ae(D.panel==="applied")}async function Ce(e){
+if(!e||!c(e)||e.day>J())return;const n=X(i()),a=r().current();if(e.day===J())n.choice={day:e.day,id:e.id,place:ie(a)};n.home={key:T(a),selected:e.id,show:true,viaRestart:true,fromPast:e.day<J()}
+;await q(n,[],false);t.mini="";t.stopped="";if(!D.pause)D.panel="";location.hash="home"}const qe={interrupt:e=>ae(e,false),editResume:e=>ae(e,true),pauseCancel:ne,pauseSave:se,pauseEmpty:se,
 copyPause:()=>{_("#pause-note").select()},resumeTask:async e=>{if(!e||!Nc(e.id))throw Error("这件事已经更新，请重新打开。");t.stopped="";t.mini="";await jc(e,false,{afterCommit:()=>{render(true)
-;_(".leaf-scroll")?.scrollTo(0,0)}})},findResume:qe,restart:()=>{D.minutes=null;D.place=null;D.custom=false;D.current=null;D.own="";D.flow=null;D.preview=null;G("choose")},restartBack:()=>{if(D.flow){
+;_(".leaf-scroll")?.scrollTo(0,0)}})},findResume:Ce,restart:()=>{D.minutes=null;D.place=null;D.custom=false;D.current=null;D.own="";D.flow=null;D.preview=null;G("choose")},restartBack:()=>{if(D.flow){
 D.flow=null;f()}D.preview=null;G("")},rest:()=>_("#breathe").click(),chooseAgain:()=>{D.custom=false;D.editStep=false;G("choose")},custom:()=>{D.custom=!D.custom;G("choose",D.custom)},
 useOwn:()=>ge(Number(_("#own-minutes")?.value)),writeQuick:()=>G("write",true),another:()=>{const e=re(r().current()),t=e.findIndex(e=>e.id===D.current);D.editStep=false;if(e.length<2){G("write",true)
 ;return}D.current=e[(t+1)%e.length].id;G("offer")},keepOriginal:()=>{D.editStep=false;G("offer")},shrink:async()=>{const e=s(i().tasks,D.current);if(!c(e))throw Error("任务已经改变，请重新选择。");if(D.editStep){
-q();await Fc.accept(e,_("#quick-step").value,D.editBasis);ve(e,null);D.editStep=false}else{D.editBasis=Fc.draftBasis(e);D.editStep=true}G("offer",D.editStep)},quickStart:xe,replan:()=>{
+C();await Fc.accept(e,_("#quick-step").value,D.editBasis);ve(e,null);D.editStep=false}else{D.editBasis=Fc.draftBasis(e);D.editStep=true}G("offer",D.editStep)},quickStart:xe,replan:()=>{
 if(!D.flow||D.flow.day!==J())D.flow=p();G("flow")},history:()=>G("history"),previewFlow:()=>{if(D.flow.day!==J())throw Error("已切换到新的记录日，请返回重新查看。");document.querySelectorAll("[data-flow]").forEach(De)
-;d="";D.recheck="";D.preview=Tf.preview(D.flow);G("compare");_(".leaf-scroll")?.scrollTo(0,0)},applyFlow:async()=>{try{await Tf.apply(D.preview)}catch(e){if(!e.preview)throw e;D.preview=e.preview
-;D.flow=e.options||D.flow;D.recheck=e.message;f();G("compare");return}D.preview=null;D.flow=null;f();G("applied")},undoFlow:async(e,t)=>{await Tf.undo(t.dataset.key);D.flow=null;f();D.preview=null
-;G("history")}};function Te(e,t,n,a){return Ce[e](a,t)}function Le(t){const n=t.target;if(!n.isConnected)return;if(n.id==="pause-note"&&D.pause){D.pause.note=n.value;h(e,D.pause)
+;d="";D.recheck="";D.preview=Lf.preview(D.flow);G("compare");_(".leaf-scroll")?.scrollTo(0,0)},applyFlow:async()=>{try{await Lf.apply(D.preview)}catch(e){if(!e.preview)throw e;D.preview=e.preview
+;D.flow=e.options||D.flow;D.recheck=e.message;f();G("compare");return}D.preview=null;D.flow=null;f();G("applied")},undoFlow:async(e,t)=>{await Lf.undo(t.dataset.key);D.flow=null;f();D.preview=null
+;G("history")}};function Te(e,t,n,a){return qe[e](a,t)}function Le(t){const n=t.target;if(!n.isConnected)return;if(n.id==="pause-note"&&D.pause){D.pause.note=n.value;h(e,D.pause)
 ;if(!D.pause.edit&&_("[data-do=pauseEmpty]")){_("[data-do=pauseEmpty]").hidden=!!n.value.trim();_("[data-do=pauseSave]").hidden=!n.value.trim()}}else if(n.id==="quick-title"||n.id==="quick-step"){
 if(n.id==="quick-title")ve(null,n.value);else if(D.editStep)ve(s(i().tasks,D.current),n.value)}else if(n.id==="own-minutes")D.own=n.value;else if(n.id==="flow-until"){D.flow.until=n.value;f()
-;_("#free-total").textContent=Ie(Tf.info(D.flow.until))}else if(n.closest("[data-flow]")&&D.flow){De(n.closest("[data-flow]"));f()}}document.addEventListener("input",Le)
+;_("#free-total").textContent=Ie(Lf.info(D.flow.until))}else if(n.closest("[data-flow]")&&D.flow){De(n.closest("[data-flow]"));f()}}document.addEventListener("input",Le)
 ;document.addEventListener("change",e=>{if(e.target.id==="restart-place"){D.place=e.target.value;D.editStep=false;if(D.panel==="offer")D.current=re(r().current())[0]?.id;G(D.panel)}else Le(e)})
 ;document.addEventListener("click",e=>{const t=e.target.closest("#restart-page [data-minutes]");if(t)ke(()=>ge(Number(t.dataset.minutes)))});document.addEventListener("submit",e=>{
-if(e.target.id==="flow-form"){e.preventDefault();ke(Ce.previewFlow)}});document.addEventListener("keydown",e=>{if(e.isComposing||!_("#restart-page")||!j()||Xr().open)return
-;if(e.key==="Enter"&&e.target.id==="own-minutes"){e.preventDefault();ke(Ce.useOwn)}if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)&&e.target.id==="pause-note"){e.preventDefault();ke(se)}
-if(e.key==="Escape"&&!e.defaultPrevented){if(D.panel==="pause")ne();else Ce.restartBack()}});let Ne=K(new Date);function _e(){if(!pe||document.hidden||t.busy||!D.panel||!j())return;const e=K(new Date)
+if(e.target.id==="flow-form"){e.preventDefault();ke(qe.previewFlow)}});document.addEventListener("keydown",e=>{if(e.isComposing||!_("#restart-page")||!j()||Zr().open)return
+;if(e.key==="Enter"&&e.target.id==="own-minutes"){e.preventDefault();ke(qe.useOwn)}if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)&&e.target.id==="pause-note"){e.preventDefault();ke(se)}
+if(e.key==="Escape"&&!e.defaultPrevented){if(D.panel==="pause")ne();else qe.restartBack()}});let Ne=K(new Date);function _e(){if(!pe||document.hidden||t.busy||!D.panel||!j())return;const e=K(new Date)
 ;if(Ne===e)return;Ne=e;if(D.panel==="choose"&&!document.activeElement?.matches("input,textarea,select"))render(true)
-;if(D.panel==="flow"&&_("#free-total"))_("#free-total").textContent=Ie(Tf.info(D.flow.until))}document.addEventListener("visibilitychange",_e);window.addEventListener("pageshow",_e)
+;if(D.panel==="flow"&&_("#free-total"))_("#free-total").textContent=Ie(Lf.info(D.flow.until))}document.addEventListener("visibilitychange",_e);window.addEventListener("pageshow",_e)
 ;window.addEventListener("river-time",_e);document.addEventListener("stream20:render",()=>{if(D.autofocus&&_("#restart-page"))Q()});return{page:je,entry:P,resumePage:Y,inPlan:U,lastNote:W,
-knows:e=>Object.hasOwn(Ce,e),handle:Te,error:$}})();function ce(e){if(!e.trip)return"";const t=r().missing(e);if(!t.length)return"";const n=t.filter(t=>e.trip.pickups?.includes(t.id))
+knows:e=>Object.hasOwn(qe,e),handle:Te,error:$}})();function ce(e){if(!e.trip)return"";const t=r().missing(e);if(!t.length)return"";const n=t.filter(t=>e.trip.pickups?.includes(t.id))
 ;const a=n.length?(e.trip.phase==="transit"?"到站再拿":"记得领取")+" · "+n.map(e=>R(e.name)).join("、"):"还有 "+t.length+" 件没带，查看清单";return k("leave",a+v,"leaf-missing")}function de(e=false){let t;try{
-t=r().current()}catch{return Cf.view()}const n=i();const a=oe.page(n,t,e);if(a)return a;if(ie.showHome(n,t))return ie.home(n,t)
-;let s=Cf.view().replace(/(<div class="pack-scroll"[^>]*>)/,e=>e+ie.deadlines(n,J(),true));if(S.meta.timer)s=s.replace(">当前行动<",">计时中<").replace(">看行动<",">计时中<");return s+oe.entry()}function ue(e,t){
-if(!s(o(t,e).filter(c),e.primary[t]))delete e.primary[t]}async function fe(o){z(o);const c=o.dataset.day,l=Z(i()),d=n[c].fields,f=o.dataset.edit;const p=s(l.tasks,f),m=r().current()
-;if(f!=="new"&&!p)throw Error("原任务已改变，请刷新确认。");if(!d.title.trim())throw Error("先写下一件想完成的事。");if(p?.day!==undefined&&p.day!==c)throw Error("计划日期已改变，请重新打开这件事。");const h=p||{id:X(),day:c,done:false,
+t=r().current()}catch{return Tf.view()}const n=i();const a=oe.page(n,t,e);if(a)return a;if(ie.showHome(n,t))return ie.home(n,t)
+;let s=Tf.view().replace(/(<div class="pack-scroll"[^>]*>)/,e=>e+ie.deadlines(n,J(),true));if(S.meta.timer)s=s.replace(">当前行动<",">计时中<").replace(">看行动<",">计时中<");return s+oe.entry()}function ue(e,t){
+if(!s(o(t,e).filter(c),e.primary[t]))delete e.primary[t]}async function fe(o){z(o);const c=o.dataset.day,l=X(i()),d=n[c].fields,f=o.dataset.edit;const p=s(l.tasks,f),m=r().current()
+;if(f!=="new"&&!p)throw Error("原任务已改变，请刷新确认。");if(!d.title.trim())throw Error("先写下一件想完成的事。");if(p?.day!==undefined&&p.day!==c)throw Error("计划日期已改变，请重新打开这件事。");const h=p||{id:Z(),day:c,done:false,
 cancelled:false,items:[],createdAt:Date.now()};if(!p)l.tasks.push(h);const y=p?r().itemText(m,p):""
 ;for(const e of["title","first","mini","criteria","when","placeId","focusId"])h[e]=String(d[e]||"").trim();h.placeName=h.placeId?u(m,h)?.name||h.placeName||d.placeName||"":""
 ;if(d.items!==y)h.items=d.items;h.updatedAt=Date.now();ue(l,c);const g=p&&Ic(p);const v=d.start||d.end||d.slot?{id:d.slot,start:d.start,end:d.end,cat:d.cat,flex:d.flex==="flex"}:null
 ;if(!!d.start!==!!d.end)throw Error("请同时填写开始和结束，或清除时间。");const w=Ec(h,g&&v?.id===g.id&&d.start===g.start&&d.end===g.end&&d.cat===g.cat&&v.flex===(g.flex===true)?undefined:v)
-;await C(l,w,true,[],[[e,c]]);delete n[c];a();t.edit=null;t.part="daily";render(true);_(".leaf-scroll")?.scrollTo(0,0)}async function me(e){
-const r=Z(i()),o=Object.fromEntries(new FormData(e)),c=e.dataset.day;if(!o.title.trim())throw Error("请写下一句话。");if(e.id==="direction-form"){const e=s(r.directions,o.directionKey)
-;if(e)e.title=o.title.trim();else r.directions.push({id:X(),title:o.title.trim(),paused:false})}else r.focuses.push({title:o.title.trim(),week:W(c),directionId:o.directionId||"",id:X()})
-;await C(r,[],false);if(n["week:"+c])delete n["week:"+c][e.id];a();t.dir=null;render(true)}async function he(e,n="",a=false,o=false){const c=Z(i()),l=r().copy(r().current());c.home={show:e,key:T(l),
-selected:n,finished:a,fromPast:!!(n&&s(c.tasks,n)?.day<J())};if(l.trip&&(o||l.trip.phase!=="transit"))l.trip.phase=e?"arrived":"leave";await C(c,[["meta",Mf,l]],false);t.mini="";t.stopped=""
-;if(ye!=="home")location.hash="home";else render(true)}async function ve(e,t){const n=Z(i()),a=s(n.tasks,t);if(!a||!["up","down","main"].includes(e))return;const r=a.day;if(e==="main")n.primary[r]=t
+;await q(l,w,true,[],[[e,c]]);delete n[c];a();t.edit=null;t.part="daily";render(true);_(".leaf-scroll")?.scrollTo(0,0)}async function me(e){
+const r=X(i()),o=Object.fromEntries(new FormData(e)),c=e.dataset.day;if(!o.title.trim())throw Error("请写下一句话。");if(e.id==="direction-form"){const e=s(r.directions,o.directionKey)
+;if(e)e.title=o.title.trim();else r.directions.push({id:Z(),title:o.title.trim(),paused:false})}else r.focuses.push({title:o.title.trim(),week:W(c),directionId:o.directionId||"",id:Z()})
+;await q(r,[],false);if(n["week:"+c])delete n["week:"+c][e.id];a();t.dir=null;render(true)}async function he(e,n="",a=false,o=false){const c=X(i()),l=r().copy(r().current());c.home={show:e,key:T(l),
+selected:n,finished:a,fromPast:!!(n&&s(c.tasks,n)?.day<J())};if(l.trip&&(o||l.trip.phase!=="transit"))l.trip.phase=e?"arrived":"leave";await q(c,[["meta",Af,l]],false);t.mini="";t.stopped=""
+;if(ye!=="home")location.hash="home";else render(true)}async function ve(e,t){const n=X(i()),a=s(n.tasks,t);if(!a||!["up","down","main"].includes(e))return;const r=a.day;if(e==="main")n.primary[r]=t
 ;if(e==="up"||e==="down"){const t=o(r,n).filter(e=>c(e)&&e.id!==l(r,n)?.id);const s=t[t.indexOf(a)+(e==="up"?-1:1)];if(s){const e=n.tasks.indexOf(a),t=n.tasks.indexOf(s);[n.tasks[e],n.tasks[t]]=[s,a]}
-}await C(n,[],false);render(true)}function we(e,t){requestAnimationFrame(()=>{const e=t.closest(".leaf-scroll");if(!e)return;const n=t.getBoundingClientRect(),a=e.getBoundingClientRect()
+}await q(n,[],false);render(true)}function we(e,t){requestAnimationFrame(()=>{const e=t.closest(".leaf-scroll");if(!e)return;const n=t.getBoundingClientRect(),a=e.getBoundingClientRect()
 ;if(n.bottom>a.bottom-8)e.scrollTop+=n.bottom-a.bottom+12;else if(n.top<a.top)e.scrollTop+=n.top-a.top-10})}async function be(e){const o=e.dataset.do,l=_("#plan-form"),d=i(),u=t.day
 ;const f=e.closest("[data-task]")?.dataset.task||_(".action-page")?.dataset.active;const p=s(d.tasks,f);if(o==="action"||o==="arrive"){ie.pack=false;ie.action=true}if(o==="leave")ie.pack=true
 ;if(p&&["move","toToday","cancelTask","done","restore","undoTask","finishTask"].includes(o)){return ie.legacy(["move","toToday"].includes(o)?"move":o==="cancelTask"?"withdraw":c(p)?"done":"undo",f)}
@@ -3016,10 +3039,10 @@ id:"new",fields:{focusId:s},details:true};a()}t.part="daily";t.edit=o==="edit"?f
 ;delete n[u];a();render(true);return}if(o==="details"||o==="timing"){const t=l.querySelector(".leaf-"+o);t.hidden=!t.hidden;e.setAttribute("aria-expanded",String(!t.hidden));z(l)
 ;if(!t.hidden)we(l,t.querySelector("label"));return}if(o==="unslot"){for(const e of["slot","start","end"])l.elements[e].value="";z(l);return}if(o==="dirEdit"||o==="pause"){
 const a=e.closest("[data-direction]").dataset.direction;if(o==="dirEdit"){t.dir=a;if(n[L()])delete n[L()]["direction-form"];render(true);_("#direction-form [name=title]").focus();return}
-const i=Z(d),r=s(i.directions,a);r.paused=!r.paused;return C(i,[],false)}if(o==="action"||o==="arrive"||o==="leave"){const e=d.home?.key===T(r().current())?d.home:{}
+const i=X(d),r=s(i.directions,a);r.paused=!r.paused;return q(i,[],false)}if(o==="action"||o==="arrive"||o==="leave"){const e=d.home?.key===T(r().current())?d.home:{}
 ;return he(o!=="leave",o==="leave"?f||"":o==="arrive"?"":e.selected||"",!!e.finished,o==="arrive")}if(o==="focus"){ie.pack=false;await ie.legacy("select",f);location.hash="home";return}if(o==="mini"){
 t.mini=t.mini===f?"":f;render(true);return}if(o==="resumeLater"){t.stopped="";render(true);return}if(o==="start"&&p){t.stopped="";const{step:e,source:n}=Fc.resolve(p,{mini:t.mini===f})
-;await jc(p,false,{step:e,label:n==="first"?p.title:e});return}if(o==="stop"){await qc(e=>{t.stopped=e;render(true)});return}return ve(o,f)}async function ke(e){if(t.busy||to.busy)return;t.busy=true
+;await jc(p,false,{step:e,label:n==="first"?p.title:e});return}if(o==="stop"){await Cc(e=>{t.stopped=e;render(true)});return}return ve(o,f)}async function ke(e){if(t.busy||to.busy)return;t.busy=true
 ;try{await e()}catch(e){const t=e?.message||"未能保存，输入仍然保留。",n=_("#plan-form .leaf-error");if(_("#restart-page"))oe.error(t);else if(n){n.textContent=t;we(null,n)}else le(t)}finally{t.busy=false}}
 document.addEventListener("click",e=>{const t=e.target.closest(".leaf [data-do],.pack [data-do],.restart-link");if(!t)return;e.preventDefault();ke(()=>be(t))});document.addEventListener("submit",e=>{
 if(!e.target.matches(".leaf form")||e.target.closest("#restart-page"))return;e.preventDefault();ke(()=>e.target.id==="plan-form"?fe(e.target):me(e.target))});document.addEventListener("input",e=>{
@@ -3036,7 +3059,7 @@ for(const e of document.querySelectorAll("#view [data-risks]"))e.open=Se.has(e.d
 window.visualViewport?.addEventListener("resize",Ee);window.addEventListener("resize",Ee);document.addEventListener("focusin",Ee);document.addEventListener("toggle",e=>{const t=e.target
 ;if(t.open&&t.matches("details.leaf-ops"))we(null,t)},true);function De(){if(!pe||document.hidden||t.busy)return;const e=J();if(e===t.lastDay)return;if(t.day===t.lastDay&&!n[L()]&&!t.edit)t.day=e
 ;t.lastDay=e;if(ye==="home"||ye==="plan")render(true)}document.addEventListener("visibilitychange",De);window.addEventListener("pageshow",De);window.addEventListener("focus",De);setInterval(De,15e3)
-;return{view:re,home:de,action:Fc.resolve,flow:ie}})();const Nf=(()=>{const e=()=>Cf.model;const t=()=>e().current();const n=t=>e().rules(t);const a=(e,t)=>n(e).find(e=>e.id===t)
+;return{view:re,home:de,action:Fc.resolve,flow:ie}})();const _f=(()=>{const e=()=>Tf.model;const t=()=>e().current();const n=t=>e().rules(t);const a=(e,t)=>n(e).find(e=>e.id===t)
 ;const s=(t,n)=>n==="fixed"?"所有出行":e().place(t,n)?.name||"原场景已移除";const i=e=>e==="leave"?"离开时":e==="before"?"出门前":"选择时机";const r=(e,t)=>R(s(e,t.scope))+" · "+i(t.kind);const o=e=>e?J(new Date(e)):""
 ;const c=e=>e?V(o(e)):"";const l={event:"单件复盘",day:"每日复盘",hyp:"假设"};const d={original:"原模板",unlink:"移除关联",save:"保存",create:"创建",add:"加入清单",edit:"修改",pause:"停用",resume:"恢复",link:"关联来源",keep:"继续保留",
 move:"调整顺序",rename:"改名",up:"上移",down:"下移"}
@@ -3046,11 +3069,11 @@ move:"调整顺序",rename:"改名",up:"上移",down:"下移"}
 ;const b=e=>"<h3>"+e+"</h3>";const k=encodeURIComponent;const x=()=>new URLSearchParams(location.hash.split("?")[1]);const I=(e,t="")=>"rule="+k(e)+(t?"&from="+k(t):"");const E=e=>{
 const t="#design"+(e?"?"+e:"");if(location.hash===t)render(true);else location.hash=t};const D=e=>E("week="+k(W(se(e)?e:J())))
 ;const O=(e,t,n="",a="")=>'<section class="design-page '+a+'"><header>'+e+'</header><div class="design-scroll" tabindex="-1">'+t+"</div>"+'<p class="design-error" role="alert" hidden></p>'+(n?"<footer>"+n+"</footer>":"")+"</section>"
-;const M=(e,t="",n="设计",a="")=>g("back",p+n,a)+"<h1>"+e+"</h1>"+(t||"<i></i>");const j=e=>e?"week="+k(e):"";const q=e=>JSON.stringify([e.updatedAt,e.scope,e.kind,e.index,e.name,e.off,e.sources])
-;let C=false,T=null,L=null,N=null,P=false;const H="stream20-design-draft";function z(){try{return JSON.parse(pt.getItem(H)||"null")}catch{return null}}function B(e){if(L?.token===e)L=null;try{
+;const M=(e,t="",n="设计",a="")=>g("back",p+n,a)+"<h1>"+e+"</h1>"+(t||"<i></i>");const j=e=>e?"week="+k(e):"";const C=e=>JSON.stringify([e.updatedAt,e.scope,e.kind,e.index,e.name,e.off,e.sources])
+;let q=false,T=null,L=null,N=null,P=false;const H="stream20-design-draft";function z(){try{return JSON.parse(pt.getItem(H)||"null")}catch{return null}}function B(e){if(L?.token===e)L=null;try{
 if(z()?.token===e)pt.removeItem(H)}catch{}}function F(e){if(!e.id&&!e.customName)e.name="";e.sources=[];delete e.basis;e.removed=true}function K(e){
 const t=t=>t?.sources?.some(t=>t.id===e.id&&t.type===e.type);if(t(L))F(L);const n=z();if(t(n)){F(n);try{pt.setItem(H,JSON.stringify(n))}catch{try{pt.removeItem(H)}catch{}}}}const Y=e=>{
-const t=e&&es(e);return(t?.raw||t)?.nextThen?.trim()||""};function $(){if(!L)return;try{pt.setItem(H,JSON.stringify(L))}catch{le("草稿暂留在这一页，浏览器没有保存它。")}}function Z(e){if(L?.token===e)return L
+const t=e&&es(e);return(t?.raw||t)?.nextThen?.trim()||""};function $(){if(!L)return;try{pt.setItem(H,JSON.stringify(L))}catch{le("草稿暂留在这一页，浏览器没有保存它。")}}function X(e){if(L?.token===e)return L
 ;const t=z();if(t?.token!==e||!Array.isArray(t.sources))return null;if(t.name===undefined)t.name="";else if(!t.basis&&t.sources.length)t.customName=true;if(t.sources.some(e=>!es(e))){F(t);L=t;$()}
 return L=t}function G(t,n){const a=n&&es(n),s=a?.raw||a;const i=(s?.nextIf||"").trim();const r=/离开|临走|离馆|离校|走出/.test(i);const o=/出门|出发|离家/.test(i)
 ;const c=e().enabled(t.places).filter(e=>i.includes(e.name));const l=c.length===1?c[0].id:c.length===0&&/所有出行|每次出门|每次出发/.test(i)?"fixed":"";return{scope:l,kind:r!==o?r?"leave":"before":"",name:Y(n),
@@ -3062,8 +3085,8 @@ if(t.removed)return{removed:true};const n=t.sources[0];if(!n)return null;if(!es(
 ;if(!t.id&&o.name!==t.name)m.push("动作")}const h=a?"不会带回原文。可以把余下内容另存为独立提醒。":m.length?"请重新核对"+m.join("、")+"。":"请重新核对这条提醒。"
 ;const y=a?"":c.type==="hyp"?"<p><small>当前假设</small><br>"+R(ae(es(c)))+"</p>":"<p><small>按最新复盘</small><br>"+f(o)+"</p>"
 ;return'<section class="ds-compare" role="alert"><strong>'+p+"</strong>"+v(h)+"<p><small>草稿"+(d?" · 你修改过":"")+"</small><br>"+f(t)+"</p>"+y+'<div class="ds-between">'+g("keep-draft",a?"转为独立草稿":"沿用草稿","","ds-link")+(!a&&c.type!=="hyp"?g("use-source","改用新版","","ds-link"):"")+"</div></section>"
-}function ne(e,n,a=""){const s=t();if(e&&!es(e))return le("原记录已移除。");const i=L||z();if(e&&!n&&!i?.id&&i?.sources?.some(t=>t.type===e.type&&t.id===e.id)){E("draft="+k(i.token));return}const r=X()
-;const o=n?{id:n.id,scope:n.scope,kind:n.kind,name:n.name,index:n.index,base:q(n),sources:e?[e]:[]}:G(s,e);L={...o,token:r,ws:a,...e?{basis:Q(s,e)}:{}};$();E("draft="+k(r))}function re(e,t){
+}function ne(e,n,a=""){const s=t();if(e&&!es(e))return le("原记录已移除。");const i=L||z();if(e&&!n&&!i?.id&&i?.sources?.some(t=>t.type===e.type&&t.id===e.id)){E("draft="+k(i.token));return}const r=Z()
+;const o=n?{id:n.id,scope:n.scope,kind:n.kind,name:n.name,index:n.index,base:C(n),sources:e?[e]:[]}:G(s,e);L={...o,token:r,ws:a,...e?{basis:Q(s,e)}:{}};$();E("draft="+k(r))}function re(e,t){
 const n=es(e);if(!n||P)return v(P?"原记录在另一页有变动，刷新后查看。":"原记录已移除。");const a=e.type==="day"?e.id.slice(0,10):n.date;const s=e.type==="event"?n.facts||n.title:e.type==="day"?n.raw?.C?.fact||n.raw?.q1:ae(n)
 ;const i=e.type==="event"?n.Dres?.hid:n.D?.hid;const r=(e,n)=>g("source",n+f,e,"ds-link",'data-index="'+t+'"')
 ;return'<div class="ds-source"><div class="ds-between"><span>'+(se(a)?V(a)+" · ":"")+l[e.type]+"</span>"+r(e.type,e.type==="hyp"?"查看假设":"查看原始复盘")+"</div>"+(typeof s==="string"&&s?"<p>"+R(ie(s,130))+"</p>":"")+(i&&S.hyps[i]?'<div class="ds-between"><span>关联假设</span>'+r("linked","查看假设")+"</div><p>"+R(ie(ae(S.hyps[i]),120))+"</p>":"")+"</div>"
@@ -3076,10 +3099,10 @@ const ce=e=>e?"进入检查 "+e.total+" 次 · 已勾选 "+e.done+" 次":"还没
 }function ue(e){const t=[...oe(e).values()].flatMap(e=>e.rows).filter(e=>e.key).sort((e,t)=>t.day.localeCompare(e.day))
 ;return O(M("过往检查"),v("这里保留每次出行结束时的动作原文。只有你写下的结果会记在这里。")+(t.map(de).join("")||v("还没有已结束的出行。")))}function fe(e){const t=S.meta[e]?.text||""
 ;eo('<div class="ds-note"><h2>这次有什么变化？</h2><p>可以留下一句事实，也可以暂时不判断。</p>'+'<textarea id="ds-feedback" rows="3" aria-label="这次的结果" placeholder="例如，回头时外套还在椅背上。">'+R(t)+"</textarea>"+'<div role="alert"></div><div>'+g("close-note","取消")+g("write-note","保存结果",e,"btn")+"</div>"+(t?"<p>清空后保存可移除这次结果。</p>":"")+"</div>")
-;_("#ds-feedback").focus()}async function me(e){const t=_("#ds-feedback").value.trim();if(!t&&!S.meta[e]){Qr();return}C=true;try{await ao([["meta",e,t?{text:t}:undefined]]);Qr();render(true)
+;_("#ds-feedback").focus()}async function me(e){const t=_("#ds-feedback").value.trim();if(!t&&!S.meta[e]){Qr();return}q=true;try{await ao([["meta",e,t?{text:t}:undefined]]);Qr();render(true)
 ;const n=_(".design-detail details");if(n)n.open=true;const a=Array.from(document.querySelectorAll(".design-scroll [data-ds=observe]")).find(t=>t.dataset.key===e)
 ;a?.closest("article")?.scrollIntoView({block:"nearest"});le(t?"已记下这次的结果。":"已移除这次的结果。")}catch(e){_(".ds-note [role=alert]").textContent=e.message.includes("另一个页面")?e.message:"未能保存，内容仍在这里。"}finally{
-C=false}}function he(t,n){const a=e=>!e.off&&!e.sceneOff;const s=n.filter(e=>!a(e));const i=n.filter(a)
+q=false}}function he(t,n){const a=e=>!e.off&&!e.sceneOff;const s=n.filter(e=>!a(e));const i=n.filter(a)
 ;const o=(e,n)=>n.length?b(e)+n.map(e=>g("detail","<span><small>"+r(t,e)+(e.sceneOff?" · 场景停用":"")+"</small>"+R(e.name)+"</span>"+f,e.id,"ds-row")).join(""):"";const c=[{id:"fixed",name:"所有出行",
 items:t.fixed},...t.places];const l=c.map(n=>{const a=n.items.filter(e=>!e.off),s=a.filter(n=>e().item(t,n.id).kind==="thing").length
 ;return g("template","<span>"+R(n.name)+"</span><small>"+(n.off?"已停用":s+" 件物品 · "+(a.length-s)+" 个动作")+"</small>"+f,n.id,"ds-place")}).join("");const d=L||z()
@@ -3115,33 +3138,33 @@ if(!a.scope||!a.kind)return v("选好场景和时机，就能看到插入位置�
 ;const m=ee(e,t)
 ;const h=(m?te(e,t,m):"")+'<div class="ds-grid"><label>适用场景<select id="design-scope"><option value="">请选择地点</option>'+o+"</select></label>"+'<div><span>出现时机</span><div class="ds-kind">'+c("before")+c("leave")+"</div></div></div>"+'<label class="ds-write">提醒自己做什么<textarea id="design-name" rows="2" placeholder="例如，回头看一眼椅背">'+R(t.name)+"</textarea></label>"+v("这是检查动作，不会放进背包。"+(s?.off?"保存后仍停用。":""))+'<div id="design-result">'+(m?"":Se(e,t))+"</div>"+(!s&&!n?g("things","需要携带物品？去编辑清单"+f,t.scope||e.scene,"ds-link"):"")
 ;return O(p,h,g("abandon",s?"取消修改":"放弃创建")+(m?g("to-compare","先核对来源","","ds-outline"):g("save",Ee(e,t),"","ds-primary")),"design-edit")}function Ee(t,n){
-const a=n.scope&&n.kind&&n.name.trim()?e().similar(t,n):[];return a.some(e=>e.exact)?"查看相同动作":n.id?"确认修改":a.length?"仍然单独创建":"确认加入清单"}function De(){if(!pe||!Cf)return"<p>正在打开清单…</p>";try{
-const e=t(),s=x();const i=se(s.get("from"))?s.get("from"):"";if(s.has("past"))return ue(e);if(s.has("draft"))return Ie(e,Z(s.get("draft")));if(s.has("rule"))return be(e,a(e,s.get("rule")),i)
+const a=n.scope&&n.kind&&n.name.trim()?e().similar(t,n):[];return a.some(e=>e.exact)?"查看相同动作":n.id?"确认修改":a.length?"仍然单独创建":"确认加入清单"}function De(){if(!pe||!Tf)return"<p>正在打开清单…</p>";try{
+const e=t(),s=x();const i=se(s.get("from"))?s.get("from"):"";if(s.has("past"))return ue(e);if(s.has("draft"))return Ie(e,X(s.get("draft")));if(s.has("rule"))return be(e,a(e,s.get("rule")),i)
 ;if(se(s.get("week")))return xe(e,n(e),s.get("week"));return he(e,n(e))}catch(e){return O("<h1>设计</h1>",v("这份清单暂时无法展示。原记录已保留。"))}}function Oe(){const e=t(),n=L;$()
 ;document.querySelectorAll("[data-ds=kind]").forEach(e=>e.setAttribute("aria-pressed",String(e.dataset.key===n.kind)));const a=ee(e,n);if(a){const t=_(".ds-compare")
 ;if(t)t.outerHTML=te(e,n,a);else render(true);return}_("#design-result").innerHTML=Se(e,n);_("[data-ds=save]").textContent=Ee(e,n);_(".design-error").hidden=true}function Me(e){const t=[]
 ;for(const n of e){if(!es(n)||P)throw Error("原记录已改变，请刷新后重新确认。");const e={event:"events",day:"days",hyp:"hyps"}[n.type],a=n.type==="day"?n.id.slice(0,10):n.id;t.push([e,a,S[e][a]])}return t}
-async function Ae(s,i,r=false){if(C)return;const o=t(),c=i.id&&a(o,i.id);const l=x(),d=l.get("week")||l.get("from")||r&&L.ws||"";const u=location.hash,f=r?L:null;if(f&&ee(o,f))throw Error("请先核对来源变化。")
-;if(f?.id&&s==="save"&&(!c||f.base!==q(c)))throw Error("这条设计已经改过。请放弃旧稿，核对最新内容后再编辑。");if(s==="save"&&(!i.kind||!i.scope))throw Error("请先选择地点和出现时机。");const p=e().design(o,s,i)
-;const m=new Set(n(o).map(e=>e.id));const h=s==="remove"?c:c?a(p,c.id):n(p).find(e=>!m.has(e.id));const y=Me(i.sources||[]);C=true;try{if(p!==o)await ao([["meta",Mf,p]],y,f?[[H]]:[]);T={id:h.id,
+async function Ae(s,i,r=false){if(q)return;const o=t(),c=i.id&&a(o,i.id);const l=x(),d=l.get("week")||l.get("from")||r&&L.ws||"";const u=location.hash,f=r?L:null;if(f&&ee(o,f))throw Error("请先核对来源变化。")
+;if(f?.id&&s==="save"&&(!c||f.base!==C(c)))throw Error("这条设计已经改过。请放弃旧稿，核对最新内容后再编辑。");if(s==="save"&&(!i.kind||!i.scope))throw Error("请先选择地点和出现时机。");const p=e().design(o,s,i)
+;const m=new Set(n(o).map(e=>e.id));const h=s==="remove"?c:c?a(p,c.id):n(p).find(e=>!m.has(e.id));const y=Me(i.sources||[]);q=true;try{if(p!==o)await ao([["meta",Af,p]],y,f?[[H]]:[]);T={id:h.id,
 text:ge(o,h,s)};N=null;if(f)B(f.token);if(location.hash!==u||ve)return;if(s==="remove"){E(j(d));le(T.text)}else if(l.get("week")||s==="keep"){render(true);le(s==="keep"?"已保留，检查方式不变。":T.text)
-}else if(l.get("rule")===h.id)render(true);else E(I(h.id,d))}finally{C=false}}function je(e){const t=/另一个页面|记录已经改变|请选择|请先|已停用|相同动作|已经改过|请写下|已改变|刷新|请检查/.test(e.message)?e.message:"本机保存失败，输入仍在，请重试。"
-;const n=_(".design-error");if(!n)return le(t);n.textContent=t;n.hidden=false}async function qe(s){const{ds:i,key:r}=s.dataset;if(C)return;const o=x(),c=o.get("week")||o.get("from")||""
+}else if(l.get("rule")===h.id)render(true);else E(I(h.id,d))}finally{q=false}}function je(e){const t=/另一个页面|记录已经改变|请选择|请先|已停用|相同动作|已经改过|请写下|已改变|刷新|请检查/.test(e.message)?e.message:"本机保存失败，输入仍在，请重试。"
+;const n=_(".design-error");if(!n)return le(t);n.textContent=t;n.hidden=false}async function Ce(s){const{ds:i,key:r}=s.dataset;if(q)return;const o=x(),c=o.get("week")||o.get("from")||""
 ;const l=t(),d=L;if(i!=="confirm")N=null;T=null;if(i==="back"){if(r==="@week"){we.weekKey=c;location.hash="week"}else E(r)
 }else if(i==="draft")E("draft="+k(r));else if(i==="reload")location.reload();else if(i==="to-compare")_(".ds-compare")?.scrollIntoView({block:"start"});else if(i==="keep-draft"||i==="use-source"){
 const e=ee(l,d);if(!e||P&&d.sources.length)return render(true);if(e.removed){if(d.sources.length)F(d);delete d.removed}else{d.basis=e.current;if(i==="use-source"){Object.assign(d,e.fresh)
 ;delete d.index;delete d.customName;delete d.customKind;delete d.customScope}else if(!d.id)d.customName=d.name!==e.fresh.name}$();render(true);if(_(".design-scroll"))_(".design-scroll").scrollTop=0
-}else if(i==="past")E("past=1");else if(i==="observe")fe(r);else if(i==="close-note")Qr();else if(i==="write-note")await me(r);else if(i==="template"||i==="things")Cf.openEditor(r);else if(i==="recent")D(r);else if(i==="new")ne();else if(i==="detail")E(I(r,c));else if(i==="edit"||i==="revise")ne(i==="revise"?d.sources[0]:null,a(l,r),c);else if(i==="source"){
+}else if(i==="past")E("past=1");else if(i==="observe")fe(r);else if(i==="close-note")Qr();else if(i==="write-note")await me(r);else if(i==="template"||i==="things")Tf.openEditor(r);else if(i==="recent")D(r);else if(i==="new")ne();else if(i==="detail")E(I(r,c));else if(i==="edit"||i==="revise")ne(i==="revise"?d.sources[0]:null,a(l,r),c);else if(i==="source"){
 const e=a(l,o.get("rule")).sources[Number(s.dataset.index)];if(P)throw Error("原记录有改动，请刷新。");const t=es(e);ts(r==="linked"?{type:"hyp",id:t?.Dres?.hid||t?.D?.hid}:e)}else if(i==="abandon"){
 const e=d.id?I(d.id,d.ws):j(d.ws);B(d.token);E(e)}else if(i==="kind"){if(d.kind!==r){d.kind=r;d.customKind=true;delete d.index;Oe()}}else if(i==="up"||i==="down"){
 const e=n(l).filter(e=>e.id!==d.id&&e.scope===d.scope&&e.kind===d.kind).length;d.index=Math.max(0,Math.min(e,(d.index??e)+(i==="up"?-1:1)));Oe();_(".ds-insert")?.scrollIntoView({block:"nearest"})
 }else if(i==="save"){if(d.scope&&d.kind&&e().similar(l,d).some(e=>e.exact)){_(".ds-match")?.scrollIntoView({block:"center"});return}await Ae("save",d,true)}else if(i==="use"){const e=a(l,r)
 ;await Ae(e.off?"resume":"link",{id:r,sources:d.sources},true)}else if(i==="keep")await Ae(i,{id:r});else if(["pause","resume","remove"].includes(i)){N={op:i,id:r,hash:location.hash};render(true)
 ;_(".ds-ask")?.scrollIntoView({block:"nearest"})}else if(i==="cancel")render(true);else if(i==="confirm"&&N?.hash===location.hash&&r===N.id)await Ae(N.op,{id:r})}document.addEventListener("click",e=>{
-const t=e.target.closest("[data-ds]");if(!t||!t.isConnected)return;e.preventDefault();qe(t).catch(je)});document.addEventListener("input",e=>{if(e.target.id==="design-name"&&L){L.name=e.target.value
-;L.customName=true;Oe()}});document.addEventListener("change",e=>{if(e.target.id==="design-scope"&&L){L.scope=e.target.value;L.customScope=true;delete L.index;Oe()}});let Ce=0,Te=""
-;document.addEventListener("stream20:before-render",()=>{Ce=_(".design-scroll")?.scrollTop||0});document.addEventListener("stream20:render",()=>{
-if(Te===location.hash&&_(".design-scroll"))_(".design-scroll").scrollTop=Ce;Te=location.hash;if(N&&N.hash!==Te)N=null});window.addEventListener("storage",e=>{
+const t=e.target.closest("[data-ds]");if(!t||!t.isConnected)return;e.preventDefault();Ce(t).catch(je)});document.addEventListener("input",e=>{if(e.target.id==="design-name"&&L){L.name=e.target.value
+;L.customName=true;Oe()}});document.addEventListener("change",e=>{if(e.target.id==="design-scope"&&L){L.scope=e.target.value;L.customScope=true;delete L.index;Oe()}});let qe=0,Te=""
+;document.addEventListener("stream20:before-render",()=>{qe=_(".design-scroll")?.scrollTop||0});document.addEventListener("stream20:render",()=>{
+if(Te===location.hash&&_(".design-scroll"))_(".design-scroll").scrollTop=qe;Te=location.hash;if(N&&N.hash!==Te)N=null});window.addEventListener("storage",e=>{
 if(e.key!==h("stream20-source-change"))return;try{if(JSON.parse(e.newValue)?.removed)return}catch{}P=true;if(ye==="design"&&!ve)render(true)});return{view:De,start:ne,week:D,forget:K}})();(()=>{
 const e=e=>Array.isArray(e)?e.filter(e=>e&&typeof e==="object"):[];const t=e=>e.map(e=>R(e.name||"名称未保存")).join("、");const n=e=>e.map(e=>R(e.name||"地点未保存")).join(" → ")
 ;const a=t=>e(t.stops).filter(e=>e.arrived===true);const s=e=>se(e)?e.slice(0,4)+"年"+V(e):"日期未保存";const i=e=>'<p class="trip-hint">'+e+"</p>"
@@ -3159,14 +3182,14 @@ const e=e=>Array.isArray(e)?e.filter(e=>e&&typeof e==="object"):[];const t=e=>e.
 ;const c=e(n.events).filter(e=>o.has(e.op)).map(e=>'<p class="trip-event">'+(e.transit&&e.op!=="add"?"途中 · ":"")+o.get(e.op)+" · "+R(e.name||"名称未保存")+"</p>").join("")
 ;const l=t.version===19&&Array.isArray(n.events)?"":f(n.bag);return'<li class="trip-stop" data-stop="'+s+'"><div class="trip-heading"><h3>'+i+"</h3>"+r+"</div>"+c+l+d(t,n,"leave",a)+"</li>"}
 function f(n){const a=e(n);const s=[["途中添加",a.filter(e=>e.added)],["已交出",a.filter(e=>e.status==="given")],["已归还",a.filter(e=>e.status==="returned")]]
-;return s.filter(([,e])=>e.length).map(([e,n])=>i("记录状态 · "+e+" "+t(n))).join("")}function p(r){const o=a(r),c=e(r.stops),p=e(r.route);const m=new Map;try{const e=Cf.model
+;return s.filter(([,e])=>e.length).map(([e,n])=>i("记录状态 · "+e+" "+t(n))).join("")}function p(r){const o=a(r),c=e(r.stops),p=e(r.route);const m=new Map;try{const e=Tf.model
 ;for(const t of e.rules(e.current()))m.set(t.id,t)}catch{}const h=o.length?'<p class="trip-actual">'+n(o)+"</p>":i("未保存到达确认，下方仅列核对记录。")
 ;const y=p.length>1||p.length&&p[0].scene!==o[0]?.scene?'<p class="trip-planned">原定路线 · '+n(p)+"</p>":"";const g=e(r.departure)
 ;const v=Array.isArray(r.departure)?'<div class="trip-departure"><h3>出发时携带 <small>'+g.length+" 件</small></h3>"+(g.length?"<p>"+t(g)+"</p>":"")+"</div>":i("这趟没有单独保存出发时的背包。")
 ;const w=r.before?d(r,r.before,"before",m):"";const b=se(r.day)&&Number.isFinite(r.departedAt)&&r.day!==B(new Date(r.departedAt))?i("出发记录日 · "+s(r.day)):""
 ;const k=se(r.endedDay)&&r.day!==r.endedDay?" · 记录日 "+V(r.endedDay):"";const x=!Array.isArray(c.at(-1)?.bag)&&Array.isArray(r.bag)?i("结束时随身 · "+(t(e(r.bag).filter(e=>!e.status))||"无"))+f(r.bag):""
 ;return'<article class="trip-detail"><p class="trip-date"><span>'+l(r)+"</span>"+(o.length?"<span>确认到达 "+o.length+" 站</span>":"")+"</p>"+h+y+b+v+w+'<ol class="trip-stops">'+c.map(e=>u(r,e,m)).join("")+'<li class="trip-end">本次出行已结束'+k+x+"</li></ol></article>"
-}function m(t){const s=e(S.meta.tripHistory?.trips).reverse();const o=se(t)?s.filter(e=>e.day===t):s;const c=Xr();let d=0,u=0;function f(s){const m=o[s],h=20
+}function m(t){const s=e(S.meta.tripHistory?.trips).reverse();const o=se(t)?s.filter(e=>e.day===t):s;const c=Zr();let d=0,u=0;function f(s){const m=o[s],h=20
 ;const y="<header>"+(m&&o.length>1?r("all","‹ "+(se(t)?"当天":"全部")):"<span></span>")+'<h2 tabindex="-1">出行记录</h2>'+r("close","关闭")+"</header>";let g
 ;if(m)g=p(m);else if(!o.length)g=i(se(t)?"这一天还没有已结束的出行。":"结束一趟出行后，可以在这里回看。");else{const t=o.slice(d,d+h).map((t,s)=>{const i=a(t),o=e(t.stops);const c=i.length?n(i):o.length?"核对记录 · "+n(o):"未保存站次"
 ;return r(d+s,"<small>"+l(t)+"</small><span>"+c+"</span>")}).join("")
@@ -3174,22 +3197,22 @@ function f(n){const a=e(n);const s=[["途中添加",a.filter(e=>e.added)],["已�
 eo('<section class="trip-archive" aria-label="出行记录">'+y+g+"</section>");const v=c.querySelector(".trip-archive");v.querySelector("h2").focus({preventScroll:true});c.scrollTop=m?0:u
 ;v.addEventListener("click",e=>{const t=e.target.closest("[data-trips]");if(!t)return;const n=t.dataset.trips;if(n==="close")return Qr();if(n==="all")return f(-1);if(n==="older"||n==="newer"){u=0
 ;d+=n==="older"?h:-h;return f(-1)}u=c.scrollTop;f(Number(n))})}f(se(t)&&o.length>1?-1:0)}document.addEventListener("click",e=>{const t=e.target.closest("[data-trip-history]")
-;if(t&&t.isConnected)m(t.dataset.tripHistory)})})();function _f(e){const t=e.find(([e,t])=>e==="meta"&&t==="planning");const n=S.meta.planning||{}
+;if(t&&t.isConnected)m(t.dataset.tripHistory)})})();function Rf(e){const t=e.find(([e,t])=>e==="meta"&&t==="planning");const n=S.meta.planning||{}
 ;if(!t&&!e.some(([e,t,n])=>e==="days"&&JSON.stringify(S.days[t]?.plan)!==JSON.stringify(n?.plan)))return;const a=t?t[2]:{...n},s=J();if(!a?.tasks)return
 ;const i=new Map(e.filter(e=>e[0]==="days").map(e=>[e[1],e[2]]));const r=new Set([...a.tasks,...n.tasks||[]].map(e=>e.day).filter(e=>e>s));const o=(e,t,n)=>({primary:e.primary?.[t]||"",
 tasks:(e.tasks||[]).filter(e=>e.day===t&&!e.cancelled&&!e.done&&!e.forward&&!e.held).map(e=>{const a=[t,U(t,1)].flatMap(t=>((n.has(t)?n.get(t):S.days[t])?.plan||[]).filter(t=>t.taskId===e.id));return{
 id:e.id,title:e.title,slot:a.length?a.map(e=>e.start+"–"+e.end).join("、"):"",first:e.first||""}})});for(const s of r){const r=o(a,s,i);if(JSON.stringify(r)===JSON.stringify(o(n,s,new Map)))continue
 ;if(!t&&!e.some(e=>e[0]==="meta"&&e[1]==="planning"))e.push(["meta","planning",a]);a.prepared={...a.prepared};if(r.tasks.length)a.prepared[s]={...r,at:Date.now()};else delete a.prepared[s]
-;if(!Object.keys(a.prepared).length)delete a.prepared}}function Rf(e,t){if(e>J())return"";const n=S.meta.planning||{},a=(n.tasks||[]).filter(t=>t.day===e);const s=(n.moves||[]).filter(t=>t.from===e)
+;if(!Object.keys(a.prepared).length)delete a.prepared}}function Pf(e,t){if(e>J())return"";const n=S.meta.planning||{},a=(n.tasks||[]).filter(t=>t.day===e);const s=(n.moves||[]).filter(t=>t.from===e)
 ;const i=(S.meta.reflows?.records||[]).filter(t=>t.day===e);const r=n.prepared?.[e],o=S.meta.reflows?.original?.[e];const c=r?.tasks||o?.tasks||[]
 ;const l=Object.values(S.meta.interruptions?.byTask||{}).flat().filter(t=>t.at&&J(new Date(t.at))===e)
-;const d=[...t.tl||[],...t.tlShort||[]],u=typeof Cc==="undefined"?d.reduce((e,t)=>e+Or(t),0):Cc.facts(e).ms;const f=t=>typeof Cc!=="undefined"?Cc.facts(e,Cc.linked([{id:t
+;const d=[...t.tl||[],...t.tlShort||[]],u=typeof qc==="undefined"?d.reduce((e,t)=>e+Or(t),0):qc.facts(e).ms;const f=t=>typeof qc!=="undefined"?qc.facts(e,qc.linked([{id:t
 }])).ms:d.filter(e=>e.taskId===t).reduce((e,t)=>e+Or(t),0);const p=Object.values(S.hyps).filter(t=>t.created===e||t.ev?.some(t=>t.date===e));let m=[],h=false;try{
-if(Cf)m=Cf.model.rules(Cf.model.current()).filter(t=>t.createdAt&&J(new Date(t.createdAt))===e)}catch{h=true}const y=S.meta.tripHistory?.trips?.some(t=>t.day===e)
+if(Tf)m=Tf.model.rules(Tf.model.current()).filter(t=>t.createdAt&&J(new Date(t.createdAt))===e)}catch{h=true}const y=S.meta.tripHistory?.trips?.some(t=>t.day===e)
 ;if(!(y||h||a.length||s.length||l.length||i.length||p.length||m.length||c.length||u))return"";const g=(e,t)=>"<p><small>"+R(e)+"</small><span>"+R(t)+"</span></p>";const v=r?.primary||n.primary?.[e]
 ;let w="";if(c.length){w+="<h3>"+(r?"提前安排 · "+V(J(new Date(r.at)))+" "+K(r.at):"首次重排前")+"</h3>";for(const e of c.slice().sort((e,t)=>(e.slot||"99").localeCompare(t.slot||"99"))){
 const t=(o?.parts||[]).filter(t=>t.row.taskId===e.id);const n=r?e.slot:t.length?t[0].row.start+"–"+t.at(-1).row.end:"";w+=g(n||"未定时",(e.id===r?.primary?"最重要 · ":"")+e.title)}}if(a.length||s.length){
-w+="<h3>完成与去向</h3>";for(const e of a){const n=f(e.id);if(typeof Cc!=="undefined"&&e.versions){const t=Cc.compare(e)
+w+="<h3>完成与去向</h3>";for(const e of a){const n=f(e.id);if(typeof qc!=="undefined"&&e.versions){const t=qc.compare(e)
 ;w+=g(e.title,[e.outcome,e.feedback,e.next,"原时段内 "+t.original,"调整后时段内 "+t.current].filter(Boolean).join(" · "))}
 w+=g(e.done?"已完成":e.forward?"已转后续":e.pending?"待补结果":e.held?"搁置":e.cancelled?"已撤下":(t.plan||[]).some(t=>t.taskId===e.id&&t.flex===false)?"未标完成":"未完成",(!r&&e.id===v?"当前重点 · ":"")+e.title+(n?" · "+Mr(n):""))
 }for(const e of s)w+=g("已改期",e.title+" → "+V(e.to)+(e.at?" · "+K(e.at)+" 调整":"")+(f(e.id)?" · "+Mr(f(e.id)):""))}if(l.length||i.length)w+="<h3>中断与调整</h3>";for(const t of l){
@@ -3199,21 +3222,21 @@ w+=g(K(e.at)+" 调整",(e.rows||[]).filter(e=>e.changed).map(e=>e.title+"　"+(e
 if(p.length||m.length)w+="<h3>假设、证据与提醒</h3>";for(const t of p){w+=g("当前假设",ae(t));for(const n of t.ev||[])if(n.date===e)w+=g(n.kind==="sup"?"支持":"反例",un(n))}if(h)w+=g("提示","暂时读不到清单，其他记录仍可查看。")
 ;for(const e of m)w+=g("新增提醒",e.name+(e.off||e.sceneOff?"（已停用）":""))
 ;w+='<div class="trace-links">'+(y?'<button type="button" data-trip-history="'+R(e)+'">当日出行 ›</button>':"")+'<a href="#tl?date='+e+'">查看时序 ›</a>'+(p.length?'<a href="#hyps">假设 ›</a>':"")+(m.length?'<a href="#design">设计 ›</a>':"")+"</div>"
-;return'<details class="trace-day"'+Ni("trace:"+e)+"><summary>计划与实际<span>"+(u?"已记 "+Mr(u)+(typeof Cc==="undefined"?"":Cc.explain(Cc.facts(e))):"展开回看")+"</span></summary><div>"+w+"<small>计划与投入按凌晨 4 点分日。未记录的时间不代表没有行动。</small></div></details>"
-}function Pf(e=false){const t=S.meta.pendingTimer?'<a class="timer-resume" href="#records">上次计时待确认，点此核对时间 ›</a>':""
-;return t+(Cf?Lf.home(e):'<section class="card">清单资源未加载，请检查本地应用文件。<a href="#review">去复盘</a></section>')}function Hf(){return Pf()}function zf(e,t){if(e===J())return(new Date).toISOString()
-;const n=/^(\d{1,2}):(\d{2})/.exec(t||"")||[0,"12","00"];return new Date(H.instant(e+"T"+P(+n[1])+":"+n[2])).toISOString()}function Bf(){if(!pe){le("还在打开记录本，稍等几秒再存。");return false}return true}
-function Ff(e){const t=J();return e>t?"eve":e===t?"morning":"late"}async function Jf(e,t,n=false,a="",s=false){if(!ve||we.reviewSaving||ve.data._reviewConflict||!Bf())return
+;return'<details class="trace-day"'+Ni("trace:"+e)+"><summary>计划与实际<span>"+(u?"已记 "+Mr(u)+(typeof qc==="undefined"?"":qc.explain(qc.facts(e))):"展开回看")+"</span></summary><div>"+w+"<small>计划与投入按凌晨 4 点分日。未记录的时间不代表没有行动。</small></div></details>"
+}function Hf(e=false){const t=S.meta.pendingTimer?'<a class="timer-resume" href="#records">上次计时待确认，点此核对时间 ›</a>':""
+;return t+(Tf?Nf.home(e):'<section class="card">清单资源未加载，请检查本地应用文件。<a href="#review">去复盘</a></section>')}function zf(){return Hf()}function Bf(e,t){if(e===J())return(new Date).toISOString()
+;const n=/^(\d{1,2}):(\d{2})/.exec(t||"")||[0,"12","00"];return new Date(H.instant(e+"T"+P(+n[1])+":"+n[2])).toISOString()}function Ff(){if(!pe){le("还在打开记录本，稍等几秒再存。");return false}return true}
+function Jf(e){const t=J();return e>t?"eve":e===t?"morning":"late"}async function Uf(e,t,n=false,a="",s=false){if(!ve||we.reviewSaving||ve.data._reviewConflict||!Ff())return
 ;const i=ve,r=i.type+":"+i.key;we.reviewSaving=true;_("#workspace").inert=true;try{await ao(e,[],[[N,r]])}catch(e){if(ve===i&&ve.dirty)ws()
-;le(e.message?.includes("另一个页面")?e.message:"复盘保存失败，文字还在，请重试。");return}finally{we.reviewSaving=false;_("#workspace").inert=false}if(!s&&t?.type==="day"&&typeof yf!=="undefined")yf.onReview(i.key)
-;if(!s&&t?.type==="event"&&typeof yf!=="undefined")yf.additional("event",t.id);Pt(s?t:null);if(s&&!await Rt(t))a="已从本机记录删除，旧备份或草稿未能清理。";if(ve!==i){if(be[r]===i.data){delete be[r];Nt()}return}ss()
-;we.skipOpen=false;we.deleteReview=null;if(t.type==="day")ge=t.id.slice(0,10);render();window.scrollTo(0,0);if(!n){le(a||"复盘已保存。");return}try{await Nf.start(t)}catch{le("复盘已保存，可从原文重新打开提醒预览。")}}
+;le(e.message?.includes("另一个页面")?e.message:"复盘保存失败，文字还在，请重试。");return}finally{we.reviewSaving=false;_("#workspace").inert=false}if(!s&&t?.type==="day"&&typeof gf!=="undefined")gf.onReview(i.key)
+;if(!s&&t?.type==="event"&&typeof gf!=="undefined")gf.additional("event",t.id);Pt(s?t:null);if(s&&!await Rt(t))a="已从本机记录删除，旧备份或草稿未能清理。";if(ve!==i){if(be[r]===i.data){delete be[r];Nt()}return}ss()
+;we.skipOpen=false;we.deleteReview=null;if(t.type==="day")ge=t.id.slice(0,10);render();window.scrollTo(0,0);if(!n){le(a||"复盘已保存。");return}try{await _f.start(t)}catch{le("复盘已保存，可从原文重新打开提醒预览。")}}
 const A={remind(){if(!ve||we.reviewSaving||!["evening","event","min"].includes(ve.type))return;if(!ve.dirty){const e=ve.type==="event"?{type:"event",id:ve.key}:{type:"day",
-id:S.days[ve.key]?.evening?.sourceId||ve.key};if(es(e)&&!be[ve.type+":"+ve.key]){ss();render();return Nf.start(e)}}return A[ps[ve.type]](true)},savedRemind(e){if(we.reviewSaving)return
-;const{type:t,id:n}=e.dataset,a={type:t,id:n};if(!es(a))return le("原记录已删除。");if(ve?.dirty&&ss(true)===false)return;return Nf.start(a)},reviewDesigns(e){if(ve?.dirty&&ss(true)===false)return
-;return Nf.week(e.dataset.key)},loadReviewDraft(){if(ve)as(ve.type,ve.key)},discardOldReview(){if(!ve)return;const{type:e,key:t}=ve;ss();if(e==="event"&&!S.events[t])return render();as(e,t)},
+id:S.days[ve.key]?.evening?.sourceId||ve.key};if(es(e)&&!be[ve.type+":"+ve.key]){ss();render();return _f.start(e)}}return A[ps[ve.type]](true)},savedRemind(e){if(we.reviewSaving)return
+;const{type:t,id:n}=e.dataset,a={type:t,id:n};if(!es(a))return le("原记录已删除。");if(ve?.dirty&&ss(true)===false)return;return _f.start(a)},reviewDesigns(e){if(ve?.dirty&&ss(true)===false)return
+;return _f.week(e.dataset.key)},loadReviewDraft(){if(ve)as(ve.type,ve.key)},discardOldReview(){if(!ve)return;const{type:e,key:t}=ve;ss();if(e==="event"&&!S.events[t])return render();as(e,t)},
 askDeleteDay(){we.deleteReview=ve.key;render()},cancelDeleteDay(){we.deleteReview=null;render()},deleteDayReview(){if(!ve||we.deleteReview!==ve.key)return;const e=ve.key,t=Q(e);if(!t.evening)return
-;const n=t.evening.sourceId||e;t.evening=null;return Jf([["days",e,t]],{type:"day",id:n},false,"当天复盘已删除。",true)},theme(e){$s.theme=e.dataset.v;ba();ka($s.theme);render()},monthFinish(e){
+;const n=t.evening.sourceId||e;t.evening=null;return Uf([["days",e,t]],{type:"day",id:n},false,"当天复盘已删除。",true)},theme(e){$s.theme=e.dataset.v;ba();ka($s.theme);render()},monthFinish(e){
 const t=!we.open.has("month:finish");Li("month:finish",t);e.setAttribute("aria-expanded",String(t));_("#month-finish").hidden=!t},monthInfo(e){const t=!we.open.has("month:info");Li("month:info",t)
 ;e.setAttribute("aria-expanded",String(t));_("#month-info").hidden=!t},summaryClose(){Ua()},dismissReminder(e){const t=J(),n=$s.predDismiss;$s.predDismiss={date:t,
 types:Array.from(new Set((n&&n.date===t&&Array.isArray(n.types)?n.types:[]).concat(e.dataset.v)))};ba();render()},reviewExcerpt(e){const t="excerpt:"+e.dataset.key,n=!we.open.has(t);Li(t,n)
@@ -3229,7 +3252,7 @@ if(t!==e&&t.getAttribute("aria-expanded")==="true")Gs(t,false)});Array.from(we.o
 Ks(+e.dataset.v)},captureToggle(e){const t=document.getElementById(e.getAttribute("aria-controls"));if(!t)return;const n=e.getAttribute("aria-expanded")!=="true";Li(e.dataset.uiOpen,n);t.hidden=!n
 ;e.setAttribute("aria-expanded",String(n));e.querySelector(".capture-label").textContent=n?e.dataset.closeLabel:e.dataset.openLabel;e.querySelector(".capture-sign").textContent=n?"−":"＋"},open(e){
 const t=null;if(e.dataset.type==="evening"||e.dataset.type==="min"||e.dataset.type==="morning")as(e.dataset.type,e.dataset.key,t)},writingStep(e){const t=_("#writing-"+e.dataset.v);if(t){t.focus({
-preventScroll:true});t.scrollIntoView({block:"start",behavior:Cs()?"auto":"smooth"})}},cancel(){if(ss(true)===false)return;if(ye==="week"){location.hash="#more";return}render();window.scrollTo(0,0)},
+preventScroll:true});t.scrollIntoView({block:"start",behavior:qs()?"auto":"smooth"})}},cancel(){if(ss(true)===false)return;if(ye==="week"){location.hash="#more";return}render();window.scrollTo(0,0)},
 pick(e){if(!ve)return;let t=e.dataset.v;if(/^\d+$/.test(t)&&e.dataset.f==="inten")t=+t;const n=oe(ve.data,e.dataset.f)
 ;re(ve.data,e.dataset.f,n===t?["D.op","D.str","hypKind"].includes(e.dataset.f)?n:"":t);ve.dirty=true;be[ve.type+":"+ve.key]=ve.data;_t();render()},tog(e){if(!ve)return
 ;const t=(oe(ve.data,e.dataset.f)||[]).slice(),n=e.dataset.v,a=t.indexOf(n);if(a>=0)t.splice(a,1);else t.push(n);re(ve.data,e.dataset.f,t);ve.dirty=true;be[ve.type+":"+ve.key]=ve.data;_t();render()},
@@ -3238,33 +3261,33 @@ const e=S.days[ve.key],a=e&&(e.caps||[]).find(e=>e.id===t.slice(4));if(a){if(!n.
 ;if(!n.C.did)n.C.did=[a.did,a.wanted&&"想做没做："+a.wanted].filter(Boolean).join("；");if(!n.C.care)n.C.care=a.care||""}}if(t.startsWith("pred:")&&n.C.src===t){
 const e=(S.days[ve.key].preds||[]).find(e=>e.id===t.slice(5));if(e&&!n.C.fact)n.C.fact=n.R[e.id]&&n.R[e.id].a?"预测「"+e.text+"」，实际："+n.R[e.id].a:""}ve.dirty=true;be[ve.type+":"+ve.key]=n;_t();render()},
 testHyp(e){const t=S.hyps[e.dataset.id];if(!t)return;const n=ve.data;if(n.hid===t.id){n.hid=null}else{n.hid=t.id;n.specific=ae(t).replace("我可能会","我会")}ve.dirty=true;be[ve.type+":"+ve.key]=n;_t()
-;render()},async saveMorning(){if(!Bf())return;const e=ve.key,t=ve.data,n=Q(e),a=(new Date).toISOString(),s=Ff(e);if(![t.change,t.emotion,t.specific].some(e=>e?.trim())){le("至少写一条新预测。");return}
-n.preds??=[];[["change",t.change],["emotion",t.emotion],["specific",t.specific]].forEach(e=>{const i=(e[1]||"").trim();if(i)n.preds.push({id:X(),kind:e[0],text:i,
+;render()},async saveMorning(){if(!Ff())return;const e=ve.key,t=ve.data,n=Q(e),a=(new Date).toISOString(),s=Jf(e);if(![t.change,t.emotion,t.specific].some(e=>e?.trim())){le("至少写一条新预测。");return}
+n.preds??=[];[["change",t.change],["emotion",t.emotion],["specific",t.specific]].forEach(e=>{const i=(e[1]||"").trim();if(i)n.preds.push({id:Z(),kind:e[0],text:i,
 hid:e[0]==="specific"?t.hid||null:null,at:a,src:s,result:"",actual:""})});if(!n.preds.length){le("至少写一条。");return}if(we.predSaving)return;const i=ve;we.predSaving=true;_("#workspace").inert=true;try{
 await ao([["days",e,n]],[],[[N,"morning:"+e]]);if(ve===i){ss();render()}le("存好了。晚上见。")}catch(e){le(e.message||"预测未保存，文字还在。")}finally{we.predSaving=false;_("#workspace").inert=false}},delPred(e){
-if(!Bf())return;const{key:t,id:n}=e.dataset;const a=S.days[t]?.preds?.find(e=>e.id===n);if(!a||a.result)return;Se=Se.then(async()=>{if(o.signal.aborted)return
+if(!Ff())return;const{key:t,id:n}=e.dataset;const a=S.days[t]?.preds?.find(e=>e.id===n);if(!a||a.result)return;Se=Se.then(async()=>{if(o.signal.aborted)return
 ;const e=Q(t),s=e.preds.findIndex(e=>e.id===n);if(s<0)return;if(e.evening||!je(e.preds[s],a)){le("预测已变化，请重新核对。");return}e.preds.splice(s,1);await jt("days",t,e)}).catch(()=>{});return Se},
-async saveEvening(e=false){if(!Bf())return;const t=ve.key,n=Z(ve.data),a=Q(t),s=(new Date).toISOString(),i=a.evening&&a.evening.mode==="std"?a.evening:null;Uf(a,n.R);delete n._reviewBase;const r={
-...i,reviewRevision:X(),sourceId:i?i.sourceId||t:t+"|"+X(),mode:"std",at:i?i.at:s,edited:i?s:null,after:n.after||"",surprise:(n.surprise||"").trim(),raw:n,D:i?i.D:null,E:i?i.E:null};const o=[]
-;if(!i||!i.D||i.D.op==="none"){r.D=Wf(t,n.D,o)}r.E=Kf(t,n.E,i&&i.E,o);a.evening=r;delete a.skip;a.skip=null;return Jf([["days",t,a],...o],{type:"day",id:r.sourceId},e===true,Vf(r.D))},
-async saveMin(e=false){if(!Bf())return;const t=ve.key,n=Z(ve.data),a=Q(t),s=(new Date).toISOString(),i=a.evening&&a.evening.mode==="min"?a.evening:null;Uf(a,n.R);delete n._reviewBase;const r={...i,
-reviewRevision:X(),sourceId:i?i.sourceId||t:t+"|"+X(),mode:"min",edited:i?s:null,at:i?i.at:s,late:t<J(),after:n.after||"",raw:n,D:i?i.D:null};const o=[]
-;if((!i||!i.D||i.D.op==="none")&&((n.D.sit||"").trim()||(n.D.rea||"").trim()))r.D=Wf(t,{op:"new",sit:n.D.sit,rea:n.D.rea,review:r.sourceId},o);a.evening=r;a.skip=null;return Jf([["days",t,a],...o],{
-type:"day",id:r.sourceId},e===true,Vf(r.D))},skipOpen(){we.skipOpen=!we.skipOpen;render()},async skip(e){if(!Bf())return;const t=Q(e.dataset.key);t.skip={reason:e.dataset.v,at:(new Date).toISOString()
-};we.skipOpen=false;render();try{await jt("days",e.dataset.key,t);le("留白也收好了。下次想写时再来。")}catch(e){}},async saveCap(){if(!Bf()||!ve||ve.type!=="capture"||we.capSaving)return;const e=Z(ve.data)
+async saveEvening(e=false){if(!Ff())return;const t=ve.key,n=X(ve.data),a=Q(t),s=(new Date).toISOString(),i=a.evening&&a.evening.mode==="std"?a.evening:null;Wf(a,n.R);delete n._reviewBase;const r={
+...i,reviewRevision:Z(),sourceId:i?i.sourceId||t:t+"|"+Z(),mode:"std",at:i?i.at:s,edited:i?s:null,after:n.after||"",surprise:(n.surprise||"").trim(),raw:n,D:i?i.D:null,E:i?i.E:null};const o=[]
+;if(!i||!i.D||i.D.op==="none"){r.D=Kf(t,n.D,o)}r.E=Vf(t,n.E,i&&i.E,o);a.evening=r;delete a.skip;a.skip=null;return Uf([["days",t,a],...o],{type:"day",id:r.sourceId},e===true,Yf(r.D))},
+async saveMin(e=false){if(!Ff())return;const t=ve.key,n=X(ve.data),a=Q(t),s=(new Date).toISOString(),i=a.evening&&a.evening.mode==="min"?a.evening:null;Wf(a,n.R);delete n._reviewBase;const r={...i,
+reviewRevision:Z(),sourceId:i?i.sourceId||t:t+"|"+Z(),mode:"min",edited:i?s:null,at:i?i.at:s,late:t<J(),after:n.after||"",raw:n,D:i?i.D:null};const o=[]
+;if((!i||!i.D||i.D.op==="none")&&((n.D.sit||"").trim()||(n.D.rea||"").trim()))r.D=Kf(t,{op:"new",sit:n.D.sit,rea:n.D.rea,review:r.sourceId},o);a.evening=r;a.skip=null;return Uf([["days",t,a],...o],{
+type:"day",id:r.sourceId},e===true,Yf(r.D))},skipOpen(){we.skipOpen=!we.skipOpen;render()},async skip(e){if(!Ff())return;const t=Q(e.dataset.key);t.skip={reason:e.dataset.v,at:(new Date).toISOString()
+};we.skipOpen=false;render();try{await jt("days",e.dataset.key,t);le("留白也收好了。下次想写时再来。")}catch(e){}},async saveCap(){if(!Ff()||!ve||ve.type!=="capture"||we.capSaving)return;const e=X(ve.data)
 ;if(!(e.fact||"").trim()&&!(e.quote||"").trim()&&!(e.emos||[]).length){le("至少写一句发生了什么，或者点一个情绪。");return}const t=ve.key!=="new"
-;const n=J(),a=t?ve.key.split("|")[0]:ge>n?n:ge,s=t?ve.key.split("|")[1]:X();const i=Q(a),r=i.caps.find(e=>e.id===s);const o={...r,id:s,at:r?r.at:zf(a,e.time),fact:(e.fact||"").trim(),emos:e.emos||[],
+;const n=J(),a=t?ve.key.split("|")[0]:ge>n?n:ge,s=t?ve.key.split("|")[1]:Z();const i=Q(a),r=i.caps.find(e=>e.id===s);const o={...r,id:s,at:r?r.at:Bf(a,e.time),fact:(e.fact||"").trim(),emos:e.emos||[],
 inten:e.inten||0,quote:(e.quote||"").trim(),body:e.body||[],did:(e.did||"").trim(),wanted:(e.wanted||"").trim(),care:(e.care||"").trim(),tags:e.tags||[],hyp:e.hyp&&S.hyps[e.hyp]?e.hyp:null,
 hypKind:e.hypKind==="con"?"con":"sup"};o.done=!!(o.quote||o.care);i.caps=r?i.caps.map(e=>e.id===s?o:e):i.caps.concat([o]);const c=yn(a,o,r);const l=ve;we.capSaving=true
 ;const d=_('[data-act="saveCap"]');if(d){d.disabled=true;d.textContent="正在保存…"}try{await ao([["days",a,i],...c],[],[[N,l.type+":"+l.key]]);delete be[l.type+":"+l.key];Nt()
-;if(typeof yf!=="undefined")yf.additional("capture",a,i.caps.findIndex(e=>e.id===s));if(!t)Xs();we.capSaving=false;if(ve===l){ve=null;we.fresh=s;ye="capture";ge=a
+;if(typeof gf!=="undefined")gf.additional("capture",a,i.caps.findIndex(e=>e.id===s));if(!t)Zs();we.capSaving=false;if(ve===l){ve=null;we.fresh=s;ye="capture";ge=a
 ;if(location.hash!=="#capture")history.replaceState(null,"","#capture");gi();render();const e=_("#f-fact");if(e){e.focus({preventScroll:true});mi()}}
 le(o.hyp?"记下了，也给 "+an(S.hyps[o.hyp])+" 记了一条"+(o.hypKind==="con"?"反例":"支持")+"。":"记下了。")}catch(e){we.capSaving=false;if(ve===l)render();le("这次没存好，内容还在，请稍后再试。")}},editCap(e){
 const t=e.dataset.key,n=S.days[t],a=n&&n.caps.find(t=>t.id===e.dataset.id);if(!a)return;ve=null;ye="capture";if(location.hash!=="#capture")history.replaceState(null,"","#capture")
-;const s="capture:"+t+"|"+a.id;ve={type:"capture",key:t+"|"+a.id,data:be[s]?Z(be[s]):Object.assign(Z(a),{more:true}),dirty:false};render();window.scrollTo(0,0)},delCap(){
-if(!ve||ve.type!=="capture"||ve.key==="new")return;const e=ve.key.split("|");wi(e[0],e[1])},async saveWeek(){if(!Bf()||!ve||we.reviewSaving)return;const e=ve.key,t=ve,n=Z(ve.data)
+;const s="capture:"+t+"|"+a.id;ve={type:"capture",key:t+"|"+a.id,data:be[s]?X(be[s]):Object.assign(X(a),{more:true}),dirty:false};render();window.scrollTo(0,0)},delCap(){
+if(!ve||ve.type!=="capture"||ve.key==="new")return;const e=ve.key.split("|");wi(e[0],e[1])},async saveWeek(){if(!Ff()||!ve||we.reviewSaving)return;const e=ve.key,t=ve,n=X(ve.data)
 ;n.at=(new Date).toISOString();we.reviewSaving=true;try{await ao([["weeks",e,n]],[],[[N,"week:"+e]]);if(ve===t){delete be["week:"+e];Nt();ve.dirty=false;render()}
-if(typeof yf!=="undefined")yf.additional("week",e);le("已保存周复盘。")}catch(e){le(e.message||"未能保存周复盘，文字还在。")}finally{we.reviewSaving=false}},weekNav(e){ws();const t=U(ve.key,+e.dataset.v);we.weekKey=t
+if(typeof gf!=="undefined")gf.additional("week",e);le("已保存周复盘。")}catch(e){le(e.message||"未能保存周复盘，文字还在。")}finally{we.reviewSaving=false}},weekNav(e){ws();const t=U(ve.key,+e.dataset.v);we.weekKey=t
 ;ve=null;render()},goWeek(e){we.weekKey=e.dataset.key;ve=null;if(location.hash==="#week"){ye="week";render()}else location.hash="#week"},hypNew(){we.hypNew||={};render();_("#hn-sit")?.focus()},
 hypNewCancel(){we.hypNew=false;Sn();render()},async hypNewSave(){const e=_("#hn-sit").value.trim(),t=_("#hn-rea").value.trim(),n=_("#hn-ev").value.trim();if(!e||!t)return le("情境和反应都要写。");const a=cn({
 no:on(),sit:e,rea:t,ev:n?[{date:J(),kind:"sup",note:n,str:"strong"}]:[]});return Dn([["hyps",a.id,a],["meta","counters",{...S.meta.counters,hypSeq:a.no}]],()=>{we.hypNew=false;we.hypFilter="test"
@@ -3274,20 +3297,20 @@ hypStr(e){if(we.hypOpen)we.hypOpen.str=e.dataset.v;Sn();render();_("#hx-note")?.
 if(we.hypOpen?.ei!=null&&En())return;const t=we.hypOpen,n=t&&S.hyps[t.id],a=+e.dataset.i,s=n&&(n.ev||[])[a];if(!s)return;t.ei=a;t.del=null;t.fp=JSON.stringify(s);t.draft={date:s.date||J(),
 kind:s.kind==="con"?"con":"sup",str:s.str==="weak"?"weak":"strong",note:un(s)};render();const i=_("#ex-note");if(i)i.focus()},evPick(e){bn();const t=we.hypOpen;if(!t||!t.draft)return
 ;t.draft[e.dataset.f]=e.dataset.v;Sn();render()},evDelAsk(e){if(we.hypOpen?.ei!=null&&En())return;const t=we.hypOpen,n=t&&S.hyps[t.id],a=+e.dataset.i,s=n&&(n.ev||[])[a];if(!s)return;t.del=a;t.ei=null
-;t.fp=JSON.stringify(s);render()},evCancel(){const e=we.hypOpen;if(e){e.ei=null;e.del=null;delete e.draft;delete e.fp}Sn();render()},async evSave(){if(!Bf())return;bn();const e=we.hypOpen
+;t.fp=JSON.stringify(s);render()},evCancel(){const e=we.hypOpen;if(e){e.ei=null;e.del=null;delete e.draft;delete e.fp}Sn();render()},async evSave(){if(!Ff())return;bn();const e=we.hypOpen
 ;if(!e||e.ei==null)return;const t=e.draft||{};if(!/^\d{4}-\d{2}-\d{2}$/.test(t.date||"")){le("日期没填好。");return}const n=kn(e.ei);if(!n)return;const{o:a,h:s,cur:i}=n,r=a.ei
 ;if(t.date!==i.date&&t.date>J()){le("日期不能是以后的日子。");return}const o=Object.assign({},i,{date:t.date,kind:t.kind==="con"?"con":"sup",str:t.str==="weak"?"weak":"strong",note:(t.note||"").trim()})
 ;if(typeof i.src==="string"&&i.src.startsWith("review:")){if(o.note.trim()===un(i).trim())o.note=i.note;else delete o.src}if(JSON.stringify(o)===JSON.stringify(i)){a.ei=null;render();le("没有改动。")
 ;return}if(i.src?.startsWith("arc:"))delete o.src;s.ev=s.ev.slice();s.ev[r]=o;s.updated=(new Date).toISOString();const c=[["hyps",s.id,s]],l=gn(i);if(l&&l.cap.hyp===s.id&&o.kind!==i.kind){
-const e=Z(S.days[l.k]);e.caps=e.caps.map(e=>e.id===l.id?Object.assign({},e,{hypKind:o.kind}):e);c.push(["days",l.k,e])}return Dn(c,()=>{a.ei=null;delete a.draft;delete a.fp},"改好了。")},async evDel(){
-if(!Bf())return;const e=we.hypOpen;if(!e||e.del==null)return;const t=kn(e.del);if(!t)return;const{o:n,h:a,cur:s}=t,i=n.del;a.ev=a.ev.filter((e,t)=>t!==i);a.updated=(new Date).toISOString()
-;const r=[["hyps",a.id,a]],o=gn(s);if(o&&o.cap.hyp===a.id){const e=Z(S.days[o.k]);e.caps=e.caps.map(e=>e.id===o.id?Object.assign({},e,{hyp:null}):e);r.push(["days",o.k,e])}return Dn(r,()=>{n.del=null
-;delete n.fp;if(!a.ev.length)we.hypOpen=null},"删掉了这条证据。")},async hypEv(e){const t=Z(S.hyps[e.dataset.id]);if(!t)return
+const e=X(S.days[l.k]);e.caps=e.caps.map(e=>e.id===l.id?Object.assign({},e,{hypKind:o.kind}):e);c.push(["days",l.k,e])}return Dn(c,()=>{a.ei=null;delete a.draft;delete a.fp},"改好了。")},async evDel(){
+if(!Ff())return;const e=we.hypOpen;if(!e||e.del==null)return;const t=kn(e.del);if(!t)return;const{o:n,h:a,cur:s}=t,i=n.del;a.ev=a.ev.filter((e,t)=>t!==i);a.updated=(new Date).toISOString()
+;const r=[["hyps",a.id,a]],o=gn(s);if(o&&o.cap.hyp===a.id){const e=X(S.days[o.k]);e.caps=e.caps.map(e=>e.id===o.id?Object.assign({},e,{hyp:null}):e);r.push(["days",o.k,e])}return Dn(r,()=>{n.del=null
+;delete n.fp;if(!a.ev.length)we.hypOpen=null},"删掉了这条证据。")},async hypEv(e){const t=X(S.hyps[e.dataset.id]);if(!t)return
 ;const n=_("#hx-note").value.trim(),a=we.hypOpen?.str==="weak"?"weak":"strong",s=e.dataset.v;t.ev=(t.ev||[]).concat([{date:J(),kind:s,note:n,str:a}]);t.updated=(new Date).toISOString()
-;return Dn([["hyps",t.id,t]],()=>{we.hypOpen=null},s==="con"?"反例记下了。":"支持证据已保存。")},async hypStatus(e){Ya();if(En())return;const t=Z(S.hyps[e.dataset.id]);if(!t)return;t.status=e.dataset.v
-;t.updated=(new Date).toISOString();return Dn([["hyps",t.id,t]],()=>{we.hypOpen=null})},async hypRevise(e){if(!Bf())return;const t=Z(S.hyps[e.dataset.id]);if(!t)return
+;return Dn([["hyps",t.id,t]],()=>{we.hypOpen=null},s==="con"?"反例记下了。":"支持证据已保存。")},async hypStatus(e){Ya();if(En())return;const t=X(S.hyps[e.dataset.id]);if(!t)return;t.status=e.dataset.v
+;t.updated=(new Date).toISOString();return Dn([["hyps",t.id,t]],()=>{we.hypOpen=null})},async hypRevise(e){if(!Ff())return;const t=X(S.hyps[e.dataset.id]);if(!t)return
 ;const n=(_("#hx-text").value||"").trim();if(!n){le("改写后的版本不能是空的。");return}if(Tn(n,ae(t))){le("还没改动。");return}const a=J();ln(t,a);t.text=n;t.sit=null;t.rea=null;t.ev=[];t.revisedOn=a;t.verBy=null
-;t.status="test";t.updated=(new Date).toISOString();t.reviewRevision=X();return Dn([["hyps",t.id,t]],()=>{Pt();we.hypOpen=null},an(t)+" 已改写，原文保留在历史中。")},async hypDel(e){const t=e.dataset.id
+;t.status="test";t.updated=(new Date).toISOString();t.reviewRevision=Z();return Dn([["hyps",t.id,t]],()=>{Pt();we.hypOpen=null},an(t)+" 已改写，原文保留在历史中。")},async hypDel(e){const t=e.dataset.id
 ;return Dn([["hyps",t]],async()=>{we.hypOpen=null;const e={type:"hyp",id:t};Pt(e);if(!await Rt(e))le("已删除，旧备份未能清理。")})},logOpen(e){we.logOpen=we.logOpen===e.dataset.key?null:e.dataset.key;render()},
 copy(e){const t=e.dataset.key;Ki((Bi(t)||"【复盘日 "+t+" "+$(t)+"】\n今天还没有记录。")+"\n\n"+Fi()+"\n\n"+Ji+"\n"+Wi)},copyAll(){const e=en().filter(e=>e<=J()).sort()
 ;Ki(e.map(Bi).filter(Boolean).join("\n\n")+"\n\n"+Fi())},closeCopy(){we.copy=null;render()},newEvent(){as("event","new");if(ve&&ve.type==="event"&&!S.events[ve.key]&&!ve.data.capRef&&ge<=J()){
@@ -3298,12 +3321,12 @@ ve.data.date=ge;render()}},selDay(e){Rs(U(ge,+e.dataset.v))},selToday(){Rs(Hs())
 eventFromCap(e){const t=Gt(e.dataset.key,e.dataset.id);as("event",t?t.id:"new|"+e.dataset.key+"|"+e.dataset.id)},editEvent(e){as("event",e.dataset.id)},evCap(e){const t=e.dataset.v.split("|")
 ;nn(ve.data,t[0],t[1]);ve.dirty=true;be[ve.type+":"+ve.key]=ve.data;_t();render()},delEventAsk(){ve.data._del=true;render()},delEventNo(){ve.data._del=false;render()},async delEvent(){
 if(!ve||ve.type!=="event"||!S.events[ve.key])return;const e=ve.key,t=[["events",e]],n=tn(S.events[e].capRef);if(n?.c.reviewId===e){const e=Q(n.k);delete e.caps.find(e=>e.id===n.c.id).reviewId
-;t.push(["days",n.k,e])}return Jf(t,{type:"event",id:e},false,"已删除单件复盘。",true)},async saveEvent(e=false){if(!Bf())return;const t=Z(ve.data),n=J(),a=S.events[ve.key]||null
-;const s=(t.title||"").trim(),i=(t.facts||"").trim();if(!s&&!i){le("至少写一句是什么事。");return}const r=a?a.id:X(),o=(new Date).toISOString();let c=/^\d{4}-\d{2}-\d{2}$/.test(t.date||"")?t.date:n;if(c>n)c=n
-;const l=[];const d=a&&a.Dres&&a.Dres.op!=="none"?a.Dres:Wf(c,t.D,l);const u=e=>(e||"").trim();const f={...a,reviewRevision:X(),id:r,date:c,created:a?a.created:o,updated:o,capRef:t.capRef||null,
+;t.push(["days",n.k,e])}return Uf(t,{type:"event",id:e},false,"已删除单件复盘。",true)},async saveEvent(e=false){if(!Ff())return;const t=X(ve.data),n=J(),a=S.events[ve.key]||null
+;const s=(t.title||"").trim(),i=(t.facts||"").trim();if(!s&&!i){le("至少写一句是什么事。");return}const r=a?a.id:Z(),o=(new Date).toISOString();let c=/^\d{4}-\d{2}-\d{2}$/.test(t.date||"")?t.date:n;if(c>n)c=n
+;const l=[];const d=a&&a.Dres&&a.Dres.op!=="none"?a.Dres:Kf(c,t.D,l);const u=e=>(e||"").trim();const f={...a,reviewRevision:Z(),id:r,date:c,created:a?a.created:o,updated:o,capRef:t.capRef||null,
 title:s||i.slice(0,30),facts:i,quote:u(t.quote),emos:t.emos||[],inten:t.inten||0,body:t.body||[],expect:u(t.expect),gap:u(t.gap),fork:u(t.fork),alt:u(t.alt),why:u(t.why),care:u(t.care),
 friend:u(t.friend),nextIf:u(t.nextIf),nextThen:u(t.nextThen),after:t.after||"",D:t.D,Dres:d};f.done=!!(f.fork||f.care||f.nextThen||d&&d.op!=="none");if(!a&&f.capRef){const e=tn(f.capRef);if(e){
-if(Gt(e.k,e.c.id))return le("这条随手记已有复盘，请打开原文。");const t=Q(e.k);t.caps.find(t=>t.id===e.c.id).reviewId=r;l.push(["days",e.k,t])}}return Jf([["events",r,f],...l],{type:"event",id:r},e===true,Vf(d))},
+if(Gt(e.k,e.c.id))return le("这条随手记已有复盘，请打开原文。");const t=Q(e.k);t.caps.find(t=>t.id===e.c.id).reviewId=r;l.push(["days",e.k,t])}}return Uf([["events",r,f],...l],{type:"event",id:r},e===true,Yf(d))},
 async wordEvent(e){const t=S.events[e.dataset.id];if(!t)return;if(!ke){le("这里不能保存文件，可以先用「复制给 Claude」把文字留下来。");return}let n;try{n=pr(rr(t))}catch(e){le("生成 Word 时出错了，先用「复制给 Claude」把文字留下来。");return}
 const a=String(t.title||"").replace(/[\\\/:*?"<>|\s]+/g,"").slice(0,14);try{await ke.save({filename:"单件复盘-"+t.date+(a?"-"+a:"")+".docx",data:n});le("Word 保存好了。")}catch(e){
 if(e&&e.code==="declined")return;le("没保存成功，可以先用「复制给 Claude」把文字留下来。")}},copyEvent(e){const t=S.events[e.dataset.id];if(t)Ki(or(t)+"\n\n"+Fi()+"\n\n"+cr+"\n"+Wi)},async wordDay(e){if(!ke){
@@ -3311,55 +3334,55 @@ le("这里不能保存文件，可以先用「复制给 Claude」把文字留下
 ;le("Word 保存好了。")}catch(e){if(e&&e.code==="declined")return;if(e&&e.code==="rate_limited")le("上一个保存窗口还开着，处理完再点一次。");else le("没保存成功，可以先用「复制给 Claude」把文字留下来。")}},async export(){
 if(!await yr("导出的 JSON 含未加密的私人记录，可能包括对话。确定继续？"))return;try{const{snap:e,created:t}=await yt();const n=JSON.stringify({app:"自我观察本",exportedAt:t,...e.cols},null,2);await zt("自我观察本-全部数据-"+J()+".json",n)
 ;le("已请求保存 JSON，请检查文件。")}catch(e){if(e?.code!=="declined")le("没有完成导出，请核对保存中的内容后重试。")}},impOpen(){as("import","new")},impParse(){const e=ve.data,t=_("#f-text");if(t)e.text=t.value;const n=jn(e.text)
-;if(n.error){e.err=[n.error];e.a=null;render();return}const a=qn(n.obj);if(a.length){e.err=a;e.a=null;render();return}e.err=null;e.a=n.obj;e.mode=Qt(n.obj.date).length?null:"add";e.tmr=true
+;if(n.error){e.err=[n.error];e.a=null;render();return}const a=Cn(n.obj);if(a.length){e.err=a;e.a=null;render();return}e.err=null;e.a=n.obj;e.mode=Qt(n.obj.date).length?null:"add";e.tmr=true
 ;be[ve.type+":"+ve.key]=e;_t();render();window.scrollTo(0,0)},impBack(){ve.data.a=null;ve.data.err=null;render()},impMode(e){ve.data.mode=e.dataset.v;render()},impTmr(){ve.data.tmr=!ve.data.tmr
-;render()},async impCommit(){if(!Bf()||!ve||!ve.data.a)return;const e=ve.data,t=e.a,n=Qt(t.date);if(n.length&&!e.mode){le("先选「覆盖」还是「另存一条」。");return}
+;render()},async impCommit(){if(!Ff()||!ve||!ve.data.a)return;const e=ve.data,t=e.a,n=Qt(t.date);if(n.length&&!e.mode){le("先选「覆盖」还是「另存一条」。");return}
 const a=e.mode&&e.mode!=="add"?S.archives[e.mode]:null;const s=Rn(t,a);if(s.errors.length){render();return}const i=(new Date).toISOString();const r={id:s.recId,date:t.date,time:t.time||"",
 chat_link:t.chat_link||"",imported:i,data:t,applied:s.items,tmrPredId:null,resolvedQ:[]};const o=String(t.tomorrow_prediction||"").trim();if(o&&e.tmr){const e=U(t.date,1),n=s.days[e]||Q(e)
-;r.tmrPredId=X();n.preds=(n.preds||[]).concat([{id:r.tmrPredId,kind:"specific",text:o,hid:null,at:i,src:"eve",result:"",actual:"",arc:r.id}]);s.days[e]=n}if(we.importSaving)return;const c=ve,l=[]
+;r.tmrPredId=Z();n.preds=(n.preds||[]).concat([{id:r.tmrPredId,kind:"specific",text:o,hid:null,at:i,src:"eve",result:"",actual:"",arc:r.id}]);s.days[e]=n}if(we.importSaving)return;const c=ve,l=[]
 ;s.putIds.forEach(e=>l.push(["hyps",e,s.hs[e]]));s.delIds.forEach(e=>l.push(["hyps",e]));Object.keys(s.days).forEach(e=>l.push(["days",e,s.days[e]]));if(s.seq>rn())l.push(["meta","counters",{
 ...S.meta.counters,hypSeq:s.seq}]);l.push(["archives",r.id,r]);if(a)l.push(["archives",a.id]);we.importSaving=true;_("#workspace").inert=true;try{await ao(l);Pt();if(ve===c){ss()
 ;if(t.date<=U(J(),1))ge=t.date;if(location.hash==="#review"){ye="review";render()}else location.hash="#review"}le("导入好了，归到 "+V(t.date)+(s.items.length?"，假设清单变了 "+s.items.length+" 处":"")+"。")}catch(e){
 le("导入未保存。"+(e.message||"请重试。"))}finally{we.importSaving=false;_("#workspace").inert=false}},openDay(e){ge=e.dataset.key;if(location.hash==="#review")Xf();else location.hash="#review"},
-async qToggle(e){if(!Bf())return;const t=Z(S.archives[e.dataset.id]);if(!t)return;const n=+e.dataset.v,a=new Set(t.resolvedQ||[]);if(a.has(n))a.delete(n);else a.add(n)
+async qToggle(e){if(!Ff())return;const t=X(S.archives[e.dataset.id]);if(!t)return;const n=+e.dataset.v,a=new Set(t.resolvedQ||[]);if(a.has(n))a.delete(n);else a.add(n)
 ;t.resolvedQ=Array.from(a).sort((e,t)=>e-t);const s=jt("archives",t.id,t);render();try{await s}catch(e){}},arcDelAsk(e){we.arcDel=e.dataset.id;render()},arcDelNo(){we.arcDel=null;render()},
-async arcDel(e){if(!Bf())return;const t=S.archives[e.dataset.id];if(!t)return;const n=Z(S.hyps)||{},a={};_n(t,n,a);const s=Nn(n),i=[];s.putIds.forEach(e=>i.push(["hyps",e,n[e]]))
+async arcDel(e){if(!Ff())return;const t=S.archives[e.dataset.id];if(!t)return;const n=X(S.hyps)||{},a={};_n(t,n,a);const s=Nn(n),i=[];s.putIds.forEach(e=>i.push(["hyps",e,n[e]]))
 ;s.delIds.forEach(e=>i.push(["hyps",e]));Object.keys(a).forEach(e=>i.push(["days",e,a[e]]));i.push(["archives",t.id]);try{await ao(i);Pt();we.arcDel=null;render();le("存档已删除。独立证据与已判预测保留。")}catch(e){
-le("删除未保存。"+(e.message||"请重试。"))}}};function Uf(e,t){e.preds=e.preds.map(e=>{const n=t&&t[e.id];return n?Object.assign({},e,{result:n.r||"",actual:(n.a||"").trim()}):e})}function Wf(e,t,n){
+le("删除未保存。"+(e.message||"请重试。"))}}};function Wf(e,t){e.preds=e.preds.map(e=>{const n=t&&t[e.id];return n?Object.assign({},e,{result:n.r||"",actual:(n.a||"").trim()}):e})}function Kf(e,t,n){
 if(!t||t.op==="none")return{op:"none"};const a=(new Date).toISOString();if(t.op==="new"){const a=(t.sit||"").trim(),s=(t.rea||"").trim();if(!a&&!s)return{op:"none"};const i=cn({no:on(),
 sit:a||"（情境没写）",rea:s||"（反应没写）",date:e,ev:[{date:e,kind:"sup",note:(t.ev||"").trim(),...t.review?{src:"review:"+t.review}:{},str:t.str==="weak"?"weak":"strong"}]});n.push(["hyps",i.id,i])
 ;n.push(["meta","counters",{...S.meta.counters,hypSeq:i.no}]);return{op:"new",hid:i.id,text:an(i)+" "+ae(i),
 line:'<div class="hmeta"><span class="hno">'+an(i)+"</span></div>"+'<div class="hmeta"><span class="st test">新假设</span></div>'+Un(i)}}if(t.op==="old"&&t.hid&&S.hyps[t.hid]){
-const s=Z(S.hyps[t.hid]),i=t.kind==="con"?"con":"sup";s.ev=(s.ev||[]).concat([{date:e,kind:i,note:(t.ev||"").trim(),str:t.str==="weak"?"weak":"strong"}]);s.updated=a;n.push(["hyps",s.id,s]);return{
+const s=X(S.hyps[t.hid]),i=t.kind==="con"?"con":"sup";s.ev=(s.ev||[]).concat([{date:e,kind:i,note:(t.ev||"").trim(),str:t.str==="weak"?"weak":"strong"}]);s.updated=a;n.push(["hyps",s.id,s]);return{
 op:"old",hid:s.id,kind:i,text:an(s)+" "+ae(s)+"（"+(i==="con"?"反例":"支持")+"）",
-line:'<div class="hmeta"><span class="st '+(i==="con"?"revised":"test")+'">'+(i==="con"?"记了一次反例":"记了一次支持")+"</span></div>"+Un(s)}}return{op:"none"}}function Kf(e,t,n,a){t=t||{};const s={
+line:'<div class="hmeta"><span class="st '+(i==="con"?"revised":"test")+'">'+(i==="con"?"记了一次反例":"记了一次支持")+"</span></div>"+Un(s)}}return{op:"none"}}function Vf(e,t,n,a){t=t||{};const s={
 watch:(t.watch||"").trim(),tmr:(t.tmr||"").trim(),predId:n?n.predId:null};const i=U(e,1);if(s.tmr||s.predId){const e=Q(i);if(s.predId&&e.preds.some(e=>e.id===s.predId)){
-if(s.tmr)e.preds=e.preds.map(e=>e.id===s.predId?Object.assign({},e,{text:s.tmr}):e);else{e.preds=e.preds.filter(e=>e.id!==s.predId);s.predId=null}}else if(s.tmr){s.predId=X();e.preds.push({
-id:s.predId,kind:"specific",text:s.tmr,hid:null,at:(new Date).toISOString(),src:"eve",result:"",actual:""})}a.push(["days",i,e])}return s}function Vf(e){if(!e||e.op==="none")return""
+if(s.tmr)e.preds=e.preds.map(e=>e.id===s.predId?Object.assign({},e,{text:s.tmr}):e);else{e.preds=e.preds.filter(e=>e.id!==s.predId);s.predId=null}}else if(s.tmr){s.predId=Z();e.preds.push({
+id:s.predId,kind:"specific",text:s.tmr,hid:null,at:(new Date).toISOString(),src:"eve",result:"",actual:""})}a.push(["days",i,e])}return s}function Yf(e){if(!e||e.op==="none")return""
 ;if(e.op==="new")return"写完了。新假设进了清单。";const t=S.hyps[e.hid];if(!t)return"写完了。";const n=Kt(t,"sup"),a=Kt(t,"con");if(e.kind==="con")return"记了一次反例。去清单里缩小它的条件。"
 ;if(t.status==="test"&&n>=3&&a===0)return"这条已经支持 "+n+" 次，可以在清单里升为「较可信」。";return"写完了。"}document.addEventListener("toggle",e=>{const t=e.target
 ;if(t.isConnected&&t.matches("details[data-ui-open]"))Li(t.dataset.uiOpen,t.open)},true);document.addEventListener("click",e=>{const t=e.target.closest(".tabs a")
 ;if(t&&t.getAttribute("href")===(location.hash||"#home")){e.preventDefault();Xf();return}const n=e.target.closest("[data-act]");if(!n)return
-;const a=Zo[n.dataset.act]||hc[n.dataset.act]||Yc[n.dataset.act];if(a){e.preventDefault();if(to.busy)return;to.busy=true;Promise.resolve().then(()=>a(n)).catch(e=>so(e.message||"保存失败。")).finally(()=>{
-to.busy=false});return}if(we.reviewSaving||we.hypSaving)return;if(!dd&&n.dataset.act==="aiOpen"){e.preventDefault();location.hash="#ai?day="+n.dataset.key;return}
-const s=dd&&(hf[n.dataset.act]||eu[n.dataset.act])||A[n.dataset.act];if(s){e.preventDefault();s(n,e)}});document.addEventListener("input",e=>{if(ye==="hyps"&&!ve&&/^(hn|hx|ex)-/.test(e.target.id)){
+;const a=Xo[n.dataset.act]||hc[n.dataset.act]||Yc[n.dataset.act];if(a){e.preventDefault();if(to.busy)return;to.busy=true;Promise.resolve().then(()=>a(n)).catch(e=>so(e.message||"保存失败。")).finally(()=>{
+to.busy=false});return}if(we.reviewSaving||we.hypSaving)return;if(!ud&&n.dataset.act==="aiOpen"){e.preventDefault();location.hash="#ai?day="+n.dataset.key;return}
+const s=ud&&(yf[n.dataset.act]||tu[n.dataset.act])||A[n.dataset.act];if(s){e.preventDefault();s(n,e)}});document.addEventListener("input",e=>{if(ye==="hyps"&&!ve&&/^(hn|hx|ex)-/.test(e.target.id)){
 In(e.target);Sn()}const t=e.target;if(!ve||!t.dataset||!t.dataset.f)return;re(ve.data,t.dataset.f,t.value);ve.dirty=true;if(t.id==="f-fact")pi();be[ve.type+":"+ve.key]=ve.data;_t()
 ;if(t.dataset.f==="specific"){const e=_("#w-specific");if(e)e.textContent=ls(t.value)}if(t.dataset.f==="E.tmr"){const e=_("#w-tmr");if(e)e.textContent=ls(t.value)}if(t.dataset.live==="hyp"){
-const e=_("#w-hyp");if(e)e.textContent=ds((ve.data.D.sit||"")+(ve.data.D.rea||""))}});const Yf={today:"pred",log:"more"};function $f(e){const t=(e||"#home").slice(1).split("?")[0],n=Yf[t]||t
-;return["home","plan","tl","memo","pred","capture","review","hyps","more","week","settings","design","records","chat","ai"].includes(n)&&(!["chat","ai"].includes(n)||dd)?n:"review"}function Xf(e){
-np.reset();if(!Ef(e))Zf()}function Zf(){const e=ye;if(ye==="records")xt.leave();if(ye==="home"&&!["plan","tl","home","capture"].includes($f(location.hash)))Cf?.leave();if(ye==="memo"){
+const e=_("#w-hyp");if(e)e.textContent=ds((ve.data.D.sit||"")+(ve.data.D.rea||""))}});const $f={today:"pred",log:"more"};function Zf(e){const t=(e||"#home").slice(1).split("?")[0],n=$f[t]||t
+;return["home","plan","tl","memo","pred","capture","review","hyps","more","week","settings","design","records","chat","ai"].includes(n)&&(!["chat","ai"].includes(n)||ud)?n:"review"}function Xf(e){
+ap.reset();if(!Df(e))Gf()}function Gf(){const e=ye;if(ye==="records")xt.leave();if(ye==="home"&&!["plan","tl","home","capture"].includes(Zf(location.hash)))Tf?.leave();if(ye==="memo"){
 if(ac.dirty||Ae.pending.size){const e=location.hash;history.replaceState(null,"",ac.doc?"#memo?id="+encodeURIComponent(ac.doc.id):"#memo");pc().then(async()=>{await Promise.all([...Ae.pending])
-;if(ye==="memo"&&!ac.dirty&&!Ae.writeError){history.replaceState(null,"",e||"#home");Xf()}}).catch(()=>{});return}ac.doc=null}if(Xr().open)Qr();Gd();Ns();_a();Ya(false)
-;if(_("#day-actions").open)_("#day-actions").close();ye=$f(location.hash);if(ye!=="hyps")we.designBack=null;if(ye==="tl"){const e=new URLSearchParams(location.hash.split("?")[1]).get("date")
-;ge=se(e)?e:Lf.flow.mode==="axis"?B(new Date):J()}if(ye==="capture"&&e!=="review"&&e!=="capture")ge=np.dateFor("capture");ff();we.cal=false;if(ye==="ai"){
+;if(ye==="memo"&&!ac.dirty&&!Ae.writeError){history.replaceState(null,"",e||"#home");Xf()}}).catch(()=>{});return}ac.doc=null}if(Zr().open)Qr();Qd();Ns();_a();Ya(false)
+;if(_("#day-actions").open)_("#day-actions").close();ye=Zf(location.hash);if(ye!=="hyps")we.designBack=null;if(ye==="tl"){const e=new URLSearchParams(location.hash.split("?")[1]).get("date")
+;ge=se(e)?e:Nf.flow.mode==="axis"?B(new Date):J()}if(ye==="capture"&&e!=="review"&&e!=="capture")ge=ap.dateFor("capture");pf();we.cal=false;if(ye==="ai"){
 const e=new URLSearchParams(location.hash.split("?")[1]||"").get("day");ai.date=se(e)?e:ge;ge=ai.date}const t=ta(),n=ye==="more"&&!t.section&&t.day&&we.moreReturn&&we.moreReturn.day===t.day;if(t.day){
 we.moreDay=t.day;we.moreMonth=n?we.moreReturn.month:t.day.slice(0,7)}if(ve&&ve.dirty){const e=ve.type+":"+ve.key;be[e]=ve.data;if(!je(Lt[e],ve.data))Nt()}if(ye==="home")ge=J();ve=null;we.copy=null
 ;we.arcDel=null;if(we.hypOpen?.act==="del")we.hypOpen=null;render(true);if(n){window.scrollTo(0,we.moreReturn.scroll);const e=_('#summary-content [data-section="'+we.moreReturn.section+'"]')
 ;if(e)e.focus({preventScroll:true});Ba()}else{window.scrollTo(0,0);if(ye==="hyps"&&we.focusHyp){const e=[...document.querySelectorAll("[data-hyp-id]")].find(e=>e.dataset.hypId===we.focusHyp)
 ;we.focusHyp=null;if(e){e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({block:"center"})}}else if(ye==="hyps"&&we.hypOpen)(_("#ex-note")||_("#hx-text")||_("#hx-note"))?.scrollIntoView({
-block:"center"});if(ye==="more"&&!t.section&&we.moreDay)Ba();if(t.section){const e=_("#more-reader-heading");if(e)e.focus({preventScroll:true});ca(".more-reader",1)}}}function Gf(e,t){
+block:"center"});if(ye==="more"&&!t.section&&we.moreDay)Ba();if(t.section){const e=_("#more-reader-heading");if(e)e.focus({preventScroll:true});ca(".more-reader",1)}}}function Qf(e,t){
 const n=new Map,a=new Map,s=document.body;const i=_("#app").cloneNode(true);i.querySelector("#view").replaceChildren()
-;for(const e of i.querySelectorAll("#workspace > :not(#day-shell,#week-shell,#view)"))e.remove();let r,c=0,l="",d="",u=null,f=0;const p=e=>e==="tl"&&Lf.flow.mode==="axis"?B(new Date):J()
+;for(const e of i.querySelectorAll("#workspace > :not(#day-shell,#week-shell,#view)"))e.remove();let r,c=0,l="",d="",u=null,f=0;const p=e=>e==="tl"&&Nf.flow.mode==="axis"?B(new Date):J()
 ;const m=(e,t)=>[c,t,J(),e==="home"||e==="tl"?Math.floor(Date.now()/6e4):"",e==="capture"?[we.capSaving,we.capSaved,we.fresh,ei.size].join(":"):""].join("/");function h(e){const t=a.get(e)
 ;if(t?.pinned||t?.today===p(e))return t.date;return p(e)}function y(e){return"#"+e+(e==="tl"&&a.get(e)?.pinned?"?date="+h(e):"")}function g(e){const t=_("link[rel=stylesheet]");if(!r){try{
 const n=Array.from(t.sheet.cssRules,e=>e.cssText).join("\n");if("adoptedStyleSheets"in e&&CSSStyleSheet.prototype.replaceSync){r=new CSSStyleSheet;r.replaceSync(n)}else{
@@ -3369,7 +3392,7 @@ r=document.createElement("style");r.textContent=n}}catch{r=t.cloneNode()}}if(r.n
 ;o.style.cssText="position:absolute;inset:0;width:100%;height:100%;transition:none";r.append(o);s.append(r);const c=o.querySelector("#view"),l=o.querySelector("#workspace");c.dataset.view=e
 ;c.dataset.writing="false";const d=e==="tl",u=d||e==="capture";if(u)o.querySelector(".brand>span:last-child").textContent=d?"时序":"随手记";o.querySelector("#day-shell").hidden=!u
 ;o.querySelector("#week-shell").hidden=!d;l.classList.toggle("has-week",d);if(d)o.querySelector("#week-scroller").innerHTML=Ps();const f={host:a,app:o,paper:r,view:c,workspace:l,name:e,
-glass:o.querySelector(".paper-glass")};n.set(e,f);t.append(a);return f}function w(e,t){if(e==="tl")return No(t);if(e==="capture")return oi(ri(),t,true);if(e==="plan")return Lf.view();return Pf(true)}
+glass:o.querySelector(".paper-glass")};n.set(e,f);t.append(a);return f}function w(e,t){if(e==="tl")return No(t);if(e==="capture")return oi(ri(),t,true);if(e==="plan")return Nf.view();return Hf(true)}
 function b(e){const t=e.querySelector(".leaf-scroll,#allItems");const n=e.querySelector("#f-fact");const a=Array.from(e.querySelectorAll("[data-risks][open]"),e=>e.dataset.risks);return{
 panel:t?.closest(".leaf")?.dataset.panel,top:e.scrollTop,list:t?.scrollTop||0,text:n?.scrollTop||0,risks:a}}function k(e,t){if(!t)return;e.scrollTop=t.top
 ;const n=e.querySelector(".leaf-scroll,#allItems");if(n&&(!t.panel||t.panel===n.closest(".leaf")?.dataset.panel))n.scrollTop=t.list;const a=e.querySelector("#f-fact");if(a)a.scrollTop=t.text||0}
@@ -3386,11 +3409,11 @@ for(const e of o.querySelectorAll("[data-risks]"))e.open=!!d.risks?.includes(e.d
 ;n.markup=d;n.ready=false}}s.classList.toggle("has-pager",r);if(!o){M();e.innerHTML=i;return null}const h=o==="tl"||o==="capture"?t.date:J();const y=a.get(o),g=n.get(o);const w=m(o,h)
 ;const k=c&&g?.ready&&g.key===w;const x=c?k?g.reading:y?.date===h?y:null:null;if(k&&g.markup===i)e.replaceChildren(...g.view.childNodes);else e.innerHTML=i;if(g){g.view.replaceChildren()
 ;g.key=g.markup="";g.ready=false}u={name:o,date:h,today:p(o),pinned:o==="tl"?new URLSearchParams(location.hash.split("?")[1]).has("date"):o==="capture"&&(h!==J()||!!t.form?.dirty)};l=w;d=i;E()
-;return x}function q(){const e=u?.name==="home"?_("#view"):n.get("home")?.view;return e?.querySelector(".restart-link")}function C(t,a=0){for(const[s,i]of n){const n=e.indexOf(s)-t
-;const r=s!==u?.name&&Math.abs(n)<1;if(r||i.visible)ep(i.glass,r?a:0,-n);if(r!==i.visible){i.host.classList.toggle("in-frame",r);i.visible=r}}}return{mount:j,warm:I,later:E,restore:k,expose:C,
-homeAction:q,hashFor:y,dateFor:h,invalidate:D,resize:O}}const Qf=matchMedia("(prefers-reduced-motion:reduce), (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active)")
-;function ep(e,t,n){const a=t>0&&!Qf.matches;e.classList.toggle("gliding",a);if(!a){e.style.removeProperty("--mist");e.style.removeProperty("--glint");return}
-e.style.setProperty("--mist",Math.min(1,t).toFixed(3));e.style.setProperty("--glint",Math.round(50+Math.min(1,Math.max(-1,n))*70)+"%")}function tp(e,t){
+;return x}function C(){const e=u?.name==="home"?_("#view"):n.get("home")?.view;return e?.querySelector(".restart-link")}function q(t,a=0){for(const[s,i]of n){const n=e.indexOf(s)-t
+;const r=s!==u?.name&&Math.abs(n)<1;if(r||i.visible)tp(i.glass,r?a:0,-n);if(r!==i.visible){i.host.classList.toggle("in-frame",r);i.visible=r}}}return{mount:j,warm:I,later:E,restore:k,expose:q,
+homeAction:C,hashFor:y,dateFor:h,invalidate:D,resize:O}}const ep=matchMedia("(prefers-reduced-motion:reduce), (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active)")
+;function tp(e,t,n){const a=t>0&&!ep.matches;e.classList.toggle("gliding",a);if(!a){e.style.removeProperty("--mist");e.style.removeProperty("--glint");return}
+e.style.setProperty("--mist",Math.min(1,t).toFixed(3));e.style.setProperty("--glint",Math.round(50+Math.min(1,Math.max(-1,n))*70)+"%")}function np(e,t){
 const n=_("#app"),a=_("nav.tabs"),s=n.querySelector(".paper-glass");const i=document.body,r=_("#river-photo"),o=PageMotion.settings;const c=()=>i.dataset.space==="nature"
 ;const l=e=>Math.min(1,Math.max(0,e));let d=null,u=null;function f(e){if(d)return true;if(!i.classList.contains("by-river"))return false;if(c())return!!e.closest("#river-land,#returnToday")
 ;if(!e.closest("#app,#page-touch,#breathe")||e.closest("#day-shell,.tl-chart,.decision,[data-no-river-swipe]"))return false
@@ -3398,9 +3421,9 @@ const n=_("#app"),a=_("nav.tabs"),s=n.querySelector(".paper-glass");const i=docu
 ;if(t.scrollHeight>t.clientHeight+1&&!t.matches("#workspace,.leaf-scroll,#allItems")&&/auto|scroll/.test(getComputedStyle(t).overflowY))return false}return true}function p(e){const t=d;t.value=l(e)
 ;const i=t.value*t.height;const c="translate3d(0,"+i+"px,0)";n.style.transform=a.style.transform=c;const u=1-l(t.value*3);t.actions.style.opacity=u;if(t.restart){
 t.restart.style.transform="translateY("+-i+"px)";t.restart.style.opacity=u}if(t.stage)t.stage.style.opacity=u;r.style.setProperty("--reveal",t.value);const f=t.quiet?0:l(1-(t.height-i)/110)
-;t.controls.style.opacity=t.back.style.opacity=f;ep(s,Math.min(i,t.height-i)/o.glassRamp,t.value*2-1)}function m(){if(!u)return;cancelAnimationFrame(u.frame);u=null}function h(){m();if(!d)return
+;t.controls.style.opacity=t.back.style.opacity=f;tp(s,Math.min(i,t.height-i)/o.glassRamp,t.value*2-1)}function m(){if(!u)return;cancelAnimationFrame(u.frame);u=null}function h(){m();if(!d)return
 ;const e=d;d=null;for(const t of[n,a,e.restart])t?.style.removeProperty("transform");for(const t of[e.actions,e.controls,e.back,e.restart,e.stage])t?.style.removeProperty("opacity")
-;r.style.removeProperty("--reveal");ep(s,0);void n.offsetHeight;i.classList.remove("river-pulling");t()}function y(e){if(!d)return
+;r.style.removeProperty("--reveal");tp(s,0);void n.offsetHeight;i.classList.remove("river-pulling");t()}function y(e){if(!d)return
 ;if(e!==Number(c()))document.dispatchEvent(new CustomEvent("stream20:river",{detail:e?"nature":"return"}));h()}function g(t,n=0){if(!d)return;m();const{value:a,height:s}=d
 ;if(e.matches||Math.abs(a-t)*s<o.stopPx){y(t);return}const i={goal:t,start:performance.now(),step:PageMotion.spring(a,t,n,s)};const r=e=>{if(i!==u)return;const n=i.step(e-i.start);if(n.done){y(t)
 ;return}p(n.position);i.frame=requestAnimationFrame(r)};u=i;i.frame=requestAnimationFrame(r)}function v(e){if(!d){const e=n.getBoundingClientRect().height+(parseFloat(getComputedStyle(n).bottom)||0)
@@ -3409,25 +3432,25 @@ stage:_("#view .pack-stage")};i.classList.add("river-pulling")}e.origin=d.value;
 for(const n of t.getCoalescedEvents?.()||[])e.samples.add(n.clientY,n.timeStamp);e.samples.add(t.clientY,t.timeStamp);e.position=l(e.position+(t.clientY-e.lastY)/d.height);e.lastY=t.clientY}
 function b(e,t){w(e,t);if(!e.frame)e.frame=requestAnimationFrame(()=>{e.frame=0;if(d)p(e.position)})}function k(e,t){if(!e.vertical){g(Math.round(d.value));return}w(e,t)
 ;if(d.value!==e.position)p(e.position);const n=e.samples.release(t.timeStamp);g(PageMotion.riverTarget(e.origin,d.value,d.height,n),n.speed)}e.addEventListener("change",()=>{if(u)y(u.goal)});return{
-accepts:f,begin:v,move:b,up:k,freeze:m,reset:h,get active(){return!!d},validDirection:e=>d||(c()?e<0:e>0),cancel:()=>g(Number(c()))}}const np=(()=>{const e=["plan","tl","home","capture"],t=e.length-1
-;const n=document.body,a=_("#page-track"),s=_("#page-touch"),i=_("#app>.paper-glass");const r=Gf(e,a),c=PageMotion.settings;const l=matchMedia("(prefers-reduced-motion:reduce)")
+accepts:f,begin:v,move:b,up:k,freeze:m,reset:h,get active(){return!!d},validDirection:e=>d||(c()?e<0:e>0),cancel:()=>g(Number(c()))}}const ap=(()=>{const e=["plan","tl","home","capture"],t=e.length-1
+;const n=document.body,a=_("#page-track"),s=_("#page-touch"),i=_("#app>.paper-glass");const r=Qf(e,a),c=PageMotion.settings;const l=matchMedia("(prefers-reduced-motion:reduce)")
 ;const d=["input","textarea","select","option","[contenteditable]:not([contenteditable=false])","[draggable=true]","[role=slider]","[role=scrollbar]","[data-no-page-swipe]","[data-schedule]",".leaf-picker",".pack-place","dialog","[role=dialog]","#day-picker","#week-shell","#month-scroller","#chat-feed","pre","code","canvas","iframe","video"].join(",")
-;let u=[],f=-1,p=0,m=1,h=null,y=false,g=null,v=null,w=null;let b=null;let k=false;const x=tp(l,E);function I(){if(!y&&!x.active)return false;k=true;return true}function E(){if(!k)return;k=false
-;if(!o.signal.aborted&&$f(location.hash)===ye)refresh()}const D=()=>l.matches?c.reducedLimit:c.rubberLimit
-;const O=()=>pe&&!o.signal.aborted&&!kf&&!document.hidden&&$f(location.hash)===ye&&!n.classList.contains("keyboard-open")&&!n.classList.contains("lifting")&&!we.cal&&!_("dialog[open]")&&_("#navList")?.hidden
+;let u=[],f=-1,p=0,m=1,h=null,y=false,g=null,v=null,w=null;let b=null;let k=false;const x=np(l,E);function I(){if(!y&&!x.active)return false;k=true;return true}function E(){if(!k)return;k=false
+;if(!o.signal.aborted&&Zf(location.hash)===ye)refresh()}const D=()=>l.matches?c.reducedLimit:c.rubberLimit
+;const O=()=>pe&&!o.signal.aborted&&!xf&&!document.hidden&&Zf(location.hash)===ye&&!n.classList.contains("keyboard-open")&&!n.classList.contains("lifting")&&!we.cal&&!_("dialog[open]")&&_("#navList")?.hidden
 ;const M=()=>f>=0&&ye===e[f]&&!x.active&&["today","deep"].includes(n.dataset.space)&&O();function j(e){if(e.closest(d)||!window.getSelection()?.isCollapsed)return true
-;for(let t=e;t&&t!==n;t=t.parentElement){if(t.scrollWidth>t.clientWidth+1&&/auto|scroll/.test(getComputedStyle(t).overflowX))return true}return false}function q(n){p=n
-;a.style.transform="translate3d("+(f-p)*m+"px,0,0)";const s=Math.abs(p-Math.round(p))*m/c.glassRamp;r.expose(p,s);ep(i,s,p-f);if(w){const t=p-e.indexOf("home")
+;for(let t=e;t&&t!==n;t=t.parentElement){if(t.scrollWidth>t.clientWidth+1&&/auto|scroll/.test(getComputedStyle(t).overflowX))return true}return false}function C(n){p=n
+;a.style.transform="translate3d("+(f-p)*m+"px,0,0)";const s=Math.abs(p-Math.round(p))*m/c.glassRamp;r.expose(p,s);tp(i,s,p-f);if(w){const t=p-e.indexOf("home")
 ;if(!b)w.style.transform="translateX("+t*m+"px)";w.style.opacity=Math.max(0,1-Math.abs(t))}const o=Math.max(0,Math.min(t,p));u.forEach((e,t)=>{const n=Math.max(0,1-Math.abs(t-o))
-;e.style.setProperty("--selected",n*100+"%")})}function C(){if(y)return;m=_("#app").getBoundingClientRect().width||innerWidth;r.warm();const t=r.homeAction()
+;e.style.setProperty("--selected",n*100+"%")})}function q(){if(y)return;m=_("#app").getBoundingClientRect().width||innerWidth;r.warm();const t=r.homeAction()
 ;if(t&&t.closest("body")?.dataset.space!=="deep"&&matchMedia("(orientation:landscape) and (max-height:790px) and (min-width:620px), (orientation:landscape) and (max-height:530px)").matches){
 const a=t.getBoundingClientRect();b=t;w=t.cloneNode(true);w.id="page-sky-action";w.removeAttribute("data-do");w.classList.remove("restart-link");w.inert=true;w.setAttribute("aria-hidden","true")
 ;Object.assign(w.style,{position:"fixed",top:a.y+"px",right:"auto",left:a.x-(e.indexOf("home")-f)*m+"px",width:a.width+"px"});t.style.visibility="hidden";n.append(w)}else if(innerWidth<620)w=t;y=true
-;n.classList.add("page-sliding");q(p)}function T(){if(!g)return;cancelAnimationFrame(g.id);g=null}function L(){T();if(h)cancelAnimationFrame(h.frame);h=null;x.reset();p=f;if(!y)return;y=false;if(b){
-b.style.removeProperty("visibility");w.remove();w=b=null}else if(w){w.style.removeProperty("transform");w.style.removeProperty("opacity");w=null}r.expose(f);ep(i,0);n.classList.remove("page-sliding")
+;n.classList.add("page-sliding");C(p)}function T(){if(!g)return;cancelAnimationFrame(g.id);g=null}function L(){T();if(h)cancelAnimationFrame(h.frame);h=null;x.reset();p=f;if(!y)return;y=false;if(b){
+b.style.removeProperty("visibility");w.remove();w=b=null}else if(w){w.style.removeProperty("transform");w.style.removeProperty("opacity");w=null}r.expose(f);tp(i,0);n.classList.remove("page-sliding")
 ;a.style.removeProperty("transform");for(const e of u){e.style.removeProperty("--selected")}r.later();E()}function N(t){const n=f!==t&&M();T();if(n){try{history.pushState(null,"",r.hashFor(e[t]))
-;k=false;Zf()}finally{L()}}else L()}function R(e,n=0){T();if(l.matches||Math.abs(p-e)*m<c.stopPx){N(e);return}const a=p<0||p>t;const s={goal:e,start:performance.now(),
-step:PageMotion.spring(p,e,n,m,D(),a)};function i(t){if(g!==s)return;const n=s.step(t-s.start);s.velocity=n.velocity;if(n.done){N(e);return}q(n.position);s.id=requestAnimationFrame(i)}g=s
+;k=false;Gf()}finally{L()}}else L()}function R(e,n=0){T();if(l.matches||Math.abs(p-e)*m<c.stopPx){N(e);return}const a=p<0||p>t;const s={goal:e,start:performance.now(),
+step:PageMotion.spring(p,e,n,m,D(),a)};function i(t){if(g!==s)return;const n=s.step(t-s.start);s.velocity=n.velocity;if(n.done){N(e);return}C(n.position);s.id=requestAnimationFrame(i)}g=s
 ;s.id=requestAnimationFrame(i)}function P(){if(!h)return;cancelAnimationFrame(h.frame);h=null;if(x.active)x.cancel();if(y)R(f)}function H(e){v=null;if(h&&e.pointerId!==h.id){P();return}
 const n=e.pointerType==="mouse"&&e.target.closest("#page-touch,#river-land")
 ;if(!e.isPrimary||e.button!==0||!n&&!["touch","pen"].includes(e.pointerType)||e.defaultPrevented||!e.target.closest("#app,#page-touch,#river-land,#returnToday,#breathe")||!O())return
@@ -3436,18 +3459,18 @@ const n=e.pointerType==="mouse"&&e.target.closest("#page-touch,#river-land")
 raw:PageMotion.edge(p,t,D(),true),samples:PageMotion.samples(-e.clientX,e.timeStamp),at:e.timeStamp,canTurn:a,canPull:s,horizontal:false,vertical:false}}function z(e,n){
 e.raw=PageMotion.advance(e.start,e.raw+(e.lastX-n)/m,t);e.lastX=n;return PageMotion.edge(e.raw,t,D())}function B(e){if(!h||e.pointerId!==h.id)return;const t=e.clientX-h.sx,n=e.clientY-h.sy
 ;if(!h.horizontal&&!h.vertical){const a=PageMotion.axis(t,n);if(!a)return;if(!O()||!window.getSelection()?.isCollapsed){P();return}if(a==="y"){
-if(!h.canPull||Math.abs(n)<Math.abs(t)||!x.validDirection(n)){P();return}h.vertical=true;x.begin(h)}else{if(!h.canTurn||!M()){P();return}h.horizontal=true;C()}
+if(!h.canPull||Math.abs(n)<Math.abs(t)||!x.validDirection(n)){P();return}h.vertical=true;x.begin(h)}else{if(!h.canTurn||!M()){P();return}h.horizontal=true;q()}
 if(e.buttons&&e.isTrusted)s.setPointerCapture(e.pointerId)}if(h.vertical){x.move(h,e);return}for(const t of e.getCoalescedEvents?.()||[])h.samples.add(-t.clientX,t.timeStamp)
-;h.samples.add(-e.clientX,e.timeStamp);const a=h;a.position=z(a,e.clientX);if(!a.frame)a.frame=requestAnimationFrame(()=>{a.frame=0;if(h===a)q(a.position)})}function F(e){
+;h.samples.add(-e.clientX,e.timeStamp);const a=h;a.position=z(a,e.clientX);if(!a.frame)a.frame=requestAnimationFrame(()=>{a.frame=0;if(h===a)C(a.position)})}function F(e){
 if(!h||h.id!==e.pointerId)return;const n=h;cancelAnimationFrame(n.frame);h=null;if(!y&&!x.active)return;v={id:e.pointerId,until:performance.now()+c.clickMs};if(x.active){x.up(n,e);return}
-if(!n.horizontal){R(Math.round(Math.max(0,Math.min(t,p))));return}n.samples.add(-e.clientX,e.timeStamp);const a=z(n,e.clientX);if(a!==p)q(a);const s=n.samples.release(e.timeStamp)
+if(!n.horizontal){R(Math.round(Math.max(0,Math.min(t,p))));return}n.samples.add(-e.clientX,e.timeStamp);const a=z(n,e.clientX);if(a!==p)C(a);const s=n.samples.release(e.timeStamp)
 ;const i=PageMotion.target(n.start,p,t,m,s);R(i,s.speed)}function J(t){if(v&&t.detail&&performance.now()<v.until&&(t.pointerId==null||t.pointerId===v.id||t.target===s||t.target.id==="river-land")){
 v=null;t.preventDefault();t.stopImmediatePropagation();return}if(t.target.closest("#navOther")){L();return}const n=t.target.closest("nav.tabs .in a[data-r]")
 ;if(!n||t.defaultPrevented||t.button||t.altKey||t.metaKey||t.ctrlKey||t.shiftKey)return;const a=e.indexOf(n.dataset.r);if(a<0)return;if(!M()){
-if(f<0&&n.dataset.r==="tl"&&_("#navList").hidden&&!_("dialog[open]")&&!kf){const e=r.hashFor("tl");if(e!==n.hash){t.preventDefault();location.hash=e}}return}t.preventDefault()
-;t.stopImmediatePropagation();if(h||!y&&a===f)return;if(l.matches&&!y){N(a);return}const i=g?.velocity||0;C();R(a,i*m/1e3)}function U(t,n,a){const s=e.indexOf(n.route)
+if(f<0&&n.dataset.r==="tl"&&_("#navList").hidden&&!_("dialog[open]")&&!xf){const e=r.hashFor("tl");if(e!==n.hash){t.preventDefault();location.hash=e}}return}t.preventDefault()
+;t.stopImmediatePropagation();if(h||!y&&a===f)return;if(l.matches&&!y){N(a);return}const i=g?.velocity||0;q();R(a,i*m/1e3)}function U(t,n,a){const s=e.indexOf(n.route)
 ;const i=pe&&s>=0&&!ms()&&!we.copy;if(!i||s!==f){if(!i)L();f=i?s:-1;p=f}if(i&&!u.length)u=e.map(e=>_('nav.tabs .in [data-r="'+e+'"]'));return r.mount(t,n,a,i)}const W=_("nav.tabs")
-;const K=e=>!h&&!x.active&&pe&&!kf&&!o.signal.aborted&&!_("dialog[open]")&&(_("#navList").hidden||e.closest("#navList,#navOther"));let V=null;W.addEventListener("touchstart",e=>{
+;const K=e=>!h&&!x.active&&pe&&!xf&&!o.signal.aborted&&!_("dialog[open]")&&(_("#navList").hidden||e.closest("#navList,#navOther"));let V=null;W.addEventListener("touchstart",e=>{
 const t=e.target.closest("a[data-r],#navOther");V=t&&K(t)&&e.touches.length===1?{tab:t,finger:e.touches[0],at:e.timeStamp}:null},{passive:true})
 ;const Y=e=>V&&e&&e.identifier===V.finger.identifier&&Math.hypot(e.clientX-V.finger.clientX,e.clientY-V.finger.clientY)<=c.tapSlop;W.addEventListener("touchmove",e=>{
 if(e.touches.length!==1||!Y(e.touches[0]))V=null},{passive:true});W.addEventListener("touchcancel",()=>{V=null},{passive:true});W.addEventListener("touchend",e=>{const t=e.changedTouches[0],n=V,a=Y(t)
@@ -3458,33 +3481,33 @@ if(e.touches.length!==1||!Y(e.touches[0]))V=null},{passive:true});W.addEventList
 ;window.addEventListener("resize",()=>{L();r.resize()});document.addEventListener("visibilitychange",()=>{if(document.hidden)L();else r.later()});l.addEventListener("change",()=>{if(g)N(g.goal)})
 ;o.signal.addEventListener("abort",L);return{mount:U,reset:L,deferRefresh:I,restore:r.restore,dateFor:r.dateFor,invalidate:r.invalidate}})();window.addEventListener("hashchange",Xf)
 ;document.addEventListener("visibilitychange",()=>{if(!document.hidden)nc(true)});window.addEventListener("pageshow",()=>nc(true));document.addEventListener("stream20:before-render",Do)
-;document.addEventListener("stream20:render",Mo);const ap=_("#month-scroller");ap.addEventListener("pointerdown",()=>{qa=true;Ca=true},{passive:true});window.addEventListener("pointerup",()=>{if(Ca){
-Ca=false;clearTimeout(Ta);Ta=setTimeout(Ka,150)}},{passive:true});window.addEventListener("pointercancel",()=>{Ca=false},{passive:true});ap.addEventListener("wheel",()=>{qa=true},{passive:true})
-;ap.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key))qa=true});ap.addEventListener("scrollend",Ka);if(!("onscrollend"in ap))ap.addEventListener("scroll",()=>{
+;document.addEventListener("stream20:render",Mo);const sp=_("#month-scroller");sp.addEventListener("pointerdown",()=>{Ca=true;qa=true},{passive:true});window.addEventListener("pointerup",()=>{if(qa){
+qa=false;clearTimeout(Ta);Ta=setTimeout(Ka,150)}},{passive:true});window.addEventListener("pointercancel",()=>{qa=false},{passive:true});sp.addEventListener("wheel",()=>{Ca=true},{passive:true})
+;sp.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key))Ca=true});sp.addEventListener("scrollend",Ka);if(!("onscrollend"in sp))sp.addEventListener("scroll",()=>{
 clearTimeout(Ta);Ta=setTimeout(Ka,150)},{passive:true});Vr(_("#hyp-actions"),Ya);Vr(_("#day-actions"),Va);Vr(_("#day-summary"),()=>Ua());Vr(_("#chat-list"),()=>_("#chat-list").close())
-;Vr(_("#journal-dialog"),()=>{const e=Xr()
+;Vr(_("#journal-dialog"),()=>{const e=Zr()
 ;if(e.querySelector(".fx-form")&&!e.querySelector("input,textarea,select"))Qr();else if(e.querySelector(".tl-entry")&&!e.querySelector("input,textarea,select"))Qr()})
 ;_("#hyp-actions").addEventListener("cancel",e=>{e.preventDefault();Ya()});_("#day-actions").addEventListener("cancel",e=>{e.preventDefault();Va()});_("#day-summary").addEventListener("cancel",e=>{
 e.preventDefault();Ua()});window.addEventListener("resize",()=>requestAnimationFrame(()=>{if(La()){Pa();za();Ba()}}));window.addEventListener("online",Ht);window.addEventListener("offline",Ht)
-;const sp=_("#week-scroller");let ip;sp.addEventListener("pointerdown",()=>{js=true;qs=true},{passive:true});window.addEventListener("pointerup",()=>{if(qs){qs=false;clearTimeout(ip)
-;ip=setTimeout(Ws,150)}},{passive:true});window.addEventListener("pointercancel",()=>{qs=false},{passive:true});sp.addEventListener("wheel",()=>{js=true},{passive:true})
-;sp.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key))js=true});sp.addEventListener("scrollend",Ws);if(!("onscrollend"in sp))sp.addEventListener("scroll",()=>{
-clearTimeout(ip);ip=setTimeout(Ws,150)},{passive:true});let rp=null;window.addEventListener("resize",()=>{cancelAnimationFrame(rp);rp=requestAnimationFrame(()=>{if(!_("#week-shell").hidden)Fs(W(ge))
+;const ip=_("#week-scroller");let rp;ip.addEventListener("pointerdown",()=>{js=true;Cs=true},{passive:true});window.addEventListener("pointerup",()=>{if(Cs){Cs=false;clearTimeout(rp)
+;rp=setTimeout(Ws,150)}},{passive:true});window.addEventListener("pointercancel",()=>{Cs=false},{passive:true});ip.addEventListener("wheel",()=>{js=true},{passive:true})
+;ip.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key))js=true});ip.addEventListener("scrollend",Ws);if(!("onscrollend"in ip))ip.addEventListener("scroll",()=>{
+clearTimeout(rp);rp=setTimeout(Ws,150)},{passive:true});let op=null;window.addEventListener("resize",()=>{cancelAnimationFrame(op);op=requestAnimationFrame(()=>{if(!_("#week-shell").hidden)Fs(W(ge))
 ;pi()})});document.addEventListener("keydown",e=>{if(_("#claude-access").open||!_("#navList")?.hidden)return;if(e.key==="Tab"&&_("#hyp-actions").open){
 const t=Array.from(_("#hyp-actions").querySelectorAll("button:not([disabled])")),n=t[0],a=t[t.length-1];if(e.shiftKey&&document.activeElement===n){e.preventDefault();a.focus()
 }else if(!e.shiftKey&&document.activeElement===a){e.preventDefault();n.focus()}}if(e.key==="Escape"&&_("#hyp-actions").open){e.preventDefault();Ya();return}if(e.key==="Tab"&&_("#day-actions").open){
 const t=Array.from(_("#day-actions").querySelectorAll("button:not([disabled])")),n=t[0],a=t[t.length-1];if(e.shiftKey&&document.activeElement===n){e.preventDefault();a.focus()
 }else if(!e.shiftKey&&document.activeElement===a){e.preventDefault();n.focus()}}if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!e.isComposing&&ve&&ve.type==="capture"){e.preventDefault();A.saveCap()}
 if(e.key==="Escape"&&_("#day-actions").open){e.preventDefault();Va();return}if(e.key==="Escape"&&La()&&we.moreDay){e.preventDefault();Ua();return}if(e.key==="Escape"&&we.cal){we.cal=false;Ys()
-;_("#day-label").focus({preventScroll:true})}});document.addEventListener("focusin",e=>{if(e.target.matches("#view input,#view textarea"))requestAnimationFrame(()=>{cp()
-;if(ms())gs();else if(e.target.id==="f-fact")mi()})});let op=window.innerHeight;function cp(){const e=document.activeElement,t=e&&/^(INPUT|TEXTAREA)$/.test(e.tagName),n=window.visualViewport
-;if(!t)op=window.innerHeight;const a=!!t&&(op-window.innerHeight>150||n&&window.innerHeight-n.height>150);document.body.classList.toggle("keyboard-open",a)
+;_("#day-label").focus({preventScroll:true})}});document.addEventListener("focusin",e=>{if(e.target.matches("#view input,#view textarea"))requestAnimationFrame(()=>{lp()
+;if(ms())gs();else if(e.target.id==="f-fact")mi()})});let cp=window.innerHeight;function lp(){const e=document.activeElement,t=e&&/^(INPUT|TEXTAREA)$/.test(e.tagName),n=window.visualViewport
+;if(!t)cp=window.innerHeight;const a=!!t&&(cp-window.innerHeight>150||n&&window.innerHeight-n.height>150);document.body.classList.toggle("keyboard-open",a)
 ;const s=a&&n&&Math.abs(n.scale-1)<.05?Math.max(0,innerHeight-n.height-n.offsetTop):0;document.documentElement.style.setProperty("--writing-pan",(a&&n?n.offsetTop:0)+"px")
-;document.documentElement.style.setProperty("--writing-inset",s+"px");document.documentElement.style.setProperty("--writing-vh",(n?n.height:innerHeight)+"px");if(ye==="chat")Fu()
-;if(a&&ms())requestAnimationFrame(gs);if(a&&ve&&ve.type==="capture")requestAnimationFrame(mi)}if(window.visualViewport){window.visualViewport.addEventListener("resize",cp)
-;window.visualViewport.addEventListener("scroll",cp)}window.addEventListener("resize",cp);document.addEventListener("focusout",()=>setTimeout(cp,0))
+;document.documentElement.style.setProperty("--writing-inset",s+"px");document.documentElement.style.setProperty("--writing-vh",(n?n.height:innerHeight)+"px");if(ye==="chat")Ju()
+;if(a&&ms())requestAnimationFrame(gs);if(a&&ve&&ve.type==="capture")requestAnimationFrame(mi)}if(window.visualViewport){window.visualViewport.addEventListener("resize",lp)
+;window.visualViewport.addEventListener("scroll",lp)}window.addEventListener("resize",lp);document.addEventListener("focusout",()=>setTimeout(lp,0))
 ;if(location.hash==="#review"&&(matchMedia("(display-mode: standalone)").matches||navigator.standalone)&&performance.getEntriesByType("navigation")[0]?.type==="navigate"&&!document.referrer)history.replaceState(null,"","#home")
-;const lp=!dd&&gf(location.hash)?location.hash:null;const dp=history.state?.claudeFrom;const up=typeof dp==="string"&&dp.startsWith("#")&&!gf(dp)?dp:"#review";if(lp)history.replaceState(null,"",up)
-;ye=$f(location.hash);if(ye==="tl"){const e=new URLSearchParams(location.hash.split("?")[1]).get("date");ge=se(e)?e:B(new Date)}if(ye==="ai"){
-const e=new URLSearchParams(location.hash.split("?")[1]||"").get("day");ai.date=se(e)?e:ge;ge=ai.date}const fp=ta();if(fp.day){we.moreDay=fp.day;we.moreMonth=fp.day.slice(0,7)}Jt().catch(e=>{
+;const dp=!ud&&vf(location.hash)?location.hash:null;const up=history.state?.claudeFrom;const fp=typeof up==="string"&&up.startsWith("#")&&!vf(up)?up:"#review";if(dp)history.replaceState(null,"",fp)
+;ye=Zf(location.hash);if(ye==="tl"){const e=new URLSearchParams(location.hash.split("?")[1]).get("date");ge=se(e)?e:B(new Date)}if(ye==="ai"){
+const e=new URLSearchParams(location.hash.split("?")[1]||"").get("day");ai.date=se(e)?e:ge;ge=ai.date}const pp=ta();if(pp.day){we.moreDay=pp.day;we.moreMonth=pp.day.slice(0,7)}Jt().catch(e=>{
 console.error("journal startup",e.name);const t=_("#view");t.textContent="暂时无法打开记录。原有数据已保留，请关闭其他页面后重试。"})})();
