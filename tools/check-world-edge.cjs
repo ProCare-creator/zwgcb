@@ -19,9 +19,12 @@ const path=require('node:path');
   const token=randomBytes(32).toString('base64url'),owner='local-test';
   await db.exec('CREATE TABLE users (id TEXT, username TEXT, nickname TEXT, role TEXT, disabled INTEGER);\nCREATE TABLE sessions (user_id TEXT, token_hash BLOB, expires_at INTEGER, last_seen INTEGER);');
   await db.prepare('INSERT INTO users VALUES (?, ?, ?, ?, 0)').bind(owner,'demo','fixture','admin').run();
-  await db.prepare('INSERT INTO sessions VALUES (?, ?, ?, ?)').bind(owner,Array.from(createHash('sha256').update(token).digest()),Date.now()+3600000,Date.now()).run();
+  const reader='local-reader';
+  await db.prepare('INSERT INTO users VALUES (?, ?, ?, ?, 0)').bind(reader,'viewer','fixture','user').run();
+  await db.prepare('INSERT INTO sessions VALUES (?, ?, ?, ?)').bind(reader,Array.from(createHash('sha256').update(token).digest()),Date.now()+3600000,Date.now()).run();
   await kv.put('catalog-v1',JSON.stringify({owner,...library}));
-  const get=(url,headers={},method='GET')=>mf.dispatchFetch(origin+url,{method,headers:{cookie:'__Host-zw='+token,'x-journal-owner':owner,...headers}});
+  const get=(url,headers={},method='GET')=>mf.dispatchFetch(origin+url,{method,headers:{cookie:'__Host-zw='+token,'x-journal-owner':reader,...headers}});
+  assert.equal((await get('/api/world/catalog',{'x-journal-owner':owner})).status,403);
   const list=await get('/api/world/catalog');
   assert.equal(list.status,200);
   const {scenes}=await list.json();assert.equal(scenes.length,library.scenes.length);
@@ -45,8 +48,9 @@ const path=require('node:path');
    assert.equal(hash(Buffer.from(await full.arrayBuffer())),asset.h);
    console.log('PASS workerd',kind,asset.size,'bytes');
   }
-  await db.exec("UPDATE users SET disabled=1");
+  await db.exec("UPDATE users SET disabled=1 WHERE role='user'");
   assert.equal((await get(scene.media.audio)).status,401);
-  console.log('PASS disabled owner denied on subsequent requests');
+  assert.equal((await get('/api/world/catalog')).status,401);
+  console.log('PASS disabled reader denied on subsequent requests');
  }finally{await mf.dispose()}
 })().catch(e=>{console.error(String(e).slice(0,590),e.stack?.split('\n').filter(x=>x.includes('check-world-edge')).slice(-3));process.exitCode=1});

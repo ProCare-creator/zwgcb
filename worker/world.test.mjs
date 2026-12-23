@@ -24,7 +24,7 @@ function fixture(){
   cookie:adminCookie,'x-journal-owner':admin,...headers}}),env);
  return {doc,reads,env,req};
 }
-test('No public, stale, cross-origin, non-owner or non-admin media or catalog',async()=>{
+test('Reject anonymous, stale, cross-origin and mismatched catalog requests',async()=>{
  const {req,env,reads,doc}=fixture();
  for(const path of [catalog,media,media.replace('portrait','audio'),media.replace('portrait','poster')]){
   for(const method of ['GET','HEAD']){
@@ -42,11 +42,32 @@ test('No public, stale, cross-origin, non-owner or non-admin media or catalog',a
  assert.equal((await req(media)).status,403);
  assert.equal((await req(catalog)).status,403);
  assert.deepEqual(reads,['catalog-v1','catalog-v1']);
- doc.owner=admin;
- env.VAULT={prepare:()=>({bind:()=>({first:async()=>({id:admin,role:'user',last_seen:Date.now()})})})};
- assert.equal((await req(media)).status,403);
+});
+test('Ordinary accounts read the published library under their own identity',async()=>{
+ const {req,env,reads,doc}=fixture();
+ const reader={id:'reader',role:'user',last_seen:Date.now()};
+ const headers={'x-journal-owner':reader.id};
+ env.VAULT={prepare:sql=>sql.includes('FROM sessions')
+  ?{bind:()=>({first:async()=>reader})}:{first:async()=>({id:admin})}};
  assert.equal((await req(catalog)).status,403);
- assert.equal(reads.length,2);
+ assert.deepEqual(reads,[]);
+ const list=await req(catalog,headers);
+ assert.equal(list.status,200);
+ const body=await list.json();
+ assert.equal(body.owner,undefined);
+ for(const kind of kinds){
+  const path=body.scenes[0].media[kind];
+  const res=await req(path,{range:'bytes=0-1'});
+  assert.equal(res.status,206);
+  assert.deepEqual(Buffer.from(await res.arrayBuffer()),data.subarray(0,2));
+ }
+ doc.owner=reader.id;
+ assert.equal((await req(catalog,headers)).status,403);
+ assert.equal((await req(media)).status,403);
+ doc.owner=admin;
+ reader.role='unknown';
+ assert.equal((await req(catalog,headers)).status,403);
+ assert.equal((await req(media)).status,403);
 });
 test('Only listed immutable media and fields are published',async()=>{
  const {req,env,reads,doc}=fixture();

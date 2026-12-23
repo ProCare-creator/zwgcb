@@ -1,7 +1,7 @@
 // Mounted inside the journal's account scope, after storage has opened.
 // The original river remains the gesture target, with its own return button.
 function mountWorld(){
- if(!accountHost||!ready||accountUser?.role!=='admin'||identityLife.signal.aborted)return;
+ if(!accountHost||!ready||!accountUser||identityLife.signal.aborted)return;
  if(!window.stream){
   window.addEventListener('river-ready',mountWorld,{once:true,signal:identityLife.signal});return;
  }

@@ -28,10 +28,10 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   await p.waitForTimeout(450);
   await p.screenshot({path:path.join(shots,'world-'+name+'.jpg'),type:'jpeg',quality:90});
  };
- async function login(create=false){
+ async function login(create=false,username='viewer'){
   await account(create?'register':'login');
   if(create){await p.fill('#ac-invite',app.invite());await p.fill('#ac-confirm',pass)}
-  await p.fill('#ac-user','observer');await p.fill('#ac-pass',pass);await account('submit');
+  await p.fill('#ac-user',username);await p.fill('#ac-pass',pass);await account('submit');
   if(create){await p.check('#ac-ack');await account('ack')}
   await show('[data-account=logout]');
  }
@@ -53,13 +53,16 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   p=await page();
   await show('[data-account=register]');
   assert.equal(await p.locator('#world-home').count(),0);
-  await login(true);
-  assert.equal(await p.locator('#world-home').count(),0);
   assert(!app.api.some(([url])=>url.startsWith('/api/world/')));
+  await login(true,'observer');app.promote();app.installWorld(pkg);
+  await p.context().close();
+  p=await page();await login(true);
+  assert.equal(await p.evaluate(async()=> (await fetch('/api/admin/overview')).status),403);
+  assert.equal(await p.evaluate(async()=> (await (await fetch('/api/claude/access')).json()).allowed),false);
   await route('capture');await p.fill('#f-fact','旧日的测试记录');await tap('[data-act=saveCap]');
   await p.waitForFunction(()=>document.querySelector('#view').textContent.includes('旧日的测试记录'));
-  console.log('PASS guest and ordinary accounts do not mount, load or receive the library');
-  await route('settings');app.promote();app.installWorld(pkg);app.dir=dist;
+  console.log('PASS guest has no library, ordinary account has no admin or automatic Claude access');
+  await route('settings');app.dir=dist;
   if(sw){
    await p.waitForFunction(()=>navigator.serviceWorker?.controller);
    await p.goto(app.origin+'/api/update#settings');
@@ -235,6 +238,12 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   assert.equal(await p.locator('#world-home,#world-invite').count(),0);
   assert.equal((await p.request.get(app.origin+'/api/world/catalog')).status(),401);
   console.log('PASS logout removes the private controls and denies future requests');
+  await login(false,'observer');await show('[data-account=manage]');
+  await route('capture');assert(!(await p.innerText('#view')).includes(msg));
+  await route('home');await show('#world-invite');await enter();
+  await tap('#world-footprints');await tap('[data-filter=all]');
+  assert.equal(await p.locator('[data-play]').count(),0);
+  console.log('PASS administrator retains access with separate notes and history on the same device');
   assert.deepEqual(errors,[]);assert.deepEqual(app.bad,[]);
   console.log('PASS no page exceptions or local server failures');
  }catch(e){

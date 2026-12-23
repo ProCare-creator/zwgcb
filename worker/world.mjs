@@ -74,11 +74,15 @@ export async function world(request,env){
   const session=await accountSession(request,env);
   if(!session)return deny(401);
   const {user}=session;
-  if(user.role!=='admin'||!user.id||catalog&&request.headers.get('x-journal-owner')!==user.id)return deny(403);
+  if(!['admin','user'].includes(user.role)||!user.id||catalog&&request.headers.get('x-journal-owner')!==user.id)return deny(403);
   if(!env.WORLD)return deny(503);
   const doc=await env.WORLD.get('catalog-v1','json');
   if(doc?.schema!==1||!Array.isArray(doc.scenes)||!doc.scenes.length||doc.scenes.length>150)return deny(503);
-  if(doc.owner!==user.id)return deny(403);
+  // The owner identifies the publisher. Readers use their own journal identity.
+  const publisher=user.role==='admin'?user:await env.VAULT.prepare(
+   "SELECT id FROM users WHERE role='admin' AND disabled=0"
+  ).first();
+  if(!publisher?.id||doc.owner!==publisher.id)return deny(403);
   if(catalog){
    const scenes=doc.scenes.map(s=>{
     const {id,rev,name,region,seconds,lines,group,pace,tags,source,mark}=s;
