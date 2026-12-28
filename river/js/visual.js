@@ -20,7 +20,7 @@
       for(const src of [item.src,item.fallback]){
         try{
           const image=new Image();
-          image.decoding='async';image.draggable=false;image.alt='';
+          image.decoding='async';image.fetchPriority='low';image.draggable=false;image.alt='';
           image.src=await localPhoto(src);
           await image.decode();
           if(image.naturalWidth)return {image,id,src,backup:src!==item.src};
@@ -79,6 +79,16 @@
       this.root.dataset.ready='true';
     }
     visible(show){this.motion.visible(show)}
+    preview({ids,mix}){
+      const id=ids[mix<.5?0:ids.length-1];
+      if(this.photo||!g.StreamPreviews?.[id])return;
+      const node=new Image();
+      node.alt='';node.draggable=false;node.className='river-poster';
+      node.src='data:image/webp;base64,'+g.StreamPreviews[id];
+      this.show(node);
+      this.status={mode:'backup',failed:false,ids:[id],paths:[],mix,ms:0};
+      this.onChange(this.status);
+    }
     update(visual,options){
       // 不堆积拖动进度条时产生的中间帧。
       const tag=visual.ids.join('-')+'@'+visual.mix.toFixed(5);

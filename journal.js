@@ -1962,14 +1962,18 @@ await kl(t.dataset.account,t);if(n?.isConnected)n.textContent=""}catch(e){if(n?.
 ;const a=setTimeout(()=>s(null),2200);function s(e){clearTimeout(a);n.port1.close();t(o(e)?e:null)}n.port1.onmessage=e=>s(e.data);try{e.postMessage({type:"journal-version"},[n.port2])}catch{s(null)}})
 }function p(e){s=e;u("ready",e.version+" 已下载。关闭所有复盘窗口后，下次打开就是新版。")}async function m(){if(!t||n==="checking"||!navigator.serviceWorker)return;try{
 const e=await navigator.serviceWorker.getRegistration("./"),t=e?.waiting;if(!t||t.state!=="installed")return;const a=await f(t);if(a&&n!=="checking"&&e.waiting===t)p(a)}catch{}}async function h(){
-if(n==="checking")return;const t=s;u("checking","正在核对正式版本…");try{if(!navigator.onLine)throw Error("offline");const{status:t,data:n}=await e("/api/release",{},d.signal,[6e3,9e3])
+if(n==="checking")return;const t=s;let r,c=0,l=performance.now();const m=e=>{const t=e.data
+;if(!r||t?.type!=="journal-install"||!i(t,r)||!Number.isInteger(t.done)||!Number.isInteger(t.total)||t.done<=c||t.done>t.total)return;c=t.done;l=performance.now()
+;a="正在更新 "+r.version+"，已校验 "+c+" / "+t.total+" 个文件。";const n=document.getElementById("update-status");if(n)n.textContent=a};const h=e=>window.dispatchEvent(new CustomEvent("stream20:checking-update",{
+detail:e}));u("checking","正在核对正式版本…");try{if(!navigator.onLine)throw Error("offline");h(true);const{status:t,data:n}=await e("/api/release",{},d.signal,[8500,16e3])
 ;if(t!==200||!o(n))throw Error("unavailable");if(!navigator.serviceWorker){if(n.version===P)u("latest","已经是最新版本。");else u("unsupported","发现 "+n.version+"。当前浏览器无法预先安装，请联网关闭并重新打开复盘。");return}
-const a=navigator.serviceWorker;const r=await a.getRegistration("./")||await a.register("./sw.js",{scope:"./",updateViaCache:"none"});if(i(await f(r.waiting),n)){p(n);return}
-if(!r.installing&&i(await f(r.active),n)&&n.version===P){s=null;u("latest","已经是最新版本。");return}u("checking","正在下载并校验 "+n.version+"，可以继续使用当前页面。");if(!r.installing)await r.update()
-;const c=performance.now()+12e4;while(performance.now()<c&&!d.signal.aborted){if(!navigator.onLine)throw Error("offline");const e=r.waiting;if(e?.state==="installed"&&i(await f(e),n)){p(n);return}
-if(!r.installing&&!e&&r.active?.state==="activated"){const e=await f(r.active);if(i(e,n)){if(P!==e.version){p(n);return}s=null;u("latest","已经是最新版本。");return}throw Error("incomplete")}
-await new Promise(e=>setTimeout(e,350))}throw Error("incomplete")}catch(e){if(t){u("ready","本次检查未完成。已下载的 "+t.version+" 仍会在关闭全部窗口后生效。");return}
-u("failed",!navigator.onLine||e.message==="offline"?"当前离线，请联网后重新检查。":"更新检查未完成。当前版本仍可用，请稍后重试。")}}async function y(){if(n!=="ready"||ke!=="settings"||!s)return
+const a=navigator.serviceWorker;r=n;a.addEventListener("message",m);const c=await a.getRegistration("./")||await a.register("./sw.js",{scope:"./",updateViaCache:"none"});if(i(await f(c.waiting),n)){
+p(n);return}if(!c.installing&&i(await f(c.active),n)&&n.version===P){s=null;u("latest","已经是最新版本。");return}u("checking","正在下载并校验 "+n.version+"，可以继续使用当前页面。");if(!c.installing)await c.update()
+;l=performance.now();const y=l+3e5;while(performance.now()<y&&performance.now()-l<9e4&&!d.signal.aborted){if(!navigator.onLine)throw Error("offline");const e=c.waiting
+;if(e?.state==="installed"&&i(await f(e),n)){p(n);return}if(!c.installing&&!e&&c.active?.state==="activated"){const e=await f(c.active);if(i(e,n)){if(P!==e.version){p(n);return}s=null
+;u("latest","已经是最新版本。");return}throw Error("incomplete")}await new Promise(e=>setTimeout(e,350))}throw Error("incomplete")}catch(e){if(t){u("ready","本次检查未完成。已下载的 "+t.version+" 仍会在关闭全部窗口后生效。");return}
+u("failed",!navigator.onLine||e.message==="offline"?"当前离线，请联网后重新检查。":"更新检查未完成。当前版本仍可用，请稍后重试。")}finally{navigator.serviceWorker?.removeEventListener("message",m);h(false)}}async function y(){
+if(n!=="ready"||ke!=="settings"||!s)return
 ;const e=()=>!ve||r||fl.busy||fl.view||fl.pending||Tt.updating||Mt.updating||xt()||Le.writeError||Le.errors.size||Le.pending.size||wc.dirty||pi.size||Ie.reviewSaving||Ie.hypSaving||mo.busy||[...document.querySelectorAll("#view input,#view textarea")].some(e=>!e.disabled&&e.type!=="hidden"&&e.value&&(e.type==="password"||e.value!==e.defaultValue&&["text","url","textarea"].includes(e.type)))
 ;try{if(!navigator.onLine){u("ready","立即更新需要联网。也可以关闭所有复盘窗口，使用已下载的新版。");return}if(e())throw Error();await Ye();if(ke!=="settings"||n!=="ready")return;if(e())throw Error()
 ;location.replace("/api/update#settings")}catch{u("ready","还有输入、保存或对话未完成。请先处理好，再立即更新。")}}document.addEventListener("click",e=>{if(e.target.closest?.("#check-update"))void h()

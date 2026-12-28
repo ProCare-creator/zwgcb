@@ -233,7 +233,7 @@ async function run(){
      const cache=await caches.open((await caches.keys()).find(name=>name.startsWith('zwgcb-shell-')));
      return (await cache.keys()).map(req=>new URL(req.url).pathname);
     });
-    assert.equal(shell.length,13);
+    assert.equal(shell.filter(k=>!k.endsWith('512.png')).length,11);
     for(const asset of ['/journal.js','/today.css','/icons/galaxy-welcome.webp'])assert(shell.includes(asset));
     await context.setOffline(true);
     const response=await p.reload();
@@ -242,7 +242,7 @@ async function run(){
     await p.getByText('日期测试31',{exact:true}).first().click();await click(start);
     assert.deepEqual(await p.locator('.pick-pair button').allTextContents(),['23','59']);
     await pick('cancel');await context.setOffline(false);
-    console.log('12 cached assets and offline date/time editors passed');
+    console.log('11 required offline assets and offline date/time editors passed');
    }
    await context.close();
   }

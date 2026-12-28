@@ -41,6 +41,54 @@ const {createHash}=require('node:crypto');
  };
  try{
   {
+   // First install from the link older releases can always reach. Do not
+   // preload full-size launcher art or open any real accounts.
+   const c=await b.newContext(viewport()),p=await c.newPage();watch(p,errors);
+   const requested=[];let resume;
+   const hold=new Promise(ok=>resume=ok);
+   app.beforeAsset=k=>{requested.push(k);if(k==='icons/galaxy-welcome.webp')return hold};
+   try{
+    await p.goto(app.origin+'/api/update#settings',{waitUntil:'domcontentloaded'});
+    await p.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('/ 11 个文件'));
+    resume();
+    await p.waitForURL(app.origin+'/#settings',{waitUntil:'domcontentloaded'});await show(p,'#check-update');
+    await check(p,'latest');
+    const assets=()=>p.evaluate(async()=>{
+     const name=(await caches.keys()).find(k=>k.startsWith('zwgcb-shell-'));
+     return (await (await caches.open(name)).keys()).map(r=>new URL(r.url).pathname);
+    });
+    const installed=await assets();assert.equal(installed.length,11);
+    assert(installed.includes('/icons/galaxy-welcome.webp'));
+    assert(!requested.some(k=>k.endsWith('512.png')));
+    assert(!requested.some(k=>k.startsWith('river/assets/video/')));
+    assert.equal(await p.evaluate(async()=>{
+     const i=new Image();i.src='/icons/galaxy-512.png';await i.decode();return i.naturalWidth;
+    }),512);
+    assert((await assets()).includes('/icons/galaxy-512.png'));
+    console.log('PASS fresh install, real progress, 11 required files, verified icon on demand, direct link to settings');
+   }finally{resume();app.beforeAsset=null;await c.close()}
+  }
+  if(process.env.OLD_RELEASE){
+   const c=await b.newContext(viewport()),p=await c.newPage();watch(p,errors);
+   app.dir=path.resolve(process.env.OLD_RELEASE);
+   const requested=[];
+   try{
+    await p.goto(app.origin+'/#settings',{waitUntil:'domcontentloaded'});await show(p,'#check-update');
+    await p.waitForFunction(()=>navigator.serviceWorker.controller);
+    const old=await meta(p);assert.notEqual(old,current.version);
+    app.dir=dist;app.beforeAsset=k=>{requested.push(k)};
+    await check(p,'ready');assert.equal(await meta(p),old);
+    assert(!requested.some(k=>k.endsWith('512.png')));
+    await p.close();
+    const q=await c.newPage();watch(q,errors);
+    await q.goto(app.origin+'/#settings',{waitUntil:'domcontentloaded'});
+    await show(q,'#check-update');assert.equal(await meta(q),current.version);
+    await check(q,'latest');
+    assert(await q.evaluate(async()=>!!(await caches.match('/icons/galaxy-maskable-512.png'))));
+    console.log('PASS previous release',old,'to',current.version,'on exit, reusing installed icons');
+   }finally{app.dir=dist;app.beforeAsset=null;await c.close()}
+  }
+  {
    const {p,c}=await begin();
    await check(p,'latest');await shot(p,'最新');
    assert.match(await p.innerText('#update-status'),/最新/);
@@ -103,7 +151,7 @@ const {createHash}=require('node:crypto');
    app.beforeAsset=k=>k==='index.html'?hold:undefined;
    try{
     swap(true);await p.locator('#check-update').tap();
-    await p.waitForFunction(()=>document.querySelector('#update-status')?.textContent.includes('下载并校验'));
+    await p.waitForFunction(()=>document.querySelector('#update-status')?.textContent.includes('/ 11 个文件'));
     const jump=async hash=>{await p.evaluate(h=>location.hash=h,hash);await p.locator('#view[data-view='+hash+']').waitFor({state:'attached'})};
     await jump('chat');await show(p,'#chat-input');
     assert.equal(await p.isVisible('#claude-access'),false);

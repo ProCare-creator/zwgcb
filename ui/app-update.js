@@ -46,10 +46,23 @@ const appUpdate=(()=>{
  async function check(){
   if(state==='checking')return;
   const previous=next;
+  let installing,done=0,last=performance.now();
+  const progress=e=>{
+   const update=e.data;
+   if(!installing||update?.type!=='journal-install'||!same(update,installing)||
+      !Number.isInteger(update.done)||!Number.isInteger(update.total)||
+      update.done<=done||update.done>update.total)return;
+   done=update.done;last=performance.now();
+   message='正在更新 '+installing.version+'，已校验 '+done+' / '+update.total+' 个文件。';
+   const output=document.getElementById('update-status');
+   if(output)output.textContent=message;
+  };
+  const activity=detail=>window.dispatchEvent(new CustomEvent('stream20:checking-update',{detail}));
   show('checking','正在核对正式版本…');
   try{
    if(!navigator.onLine)throw Error('offline');
-   const {status,data:target}=await readJournalJSON('/api/release',{},identityLife.signal,[6000,9000]);
+   activity(true);
+   const {status,data:target}=await readJournalJSON('/api/release',{},identityLife.signal,[8500,16000]);
    if(status!==200||!valid(target))throw Error('unavailable');
    if(!navigator.serviceWorker){
     if(target.version===APP_VERSION)show('latest','已经是最新版本。');
@@ -57,6 +70,8 @@ const appUpdate=(()=>{
     return;
    }
    const sw=navigator.serviceWorker;
+   installing=target;
+   sw.addEventListener('message',progress);
    const reg=await sw.getRegistration('./')||await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
    if(same(await info(reg.waiting),target)){prepared(target);return}
    if(!reg.installing&&same(await info(reg.active),target)&&target.version===APP_VERSION){
@@ -64,8 +79,9 @@ const appUpdate=(()=>{
    }
    show('checking','正在下载并校验 '+target.version+'，可以继续使用当前页面。');
    if(!reg.installing)await reg.update();
-   const deadline=performance.now()+120000;
-   while(performance.now()<deadline&&!identityLife.signal.aborted){
+   last=performance.now();
+   const deadline=last+300000;
+   while(performance.now()<deadline&&performance.now()-last<90000&&!identityLife.signal.aborted){
     if(!navigator.onLine)throw Error('offline');
     const pending=reg.waiting;
     if(pending?.state==='installed'&&same(await info(pending),target)){
@@ -88,6 +104,9 @@ const appUpdate=(()=>{
     return;
    }
    show('failed',!navigator.onLine||e.message==='offline'?'当前离线，请联网后重新检查。':'更新检查未完成。当前版本仍可用，请稍后重试。');
+  }finally{
+   navigator.serviceWorker?.removeEventListener('message',progress);
+   activity(false);
   }
  }
  async function apply(){

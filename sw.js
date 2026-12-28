@@ -1,11 +1,11 @@
 'use strict';
-const VERSION="v7.10.1",SHELL={
+const VERSION="v7.10.2",SHELL={
  "today.js?v=74390a2265043e9e": "74390a2265043e9e6344542518141a833f14484a46e1f187bb188d92a923a07e",
  "today.css?v=4c4f2da58b03be28": "4c4f2da58b03be28df3d9bddae73a257ac1bf5a80c62a687f51a452f245c0830",
- "journal.js?v=18b2593ab65d0ae6": "18b2593ab65d0ae6e4f890737b8c73093c2b837bbc64e297c2ad5f9d202be448",
- "environment.js?v=1768edb271eb28f3": "1768edb271eb28f38dfbe0208ec8c7f74b4a35856a27f524bd7ded73a0a6d5f7",
+ "journal.js?v=5e2f383cc3d2f164": "5e2f383cc3d2f164591a5203ef4dacf880e5090e3d6315b1260787df46ebc905",
+ "environment.js?v=e8c4a43f20947dfc": "e8c4a43f20947dfc326814dd0cea04e3741d0bce9b163b4516c20ac97a99afc2",
  "surface.js?v=57706123ace483d8": "57706123ace483d8375f042dc3eb0f37d1bf7771dea2fa44b5ac7b27876e6466",
- "": "83f144ea4c5fd841450b1ad86fe5552440564dd62e7ede884bd0f51ffcce9822",
+ "": "3f2e4479252b265a5690744fbce4a275f15d53ace5c7629d5dc45f573256c069",
  "manifest.webmanifest": "db17dbc93235788a171dc4b33234456c0bbebdfae686365ce45447e118929427",
  "fonts/title.woff": "b4a36d8725e026a5d2420b817d4b8ebfc065a3c5813457b9fc8199a4bad287b3",
  "icons/galaxy-192.png": "808f8e7173c308bbfb27c2d9324183b8efa9d2b74574a4b9d8bd4288d13897e1",
@@ -15,6 +15,9 @@ const VERSION="v7.10.1",SHELL={
  "icons/galaxy-welcome.webp": "8ae3225aa9f9be6c6b4fcdb3b7849f83357e96cc9f96ff863a76d48c300206e2"
 };
 const CACHE='zwgcb-shell-'+VERSION+'-'+SHELL[''].slice(0,16);
+// System launcher icons are unused by the journal UI. Keep any verified copies
+// across upgrades and serve new ones on demand through the same integrity check.
+const launcher=k=>/^icons\/galaxy-(?:maskable-)?512\.png$/.test(k);
 const MEDIA='zwgcb-river-media-1';
 const base=new URL(self.registration.scope);
 const url=k=>new URL(k,base).href;
@@ -43,16 +46,30 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  // Limit background connections so installation cannot starve a foreground draw.
  const names=(await caches.keys()).filter(n=>n!==CACHE&&n.startsWith('zwgcb-shell-v'));
  const old=names.length?await caches.open(names.at(-1)):null;
- const queue=Object.keys(SHELL);
+ const queue=Object.keys(SHELL).filter(k=>!launcher(k));
+ const total=queue.length;
+ let done=0;
+ const announce=async()=>{
+  const message={type:'journal-install',version:VERSION,build:SHELL[''].slice(0,16),done:++done,total};
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  for(const client of windows)client.postMessage(message);
+ };
  async function copy(){
   while(queue.length){
    const k=queue.shift();
    let r=await cache.match(url(k))||await old?.match(url(k));
    if(!r||await sha(r.clone())!==SHELL[k])r=await fresh(k,true);
    await cache.put(url(k),r);
+   await announce().catch(()=>{});
   }
  }
  await Promise.all([copy(),copy()]);
+ if(old)for(const k of Object.keys(SHELL).filter(launcher)){
+  try{
+   const r=await old.match(url(k));
+   if(r&&await sha(r.clone())===SHELL[k])await cache.put(url(k),r);
+  }catch{} // Optional shortcuts must not delay or prevent activation.
+ }
  // The old application auto-reloads on controllerchange. Let its pages finish first.
  if(!self.registration.active)await self.skipWaiting();
 })()));
@@ -66,7 +83,7 @@ async function resource(k,isMedia=false){
  const store=await caches.open(isMedia?MEDIA:CACHE);
  const cached=await store.match(url(k));
  if(cached)return cached;
- const r=isMedia?await fetch(url(k),{credentials:'omit',cache:'force-cache'}):await fresh(k);
+ const r=isMedia?await fetch(url(k),{credentials:'omit',cache:'force-cache',priority:'low'}):await fresh(k);
  if(r.status===200&&!r.redirected&&!/text\/html/i.test(r.headers.get('content-type')||'')){
    try{await store.put(url(k),r.clone())}catch{}
  }

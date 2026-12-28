@@ -105,19 +105,44 @@
     // The clock and environment preferences are always live. Don't start a
     // second video decoder (or a network transfer) behind the welcome screen,
     // a film or an unrelated page. Standalone river pages have no curtain.
-    let checkingAccess=false;
+    let checkingAccess=false,checkingUpdate=false,settled=false,settleTimer;
+    const inSettings=()=>document.getElementById('view')?.dataset.view==='settings';
+    let settingsVisible=inSettings();
+    function resetSettle(){
+      clearTimeout(settleTimer);settleTimer=undefined;settled=false;
+    }
     function syncView(){
-      const visible=!worldActive&&!checkingAccess&&shell.dataset.mode!=='other'&&
+      const visible=!worldActive&&!checkingAccess&&(!checkingUpdate||shell.dataset.mode==='nature')&&shell.dataset.mode!=='other'&&
         !shell.classList.contains('world-poster')&&!document.getElementById('world-curtain');
       if(!visible){
+        resetSettle();
         view.visible(false);
         if(view.motion.video?.networkState===HTMLMediaElement.NETWORK_LOADING)view.motion.clear();
         return;
       }
-      if(scene)view.update(scene.visual,{motion:prefs.environment.motion,scene});
+      // The journal is often visible for just a moment between a film and
+      // another action. Use the bundled still until the reader settles here.
+      const compact=matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<=600||
+        navigator.connection?.saveData||/^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType)||
+        navigator.connection?.downlink>0&&navigator.connection.downlink<3;
+      const header=shell.dataset.mode==='today'||shell.dataset.mode==='deep';
+      if(scene&&header&&!settled&&(compact||settingsVisible)&&g.StreamPreviews){
+        view.preview(scene.visual);
+        if(!settleTimer)settleTimer=setTimeout(()=>{
+          settleTimer=undefined;settled=true;syncView();
+        },settingsVisible?3200:1600);
+        return;
+      }
+      if(!header)resetSettle();
+      const motion=prefs.environment.motion;
+      if(scene)view.update(scene.visual,{motion:settingsVisible&&header&&compact&&motion==='auto'?'static':motion,scene});
       view.visible(true);
     }
     on(g,'stream20:checking-access',e=>{checkingAccess=e.detail;syncView()});
+    on(g,'stream20:checking-update',e=>{checkingUpdate=e.detail;syncView()});
+    on(document,'stream20:render',()=>{
+      if(settingsVisible!==inSettings()){settingsVisible=inSettings();resetSettle();syncView()}
+    });
     on(g,'stream20:scene-ready',syncView);
     function update(next){
       const needsLevels=!scene||next.season!==scene.season||next.volume!==scene.volume||
@@ -226,7 +251,7 @@
     function hidden(value){
       if(background===value)return;
       background=value;
-      if(value){clock.hidden(true);view.rest();audio?.setHidden(true);prefs.save();}
+      if(value){resetSettle();clock.hidden(true);view.rest();audio?.setHidden(true);prefs.save();}
       else{clock.hidden(false);audio?.setHidden(worldActive);}
     }
     function setWorldActive(value){
@@ -235,7 +260,7 @@
       audio?.setHidden(background||worldActive);
     }
     function destroy(){
-      life.abort();clearTimeout(warningTimer);clock.destroy();view.destroy();audio?.destroy();
+      life.abort();clearTimeout(warningTimer);resetSettle();clock.destroy();view.destroy();audio?.destroy();
       if(panel.open)panel.close();
       delete g.stream;
     }

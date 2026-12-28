@@ -1,6 +1,9 @@
 'use strict';
 /* RELEASE */
 const CACHE='zwgcb-shell-'+VERSION+'-'+SHELL[''].slice(0,16);
+// System launcher icons are unused by the journal UI. Keep any verified copies
+// across upgrades and serve new ones on demand through the same integrity check.
+const launcher=k=>/^icons\/galaxy-(?:maskable-)?512\.png$/.test(k);
 const MEDIA='zwgcb-river-media-1';
 const base=new URL(self.registration.scope);
 const url=k=>new URL(k,base).href;
@@ -29,16 +32,30 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  // Limit background connections so installation cannot starve a foreground draw.
  const names=(await caches.keys()).filter(n=>n!==CACHE&&n.startsWith('zwgcb-shell-v'));
  const old=names.length?await caches.open(names.at(-1)):null;
- const queue=Object.keys(SHELL);
+ const queue=Object.keys(SHELL).filter(k=>!launcher(k));
+ const total=queue.length;
+ let done=0;
+ const announce=async()=>{
+  const message={type:'journal-install',version:VERSION,build:SHELL[''].slice(0,16),done:++done,total};
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  for(const client of windows)client.postMessage(message);
+ };
  async function copy(){
   while(queue.length){
    const k=queue.shift();
    let r=await cache.match(url(k))||await old?.match(url(k));
    if(!r||await sha(r.clone())!==SHELL[k])r=await fresh(k,true);
    await cache.put(url(k),r);
+   await announce().catch(()=>{});
   }
  }
  await Promise.all([copy(),copy()]);
+ if(old)for(const k of Object.keys(SHELL).filter(launcher)){
+  try{
+   const r=await old.match(url(k));
+   if(r&&await sha(r.clone())===SHELL[k])await cache.put(url(k),r);
+  }catch{} // Optional shortcuts must not delay or prevent activation.
+ }
  // The old application auto-reloads on controllerchange. Let its pages finish first.
  if(!self.registration.active)await self.skipWaiting();
 })()));
@@ -52,7 +69,7 @@ async function resource(k,isMedia=false){
  const store=await caches.open(isMedia?MEDIA:CACHE);
  const cached=await store.match(url(k));
  if(cached)return cached;
- const r=isMedia?await fetch(url(k),{credentials:'omit',cache:'force-cache'}):await fresh(k);
+ const r=isMedia?await fetch(url(k),{credentials:'omit',cache:'force-cache',priority:'low'}):await fresh(k);
  if(r.status===200&&!r.redirected&&!/text\/html/i.test(r.headers.get('content-type')||'')){
    try{await store.put(url(k),r.clone())}catch{}
  }

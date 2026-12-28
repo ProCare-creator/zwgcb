@@ -1,4 +1,4 @@
-# 溪流之上 · v7.10.1
+# 溪流之上 · v7.10.2
 
 ## 更新应用
 
@@ -6,13 +6,13 @@
 
 旧版首次升级可使用 [更新入口](https://zwgcb.cn/api/update#settings)。版本查询只返回版本号与构建标识。这个入口与风景、身份、Claude 或记录接口一样，不进入离线缓存。
 
-在隔离测试目录执行 `node tools/check-settings-update.cjs`，可以模拟断网、下载中断、多窗口、自动切换和手动更新。传入风景库目录和手机副本目录后，另测下载中的抽卡和聊天。测试用的下一个版本只存在于本机内存。
+在隔离测试目录执行 `node tools/check-settings-update.cjs`，可以模拟断网、下载中断、多窗口、自动切换和手动更新。设置 `OLD_RELEASE` 为上一版发布目录可以验证跨版本更新。传入风景库目录和手机副本目录后，另测下载中的抽卡和聊天。测试用的下一个版本只存在于本机内存。
 
 普通启动优先展示当天风景，访客也能抽取和回看。详见[首页规则和本机预览](../docs/world-personal.md)及[访客 Claude 权限](../docs/claude-access.md)。下文为早期版本的构建与迁移说明。
 
 ## 构建和验证
 
-应用外壳和各模块入口在 `ui/app.html`。从项目根目录运行 `npm ci`、`npm run test:ui`、`npm run test:worker`、`npm run build:page`、`npm run build`。请一起提交源码与生成的 index.html、today.css、today.js、journal.js、environment.js、sw.js。surface.js 也是运行文件。Cloudflare 从 main 构建，仅由 `node build.mjs` 校验并复制允许发布的文件到 dist。首装核对应用外壳、脚本和抽卡首页的星系照片等 13 份文件。风景库的照片、视频和声音按需加载。
+应用外壳和各模块入口在 `ui/app.html`。从项目根目录运行 `npm ci`、`npm run test:ui`、`npm run test:worker`、`npm run build:page`、`npm run build`。请一起提交源码与生成的 index.html、today.css、today.js、journal.js、environment.js、sw.js。surface.js 也是运行文件。Cloudflare 从 main 构建，仅由 `node build.mjs` 校验并复制允许发布的文件到 dist。首装核对应用外壳、脚本和抽卡首页的星系照片等 11 份文件，每次校验成功后显示进度。两张 512 像素的桌面图标优先复用通过校验的旧版缓存，首次安装时按需加载。风景库的照片、视频和声音按需加载。
 
 本地浏览器检查需要支持 node:sqlite 的 Node、Playwright 和 Chrome，可用 PLAYWRIGHT_PATH 和 CHROME_PATH 指定路径。QA_OUTPUT 指向站点外的本地输出目录，OLD_BUILD 指向 v6.15.0（facf4b6）的静态文件目录。使用合成数据和临时浏览器环境。
 

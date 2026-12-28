@@ -46,6 +46,16 @@ const {server,browser,viewport,assert,path}=require('./release-fixture.cjs');
   assert.equal(sent.filter(x=>x[1].includes('/claude/access')).length,0);
   console.log('CHAT',now()-chat,'ms, errors',errors);assert.deepEqual(errors,[]);
   console.log('PASS mobile film, no extra cover traffic, guest chat via More menu');
+  if(process.env.WORLD_SW){
+   await p.locator('#navOther').tap();await p.locator('#navList a[data-r="settings"]').tap();
+   await p.locator('#check-update').tap();
+   await p.locator('#app-update[data-status=latest]').waitFor();
+   assert(!sent.some(x=>x[1].startsWith('/river/assets/video/')));
+   assert(!sent.some(x=>x[1].startsWith('/river/assets/visual/')));
+   await p.waitForFunction(()=>stream.view.status?.paths?.length);
+   assert(!sent.some(x=>x[1].startsWith('/river/assets/video/')));
+   console.log('PASS settings update check ahead of ambient requests, photo restored after idle');
+  }
  }finally{
   console.log('Requests',sent.map(([ms,s,range])=>[ms,s.replace(/\/media\/[^/]+\/([^/]+)\/.+$/,'/$1'),range]));
   await b.close();app.close()

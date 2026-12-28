@@ -18,24 +18,42 @@ h1{font:600 24px serif}button{font:inherit;background:#315747;color:#fffdf6;padd
 const statusText=document.querySelector('#status'),retry=document.querySelector('button');
 const home='/'+location.hash;
 const target=${JSON.stringify(release)};
+function ask(worker,message,ms){
+ return new Promise(resolve=>{
+  const pipe=new MessageChannel();
+  const finish=data=>{clearTimeout(timer);pipe.port1.close();resolve(data)};
+  const timer=setTimeout(()=>finish(null),ms);
+  pipe.port1.onmessage=e=>finish(e.data);
+  try{worker.postMessage(message,[pipe.port2])}catch{finish(null)}
+ });
+}
 async function update(){
  if(!('serviceWorker' in navigator)){location.replace(home);return}
  const sw=navigator.serviceWorker;
- const registration=await sw.register('/sw.js',{scope:'/',updateViaCache:'none'});
- if(!registration.installing)await registration.update();
- const deadline=Date.now()+90000;
- while(Date.now()<deadline){
+ let last=Date.now(),done=0;
+ sw.addEventListener('message',e=>{
+   const progress=e.data;
+   if(progress?.type!=='journal-install'||progress.version!==target.version||progress.build!==target.build||
+      !Number.isInteger(progress.done)||!Number.isInteger(progress.total)||
+      progress.done<=done||progress.done>progress.total||!retry.hidden)return;
+   done=progress.done;last=Date.now();
+   statusText.textContent='正在更新，已校验 '+done+' / '+progress.total+' 个文件。';
+ });
+ const prior=await sw.getRegistration('/');
+ const registration=prior||await sw.register('/sw.js',{scope:'/',updateViaCache:'none'});
+ if(prior&&!registration.installing){
+   const cached=await ask(registration.waiting||registration.active,{type:'journal-version'},900);
+   if(cached?.version!==target.version||cached.build!==target.build)await registration.update();
+ }
+ last=Date.now();
+ const deadline=last+300000;
+ while(Date.now()<deadline&&Date.now()-last<90000){
    const worker=registration.installing||registration.waiting||registration.active;
    if(!worker||worker.state==='redundant')throw Error();
    if(worker.state==='installed'||worker.state==='activated'){
-     const channel=new MessageChannel();
-     const result=await new Promise(resolve=>{
-       const timer=setTimeout(()=>resolve(null),1800);
-       channel.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data)};
-       worker.postMessage({type:'journal-update',verify:true},[channel.port2]);
-     });
-     channel.port1.close();
+     const result=await ask(worker,{type:'journal-update',verify:true},1800);
      if(result==='busy'){
+       last=Date.now();
        statusText.textContent='新版已下载。请保存输入，关闭其他「溪流之上」标签页和桌面应用，保留本页。关闭后会自动继续。';
      }else if(registration.active===worker&&worker.state==='activated'&&!registration.installing&&!registration.waiting){
        // A failed installation may leave the old active worker answering "ready".

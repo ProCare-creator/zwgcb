@@ -33,7 +33,16 @@ for(const name of allowed){
  await mkdir(new URL('./',to),{recursive:true});
  await copyFile(new URL(name,root),to);
 }
-await writeFile(new URL('_headers',dist),'/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n  Cache-Control: no-cache, no-transform\n/river/assets/*\n  Cache-Control: public, max-age=604800\n/sw.js\n  Service-Worker-Allowed: /\n');
+// Let the edge compress the bundles on the wire. They carry integrity hashes
+// and are verified again after decompression by the offline installer.
+const headers=['/*','  X-Content-Type-Options: nosniff','  Referrer-Policy: same-origin',
+ '/river/assets/*','  Cache-Control: public, max-age=604800'];
+for(const name of ['',...allowed.filter(f=>!f.startsWith('river/'))]){
+ const compress=/\.(css|js)$/.test(name)&&name!=='sw.js';
+ headers.push('/'+name,'  Cache-Control: no-cache'+(compress?'':', no-transform'));
+ if(name==='sw.js')headers.push('  Service-Worker-Allowed: /');
+}
+await writeFile(new URL('_headers',dist),headers.join('\n')+'\n');
 const check=async(dir,prefix='')=>{
  for(const file of await readdir(dir,{withFileTypes:true})){
   const key=prefix+file.name;
