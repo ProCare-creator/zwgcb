@@ -2551,6 +2551,17 @@ body.by-river.keyboard-open[data-leaf=design] .design-page>footer{min-height:58p
 #view[data-view="settings"] input,.vault input{scroll-margin-block:28px 96px}
 #view[data-view="settings"] summary{padding:12px 0}
 #account-card button{min-height:42px}
+#app-update .update-row,#app-update .update-actions{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap
+}
+#app-update .update-row p{margin:4px 0 0}
+#app-update .btn{white-space:nowrap;flex:none;min-width:92px}
+#app-update .update-actions{border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-small)}
+#app-update [aria-busy=true]{opacity:.72}
+#app-update[data-status=ready] .update-actions span,#app-update[data-status=latest] #update-status{color:var(--ink)}
+#app-update .update-actions span:before,#app-update[data-status=latest] #update-status:before{
+ content:"";display:inline-block;vertical-align:.12em;width:7px;height:7px;border-radius:50%;background:#62937a;margin-right:7px
+}
 #upgrade-note{position:fixed;z-index:1000;inset:auto 12px calc(76px + env(safe-area-inset-bottom,0px));margin:auto;max-width:430px;background:var(--card);color:var(--ink);padding:14px;border:1px solid var(--line);box-shadow:var(--sh-card);border-radius:14px}
 #upgrade-note button{min-height:40px;margin-left:8px}
 body.keyboard-open #upgrade-note{display:none}
@@ -3219,7 +3230,7 @@ body.by-river[data-space=nature]:has(.ww-direct) :is(#app,nav.tabs,#todaySky){tr
  position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(ellipse 33% 31% at 50% 16%,#07070b99,transparent),
   linear-gradient(#04040b4f,transparent 45%,#05050a38 72%,#06060caa),
-  url("icons/galaxy-welcome.png") 50% 43% / cover no-repeat;
+  url("icons/galaxy-welcome.webp") 50% 43% / cover no-repeat;
 }
 #world-welcome .ww-film-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-height:none}
 #world-welcome .ww-cover{
@@ -3314,7 +3325,7 @@ body.by-river[data-space=nature]:has(.ww-direct) :is(#app,nav.tabs,#todaySky){tr
  #world-welcome .ww-galaxy{
   inset:0;top:34%;left:50%;translate:-50% -36%;width:140%;height:auto;bottom:auto;
   aspect-ratio:883/763;
-  background:url("icons/galaxy-welcome.png") center / cover no-repeat;
+  background:url("icons/galaxy-welcome.webp") center / cover no-repeat;
   -webkit-mask-image:linear-gradient(transparent,#000 23%,#000 66%,transparent);
   mask-image:linear-gradient(transparent,#000 23%,#000 66%,transparent);
  }

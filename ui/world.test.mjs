@@ -15,6 +15,14 @@ test('World catalog restricts all asset references to the authenticated service'
  for(const bad of [null,{}, {schema:1,scenes:[]},{schema:1,scenes:[scenes[1],scenes[1]]},
   {schema:1,scenes:[{...scenes[0],media:{...scenes[0].media,poster:'https://example.org/seen'}}]}])assert.throws(()=>M.catalog(bad));
 });
+test('Mobile scenes allow only local per-scene paths and small WebP frames',()=>{
+ const s=scenes[0],convert=f=>M.catalog({schema:1,scenes:[{...s,...f}]});
+ const thumb='UklGRabc',mobile=s.media.portrait.replace('/portrait/','/mobile/');
+ assert.equal(M.preview(convert({thumb,media:{...s.media,mobile}})[0]),'data:image/webp;base64,'+thumb);
+ assert.equal(M.preview(s),'');
+ for(const x of ['https://other.test','UklGR'+'a'.repeat(6000),'UklGR<script>',12])assert.throws(()=>convert({thumb:x}));
+ for(const x of ['https://other.test',s.media.portrait,mobile+'?',null])assert.throws(()=>convert({media:{...s.media,mobile:x}}));
+});
 test('08:00, 12:00, 22:00 grants, journal rollover and no charge until arrival',()=>{
  const base=M.empty();
  for(const [t,n,next] of [['03:59',3,'08:00'],['04:00',0,'08:00'],['07:59',0,'08:00'],['08:00',1,'12:00'],

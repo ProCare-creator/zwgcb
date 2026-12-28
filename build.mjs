@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 const root=new URL('./',import.meta.url), dist=new URL('./dist/',root);
 const sw=await readFile(new URL('sw.js',root),'utf8');
 const shell=JSON.parse(sw.match(/SHELL=(\{[\s\S]*?\n\});/)[1]);
-const allowed=['index.html','manifest.webmanifest','fonts/title.woff','surface.js','today.js','today.css','environment.js','journal.js','icons/galaxy-192.png','icons/galaxy-512.png','icons/galaxy-maskable-512.png','icons/galaxy-apple.png','icons/galaxy-welcome.png'];
+const allowed=['index.html','manifest.webmanifest','fonts/title.woff','surface.js','today.js','today.css','environment.js','journal.js','icons/galaxy-192.png','icons/galaxy-512.png','icons/galaxy-maskable-512.png','icons/galaxy-apple.png','icons/galaxy-welcome.webp'];
 for(const [ref,expected] of Object.entries(shell)){
  const name=ref.split('?')[0]||'index.html';
  if(!allowed.includes(name))throw Error('Unknown asset '+name);
@@ -13,7 +13,7 @@ for(const [ref,expected] of Object.entries(shell)){
  if(name==='index.html'&&bytes.length>380000)throw Error('Document too large');
 }
 if(Object.keys(shell).length!==allowed.length)throw Error('Incomplete shell');
-allowed.push('sw.js','fonts/ofl.txt');
+allowed.push('sw.js','fonts/ofl.txt','icons/galaxy-welcome.png');
 for(const id of ['morning','day','dusk','night','spring','autumn','winter']){
  for(const ext of ['jpg','webp'])allowed.push('river/assets/visual/'+id+'.'+ext);
 }

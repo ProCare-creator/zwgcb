@@ -16,6 +16,7 @@ function closeClaude(){
  codeField.value='';
  gateError.textContent='';
  focus?.focus({preventScroll:true});
+ requestAnimationFrame(()=>{if(!challenge)window.dispatchEvent(new CustomEvent('stream20:checking-access',{detail:false}))});
 }
 function cancelClaude(){
  if(!challenge)return;
@@ -49,6 +50,11 @@ async function checkClaude(pending,code){
  submit.disabled=true;
  codeField.readOnly=true;
  if(!gate.open)$('#claude-wait').hidden=false;
+ // A slow identity request takes precedence over an ambient movie. A
+ // locally confirmed guest enters immediately without disturbing playback.
+ const pause=setTimeout(()=>{
+  if(challenge===pending)window.dispatchEvent(new CustomEvent('stream20:checking-access',{detail:true}));
+ },180);
  try{
    const allowed=await queryClaude(pending.controller.signal,code);
    if(challenge!==pending||location.hash!==pending.dest)return;
@@ -86,6 +92,7 @@ async function checkClaude(pending,code){
      submit.textContent='重试';
    }
  }finally{
+   clearTimeout(pause);
    if(challenge===pending){
      $('#claude-wait').hidden=true;
      pending.busy=false;

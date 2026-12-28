@@ -192,5 +192,5 @@ const accountSync=(()=>{
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(900)});
   identityLife.signal.addEventListener('abort',()=>clearTimeout(timer));
  }
- return {card,start,schedule,issue};
+ return {card,start,schedule,issue,get updating(){return busy}};
 })();

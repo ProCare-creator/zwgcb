@@ -39,6 +39,7 @@ async function server({code,model,port=0,guestClaude=code?'invite':'open'}={}){
    }
    const file=decodeURIComponent(u.pathname.slice(1))||'index.html',name=path.resolve(app.dir,file);
    const type=mime[path.extname(file).slice(1)];
+   if(app.beforeAsset)await app.beforeAsset(file);
    if(app.fail===file){res.writeHead(503).end();return}
    if(!type||!name.startsWith(app.dir+path.sep)||!fs.existsSync(name)){res.writeHead(404).end();return}
    if(file.startsWith('river/assets/video/')){
@@ -47,6 +48,7 @@ async function server({code,model,port=0,guestClaude=code?'invite':'open'}={}){
      res.end(Buffer.from(await response.arrayBuffer()));return;
    }
    res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});
+   if(app.overrides?.has(file)){res.end(app.overrides.get(file));return}
    if(file==='index.html'&&app.edge){
      const html=fs.readFileSync(name,'utf8').replace('</body>',app.edge+'</body>');
      res.end(html);return;
@@ -59,14 +61,15 @@ async function server({code,model,port=0,guestClaude=code?'invite':'open'}={}){
  app.close=()=>{s.close();s.closeAllConnections();db.close()};
  app.invite=()=>{const code=random();db.prepare('INSERT INTO invites(code_hash,id,created_at,expires_at) VALUES(?,?,?,?)').run(createHash('sha256').update(code).digest(),random(),Date.now(),Date.now()+600000);return code};
  app.promote=()=>db.exec("UPDATE users SET role='admin' WHERE username='observer'");
- app.installWorld=({library,parts})=>{
+ app.installWorld=({library,parts,mobile})=>{
   let publisher=db.prepare("SELECT id FROM users WHERE role='admin' AND disabled=0").get();
   if(!publisher){
    db.prepare("INSERT INTO users(id,username,role,kdf_salt,auth_hash,wrapped_keys,recovery_wrapped,recovery_hash,created_at,last_seen) VALUES(?,'publisher','admin',randomblob(16),randomblob(32),randomblob(92),randomblob(32),randomblob(32),?,?)").run(random(),Date.now(),Date.now());
    publisher=db.prepare("SELECT id FROM users WHERE username='publisher'").get();
   }
   const {id}=publisher;
-  env.WORLD={get:async key=>key==='catalog-v1'?{...library,owner:id}:parts.has(key)?Uint8Array.from(parts.get(key)).buffer:null};
+  env.WORLD={get:async key=>key==='catalog-v1'?{...library,owner:id}:
+   key==='delivery-v1-'+library.revision?mobile||null:parts.has(key)?Uint8Array.from(parts.get(key)).buffer:null};
  };
  return app;
 }

@@ -179,12 +179,17 @@ function relayBytes(body,upstream,client,idleMs,totalMs){
 }
 
 import {updatePage} from './update.mjs';
+import {release} from './release.mjs';
 import {serveRiverVideo} from './river-video.mjs';
 import {accounts} from './accounts.mjs';
 import {claudeAccess} from './claude.mjs';
 export function createHandler({fetcher=(...args)=>fetch(...args),timeoutMs=claudeLimits.headers,idleMs=claudeLimits.idle,streamMs}={}){
   return async function handle(request,env){
     const started=Date.now(),path=new URL(request.url).pathname;
+    if(path==='/api/release'){
+      if(request.method!=='GET')return error(405,'method_not_allowed',{allow:'GET'});
+      return json(release);
+    }
     if(path==='/api/update'&&request.method==='GET'){
       const u=new URL(request.url);
       if(u.origin==='http://zwgcb.cn')return Response.redirect('https://zwgcb.cn/api/update',302);
@@ -195,10 +200,11 @@ export function createHandler({fetcher=(...args)=>fetch(...args),timeoutMs=claud
     if(path!=='/api'&&!path.startsWith('/api/'))return env.ASSETS.fetch(request);
     if(path==='/api/journal')return journalSync(request,env,readBody);
     if(path.startsWith('/api/world/'))return world(request,env);
-    if(path.startsWith('/api/auth/')||path.startsWith('/api/admin/'))return accounts(request,env,readBody);
-    const mode=path==='/api/claude/access'?'access':path==='/api/claude/redeem'?'redeem':path==='/api/summary'?'summary':path==='/api/explore'?'explore':path==='/api/chat'?'chat':path==='/api/memory'?'memory':path==='/api/hyps'?'hyps':path==='/api/health'?'health':null;
+    const boot=path==='/api/auth/me'&&request.headers.get('x-journal-boot')==='1';
+    if(!boot&&(path.startsWith('/api/auth/')||path.startsWith('/api/admin/')))return accounts(request,env,readBody);
+    const mode=boot?'boot':path==='/api/claude/access'?'access':path==='/api/claude/redeem'?'redeem':path==='/api/summary'?'summary':path==='/api/explore'?'explore':path==='/api/chat'?'chat':path==='/api/memory'?'memory':path==='/api/hyps'?'hyps':path==='/api/health'?'health':null;
     if(!mode)return error(404,'not_found');
-    const method=mode==='health'||mode==='access'?'GET':'POST';
+    const method=boot||mode==='health'||mode==='access'?'GET':'POST';
     if(request.method!==method)return error(405,'method_not_allowed',{'allow':method});
     const origin=request.headers.get('origin');
     if((method==='POST'||origin)&&origin!==env.ALLOWED_ORIGIN)return error(403,'forbidden');

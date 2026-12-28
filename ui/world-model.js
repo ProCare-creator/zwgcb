@@ -11,13 +11,16 @@ const worldModel=(()=>{
     !Array.isArray(s.tags)||s.tags.length>12||s.lines.length>12||
     ![s.name,s.region,s.group,s.pace,...s.tags,...s.lines].every(x=>typeof x==='string'&&x.trim()&&x.length<=160))throw Error('scene');
    ids.add(s.id);
-   for(const kind of ['portrait','landscape','poster','widePoster','audio']){
+   if(s.thumb!==undefined&&(typeof s.thumb!=='string'||s.thumb.length>5464||!/^UklGR[A-Za-z0-9+/]+=*$/.test(s.thumb)))throw Error('preview');
+   for(const kind of ['portrait','landscape','poster','widePoster','audio','mobile','mobileWide']){
+    if((kind==='mobile'||kind==='mobileWide')&&s.media?.[kind]===undefined)continue;
     const f=s.media?.[kind],prefix='/api/world/media/'+s.id+'/'+kind+'/';
     if(typeof f!=='string'||!f.startsWith(prefix)||!/^[a-f0-9]{64}$/.test(f.slice(prefix.length)))throw Error('media');
    }
   }
   return input.scenes;
  }
+ const preview=s=>s.thumb?'data:image/webp;base64,'+s.thumb:'';
  const refreshTimes=['08:00','12:00','22:00'];
  // dayKey already assigns midnight–03:59 to the previous journal day.
  function balance(state,{day,time}){
@@ -79,5 +82,5 @@ const worldModel=(()=>{
   if(filter==='stars')return state.stars.map(id=>state.visits.find(v=>v.scene===id)).filter(Boolean);
   return state.visits;
  }
- return {empty,catalog,balance,landing,choose,pickLine,arrive,toggleStar,pin,history,refreshTimes};
+ return {empty,catalog,preview,balance,landing,choose,pickLine,arrive,toggleStar,pin,history,refreshTimes};
 })();

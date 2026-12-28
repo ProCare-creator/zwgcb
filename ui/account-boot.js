@@ -15,11 +15,15 @@ const validAccount=u=>!!u&&typeof u.id==='string'&&/^[a-z0-9_-]{1,128}$/i.test(u
 function cachedAccount(){
  try{const value=JSON.parse(nativeStore.getItem(activeKey));return validAccount(value)?value:null;}catch{return null;}
 }
-let accountStoreLocked=false,accountVerified=false;
+let accountStoreLocked=false,accountVerified=false,bootClaude,guestCheckedUntil=0;
 const identityLife=new AbortController();
 // Cover the river while the device's account or guest history is still unknown.
 const worldCurtain=document.getElementById('world-curtain');
-const finishWorldBoot=()=>worldCurtain?.remove();
+const finishWorldBoot=()=>{
+ if(!worldCurtain?.isConnected)return;
+ worldCurtain.remove();
+ window.dispatchEvent(new Event('stream20:scene-ready'));
+};
 if(worldCurtain&&accountHost&&['','#home'].includes(location.hash)){
  worldCurtain.hidden=false;
  identityLife.signal.addEventListener('abort',finishWorldBoot,{once:true});
@@ -28,14 +32,20 @@ const accountUser=await (async()=>{
  if(!accountHost)return null;
  const cached=cachedAccount();
  try{
-   const r=await fetch('/api/auth/me',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(4500)});
-   if(!r.ok&&r.status!==401)return cachedAccount();
-   const user=r.status===401?null:(await r.json()).user;
+   const {status,data}=await readJournalJSON('/api/auth/me',{'x-journal-boot':'1'},identityLife.signal,[4500]);
+   if(status!==200&&status!==401)return cachedAccount();
+   const user=status===401?null:data.user;
    if(user!==null&&!validAccount(user))return cachedAccount();
    // Another tab may have changed sessions while /me was in flight.
    if(cachedAccount()?.id!==cached?.id){location.reload();accountStoreLocked=true;return null;}
    try{if(user)nativeStore.setItem(activeKey,JSON.stringify(user));else nativeStore.removeItem(activeKey);}
    catch{accountStoreLocked=true;}
+   if(status===200&&typeof data.claudeAllowed==='boolean'){
+    bootClaude=data.claudeAllowed;
+    // Memory only, for opening the UI. All paid requests have their own
+    // server-side owner, session, grant and rate-limit checks.
+    if(!user&&bootClaude&&data.guestOpen===true)guestCheckedUntil=performance.now()+300000;
+   }
    accountVerified=true;return user;
  }catch{return cachedAccount();}
 })();
@@ -75,24 +85,25 @@ if(accountHost){
 async function queryClaude(signal,code){
  if(!accountHost)throw Error('secure_site_required');
  checkAccount();
- if(!accountVerified){
-   const me=await fetch('/api/auth/me',{cache:'no-store',signal:AbortSignal.any([signal,identityLife.signal,AbortSignal.timeout(4500)])});
-   if(!me.ok&&me.status!==401)throw Error('accounts_unavailable');
-   const current=me.ok?(await me.json()).user:null;
-   if(current?.id!==accountUser?.id)throw Error('identity_changed');
-   accountVerified=true;
- }
  const redeem=code!==undefined;
- const r=await fetch('/api/claude/'+(redeem?'redeem':'access'),{
-   signal:AbortSignal.any([signal,identityLife.signal,AbortSignal.timeout(6500)]),
-   credentials:'same-origin',cache:'no-store',method:redeem?'POST':'GET',
-   headers:{'x-journal-owner':accountUser?.id||'guest',...(redeem?{'content-type':'application/json'}:{})},
-   body:redeem?JSON.stringify({code}):undefined
- });
- const data=await r.json();
+ const owner=AbortSignal.any([signal,identityLife.signal]);
+ owner.throwIfAborted();
+ if(!redeem&&!accountUser&&performance.now()<guestCheckedUntil)return true;
+ const headers={'x-journal-owner':accountUser?.id||'guest'};
+ let status,data;
+ if(redeem){
+  const r=await fetch('/api/claude/redeem',{signal:AbortSignal.any([owner,AbortSignal.timeout(10000)]),
+   credentials:'same-origin',cache:'no-store',method:'POST',headers:{...headers,'content-type':'application/json'},
+   body:JSON.stringify({code})});
+  status=r.status;data=await r.json();
+ }else{
+  // The access endpoint verifies the session and supplied owner together.
+  ({status,data}=await readJournalJSON('/api/claude/access',headers,owner,[6500,11000]));
+ }
+ owner.throwIfAborted();
  checkAccount();
- if(!r.ok)throw Error(data.error?.code||'unavailable');
+ if(status!==200)throw Error(data?.error?.code||'unavailable');
  if(data.accountId!==(accountUser?.id??null)||typeof data.allowed!=='boolean')throw Error('identity_changed');
  return data.allowed;
 }
-const initialClaudeAccess=accountVerified&&await queryClaude(identityLife.signal).catch(()=>false);
+const initialClaudeAccess=accountVerified&&(bootClaude??await queryClaude(identityLife.signal).catch(()=>false));

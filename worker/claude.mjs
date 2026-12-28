@@ -72,6 +72,7 @@ export async function claudeAccess(req,env,mode,readBody,serve){
    await db.prepare('DELETE FROM claude_attempts WHERE started<=?').bind(now-period).run();
    allowed=true;
  }
+ if(mode==='boot')return finish(reply({user:user??null,claudeAllowed:allowed,guestOpen:!user&&env.CLAUDE_GUEST_ACCESS==='open'}));
  if(mode==='access'||mode==='redeem')return finish(reply({allowed,accountId:user?.id??null}));
  if(!allowed)return finish(fail(user?403:401,user?'forbidden':'unauthorized'));
  // Keep the per-identity quota. A second ceiling prevents cookie resets from buying new quota.

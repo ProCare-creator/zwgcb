@@ -234,7 +234,7 @@ async function run(){
      return (await cache.keys()).map(req=>new URL(req.url).pathname);
     });
     assert.equal(shell.length,13);
-    for(const asset of ['/journal.js','/today.css','/icons/galaxy-welcome.png'])assert(shell.includes(asset));
+    for(const asset of ['/journal.js','/today.css','/icons/galaxy-welcome.webp'])assert(shell.includes(asset));
     await context.setOffline(true);
     const response=await p.reload();
     assert(response.fromServiceWorker());

@@ -7,8 +7,8 @@ const url=k=>new URL(k,base).href;
 const media=k=>/^river\/assets\/(?:visual\/(?:spring|autumn|winter|morning|day|dusk|night)\.(?:jpg|webp)|audio\/(?:summer|spring|winter|autumn)-(?:stream|falls|wind|plants|drops|animals)\.js)$/.test(k);
 const key=u=>u.origin===base.origin&&u.pathname.startsWith(base.pathname)?u.pathname.slice(base.pathname.length):null;
 const sha=async response=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await response.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
-async function fresh(k){
- const r=await fetch(url(k),{cache:'reload',credentials:'omit',redirect:'error'});
+async function fresh(k,reuse=false){
+ const r=await fetch(url(k),{cache:reuse?'force-cache':'reload',credentials:'omit',redirect:'error',priority:reuse?'low':'auto'});
  if(r.ok&&await sha(r.clone())===SHELL[k])return r;
  // Edge analytics may append a beacon to the document. Only cache the original
  // document if the entire reconstructed response passes the release digest.
@@ -19,13 +19,26 @@ async function fresh(k){
    const original=new Response(html,{headers});
    if(await sha(original.clone())===SHELL[k])return original;
  }
+ // A stale browser cache is never sufficient to install a release.
+ if(reuse&&r.ok)return fresh(k);
  throw Error('Incomplete release '+k);
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- // All code and the entry document have to agree before this worker can activate.
- const fetched=await Promise.all(Object.keys(SHELL).map(async k=>[k,await fresh(k)]));
- await Promise.all(fetched.map(([k,r])=>cache.put(url(k),r)));
+ // Reuse only byte-verified shell files, never API responses, drafts or video.
+ // Limit background connections so installation cannot starve a foreground draw.
+ const names=(await caches.keys()).filter(n=>n!==CACHE&&n.startsWith('zwgcb-shell-v'));
+ const old=names.length?await caches.open(names.at(-1)):null;
+ const queue=Object.keys(SHELL);
+ async function copy(){
+  while(queue.length){
+   const k=queue.shift();
+   let r=await cache.match(url(k))||await old?.match(url(k));
+   if(!r||await sha(r.clone())!==SHELL[k])r=await fresh(k,true);
+   await cache.put(url(k),r);
+  }
+ }
+ await Promise.all([copy(),copy()]);
  // The old application auto-reloads on controllerchange. Let its pages finish first.
  if(!self.registration.active)await self.skipWaiting();
 })()));
@@ -54,6 +67,12 @@ self.addEventListener('fetch',event=>{
  else if(media(path))event.respondWith(resource(path,true));
 });
 self.addEventListener('message',event=>{
+ // Read-only version query. Only an installed worker can be reported as ready
+ // by Settings. Early activation still belongs exclusively to /api/update.
+ if(event.data?.type==='journal-version'&&event.ports[0]&&event.source?.type==='window'){
+  event.ports[0].postMessage({version:VERSION,build:SHELL[''].slice(0,16)});
+  return;
+ }
  // Only the dedicated update page can request early activation. A legacy
  // client's controllerchange handler may reload it with unsaved text.
  if(event.data?.type==='journal-update'&&event.ports[0]&&event.source?.type==='window'&&

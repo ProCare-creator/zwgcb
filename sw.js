@@ -1,18 +1,18 @@
 'use strict';
-const VERSION="v7.10.0",SHELL={
+const VERSION="v7.10.1",SHELL={
  "today.js?v=74390a2265043e9e": "74390a2265043e9e6344542518141a833f14484a46e1f187bb188d92a923a07e",
- "today.css?v=8839b50f110cf90e": "8839b50f110cf90ef91305abd13714bc8ff08bf35897417df1e2f7d040b0360e",
- "journal.js?v=9b9f730be13eb0dc": "9b9f730be13eb0dc621cc454b3e4093fa58d007abe9ba884597976d0b717e2ef",
- "environment.js?v=436a81ee9d8c4fd0": "436a81ee9d8c4fd0df2aacbcda72a4ad91699b95ebcd56e827ceafa4689173ed",
- "surface.js?v=e330e778e2fd6939": "e330e778e2fd693926be34ba26d65e45a1addf130bbf3a46773f27a942e39be6",
- "": "998c611bfea9191a36f7667c67681d240aa6a03b06c5a46baabbdc9b224ccf0e",
+ "today.css?v=4c4f2da58b03be28": "4c4f2da58b03be28df3d9bddae73a257ac1bf5a80c62a687f51a452f245c0830",
+ "journal.js?v=18b2593ab65d0ae6": "18b2593ab65d0ae6e4f890737b8c73093c2b837bbc64e297c2ad5f9d202be448",
+ "environment.js?v=1768edb271eb28f3": "1768edb271eb28f38dfbe0208ec8c7f74b4a35856a27f524bd7ded73a0a6d5f7",
+ "surface.js?v=57706123ace483d8": "57706123ace483d8375f042dc3eb0f37d1bf7771dea2fa44b5ac7b27876e6466",
+ "": "83f144ea4c5fd841450b1ad86fe5552440564dd62e7ede884bd0f51ffcce9822",
  "manifest.webmanifest": "db17dbc93235788a171dc4b33234456c0bbebdfae686365ce45447e118929427",
  "fonts/title.woff": "b4a36d8725e026a5d2420b817d4b8ebfc065a3c5813457b9fc8199a4bad287b3",
  "icons/galaxy-192.png": "808f8e7173c308bbfb27c2d9324183b8efa9d2b74574a4b9d8bd4288d13897e1",
  "icons/galaxy-512.png": "a4c57d50dbf876ba937282cf63ab4ca397766a6f406499c7ac276558dd4da244",
  "icons/galaxy-maskable-512.png": "37c3df6f54df2d896e30f556666657df5758ed6fc5d2df15c18009b6637fef4f",
  "icons/galaxy-apple.png": "dde58327540956181d02104d29b56e3dcb9767f255bcd279d8be027a89920796",
- "icons/galaxy-welcome.png": "4e40eb302b4b4c22ff84285b14cb72e0856e5c78ba8eed8cc3a778cf0b148681"
+ "icons/galaxy-welcome.webp": "8ae3225aa9f9be6c6b4fcdb3b7849f83357e96cc9f96ff863a76d48c300206e2"
 };
 const CACHE='zwgcb-shell-'+VERSION+'-'+SHELL[''].slice(0,16);
 const MEDIA='zwgcb-river-media-1';
@@ -21,8 +21,8 @@ const url=k=>new URL(k,base).href;
 const media=k=>/^river\/assets\/(?:visual\/(?:spring|autumn|winter|morning|day|dusk|night)\.(?:jpg|webp)|audio\/(?:summer|spring|winter|autumn)-(?:stream|falls|wind|plants|drops|animals)\.js)$/.test(k);
 const key=u=>u.origin===base.origin&&u.pathname.startsWith(base.pathname)?u.pathname.slice(base.pathname.length):null;
 const sha=async response=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await response.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
-async function fresh(k){
- const r=await fetch(url(k),{cache:'reload',credentials:'omit',redirect:'error'});
+async function fresh(k,reuse=false){
+ const r=await fetch(url(k),{cache:reuse?'force-cache':'reload',credentials:'omit',redirect:'error',priority:reuse?'low':'auto'});
  if(r.ok&&await sha(r.clone())===SHELL[k])return r;
  // Edge analytics may append a beacon to the document. Only cache the original
  // document if the entire reconstructed response passes the release digest.
@@ -33,13 +33,26 @@ async function fresh(k){
    const original=new Response(html,{headers});
    if(await sha(original.clone())===SHELL[k])return original;
  }
+ // A stale browser cache is never sufficient to install a release.
+ if(reuse&&r.ok)return fresh(k);
  throw Error('Incomplete release '+k);
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- // All code and the entry document have to agree before this worker can activate.
- const fetched=await Promise.all(Object.keys(SHELL).map(async k=>[k,await fresh(k)]));
- await Promise.all(fetched.map(([k,r])=>cache.put(url(k),r)));
+ // Reuse only byte-verified shell files, never API responses, drafts or video.
+ // Limit background connections so installation cannot starve a foreground draw.
+ const names=(await caches.keys()).filter(n=>n!==CACHE&&n.startsWith('zwgcb-shell-v'));
+ const old=names.length?await caches.open(names.at(-1)):null;
+ const queue=Object.keys(SHELL);
+ async function copy(){
+  while(queue.length){
+   const k=queue.shift();
+   let r=await cache.match(url(k))||await old?.match(url(k));
+   if(!r||await sha(r.clone())!==SHELL[k])r=await fresh(k,true);
+   await cache.put(url(k),r);
+  }
+ }
+ await Promise.all([copy(),copy()]);
  // The old application auto-reloads on controllerchange. Let its pages finish first.
  if(!self.registration.active)await self.skipWaiting();
 })()));
@@ -68,6 +81,12 @@ self.addEventListener('fetch',event=>{
  else if(media(path))event.respondWith(resource(path,true));
 });
 self.addEventListener('message',event=>{
+ // Read-only version query. Only an installed worker can be reported as ready
+ // by Settings. Early activation still belongs exclusively to /api/update.
+ if(event.data?.type==='journal-version'&&event.ports[0]&&event.source?.type==='window'){
+  event.ports[0].postMessage({version:VERSION,build:SHELL[''].slice(0,16)});
+  return;
+ }
  // Only the dedicated update page can request early activation. A legacy
  // client's controllerchange handler may reload it with unsaved text.
  if(event.data?.type==='journal-update'&&event.ports[0]&&event.source?.type==='window'&&

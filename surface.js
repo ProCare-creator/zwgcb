@@ -382,9 +382,11 @@ function sizeJournalList(box){
       window.dispatchEvent(new Event('stream-offline-change'));
     });
     function showUpdate(){
+      window.dispatchEvent(new Event('stream20:update-ready'));
+      if($('app-update'))return;
       if($('upgrade-note'))return;
       const note=document.createElement('aside');note.id='upgrade-note';note.setAttribute('role','status');
-      note.textContent='新版本已准备好。保存输入，关闭所有自我观察本页面后重新打开即可更新。';
+      note.textContent='新版已下载。关闭全部复盘窗口后自动更新，也可以在设置里立即更新。';
       const b=document.createElement('button');b.className='btn ghost sm';b.textContent='知道了';b.onclick=()=>note.remove();
       note.append(b);body.append(note);
     }

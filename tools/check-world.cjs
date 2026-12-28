@@ -4,6 +4,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
  const {prepareLibrary}=await import('./world-library.mjs');
  const {release}=await import('../worker/release.mjs');
  const pkg=await prepareLibrary(process.argv[2]),count=pkg.library.scenes.length;
+ if(process.argv[3])await (await import('./world-mobile.mjs')).readMobile(pkg,process.argv[3]);
  assert(count>=11);
  const app=await server(),b=await browser(),errors=[],pass=random(),shots=process.env.WORLD_SHOTS,sw=!!process.env.WORLD_SW;
  let p;
@@ -45,7 +46,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
  const sceneVideo=()=>p.locator('#world-stage video.ww-shown');
  const waitFormat=async wide=>p.waitForFunction(wide=>{
   const v=document.querySelector('#world-stage video.ww-shown');
-  return v&&(wide?['1280x720','1920x1080']:['900x1200','1080x1440']).includes(v.videoWidth+'x'+v.videoHeight);
+  return v&&(wide?['832x468','1280x720','1920x1080']:['540x720','900x1200','1080x1440']).includes(v.videoWidth+'x'+v.videoHeight);
  },wide);
  const act=async(ids)=>{for(const id of ids)await tap('#world-'+id)};
  try{
@@ -132,7 +133,8 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   await tap('#world-meet');await show('.ww-skip');
   const chosen=await p.textContent('.ww-chosen strong');
   assert.equal(await p.locator('.ww-print').count(),11);
-  assert.equal(new Set(await p.locator('.ww-print:not(.ww-chosen) img').evaluateAll(nodes=>nodes.map(n=>n.src))).size,10);
+  if(pkg.mobile)assert.equal(new Set(await p.locator('.ww-print:not(.ww-chosen) img').evaluateAll(nodes=>nodes.map(n=>n.src))).size,10);
+  else assert.equal(await p.locator('.ww-print:not(.ww-chosen) canvas').count(),10);
   await shot('shuffle');await shot('deal');await shot('draw');
   await show('.ww-intro>span');
   const intro=await p.textContent('.ww-intro>span');
@@ -210,7 +212,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
    await tap('#world-again');await tap('.ww-skip');
    await p.waitForFunction(()=>document.querySelector('#world-time').textContent.includes('自由体验')&&document.querySelector('#river-shell').classList.contains('river-quiet'));
    await ready();await waitFormat(false);
-   assert(app.api.slice(seen).some(([k,s])=>k.includes('/portrait/')&&[200,206].includes(s)));
+   assert(app.api.slice(seen).some(([k,s])=>k.includes(pkg.mobile?'/mobile/':'/portrait/')&&[200,206].includes(s)));
    names.add(await title());
   }
   assert.equal(names.size,count);

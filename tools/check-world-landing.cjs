@@ -38,7 +38,7 @@ const {server,browser,viewport,watch,assert,path}=require('./release-fixture.cjs
   assert(!app.api.some(([url])=>url.startsWith('/api/world/')));
   console.log('PASS direct links and guest Claude without a code, no unnecessary media');
   await enter();await show(gate);
-  assert.match(await p.locator('.ww-galaxy').evaluate(el=>getComputedStyle(el).backgroundImage),/galaxy-welcome\.png/);
+  assert.match(await p.locator('.ww-galaxy').evaluate(el=>getComputedStyle(el).backgroundImage),/galaxy-welcome\.webp/);
   assert.equal(await p.getAttribute('#world-welcome time','datetime'),'2026-12-28');
   await p.keyboard.press('Escape');await show(gate);
   await p.evaluate(()=>document.querySelector('#world-first').click());await show('.ww-skip');
@@ -74,7 +74,7 @@ const {server,browser,viewport,watch,assert,path}=require('./release-fixture.cjs
   }
   console.log('PASS selected zone governs grants, latest daily overrides pin and survives midnight and 04:00');
   await clock(29,'08:00');await p.reload();await show(gate);
-  await p.route('**/api/world/catalog',r=>r.abort(),{times:1});
+  await p.route('**/api/world/catalog',r=>r.abort(),{times:2});
   await tap(gate);await show('#world-journal');await p.waitForTimeout(900);await shot('载入失败');
   assert.equal((await guestState()).visits.length,2);
   await p.emulateMedia({reducedMotion:'reduce'});await tap(gate);await running();

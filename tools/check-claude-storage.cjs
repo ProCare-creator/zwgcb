@@ -51,8 +51,8 @@ async function test(){
    await go('capture');await p.fill('#f-fact','另一份输入');await p.waitForTimeout(320);
    sha='changed';await go('settings');await gh('run');await p.waitForSelector('[data-github=keep]');
    await p.waitForSelector('#save-warning');await shot(p,'07-sync');
-   p.once('dialog',d=>d.accept());await gh('keep');await hidden('#save-warning');
-   await p.waitForSelector('[data-github=off]:enabled');p.once('dialog',d=>d.accept());await gh('off');await hidden('[data-github=off]');
+   await gh('keep');await p.click('.decision[open] [data-accept]');await hidden('#save-warning');
+   await p.waitForSelector('[data-github=off]:enabled');await gh('off');await p.click('.decision[open] [data-accept]');await hidden('[data-github=off]');
    console.log('PASS simulated private repo sync, pause, conflict, explicit recovery');
    await p.goto(app.origin+'/#chat');await p.waitForSelector('#claude-code');
    await p.fill('#claude-code',code);await p.keyboard.press('Enter');await p.waitForSelector('#chat-input');
@@ -76,7 +76,8 @@ async function test(){
    fs.writeFileSync(sw,fs.readFileSync(sw,'utf8').replace(/const VERSION="v[\d.]+"/,'const VERSION="v99.0.0"'));
    app.dir=updated;
    await p.evaluate(async()=>{const reg=await navigator.serviceWorker.ready;await reg.update()});
-   await p.waitForFunction(async()=>(await caches.keys()).some(x=>x.includes('v99.0.0')));
+   await p.waitForFunction(async()=>(await navigator.serviceWorker.getRegistration())?.waiting?.state==='installed');
+   assert(await p.evaluate(async()=>(await caches.keys()).some(x=>x.includes('v99.0.0'))));
    await c.close();await launch();await p.goto(url);await p.waitForSelector('#chat-input');
    assert.match(await p.innerText('#chat-feed'),/访客本机对话/);
    assert.equal(await p.evaluate(async()=>!!await caches.match('/api/claude/access')),false);

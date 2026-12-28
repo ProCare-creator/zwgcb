@@ -1,3 +1,9 @@
+function worldCompact(){
+ const connection=navigator.connection;
+ return matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<=600||
+    !!connection?.saveData||/^(slow-2g|2g|3g)$/.test(connection?.effectiveType)||
+    connection?.downlink>0&&connection.downlink<3;
+}
 function startWorld(){
  try{if(window.stream)mountWorld()}
  catch{console.warn('遇见世界暂不可用，现有记录不受影响。')}
@@ -76,22 +82,22 @@ function mountWorld(){
   hideTimer=setTimeout(()=>W('notice').hidden=true,3700);
  }
  function closeSheet(){if(sheet.open)sheet.close()}
- async function getCatalog(){
+ async function getCatalog(jobSignal){
   checkAccount();
   if(catalog)return catalog;
-  if(pending)return pending;
-  const ctrl=new AbortController(),end=()=>ctrl.abort(),timer=setTimeout(end,18000);
-  signal.addEventListener('abort',end,{once:true});
-  pending=(async()=>{
-   const r=await fetch('/api/world/catalog',{credentials:'same-origin',cache:'no-store',redirect:'error',
-    headers:{'x-journal-owner':accountUser?.id||'guest'},signal:ctrl.signal});
-   if(r.status===401||r.status===403)throw Error('login');
-   if(!r.ok)throw Error('network');
-   const list=M.catalog(await r.json());checkAccount();
+  if(pending&&!pending.signal.aborted)return pending.result;
+  const task=pending={signal:jobSignal?AbortSignal.any([signal,jobSignal]):signal};
+  task.result=(async()=>{
+   const {status,data}=await readJournalJSON('/api/world/catalog',
+    {'x-journal-owner':accountUser?.id||'guest','x-world-delivery':'1'},task.signal,[10000,18000]);
+   if(status===401||status===403)throw Error('login');
+   if(status!==200)throw Error('network');
+   task.signal.throwIfAborted();
+   const list=M.catalog(data);checkAccount();
    if(!active())throw Error('gone');
    catalog=list;return list;
-  })().finally(()=>{pending=null;clearTimeout(timer);signal.removeEventListener('abort',end)});
-  return pending;
+  })().finally(()=>{if(pending===task)pending=null});
+  return task.result;
  }
 
  function refreshWorld(){
@@ -166,7 +172,7 @@ function mountWorld(){
  }
  function release(video){
   if(!video)return;
-  video.pause();video.remove();video.removeAttribute('src');video.load();
+  video.pause();video.remove();video.removeAttribute('poster');video.removeAttribute('src');video.load();
  }
  function mediaEvents(video){
   const when=fn=>()=>{if(current?.video===video)fn()};
@@ -184,11 +190,12 @@ function mountWorld(){
   pinnedUrl='';if(post){post.remove();post.removeAttribute('src');post=null}
  }
  async function poster(){
+  if(welcome.el.open||loadJob)return;
   const v=known(state().background);
   if(!v||inRiver()||river.mode==='other'||!active()){discardPoster();return}
   try{
    const list=await getCatalog(),scene=list.find(c=>c.id===v.scene);
-   if(!scene||state().background!==v.id||inRiver()||river.mode==='other'||!active())return;
+   if(!scene||state().background!==v.id||inRiver()||river.mode==='other'||welcome.el.open||loadJob||!active())return;
    const url=wide()?scene.media.widePoster:scene.media.poster;
    if(url===pinnedUrl)return;
    discardPoster();pinnedUrl=url;
@@ -207,6 +214,7 @@ function mountWorld(){
    else if(previous.landing||!previous.revealed){previous.deck.remove();deck=null}
   }
   loadJob=job;
+  river.setWorldActive(!!job||!!current||welcome.el.open);
   for(const id of ['meet','again','back','toggle','footprints','trail','options','pin','memo','like','sound','fit','seek'])W(id).disabled=!!job;
   clearTimeout(noteTimer);W('loading').hidden=true;
   if(!job&&previous?.landing){
@@ -228,18 +236,19 @@ function mountWorld(){
   deck?.remove();deck=null;
   closeSheet();pausedByDialog=pausedByPage=false;
   const was=current;current=null;release(was?.video);
-  stopMix();river.setWorldActive(false);discardPoster();
+  stopMix();discardPoster();
   shell.classList.remove('world-poster','world-viewing');document.body.classList.remove('world-viewing');
+  river.setWorldActive(welcome.el.open);
   W('notice').hidden=true;refreshWorld();
  }
- function makeVideo(scene,landscape,job,at=0,auto=true){
+ function makeVideo(scene,landscape,job,at=0,auto=true,small=worldCompact()){
   const video=document.createElement('video');
   job.video=video;
   video.muted=video.defaultMuted=true;video.playsInline=true;
   video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
   video.disablePictureInPicture=true;video.disableRemotePlayback=true;
   video.preload='auto';video.setAttribute('aria-hidden','true');
-  const posterUrl=landscape?scene.media.widePoster:scene.media.poster;
+  const posterUrl=M.preview(scene)||(landscape?scene.media.widePoster:scene.media.poster);
   if(job.landing&&job.type==='view')welcome.preview(posterUrl);
   else video.poster=posterUrl;
   stage.append(video);
@@ -252,10 +261,19 @@ function mountWorld(){
     if(!auto||!video.paused)finish();
    };
    const abort=()=>fail('stop');
-   const timer=setTimeout(()=>fail('timeout'),25000);
+   // Time out a stalled transfer, not a healthy but slow connection. Keep
+   // an absolute ceiling for browsers that report progress without frames.
+   let timer;
+   const watch=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('timeout'),25000)};
+   const hint=setTimeout(()=>{
+    if(loadJob===job&&job.video===video)W('loading').querySelector('[role=status]').textContent='网络较慢，正在缓冲…';
+   },11000);
+   const ceiling=setTimeout(()=>fail('timeout'),90000);
+   watch();
+   for(const type of ['progress','loadedmetadata','loadeddata','canplay'])video.addEventListener(type,watch,opts);
    function finish(e){
     if(controller.signal.aborted)return;
-    clearTimeout(timer);controller.abort();job.ctrl.signal.removeEventListener('abort',abort);
+    clearTimeout(hint);clearTimeout(timer);clearTimeout(ceiling);controller.abort();job.ctrl.signal.removeEventListener('abort',abort);
     if(e)reject(e);else resolve(video);
    }
    job.ctrl.signal.addEventListener('abort',abort,{once:true});
@@ -265,7 +283,9 @@ function mountWorld(){
    for(const type of ['playing','loadeddata','canplay','seeked','timeupdate'])video.addEventListener(type,done,opts);
    if(job.deck)video.addEventListener('loadeddata',()=>job.deck.firstFrame(video),{...opts,once:true});
    video.addEventListener('error',()=>fail('video'),opts);
-   video.src=landscape?scene.media.landscape:scene.media.portrait;
+   const original=landscape?scene.media.landscape:scene.media.portrait;
+   const compact=landscape?scene.media.mobileWide:scene.media.mobile;
+   video.src=compact&&small?compact:original;
    const start=()=>{
     if(!controller.signal.aborted)video.play().then(done).catch(e=>fail(e.name==='NotAllowedError'?'gesture':'video'));
    };
@@ -305,7 +325,7 @@ function mountWorld(){
     W('loading').querySelector('[role=status]').textContent='正在抽取风景';
     W('loading').hidden=false;
    }
-   const list=catalog||await getCatalog();
+   const list=catalog||await getCatalog(job.ctrl.signal);
    if(!valid())return;
    const scene=draw?M.choose(list,state(),now(),free):list.find(c=>c.id===v?.scene);
    if(!scene){
@@ -326,7 +346,19 @@ function mountWorld(){
     job.deck.ready.then(()=>{if(loadJob===job)status.textContent='正在打开风景…'});
    }
    let video;
-   try{video=await makeVideo(scene,landscape,job,rotation?old.video.currentTime:0,playing)}
+   const loadVideo=small=>makeVideo(scene,landscape,job,rotation?old.video.currentTime:0,playing,small);
+   try{
+    const light=worldCompact();
+    try{video=await loadVideo(light)}
+    catch(e){
+     // A newly published copy can be unavailable on one edge. Try the other
+     // rendition once, on the same scene and before any visit is recorded.
+     if(!valid()||navigator.onLine===false||!(landscape?scene.media.mobileWide:scene.media.mobile)||
+       !(e.message==='video'||e.message==='duration'||(!light&&e.message==='timeout')))throw e;
+     release(job.video);job.video=null;
+     video=await loadVideo(!light);
+    }
+   }
    catch(err){
     if(!valid()||err.message!=='gesture'||rotation)throw err;
     // iOS Low Power Mode may require a second, direct play gesture.
@@ -448,7 +480,7 @@ function mountWorld(){
   const items=rows.slice(0,limit).map(v=>{
    const scene=catalog?.find(c=>c.id===v.scene),cap=note(v),draft=drafts['world:'+v.id];
    return '<article class="ww-row"><button type="button" data-play="'+esc(v.id)+'">'+
-    (scene?'<img loading="lazy" alt="" src="'+esc(scene.media.poster)+'">':'<i>'+ico('image')+'</i>')+
+    (scene?'<img loading="lazy" alt="" src="'+esc(M.preview(scene)||scene.media.poster)+'">':'<i>'+ico('image')+'</i>')+
     '<span><small>'+esc((v.day===day?'今天':v.day)+' '+v.time)+(v.kind==='free'?' · 自由体验':'')+
     (s.background===v.id?' · 当前背景':'')+'</small><b>'+esc(v.name)+'</b><em>'+esc(cap?.fact||v.line)+'</em></span></button>'+
     '<button type="button" data-note="'+esc(v.id)+'" aria-label="'+(draft?'续写手记':cap?'查看手记':'记一句')+'">'+ico('pen')+'<small>'+(draft?'续写':cap?'手记':'记一句')+'</small></button></article>';
@@ -594,6 +626,7 @@ function mountWorld(){
  let checkedGrant='',deferred=false,landingError='';
  function leaveLanding(){
   welcome.close();landingError='';deferred=false;
+  river.setWorldActive(!!current);
   if(inRiver())document.dispatchEvent(new CustomEvent('stream20:river',{detail:'return'}));
  }
  function restoreLanding(job){
@@ -613,6 +646,7 @@ function mountWorld(){
   if(entry.kind==='journal'){if(welcome.el.open)leaveLanding();return}
   if(drawRequested)landingError='';
   welcome.show(moment,entry.visit,landingError);
+  river.setWorldActive(true);
   if(landingError||entry.kind==='draw'&&!drawRequested)return;
   if(!inRiver())enterWorld();
   if(inRiver())openScene(entry.kind,entry.visit,false,true);

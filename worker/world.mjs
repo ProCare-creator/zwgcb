@@ -4,7 +4,28 @@ import {accountSession,hasAccountCookie,withRenewal} from './accounts.mjs';
 // never grants access. Guests read only the publisher's active selection.
 const CHUNK=2*1024*1024;
 const types={portrait:'video/mp4',landscape:'video/mp4',poster:'image/jpeg',widePoster:'image/jpeg',audio:'audio/mp4'};
-const fileRoute=/^\/api\/world\/media\/([A-Z0-9-]{3,42})\/(portrait|landscape|poster|widePoster|audio)\/([a-f0-9]{64})$/;
+const mobileKinds={mobile:'portrait',mobileWide:'landscape'};
+const fileRoute=/^\/api\/world\/media\/([A-Z0-9-]{3,42})\/(portrait|landscape|poster|widePoster|audio|mobile|mobileWide)\/([a-f0-9]{64})$/;
+// A transport copy is valid only for an exact, currently published original.
+// Older catalogs and partial releases continue to work with their original files.
+async function mobileIndex(store,doc){
+ if(!/^[a-f0-9]{64}$/.test(doc.revision))return null;
+ try{
+  const index=await store.get('delivery-v1-'+doc.revision,'json');
+  if(index?.schema!==1||index.revision!==doc.revision||!Array.isArray(index.scenes)||index.scenes.length!==doc.scenes.length)return null;
+  const byId=new Map();
+  for(const [i,scene] of doc.scenes.entries()){
+   const row=index.scenes[i];
+   if(row?.id!==scene.id||row.rev!==scene.rev)return null;
+   for(const [kind,source] of Object.entries(mobileKinds)){
+    const f=row.files?.[kind];
+    if(!f||f.source!==scene.files[source].h||!/^[a-f0-9]{64}$/.test(f.h)||!Number.isSafeInteger(f.size)||f.size<=0||f.size>CHUNK)return null;
+   }
+   byId.set(scene.id,row);
+  }
+  return byId;
+ }catch{return null}
+}
 const policy={
  'Cache-Control':'private, no-store, no-transform',
  'Cross-Origin-Resource-Policy':'same-origin',
@@ -26,7 +47,7 @@ async function deliver(store,request,asset,kind){
  const {size,h}=asset;
  if(!Number.isSafeInteger(size)||size<=0||size>10*1024*1024)throw Error('byte length');
  const etag='"'+h+'"';
- const headers=new Headers({...policy,'Content-Type':types[kind],'Accept-Ranges':'bytes','ETag':etag});
+ const headers=new Headers({...policy,'Content-Type':types[mobileKinds[kind]||kind],'Accept-Ranges':'bytes','ETag':etag});
  const r=selectRange(request,size,etag);
  if(!r){
   headers.set('Content-Range','bytes */'+size);
@@ -77,13 +98,15 @@ export async function world(request,env){
   if(user&&(!['admin','user'].includes(user.role)||!user.id))return deny(403);
   if(catalog&&request.headers.get('x-journal-owner')!==(user?.id||'guest'))return deny(403);
   if(!env.WORLD)return deny(503);
-  const doc=await env.WORLD.get('catalog-v1','json');
+  const [doc,publisher]=await Promise.all([
+   env.WORLD.get('catalog-v1','json'),
+   user?.role==='admin'?user:env.VAULT.prepare("SELECT id FROM users WHERE role='admin' AND disabled=0").first()
+  ]);
   if(doc?.schema!==1||!Array.isArray(doc.scenes)||!doc.scenes.length||doc.scenes.length>150)return deny(503);
   // The owner identifies the publisher. Readers use their own journal identity.
-  const publisher=user?.role==='admin'?user:await env.VAULT.prepare(
-   "SELECT id FROM users WHERE role='admin' AND disabled=0"
-  ).first();
   if(!publisher?.id||doc.owner!==publisher.id)return deny(403);
+  const compact=(catalog?request.headers.get('x-world-delivery')==='1':!!mobileKinds[match[2]])?
+    await mobileIndex(env.WORLD,doc):null;
   if(catalog){
    const scenes=doc.scenes.map(s=>{
     const {id,rev,name,region,seconds,lines,group,pace,tags,source,mark}=s;
@@ -92,14 +115,18 @@ export async function world(request,env){
      if(!/^[a-f0-9]{64}$/.test(asset.h))throw Error('unpublished');
      return [kind,'/api/world/media/'+id+'/'+kind+'/'+asset.h];
     }));
-    return {id,rev,name,region,seconds,lines,group,pace,tags,source,mark,media};
+    const copy=compact?.get(id);
+    if(copy)for(const k of Object.keys(mobileKinds))media[k]='/api/world/media/'+id+'/'+k+'/'+copy.files[k].h;
+    const thumb=typeof copy?.thumb==='string'&&copy.thumb.length<=5464&&/^UklGR[A-Za-z0-9+/]+=*$/.test(copy.thumb)?copy.thumb:undefined;
+    return {id,rev,name,region,seconds,lines,group,pace,tags,source,mark,media,thumb};
    });
    const response=request.method==='HEAD'?new Response(null,{headers:policy}):
     Response.json({schema:1,revision:doc.revision,scenes},{headers:policy});
    return withRenewal(response,session);
   }
   const [,id,kind,h]=match,item=doc.scenes.find(x=>x.id===id);
-  if(!item||item.files[kind]?.h!==h)return deny(404);
-  return withRenewal(await deliver(env.WORLD,request,item.files[kind],kind),session);
+  const asset=mobileKinds[kind]?compact?.get(id)?.files[kind]:item?.files[kind];
+  if(!item||asset?.h!==h)return deny(404);
+  return withRenewal(await deliver(env.WORLD,request,asset,kind),session);
  }catch{return deny(503)}
 }

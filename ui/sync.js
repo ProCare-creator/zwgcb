@@ -271,7 +271,7 @@ const deviceSync=accountUser?accountSync:(()=>{
     if(current&&current.edition!==disk.active)return '已切换记录，同步暂停。切回原记录后可继续。';
     return problem&&navigator.onLine?'同步暂停。'+notice:'';
   }
-  return {card,label,start,schedule,issue};
+  return {card,label,start,schedule,issue,get updating(){return busy||edit}};
 })();
 const syncCard=()=>deviceSync.card();
 

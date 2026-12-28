@@ -52,18 +52,18 @@ title:"黄昏归静",light:"太阳",azimuth:286,elevation:6,birds:.35,wind:.65},
 ;const n=[["00:00","night"],["04:30","night"],[r.morning.at,"morning"],[r.day.at,"day"],["15:00","day"],[r.dusk.at,"dusk"],[r.night.at,"night"],["24:00","night"]];const o={calendar:{region:"温带",
 hemisphere:"north",seasons:i,resolveSeason:null,solarTerm:null,seasonalProgress:null,sunRoute:null,weather:null},phases:a,proofs:r,route:n,demoSeconds:96,refreshSeconds:20,levels:{master:.72,
 stream:.8,falls:.8,wind:.8,plants:.8,animals:.8,drops:.8},tracks:{master:"总音量",stream:"溪水",falls:"瀑布",wind:"风声",plants:"枝叶",animals:"鸟鸣",drops:"水滴"},resources:{images:e.images,videos:e.videos,audio:s
-},scenes:{}};for(const[t,a]of Object.entries(i)){const i=o.scenes[t]={};for(const[n,o]of Object.entries(r)){const r=t==="summer";const u=r?n:a.base;const l=e.videos[u]||null;const d=l?.enabled===true
-;i[n]={season:t,dates:{months:a.months},slot:n,at:o.at,image:u,staticFallback:e.images[u].fallback,video:l,videoEnabled:d,lighting:r?o:null,registered:r,visualStatus:r?"已确认校样":"昼夜待补 · 本季基准",
+},scenes:{}};for(const[t,a]of Object.entries(i)){const i=o.scenes[t]={};for(const[n,o]of Object.entries(r)){const r=t==="summer";const l=r?n:a.base;const u=e.videos[l]||null;const d=u?.enabled===true
+;i[n]={season:t,dates:{months:a.months},slot:n,at:o.at,image:l,staticFallback:e.images[l].fallback,video:u,videoEnabled:d,lighting:r?o:null,registered:r,visualStatus:r?"已确认校样":"昼夜待补 · 本季基准",
 soundStatus:n==="morning"?"清晨分轨重组":"时段调度 · 独立混音待补",soundBank:t,stems:s[t]?.tracks||{},volume:1,weather:a.weather,gains:{stream:1,falls:1,wind:1,plants:1,animals:1,drops:1},loading:{
 image:"current-pair",audio:"gesture",video:d?"on-demand":"still"}}}}t.StreamConfig=o})(globalThis);(function(t){"use strict";const e=t=>String(t).padStart(2,"0")
 ;const s=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));const i=t=>e(Math.floor(t/60)%24)+":"+e(Math.floor(t%60));function a(t,e){if(e.resolveSeason)return e.resolveSeason(t,e)
 ;const s=(t.getMonth()+(e.hemisphere==="south"?6:0))%12+1;return Object.keys(e.seasons).find(t=>e.seasons[t].months.includes(s))}function r(e,r,n={},o={}){
-const{calendar:u,proofs:l,phases:d,scenes:c}=r;const h=t.StreamZone?.face(e);const m=(h?s(h.realTime):e.getHours()*60+e.getMinutes())+e.getSeconds()/60;if(h)e=h.realDate;const f=i(m);let p=e
-;if(n.date){const[t,s,i]=n.date;p=new Date(t,s-1,i,e.getHours(),e.getMinutes(),e.getSeconds())}const g=!n.date&&Object.hasOwn(c,o.season);const b=Object.hasOwn(l,o.period)
-;const v=n.season||(g?o.season:a(p,u));const y=n.minute??(b?s(l[o.period].at):m);const w=u.sunRoute?.(p,r.route)||r.route;let k=0;while(k<w.length-2&&s(w[k+1][0])<=y)k++;const[x,T]=w[k],[j,M]=w[k+1]
-;const E=Math.max(0,Math.min(1,(y-s(x))/(s(j)-s(x))));const C=T===M?0:E*E*(3-2*E);const L=c[v][T],O=c[v][M];const I=t=>l[T][t]*(1-C)+l[M][t]*C;let D=d[0];for(const t of d)if(s(t[0])<=y)D=t
-;const N=C<.5?L:O;const B=v==="summer"&&N.videoEnabled&&!["morning","day"].includes(D[1])?{...N,video:null,videoEnabled:false}:N;const F=L.registered&&O.registered&&L.image!==O.image&&C>0&&C<1;return{
-realDate:e,realTime:f,date:p,minute:y,time:i(y),season:v,phase:D[1],phaseName:D[2],scene:B,term:u.solarTerm?.(p),seasonalProgress:u.seasonalProgress?.(p),weather:u.weather?.(p,v)||B.weather,visual:F?{
+const{calendar:l,proofs:u,phases:d,scenes:c}=r;const h=t.StreamZone?.face(e);const m=(h?s(h.realTime):e.getHours()*60+e.getMinutes())+e.getSeconds()/60;if(h)e=h.realDate;const f=i(m);let p=e
+;if(n.date){const[t,s,i]=n.date;p=new Date(t,s-1,i,e.getHours(),e.getMinutes(),e.getSeconds())}const g=!n.date&&Object.hasOwn(c,o.season);const b=Object.hasOwn(u,o.period)
+;const v=n.season||(g?o.season:a(p,l));const y=n.minute??(b?s(u[o.period].at):m);const w=l.sunRoute?.(p,r.route)||r.route;let k=0;while(k<w.length-2&&s(w[k+1][0])<=y)k++;const[x,T]=w[k],[j,M]=w[k+1]
+;const E=Math.max(0,Math.min(1,(y-s(x))/(s(j)-s(x))));const C=T===M?0:E*E*(3-2*E);const L=c[v][T],O=c[v][M];const I=t=>u[T][t]*(1-C)+u[M][t]*C;let D=d[0];for(const t of d)if(s(t[0])<=y)D=t
+;const N=C<.5?L:O;const B=v==="summer"&&N.videoEnabled&&!["morning","day"].includes(D[1])?{...N,video:null,videoEnabled:false}:N;const R=L.registered&&O.registered&&L.image!==O.image&&C>0&&C<1;return{
+realDate:e,realTime:f,date:p,minute:y,time:i(y),season:v,phase:D[1],phaseName:D[2],scene:B,term:l.solarTerm?.(p),seasonalProgress:l.seasonalProgress?.(p),weather:l.weather?.(p,v)||B.weather,visual:R?{
 ids:[L.image,O.image],mix:C}:{ids:[B.image],mix:0},activity:{birds:I("birds"),wind:I("wind")},gains:Object.fromEntries(Object.keys(L.gains).map(t=>[t,L.gains[t]+(O.gains[t]-L.gains[t])*C])),
 volume:L.volume*(1-C)+O.volume*C,simulated:!!n.date||!!n.season||n.minute!=null}}class n{constructor(t,e,s=()=>({})){this.config=t;this.notify=e;this.preferences=s;this.override={};this.demo=null}
 get running(){return!!this.demo}read(t=new Date){return r(t,this.config,this.override,this.preferences())}tick(){clearTimeout(this.timer);if(this.sleeping)return;if(this.demo){
@@ -86,8 +86,8 @@ this.values={...this.defaults};this.muted={};this.save()}levels(){return Object.
 ;e.setAttribute("y","66");e.setAttribute("text-anchor","middle");t.replaceChildren(e)}e.textContent=r}const n=a.getMonth()+1+"月"+a.getDate()+"日";const o=n+"<i></i>星期"+e[a.getDay()]
 ;if(s.innerHTML!==o)s.innerHTML=o}t.StreamFace={paint:s}})(globalThis);(function(t){function e(){const t=new Float32Array(256),e=new Uint8Array(65536);for(let e=0;e<256;e++){const s=e/255
 ;t[e]=65535*(s<=.04045?s/12.92:((s+.055)/1.055)**2.4)}for(let t=0;t<65536;t++){const s=t/65535;e[t]=Math.round(255*(s<=.0031308?12.92*s:1.055*s**(1/2.4)-.055))}
-const s=new Float32Array(256),i=new Float32Array(256);const a=new Uint8Array(65536);return(r,n,o,u)=>{for(let e=0;e<256;e++){s[e]=t[e]*(1-o);i[e]=t[e]*o}
-for(let t=0;t<256;t++)for(let r=0;r<256;r++)a[(t<<8)+r]=e[s[t]+i[r]+.5|0];for(let t=0;t<u.length;t+=4){u[t]=a[(r[t]<<8)+n[t]];u[t+1]=a[(r[t+1]<<8)+n[t+1]];u[t+2]=a[(r[t+2]<<8)+n[t+2]];u[t+3]=255}}}
+const s=new Float32Array(256),i=new Float32Array(256);const a=new Uint8Array(65536);return(r,n,o,l)=>{for(let e=0;e<256;e++){s[e]=t[e]*(1-o);i[e]=t[e]*o}
+for(let t=0;t<256;t++)for(let r=0;r<256;r++)a[(t<<8)+r]=e[s[t]+i[r]+.5|0];for(let t=0;t<l.length;t+=4){l[t]=a[(r[t]<<8)+n[t]];l[t+1]=a[(r[t+1]<<8)+n[t+1]];l[t+2]=a[(r[t+2]<<8)+n[t+2]];l[t+3]=255}}}
 function s(){const t=e();let s,i;self.onmessage=({data:e})=>{if(e.left){s=e.left;i=e.right}const a=e.out||new Uint8ClampedArray(s.length);t(s,i,e.t,a);self.postMessage(a,[a.buffer])}}class i{
 constructor(){this.clear()}clear(){if(this.worker)this.worker.terminate();if(this.reject)this.reject(new Error("cancelled"));this.key=this.worker=this.out=this.pix=this.reject=null}setup(t,i,a,r){
 this.clear();const n=document.createElement("canvas");n.width=a;n.height=r;const o=n.getContext("2d",{willReadFrequently:true,alpha:false});this.pix=i.map(t=>{o.drawImage(t,0,0,a,r)
@@ -134,29 +134,29 @@ const e=this.index[t];for(const i of[e.src,e.fallback]){try{const a=new Image;a.
 src:i,backup:i!==e.src}}catch{}}return null}get(t){if(!this.items.has(t)){const e=this.load(t);this.items.set(t,e);e.then(s=>{if(!s&&this.items.get(t)===e)this.items.delete(t)})}
 return this.items.get(t)}async cachedAlternative(e){if(location.protocol==="file:"||!navigator.serviceWorker?.controller)return null;try{const s=this.index[e],i=await caches.keys()
 ;const a="zwgcb-river-media-";const r=i.find(t=>t.startsWith(a));if(!r)return null;const n=await caches.open(r);const o=e=>t.StreamTime.minutes(e.time)
-;const u=Object.entries(this.index).filter(([t,i])=>t!==e&&i.season===s.season&&i.time&&s.time);u.sort((t,e)=>Math.abs(o(t[1])-o(s))-Math.abs(o(e[1])-o(s)))
-;for(const[t,e]of u)if(await n.match(e.src)){const e=await this.load(t);if(e)return e}}catch{}return null}retain(t){for(const e of this.items.keys())if(!t.includes(e))this.items.delete(e)}}class a{
+;const l=Object.entries(this.index).filter(([t,i])=>t!==e&&i.season===s.season&&i.time&&s.time);l.sort((t,e)=>Math.abs(o(t[1])-o(s))-Math.abs(o(e[1])-o(s)))
+;for(const[t,e]of l)if(await n.match(e.src)){const e=await this.load(t);if(e)return e}}catch{}return null}retain(t){for(const e of this.items.keys())if(!t.includes(e))this.items.delete(e)}}class a{
 constructor(e,s,a){this.root=e;this.cache=new i(s);this.light=new t.StreamLight;this.onChange=a;this.version=0;this.motion=new t.StreamMotion(e);const r=()=>{
 if(this.status?.failed&&this.target)this.update(this.target,this.options)};t.addEventListener("online",r,{signal:this.motion.life.signal})}show(t){if(this.photo!==t){const e=this.motion
 ;if(this.photo&&e.state!=="playing"){e.hold(this.photo);if(e.policy()||e.id===e.scene.scene.image)e.fade()}if(this.photo)this.photo.replaceWith(t);else this.root.prepend(t);this.photo=t}
 this.root.dataset.ready="true"}visible(t){this.motion.visible(t)}update(t,e){const s=t.ids.join("-")+"@"+t.mix.toFixed(5);this.options=e;const i=this.status?.tag===s&&!this.status.failed
 ;this.motion.set(e,i);if(this.target?.tag===s&&!this.status?.failed)return;this.target={...t,tag:s};if(this.busy?.key!==t.ids.join("-"))this.flush()}async flush(){const e=this.busy={
-key:this.target.ids.join("-")};const s=this.target;const{ids:i,mix:a,tag:r}=s;const n=i.join("-"),o=this.version;const u=()=>this.busy===e&&o===this.version&&this.target?.ids.join("-")===n
-;const l=performance.now();const d=i[a<.5?0:i.length-1];const c=async()=>{if(!t.StreamPreviews?.[d]||!u()||e.done)return;if(this.photo&&this.status?.ids.includes(d)&&!this.status.failed)return
-;const s=new Image;s.alt="";s.draggable=false;s.className="river-poster";s.src="data:image/webp;base64,"+t.StreamPreviews[d];try{await s.decode()}catch{return}if(!u()||e.done)return;this.show(s)
-;this.status={mode:"backup",failed:false,tag:r,ids:[d],paths:[],mix:a,ms:performance.now()-l};this.onChange(this.status);this.motion.set(this.options,true)};const h=setTimeout(c,this.photo?700:100)
-;this.cache.retain(i);if(n!==this.light.key)this.light.clear();try{const o=await Promise.all(i.map(t=>this.cache.get(t)));if(!u())return;const m=o.filter(Boolean)
-;let f=m,p="static",g=m.length!==i.length;if(!m.length){const t=await this.cache.cachedAlternative(i[a<.5?0:i.length-1]);if(!u())return;if(t)m.push(t)}if(!m.length){clearTimeout(h);await c()
-;if(!u())return;if(!this.photo)this.root.dataset.ready="false";if(this.photo?.classList.contains("river-poster")){f=[{id:d,src:this.cache.index[d].src}];p="backup"}else p="missing"
-}else if(m.length===2&&!m.some(t=>t.backup)){try{const{width:e,height:s}=t.StreamVisualIndex;const i=await this.light.paint(n,m.map(t=>t.image),a,e,s);if(!u())return;let r=this.photo
-;if(!(r instanceof HTMLCanvasElement)){r=document.createElement("canvas");r.width=e;r.height=s}r.getContext("2d",{alpha:false}).putImageData(i,0,0);this.show(r);p="linear"}catch{if(!u())return
+key:this.target.ids.join("-")};const s=this.target;const{ids:i,mix:a,tag:r}=s;const n=i.join("-"),o=this.version;const l=()=>this.busy===e&&o===this.version&&this.target?.ids.join("-")===n
+;const u=performance.now();const d=i[a<.5?0:i.length-1];const c=async()=>{if(!t.StreamPreviews?.[d]||!l()||e.done)return;if(this.photo&&this.status?.ids.includes(d)&&!this.status.failed)return
+;const s=new Image;s.alt="";s.draggable=false;s.className="river-poster";s.src="data:image/webp;base64,"+t.StreamPreviews[d];try{await s.decode()}catch{return}if(!l()||e.done)return;this.show(s)
+;this.status={mode:"backup",failed:false,tag:r,ids:[d],paths:[],mix:a,ms:performance.now()-u};this.onChange(this.status);this.motion.set(this.options,true)};const h=setTimeout(c,this.photo?700:100)
+;this.cache.retain(i);if(n!==this.light.key)this.light.clear();try{const o=await Promise.all(i.map(t=>this.cache.get(t)));if(!l())return;const m=o.filter(Boolean)
+;let f=m,p="static",g=m.length!==i.length;if(!m.length){const t=await this.cache.cachedAlternative(i[a<.5?0:i.length-1]);if(!l())return;if(t)m.push(t)}if(!m.length){clearTimeout(h);await c()
+;if(!l())return;if(!this.photo)this.root.dataset.ready="false";if(this.photo?.classList.contains("river-poster")){f=[{id:d,src:this.cache.index[d].src}];p="backup"}else p="missing"
+}else if(m.length===2&&!m.some(t=>t.backup)){try{const{width:e,height:s}=t.StreamVisualIndex;const i=await this.light.paint(n,m.map(t=>t.image),a,e,s);if(!l())return;let r=this.photo
+;if(!(r instanceof HTMLCanvasElement)){r=document.createElement("canvas");r.width=e;r.height=s}r.getContext("2d",{alpha:false}).putImageData(i,0,0);this.show(r);p="linear"}catch{if(!l())return
 ;this.light.clear();f=[m[a<.5?0:1]];p="nearest";this.show(f[0].image)}}else{f=[m.length===1?m[0]:m[a<.5?0:1]];p=f[0].backup?"backup":g?"nearest":"static";this.show(f[0].image)}e.done=true
-;const b=performance.now()-l;this.status={mode:p,failed:g,tag:r,ids:f.map(t=>t.id),paths:f.map(t=>t.src),mix:a,ms:b};this.onChange(this.status)
-;if(u()&&this.target===s)this.motion.set(this.options,true)}finally{clearTimeout(h);e.done=true;if(this.busy===e){this.busy=null;if(this.target&&this.target!==s)this.flush()}}}rest(){
+;const b=performance.now()-u;this.status={mode:p,failed:g,tag:r,ids:f.map(t=>t.id),paths:f.map(t=>t.src),mix:a,ms:b};this.onChange(this.status)
+;if(l()&&this.target===s)this.motion.set(this.options,true)}finally{clearTimeout(h);e.done=true;if(this.busy===e){this.busy=null;if(this.target&&this.target!==s)this.flush()}}}rest(){
 this.motion.suspend();this.version++;this.target=null;this.busy=null;this.light.clear()}destroy(){this.rest();this.motion.destroy();this.cache.retain([]);this.root.replaceChildren()}}t.StreamView=a
 })(globalThis);(function(t){"use strict";const e=(t,e)=>t+Math.random()*(e-t);const s=t=>Math.min(1,Math.max(0,Number(t)||0));const i=t=>Math.pow(10,t/20);const a=Math.PI/2;const r={master:.72,
 stream:.8,falls:.8,wind:.8,plants:.8,animals:.8,drops:.8};const n=[["stream","falls"],["wind","plants"],["drops","animals"]];const o={stream:[12,21,2.55],falls:[15,24,3.1],wind:[7,12,1.95]}
-;function u(t,e,s=0){const i=t.createGain();i.gain.value=s;i.connect(e);return i}function l(t,e,s,i=.055){t.cancelScheduledValues(s);t.setTargetAtTime(e,s,i)}function d(t,e,i,r){const n=t.value
+;function l(t,e,s=0){const i=t.createGain();i.gain.value=s;i.connect(e);return i}function u(t,e,s,i=.055){t.cancelScheduledValues(s);t.setTargetAtTime(e,s,i)}function d(t,e,i,r){const n=t.value
 ;const o=Math.asin(s(n));t.cancelScheduledValues(e);t.setValueAtTime(n,e);for(let s=1;s<=24;s++){const n=s/24;t.linearRampToValueAtTime(Math.sin(o*(1-n)+(r?a*n:0)),e+n*i)}}async function c(e,s){
 const i=t.StreamAudioFiles?.[e]||document.getElementById(e)?.textContent;if(i)return i.trim();if(location.protocol!=="file:"){const t=await fetch(e,{signal:s});if(!t.ok)throw Error("Audio "+t.status)
 ;const i=(await t.text()).trim(),a='document.currentScript.audio="';if(!i.startsWith(a)||!i.endsWith('";'))throw Error("Bad audio wrapper");return i.slice(a.length,-2)}return new Promise((t,i)=>{
@@ -165,18 +165,18 @@ const a=document.createElement("script");const r=()=>{const e=a.audio;a.onload=a
 if(Uint8Array.fromBase64)return Uint8Array.fromBase64(t).buffer;const e=atob(t),s=new Uint8Array(e.length);for(let t=0;t<e.length;t++)s[t]=e.charCodeAt(t);return s.buffer}function m(t,e,s){
 const i=t.sampleRate;const r=Math.round((e.at+.13)*i);const n=Math.round((e.at+e.dur-.13)*i);const o=Math.round(s*i);for(let e=0;e<t.numberOfChannels;e++){const s=t.getChannelData(e)
 ;for(let t=0;t<o;t++){const e=t/o,i=a*e*e*(3-2*e);s[n-o+t]=s[n-o+t]*Math.cos(i)+s[r+t]*Math.sin(i)}}return[(r+o)/i,n/i]}class f{constructor(e,s){this.engine=e;this.key=s;this.ctx=e.ctx
-;this.spec=t.StreamAudioIndex[s];this.bus=u(this.ctx,e.out);this.parts={};this.nodes=new Set;this.failed=new Set;this.deck={};this.next={};this.startTime=this.ctx.currentTime
+;this.spec=t.StreamAudioIndex[s];this.bus=l(this.ctx,e.out);this.parts={};this.nodes=new Set;this.failed=new Set;this.deck={};this.next={};this.startTime=this.ctx.currentTime
 ;this.feature=this.lastLeaf=this.touch=-Infinity}get memory(){return Object.values(this.parts).reduce((t,e)=>t+e.buf.length*e.buf.numberOfChannels*4,0)}attach(t,e){const s=this.spec.tracks[t].cues
-;if(e.duration+.06<this.spec.tracks[t].duration||e.numberOfChannels!==2)throw Error("Incomplete stereo track");const i=this.parts[t]={cues:s,buf:e,channel:u(this.ctx,this.bus)}
+;if(e.duration+.06<this.spec.tracks[t].duration||e.numberOfChannels!==2)throw Error("Incomplete stereo track");const i=this.parts[t]={cues:s,buf:e,channel:l(this.ctx,this.bus)}
 ;if(s.bed)i.loop=m(e,s.bed[0],o[t][2]);this.failed.delete(t);this.level(t)}level(t){const e=this.parts[t];if(!e)return;const i=this.engine;const a=t==="animals"?s(i.birds/.16):1;const r=i.levels[t]*a
-;if(e.level===r)return;l(e.channel.gain,r,this.ctx.currentTime,e.level==null?.19:.065);e.level=r}draw(t,s){const i=this.parts[t]?.cues[s];if(!i?.length)return null;const a=this.deck[s]||={left:[],
+;if(e.level===r)return;u(e.channel.gain,r,this.ctx.currentTime,e.level==null?.19:.065);e.level=r}draw(t,s){const i=this.parts[t]?.cues[s];if(!i?.length)return null;const a=this.deck[s]||={left:[],
 recent:[]};if(!a.left.length)a.left=i.map((t,e)=>e);const r=a.left.filter(t=>!a.recent.includes(t));const n=r.length?r:a.left;const o=n[Math.floor(e(0,n.length))];a.left.splice(a.left.indexOf(o),1)
 ;a.recent.unshift(o);a.recent.length=Math.min(a.recent.length,Math.floor(i.length/2),4);return o}voice(t,e){const s=this.parts[t];const i=this.ctx.createBufferSource();i.buffer=s.buf
-;const a=u(this.ctx,s.channel,e);i.connect(a);const r={source:i,envelope:a};this.nodes.add(r);i.onended=()=>{i.disconnect();a.disconnect();this.nodes.delete(r)};return r}roll(t,s){
-const i=this.parts[t],[a,r,n]=o[t];const[u,l]=i.loop;const c=this.voice(t,i.now?0:1);const h=c.source;h.loop=true;h.loopStart=u;h.loopEnd=l;const m=l-u
-;const f=i.now?u+(i.offset-u+s-i.started+e(.24,.76)*m)%m:e(u,l);if(i.now){d(c.envelope.gain,s,n,true);d(i.now.envelope.gain,s,n,false);i.now.source.stop(s+n+.04)}h.start(s,f);i.now=c;i.started=s
-;i.offset=f;i.next=s+e(a,r)}cue(t,s,a,r=0,n=this.draw(t,s)){const o=this.parts[t]?.cues[s]?.[n];if(!o)return 0;const{source:u,envelope:l}=this.voice(t,0);const d=i(r+e(-1.35,.65))
-;const c=Math.min(.013,o.dur*.15);const h=l.gain;h.setValueAtTime(0,a);h.linearRampToValueAtTime(d,a+c);h.setValueAtTime(d,a+o.dur-c);h.linearRampToValueAtTime(0,a+o.dur);u.start(a,o.at,o.dur)
+;const a=l(this.ctx,s.channel,e);i.connect(a);const r={source:i,envelope:a};this.nodes.add(r);i.onended=()=>{i.disconnect();a.disconnect();this.nodes.delete(r)};return r}roll(t,s){
+const i=this.parts[t],[a,r,n]=o[t];const[l,u]=i.loop;const c=this.voice(t,i.now?0:1);const h=c.source;h.loop=true;h.loopStart=l;h.loopEnd=u;const m=u-l
+;const f=i.now?l+(i.offset-l+s-i.started+e(.24,.76)*m)%m:e(l,u);if(i.now){d(c.envelope.gain,s,n,true);d(i.now.envelope.gain,s,n,false);i.now.source.stop(s+n+.04)}h.start(s,f);i.now=c;i.started=s
+;i.offset=f;i.next=s+e(a,r)}cue(t,s,a,r=0,n=this.draw(t,s)){const o=this.parts[t]?.cues[s]?.[n];if(!o)return 0;const{source:l,envelope:u}=this.voice(t,0);const d=i(r+e(-1.35,.65))
+;const c=Math.min(.013,o.dur*.15);const h=u.gain;h.setValueAtTime(0,a);h.linearRampToValueAtTime(d,a+c);h.setValueAtTime(d,a+o.dur-c);h.linearRampToValueAtTime(0,a+o.dur);l.start(a,o.at,o.dur)
 ;return o.dur}events(t){const s=this.spec.rules,i=this.engine;const a=(s,i,a,r)=>{this.next[s]??=t+e(i,a);if(this.next[s]>t+.65)return;const n=Math.max(this.next[s],t+.03);this.next[s]=n+r(n)}
 ;if(this.parts.stream){a("spray",1,7,t=>{this.cue("stream","spray",t);return e(1.35,5.5)/s.spray});if(this.parts.stream.cues.rill){a("rill",4,14,t=>{const i=this.cue("stream","rill",t)
 ;if(Math.random()<1.55*s.drip)this.cue("drops","drip",t+e(1.5,i-1.35),-1);return i+e(7,20)})}}if(this.parts.drops){if(!this.spec.tracks.stream.cues.rill&&s.drip){a("drip",6,18,t=>{
@@ -197,9 +197,9 @@ errors:this.errors.slice(),bytes:i,context:t,loading:!!this.loading,playingSeaso
 if(t[e]==null)continue;this.levels[e]=s(t[e]);this.live?.level(e)}if(this.enabled&&!this.hidden)this.volume()}setScene(e,i,a,r={}){if(!t.StreamAudioIndex?.[e])return;const n=e!==this.season
 ;this.season=e;this.phase=a||(i<5||i>=20?"night":i<9?"morning":i<17?"day":"dusk");const o=this.phase==="deep"||this.phase==="night";this.birds=o?0:s(r.birds??(this.phase==="morning"?1:.45))
 ;this.wind=s(r.wind??(o?.35:.55));this.live?.level("animals");if(n){this.error=false;this.errors=[];this.request();this.emit()}}volume(){
-if(this.out)l(this.out.gain,this.enabled&&!this.hidden?this.levels.master:0,this.ctx.currentTime,.044)}start(){if(this.dead)return;if(this.live?.failed.size)this.live.complete=false;this.enabled=true
+if(this.out)u(this.out.gain,this.enabled&&!this.hidden?this.levels.master:0,this.ctx.currentTime,.044)}start(){if(this.dead)return;if(this.live?.failed.size)this.live.complete=false;this.enabled=true
 ;this.error=false;this.errors=[];clearTimeout(this.suspendTimer);try{if(!this.ctx){const e=t.AudioContext||t.webkitAudioContext;this.ctx=new e({latencyHint:"playback"})
-;this.out=u(this.ctx,this.ctx.destination);this.ctx.onstatechange=()=>this.emit()}this.wake()}catch{this.fail(["context"])}}wake(){if(!this.enabled||this.hidden||this.dead)return
+;this.out=l(this.ctx,this.ctx.destination);this.ctx.onstatechange=()=>this.emit()}this.wake()}catch{this.fail(["context"])}}wake(){if(!this.enabled||this.hidden||this.dead)return
 ;clearTimeout(this.suspendTimer);this.ctx.resume().catch(()=>{if(this.enabled&&!this.hidden&&!this.dead)this.fail(["context"])});this.volume();clearInterval(this.timer)
 ;this.timer=setInterval(()=>this.live?.tick(),420);this.request();this.emit()}pause(){clearInterval(this.timer);clearTimeout(this.suspendTimer);this.loading?.abort.abort();this.volume()
 ;if(this.ctx)this.suspendTimer=setTimeout(()=>{if(!this.enabled||this.hidden){this.ctx.suspend().catch(()=>{});if(!this.enabled)this.release();this.emit()}},320);this.emit()}stop(){
@@ -220,16 +220,16 @@ if(this.live!==t)this.fail(this.errors);else t.complete=true}retire(t,e=false){c
 ;this.fading.clear()}destroy(){if(this.dead)return;this.dead=true;this.enabled=false;clearTimeout(this.suspendTimer);clearInterval(this.timer);this.loading?.abort.abort();this.release()
 ;this.decoders.clear();if(this.ctx){this.ctx.onstatechange=null;this.ctx.close().catch(()=>{})}}}t.StreamAudio=p})(globalThis);(function(t){"use strict";function e(){if(t.stream)return
 ;const e=t=>document.getElementById("river-"+t);const s=(e,s)=>t.dispatchEvent(new CustomEvent("river-"+e,{detail:s}));const i=t.StreamConfig,a=i.resources;const r=new t.StreamPreferences(i.levels)
-;const n=e("shell"),o=e("sheet");const u=new AbortController;const l=(t,e,s)=>t.addEventListener(e,s,{signal:u.signal});const d=(t,s)=>l(e(t),"click",s)
+;const n=e("shell"),o=e("sheet");const l=new AbortController;const u=(t,e,s)=>t.addEventListener(e,s,{signal:l.signal});const d=(t,s)=>u(e(t),"click",s)
 ;const c=t=>[t.getFullYear(),String(t.getMonth()+1).padStart(2,"0"),String(t.getDate()).padStart(2,"0")].join("-");const h=(t,e)=>{t.value=e;t.style.setProperty("--value",100*e/t.max+"%")};const m={
 off:"未开启",loading:"正在载入",playing:"播放中",paused:"暂停",error:"载入失败，可重试"};let f,p,g,b=false,v=false;const y=new t.StreamView(e("photo"),a.images,t=>{p=t
 ;if(t.mode==="missing")j("本季画面不可用，请检查本地文件或离线缓存");else if(!n.dataset.loaded){n.dataset.loaded="true";performance.mark("stream-visible")}E();s("photo",t)});const w=t.StreamAudio?new t.StreamAudio({
-onStatus:C}):null;const k=new t.StreamTime.LocalClock(i,I,()=>r.environment);l(t,"stream:zone",()=>k.tick());const x=()=>w?.status()||{state:"error",enabled:false,active:[],errors:["audio"]}
+onStatus:C}):null;const k=new t.StreamTime.LocalClock(i,N,()=>r.environment);u(t,"stream:zone",()=>k.tick());const x=()=>w?.status()||{state:"error",enabled:false,active:[],errors:["audio"]}
 ;const T={};function j(t){clearTimeout(g);e("note").textContent=t;s("message",t);g=setTimeout(()=>e("note").textContent="",3800)}function M(){if(r.environment.motion==="static")return"已选择静态画面"
 ;if(!f.scene.videoEnabled)return"此时段为静态画面";const t=y.motion?.status();return{loading:"正在载入动态画面",playing:f.scene.video.label,paused:"动态画面已暂停",reduced:"已按设备设置减少动态",offline:"离线，暂用静态画面",
 slow:"网络较慢，暂用静态画面",blocked:"播放受限，暂用静态画面",error:"视频暂不可用，显示静态画面",static:"静态画面"}[t?.state]||""}function E(){if(!o.open||!f)return;const s=x(),r=i.calendar.seasons[f.season];const n=M()
-;const u=[r.name+"季 · "+f.phaseName,n].filter(Boolean).join("　");if(e("landscape").textContent!==u)e("landscape").textContent=u;const l={linear:"线性光过渡",static:"静态校样",nearest:"所需图片不全，沿用本季已载入校样",
-backup:"低清备用",missing:"加载失败"};const d=p?.ids.map(t=>a.images[t].label).join(" → ")||"";const h=p?d+" · "+l[p.mode]:"读取中";const g=f.scene.registered?"":"本季昼夜待补，沿用本季基准。"
+;const l=[r.name+"季 · "+f.phaseName,n].filter(Boolean).join("　");if(e("landscape").textContent!==l)e("landscape").textContent=l;const u={linear:"线性光过渡",static:"静态校样",nearest:"所需图片不全，沿用本季已载入校样",
+backup:"低清备用",missing:"加载失败"};const d=p?.ids.map(t=>a.images[t].label).join(" → ")||"";const h=p?d+" · "+u[p.mode]:"读取中";const g=f.scene.registered?"":"本季昼夜待补，沿用本季基准。"
 ;e("material").textContent=h+"。"+g;if(!e("info").open)return;const b=s.active.map(t=>i.tracks[t]+" · "+(f.scene.stems[t]?.url||""));const v=p?.ids.map(t=>a.images[t].source).join("\n")
 ;const w=t.StreamOffline?.status()||(document.getElementById("river/assets/visual/day.webp")?"随身版 · 压缩素材已内嵌":location.protocol==="file:"?"本地文件":navigator.serviceWorker?.controller?"由应用缓存管理":"本地网页")
 ;const k=s.errors.length?"失败项　"+s.errors.map(t=>i.tracks[t]||t).join("、"):""
@@ -239,42 +239,44 @@ backup:"低清备用",missing:"加载失败"};const d=p?.ids.map(t=>a.images[t].
 ;if(t.enabled&&t.state!=="paused")w.stop();else w.start()}function O(){const t=r.levels();t.master*=f?.volume??1;for(const[e,s]of Object.entries(f.gains))t[e]*=s;w?.setLevels(t)
 ;for(const[t,e]of Object.entries(T)){const s=!!r.muted[t],a=t!=="master"&&!f.scene.stems[t];e.button.disabled=e.slider.disabled=a;e.row.classList.toggle("river-unavailable",a)
 ;const n=Math.round(r.values[t]*100);h(e.slider,n);e.out.textContent=a?"无":s?"静音":n+"%";e.button.setAttribute("aria-pressed",s);e.button.setAttribute("aria-label",(s?"恢复":"静音")+i.tracks[t])}}
-function I(i){const a=!f||i.season!==f.season||i.volume!==f.volume||Object.keys(i.gains).some(t=>f.gains[t]!==i.gains[t]);f=i;n.dataset.season=f.season;n.dataset.phase=f.phase
-;const u=f.season==="summer"&&f.scene.image==="night";o.classList.toggle("river-dim",u);t.StreamFace.paint(e("digits"),e("date"),f);e("clock").dateTime=c(f.realDate)+"T"+f.realTime;y.update(f.visual,{
-motion:r.environment.motion,scene:f});w?.setScene(f.scene.soundBank,f.minute/60,f.phase,f.activity);if(a)O();if(o.open)D();s("time",f)}function D(){const{season:t,period:s,motion:a}=r.environment
-;for(const[i,r]of Object.entries({season:t,period:s,motion:a==="static"?"static":"dynamic"})){for(const t of e(i).children)t.setAttribute("aria-pressed",t.value===r)}const n=t==="auto"&&s==="auto"
-;e("natural-reset").disabled=n;e("restore").textContent=n?"回到此刻":"回到偏好";if(document.activeElement!==e("sim-date"))e("sim-date").value=c(f.date)
-;for(const t of e("seasons").children)t.setAttribute("aria-pressed",t.value===f.season);for(const t of e("periods").children)t.setAttribute("aria-pressed",t.value===f.phase)
-;if(document.activeElement!==e("moment"))e("moment").value=f.time;h(e("minute"),Math.floor(f.minute))
-;e("when").textContent=(f.simulated?"模拟":n?"此刻":"偏好")+" · "+i.calendar.seasons[f.season].name+"季"+f.phaseName;e("replay").textContent=k.running?"停止演示":"演示一天 · "+i.demoSeconds+" 秒";E()}function N(t){
-const s=t.motion==="dynamic"&&y.motion.status().state==="error";e("remember").hidden=r.setEnvironment(t);if(s)y.motion.retry();k.reset()}function B(){function s(t,s,i,a,r){
-const n=document.createElement("button");n.type="button";if(r)n.setAttribute("aria-label",r);n.value=s;n.innerHTML=i;e(t).append(n);l(n,"click",a)}function a(t,e,i,a){s(t,e,i,()=>N({[t]:e}),a)}
+let I=false;function D(){const t=!v&&!I&&n.dataset.mode!=="other"&&!n.classList.contains("world-poster")&&!document.getElementById("world-curtain");if(!t){y.visible(false)
+;if(y.motion.video?.networkState===HTMLMediaElement.NETWORK_LOADING)y.motion.clear();return}if(f)y.update(f.visual,{motion:r.environment.motion,scene:f});y.visible(true)}
+u(t,"stream20:checking-access",t=>{I=t.detail;D()});u(t,"stream20:scene-ready",D);function N(i){
+const a=!f||i.season!==f.season||i.volume!==f.volume||Object.keys(i.gains).some(t=>f.gains[t]!==i.gains[t]);f=i;n.dataset.season=f.season;n.dataset.phase=f.phase
+;const r=f.season==="summer"&&f.scene.image==="night";o.classList.toggle("river-dim",r);t.StreamFace.paint(e("digits"),e("date"),f);e("clock").dateTime=c(f.realDate)+"T"+f.realTime;D()
+;w?.setScene(f.scene.soundBank,f.minute/60,f.phase,f.activity);if(a)O();if(o.open)B();s("time",f)}function B(){const{season:t,period:s,motion:a}=r.environment;for(const[i,r]of Object.entries({
+season:t,period:s,motion:a==="static"?"static":"dynamic"})){for(const t of e(i).children)t.setAttribute("aria-pressed",t.value===r)}const n=t==="auto"&&s==="auto";e("natural-reset").disabled=n
+;e("restore").textContent=n?"回到此刻":"回到偏好";if(document.activeElement!==e("sim-date"))e("sim-date").value=c(f.date);for(const t of e("seasons").children)t.setAttribute("aria-pressed",t.value===f.season)
+;for(const t of e("periods").children)t.setAttribute("aria-pressed",t.value===f.phase);if(document.activeElement!==e("moment"))e("moment").value=f.time;h(e("minute"),Math.floor(f.minute))
+;e("when").textContent=(f.simulated?"模拟":n?"此刻":"偏好")+" · "+i.calendar.seasons[f.season].name+"季"+f.phaseName;e("replay").textContent=k.running?"停止演示":"演示一天 · "+i.demoSeconds+" 秒";E()}function R(t){
+const s=t.motion==="dynamic"&&y.motion.status().state==="error";e("remember").hidden=r.setEnvironment(t);if(s)y.motion.retry();k.reset()}function F(){function s(t,s,i,a,r){
+const n=document.createElement("button");n.type="button";if(r)n.setAttribute("aria-label",r);n.value=s;n.innerHTML=i;e(t).append(n);u(n,"click",a)}function a(t,e,i,a){s(t,e,i,()=>R({[t]:e}),a)}
 a("season","auto","自动","自动，跟随当前季节");a("period","auto","自动","自动，跟随当前时间");for(const[t,e]of Object.entries(i.calendar.seasons))a("season",t,e.name,e.name+"季")
 ;for(const[t,e]of Object.entries(i.proofs))a("period",t,e.name+"<small>"+e.at+"</small>",e.name+" "+e.at);a("motion","dynamic","动态溪流");a("motion","static","静态画面")
 ;for(const[t,e]of Object.entries(i.calendar.seasons))s("seasons",t,e.name,()=>k.season(t))
 ;for(const[e,a]of Object.entries(i.proofs))s("periods",e,a.name+"<small>"+a.at+"</small>",()=>k.setTime(t.StreamTime.minutes(a.at)));for(const[t,s]of Object.entries(i.tracks)){
 const i=document.createElement("div");i.className="river-channel"
 ;i.innerHTML='<button type="button" id="river-mute-'+t+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h3l4-4v12l-4-4H2z"/><path class="river-wave" d="M12 7Q15 10 12 13M15 5Q20 10 15 15"/><path class="river-strike" d="m13 8 4 4m0-4-4 4"/></svg>'+s+"</button>"+'<input type="range" id="river-vol-'+t+'" aria-label="'+s+'" min="0" max="100" step="1"><output></output>'
-;e(t==="master"?"levels":"stems").append(i);const[a,n,o]=i.children;T[t]={row:i,button:a,slider:n,out:o};l(a,"click",()=>{r.muted[t]=!r.muted[t];r.save();O()});l(n,"input",()=>{
-r.values[t]=n.valueAsNumber/100;r.muted[t]=false;O()});l(n,"change",()=>r.save())}}function F(t=false){if(!t&&f?.simulated)k.reset();o.classList.toggle("river-preview",t)
+;e(t==="master"?"levels":"stems").append(i);const[a,n,o]=i.children;T[t]={row:i,button:a,slider:n,out:o};u(a,"click",()=>{r.muted[t]=!r.muted[t];r.save();O()});u(n,"input",()=>{
+r.values[t]=n.valueAsNumber/100;r.muted[t]=false;O()});u(n,"change",()=>r.save())}}function P(t=false){if(!t&&f?.simulated)k.reset();o.classList.toggle("river-preview",t)
 ;o.setAttribute("aria-label",e("caption").textContent=t?"环境调试":"环境设置");e("back").hidden=e("sim").hidden=!t;e("natural").hidden=e("natural-reset").hidden=t;e("debug").hidden=t
-;e("hide").hidden=n.dataset.mode!=="nature";e("info").open=false;e("balance").open=t;n.classList.add("river-covered");if(!o.open)o.showModal();e("scroll").scrollTop=0;D();O();C(x())}function R(t){
+;e("hide").hidden=n.dataset.mode!=="nature";e("info").open=false;e("balance").open=t;n.classList.add("river-covered");if(!o.open)o.showModal();e("scroll").scrollTop=0;B();O();C(x())}function q(t){
 t=!!t&&n.dataset.mode==="nature";n.classList.toggle("river-quiet",t);e("hud").inert=t;e("land").setAttribute("aria-label",t?"恢复界面":"隐藏界面");if(o.open)o.close();if(t)e("land").focus({preventScroll:true
-});s("quiet",t)}function P(t){if(!["today","nature","deep","other"].includes(t))return;if(n.dataset.mode===t)return;if(o.open)o.close();if(n.classList.contains("river-quiet"))R(false)
-;if(t!=="nature"&&n.contains(document.activeElement))document.activeElement.blur();n.dataset.mode=t;y.visible(t!=="other"&&!v);n.inert=t!=="nature";n.setAttribute("aria-hidden",String(n.inert))
-;s("mode",t)}function q(t){if(b===t)return;b=t;if(t){k.hidden(true);y.rest();w?.setHidden(true);r.save()}else{k.hidden(false);w?.setHidden(v)}}function H(t){v=!!t
-;y.visible(!v&&n.dataset.mode!=="other");w?.setHidden(b||v)}function V(){u.abort();clearTimeout(g);k.destroy();y.destroy();w?.destroy();if(o.open)o.close();delete t.stream}B()
-;d("natural-reset",()=>N({season:"auto",period:"auto"}));d("power",L);d("sound",L);d("settings",()=>F());d("debug",()=>F(true));d("back",()=>F());d("land",()=>R(!n.classList.contains("river-quiet")))
-;d("hide",()=>R(true));d("close",()=>o.close());d("sheet",t=>{if(t.target===o)o.close()});l(o,"close",()=>{if(o.open)return;n.classList.remove("river-covered");if(f?.simulated||k.running)k.reset()})
-;d("restore",()=>k.reset());d("replay",()=>k.toggleDay());d("defaults",()=>{r.reset();O()});if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){e("fullscreen").hidden=false
-;d("fullscreen",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{e("fullscreen").hidden=true}o.close()})
-;l(document,"fullscreenchange",()=>e("fullscreen").textContent=document.fullscreenElement?"退出全屏":"全屏显示")}l(e("info"),"toggle",E);l(e("minute"),"input",t=>k.setTime(t.target.valueAsNumber))
-;l(e("moment"),"change",e=>{if(e.target.value)k.setTime(t.StreamTime.minutes(e.target.value))});l(e("sim-date"),"change",t=>{
-if(t.target.value&&t.target.validity.valid)k.setDate(t.target.value.split("-").map(Number))});for(const t of["click","change","input","keydown"])l(o,t,t=>t.stopPropagation());l(document,"keydown",t=>{
+});s("quiet",t)}function H(t){if(!["today","nature","deep","other"].includes(t))return;if(n.dataset.mode===t)return;if(o.open)o.close();if(n.classList.contains("river-quiet"))q(false)
+;if(t!=="nature"&&n.contains(document.activeElement))document.activeElement.blur();n.dataset.mode=t;D();n.inert=t!=="nature";n.setAttribute("aria-hidden",String(n.inert));s("mode",t)}function V(t){
+if(b===t)return;b=t;if(t){k.hidden(true);y.rest();w?.setHidden(true);r.save()}else{k.hidden(false);w?.setHidden(v)}}function W(t){v=!!t;D();w?.setHidden(b||v)}function G(){l.abort();clearTimeout(g)
+;k.destroy();y.destroy();w?.destroy();if(o.open)o.close();delete t.stream}F();d("natural-reset",()=>R({season:"auto",period:"auto"}));d("power",L);d("sound",L);d("settings",()=>P())
+;d("debug",()=>P(true));d("back",()=>P());d("land",()=>q(!n.classList.contains("river-quiet")));d("hide",()=>q(true));d("close",()=>o.close());d("sheet",t=>{if(t.target===o)o.close()})
+;u(o,"close",()=>{if(o.open)return;n.classList.remove("river-covered");if(f?.simulated||k.running)k.reset()});d("restore",()=>k.reset());d("replay",()=>k.toggleDay());d("defaults",()=>{r.reset();O()})
+;if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){e("fullscreen").hidden=false;d("fullscreen",async()=>{try{
+if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{e("fullscreen").hidden=true}o.close()})
+;u(document,"fullscreenchange",()=>e("fullscreen").textContent=document.fullscreenElement?"退出全屏":"全屏显示")}u(e("info"),"toggle",E);u(e("minute"),"input",t=>k.setTime(t.target.valueAsNumber))
+;u(e("moment"),"change",e=>{if(e.target.value)k.setTime(t.StreamTime.minutes(e.target.value))});u(e("sim-date"),"change",t=>{
+if(t.target.value&&t.target.validity.valid)k.setDate(t.target.value.split("-").map(Number))});for(const t of["click","change","input","keydown"])u(o,t,t=>t.stopPropagation());u(document,"keydown",t=>{
 if(n.dataset.mode!=="nature"||o.open||t.defaultPrevented||t.isComposing)return;if(t.target.closest?.("textarea,select,[contenteditable],dialog"))return
-;if(t.repeat||t.metaKey||t.altKey||t.ctrlKey||t.target.tagName==="INPUT")return;if(t.key==="Escape"&&!o.open)R(false);if(t.key.toLowerCase()==="d"){if(!o.open)R(false);F(true)}})
-;l(document,"visibilitychange",()=>q(document.hidden));l(t,"pagehide",t=>{q(true);if(!t.persisted)V()});l(t,"pageshow",()=>q(document.hidden));l(t,"stream-offline-change",E);l(t,"river-motion",E)
-;l(t,"storage",s=>{if(s.key!==t.StreamPreferences.environmentKey&&s.key!==null)return;r.readEnvironment();e("remember").hidden=true;k.tick()});t.stream={clock:k,view:y,audio:w,prefs:r,config:i,
-get scene(){return f},get mode(){return n.dataset.mode},get isQuiet(){return n.classList.contains("river-quiet")},quiet:R,setMode:P,setWorldActive:H,toggleSound:L,openSettings:()=>F(),
-debug:()=>F(true),destroy:V};P(document.body.dataset.space);k.tick();C(x());if(document.hidden)q(true);s("ready",t.stream)}
+;if(t.repeat||t.metaKey||t.altKey||t.ctrlKey||t.target.tagName==="INPUT")return;if(t.key==="Escape"&&!o.open)q(false);if(t.key.toLowerCase()==="d"){if(!o.open)q(false);P(true)}})
+;u(document,"visibilitychange",()=>V(document.hidden));u(t,"pagehide",t=>{V(true);if(!t.persisted)G()});u(t,"pageshow",()=>V(document.hidden));u(t,"stream-offline-change",E);u(t,"river-motion",E)
+;u(t,"storage",s=>{if(s.key!==t.StreamPreferences.environmentKey&&s.key!==null)return;r.readEnvironment();e("remember").hidden=true;k.tick()});t.stream={clock:k,view:y,audio:w,prefs:r,config:i,
+get scene(){return f},get mode(){return n.dataset.mode},get isQuiet(){return n.classList.contains("river-quiet")},quiet:q,setMode:H,setWorldActive:W,toggleSound:L,openSettings:()=>P(),
+debug:()=>P(true),destroy:G};H(document.body.dataset.space);k.tick();C(x());if(document.hidden)V(true);s("ready",t.stream)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",e,{once:true});else e()})(globalThis);

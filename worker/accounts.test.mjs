@@ -187,6 +187,28 @@ test('AI endpoints enforce the same access matrix before model requests and use 
  await api('claude/redeem',{code},uc);await matrix(uc,200);assert.equal(keys.at(-1),id);
  limited=true;await matrix(guest,429);await matrix(uc,429);
 });
+test('Authenticated boot returns one owner-scoped permission result, preserving classic /me and stale-session checks',async t=>{
+ const {api,env,db,ac,uc,id}=await users(t);
+ const head={'x-journal-boot':'1'};
+ assert.equal((await api('auth/me')).status,401);
+ assert.deepEqual((await api('auth/me',undefined,'',head)).body,{user:null,claudeAllowed:false,guestOpen:false});
+ env.CLAUDE_GUEST_ACCESS='open';
+ let counted=0;env.AI_RATE_LIMITER.limit=async()=>{counted++;return {success:true}};
+ const guest=await api('auth/me',undefined,'',head);
+ assert.deepEqual(guest.body,{user:null,claudeAllowed:true,guestOpen:true});
+ assert.match(guest.cookie,/^__Host-claude=/);
+ assert.equal((await api('auth/me',undefined,guest.cookie,head)).cookie,guest.cookie);
+ assert.equal((await api('auth/me',undefined,'__Host-zw=expired; '+guest.cookie,head)).status,401);
+ assert.equal((await api('auth/me',undefined,'',{...head,origin:'https://elsewhere.test'})).status,403);
+ assert.equal((await api('auth/me',{},'',head)).status,405);
+ const ordinary=(await api('auth/me',undefined,uc+'; '+guest.cookie,head)).body;
+ assert.equal(ordinary.user.id,id);assert.equal(ordinary.claudeAllowed,false);assert.equal(ordinary.guestOpen,false);
+ assert.equal((await api('auth/me',undefined,uc,{...head,'x-journal-owner':'guest'})).status,409);
+ const admin=(await api('auth/me',undefined,ac,head)).body;
+ assert.equal(admin.user.role,'admin');assert.equal(admin.claudeAllowed,true);assert.equal(admin.guestOpen,false);
+ assert.deepEqual(Object.keys((await api('auth/me',undefined,uc)).body),['user']);
+ assert.equal(counted,0);assert.equal(db.prepare('SELECT count(*) n FROM claude_guests').get().n,0);
+});
 test('Open guest Claude keeps browser and network limits without permanent grants or account access',async t=>{
  const {api,env,db,uc,id}=await users(t),keys=[];
  env.CLAUDE_GUEST_ACCESS='open';

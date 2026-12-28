@@ -3,14 +3,23 @@ import {readFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 import {strict as assert} from 'node:assert';
 import {prepareLibrary,hash} from './world-library.mjs';
+import {readMobile} from './world-mobile.mjs';
 
-const [dir,n,expected,mode='check',previous='empty']=process.argv.slice(2);
+const [dir,n,expected,mode='check',previous='empty',output,expectedMobile]=process.argv.slice(2);
 assert(dir&&/^\d+$/.test(n)&&+n>0&&/^[\da-f]{64}$/.test(expected));
-assert(['check','inspect','publish','verify'].includes(mode));
-const {library,parts}=await prepareLibrary(dir,{count:+n,expected});
+const mobile=['check-mobile','publish-mobile','verify-mobile'].includes(mode);
+assert(mobile||['check','inspect','publish','verify'].includes(mode));
+const pkg=await prepareLibrary(dir,{count:+n,expected});
+const delivery=mobile?await readMobile(pkg,output):null;
+const {library}=pkg,parts=delivery?.parts||pkg.parts;
+if(mobile){
+ const digest=hash(delivery.raw);
+ console.log('Mobile delivery manifest',digest);
+ assert(previous===library.revision&&(mode==='check-mobile'||expectedMobile===digest),'Check the edition and mobile digest');
+}
 const total=[...parts.values()].reduce((a,c)=>a+c.length,0);
 console.log(library.scenes.length,'scenes',total,'bytes',parts.size,'immutable parts',library.revision);
-if(mode==='check')process.exit(0);
+if(mode==='check'||mode==='check-mobile')process.exit(0);
 const auth=process.env.CLOUDFLARE_API_TOKEN;
 assert(auth,'No Cloudflare credentials configured');
 const config=JSON.parse(await readFile(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
@@ -60,8 +69,12 @@ const head=async()=>{
 const before=await head();
 console.log('Owner and namespace verified. Current revision:',before);
 if(mode==='inspect')process.exit(0);
-const verify=mode==='verify';
+const verify=mode==='verify'||mode==='verify-mobile';
 assert(verify?before===library.revision:before===previous||before===library.revision,'Check the current revision first');
+if(mobile){
+ const prior=await get(delivery.key,true);
+ assert(before===library.revision&&(!prior||prior.equals(delivery.raw)),'Keep the existing active delivery set');
+}
 const existing=await api(space+'/keys?prefix=m1-&limit=1000');
 const keys=new Set(existing.map(k=>k.name));
 const work=[...parts.entries()];
@@ -84,6 +97,18 @@ async function pump(){
  }
 }
 await Promise.all(Array.from({length:3},()=>pump().catch(e=>{stopped=true;throw e})));
+if(mobile){
+ // Never replace catalog-v1 or any original. This optional overlay only
+ // becomes visible once all compact variants have been read back.
+ assert.equal(await head(),before,'Active edition changed');
+ const prior=await get(delivery.key,true);
+ assert(!prior||prior.equals(delivery.raw),'Conflicting mobile manifest');
+ if(!verify&&!prior)await put(delivery.key,delivery.raw);
+ assert((await get(delivery.key)).equals(delivery.raw),'Mobile catalog readback mismatch');
+ assert.equal(await head(),before,'Check active edition');
+ console.log('Verified optional mobile variants',checked,'new',uploaded,'original catalog unchanged');
+ process.exit(0);
+}
 const release=Buffer.from(JSON.stringify({owner,...library}));
 if(!verify&&before!==library.revision){
  assert((await head())===before,'Catalog changed during upload');

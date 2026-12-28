@@ -51,7 +51,18 @@ function worldDraw(host,list,scene,landscape,line='',deck=document.createElement
   img.onload=()=>img.classList.add('ww-developed');
   img.onerror=()=>img.remove();
   img.fetchPriority=item===scene?'high':'low';
-  img.src=landscape?item.media.widePoster:item.media.poster;
+  // One miniature per catalog entry, taken from that clip's opening frame.
+  // Older catalogs do not have the miniatures yet. On constrained links
+  // keep the illustrated card backs instead of fetching ten full photos.
+  const small=worldModel.preview(item);
+  if(small)img.src=small;
+  else if(item===scene||!worldCompact())img.src=landscape?item.media.widePoster:item.media.poster;
+  else{
+   const art=document.createElement('canvas');
+   paintWorldPrint(art,['sand','snow','lake'][pool.length%3]);
+   art.className='ww-developed';el.append(art);deck.append(el);
+   return el;
+  }
   el.append(img);deck.append(el);
   return el;
  }
@@ -99,7 +110,7 @@ function worldDraw(host,list,scene,landscape,line='',deck=document.createElement
  // frame if it's ready while the chosen card is still under the other two.
  function firstFrame(video){
   if(!deck.isConnected||!skip.isConnected||!video.videoWidth||
-    (dealtAt&&performance.now()-dealtAt>780))return;
+    (!scene.thumb&&dealtAt&&performance.now()-dealtAt>780))return;
   const frame=document.createElement('canvas');
   frame.width=video.videoWidth;frame.height=video.videoHeight;
   try{frame.getContext('2d').drawImage(video,0,0)}catch{return}

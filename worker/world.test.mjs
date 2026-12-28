@@ -108,6 +108,37 @@ test('Only listed immutable media and fields are published',async()=>{
  delete env.WORLD;
  assert.equal((await req(media)).status,503);
 });
+test('Mobile overlays are opt-in, bound to the active edition and originals, range accessible and fail back safely',async()=>{
+ const {req,env,doc}=fixture(),revision='a'.repeat(64),small='b'.repeat(64);
+ doc.revision=revision;doc.scenes[0].rev=3;
+ const file={size:1024,h:small,source:hash};
+ const row={id:'TEST-01',rev:3,thumb:'UklGRabc',files:{mobile:file,mobileWide:file}};
+ const supplemental={schema:1,revision,scenes:[row]};
+ const get=env.WORLD.get;
+ env.WORLD.get=async k=>k==='delivery-v1-'+revision?supplemental:k==='m1-'+small+'-0'?Uint8Array.from(data.subarray(0,1024)).buffer:get(k);
+ const list=async(keys={'x-world-delivery':'1'})=>(await (await req(catalog,keys)).json()).scenes[0];
+ const legacy=await list({});assert(!legacy.thumb&&!legacy.media.mobile);
+ const first=await list();assert.equal(first.thumb,row.thumb);
+ assert.equal(first.media.poster,legacy.media.poster);
+ for(const k of ['mobile','mobileWide']){
+  const url=first.media[k];assert.equal(url,'/api/world/media/TEST-01/'+k+'/'+small);
+  const r=await req(url,{range:'bytes=7-19'});
+  assert.equal(r.status,206);assert.equal(r.headers.get('content-range'),'bytes 7-19/1024');
+  assert.equal(r.headers.get('content-type'),'video/mp4');
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()),data.subarray(7,20));
+  assert.equal((await req(url,{cookie:'__Host-zw=expired'})).status,401);
+  assert.equal((await req(url.replace(small,hash))).status,404);
+  assert.equal((await req(url,{origin:'https://wrong.invalid'})).status,403);
+ }
+ row.thumb='https://wrong.invalid/';assert.equal((await list()).thumb,undefined);
+ row.rev=4;assert.equal((await list()).media.mobile,undefined);
+ row.rev=3;file.source='0'.repeat(64);
+ assert.equal((await req(first.media.mobile)).status,404);
+ assert.equal((await req(media,{},'HEAD')).status,200);
+ file.source=hash;doc.revision='c'.repeat(64);
+ assert.equal((await list()).media.mobile,undefined);
+ assert.equal((await req(first.media.mobile)).status,404);
+});
 test('Safari probe, suffix, chunk boundary, seek, full length and invalid ranges',async()=>{
  const {req,reads}=fixture();
  for(const [range,start,end] of [['0-1',0,1],['-18',data.length-18,data.length-1],[(CHUNK-7)+'-'+(CHUNK+7),CHUNK-7,CHUNK+7],[(2*CHUNK)+'-',CHUNK*2,data.length-1],['10-99999999',10,data.length-1]]){

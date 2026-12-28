@@ -14,9 +14,9 @@ const insert=(token,body)=>{
  html=html.replace(token,()=>body);
 };
 insert('/* MOTION_RULES */',await ui('page-motion.js'));
-insert('/* ACCOUNT_BOOT */',await join(['account-boot.js','time-zone.js']));
+insert('/* ACCOUNT_BOOT */',await join(['journal-network.js','account-boot.js','time-zone.js']));
 insert('/* PAGE_DECK */',await join(['page-cache.js','river-motion.js','pager.js']));
-insert('/* ACCOUNT_UI */',await join(['account-crypto.js','accounts.js']));
+insert('/* ACCOUNT_UI */',await join(['account-crypto.js','accounts.js','app-update.js']));
 insert('/* LOCAL_DOCUMENT_STORE */',await join(['storage.js','records-model.js','vault-codec.js','vault.js','account-sync.js','sync.js']));
 insert('/* JOURNAL_COMPONENTS */',await join(['decision.js','timeline-core.js','schedule-picker.js','timeline.js','memo.js','plan-time.js','flow-core.js','resume-time.js','action-state.js','chat-plan.js']));
 insert('/* AI_UI_START */',(await ui('claude-protocol.mjs')).split('export {')[0]+await join(['claude-history.js','claude-client.js','claude-center.js','ai-clock.js','ai.js','chat.js','memory.js','claude-access.js']));
@@ -69,7 +69,7 @@ for(const [name,text] of Object.entries({...files,'surface.js':await read('surfa
 if(Buffer.byteLength(html)>380000)throw Error('Page exceeds 380 KB');
 await fs.writeFile(new URL('index.html',root),html);
 shell['']=checksum(html);
-for(const f of ['manifest.webmanifest','fonts/title.woff','icons/galaxy-192.png','icons/galaxy-512.png','icons/galaxy-maskable-512.png','icons/galaxy-apple.png','icons/galaxy-welcome.png'])
+for(const f of ['manifest.webmanifest','fonts/title.woff','icons/galaxy-192.png','icons/galaxy-512.png','icons/galaxy-maskable-512.png','icons/galaxy-apple.png','icons/galaxy-welcome.webp'])
  shell[f]=checksum(await fs.readFile(new URL(f,root)));
 const version=html.match(/name="application-version" content="(v[\d.]+)"/)[1];
 await fs.writeFile(new URL('worker/release.mjs',root),

@@ -102,6 +102,23 @@
         c.button.setAttribute('aria-label',(muted?'恢复':'静音')+cfg.tracks[key]);
       }
     }
+    // The clock and environment preferences are always live. Don't start a
+    // second video decoder (or a network transfer) behind the welcome screen,
+    // a film or an unrelated page. Standalone river pages have no curtain.
+    let checkingAccess=false;
+    function syncView(){
+      const visible=!worldActive&&!checkingAccess&&shell.dataset.mode!=='other'&&
+        !shell.classList.contains('world-poster')&&!document.getElementById('world-curtain');
+      if(!visible){
+        view.visible(false);
+        if(view.motion.video?.networkState===HTMLMediaElement.NETWORK_LOADING)view.motion.clear();
+        return;
+      }
+      if(scene)view.update(scene.visual,{motion:prefs.environment.motion,scene});
+      view.visible(true);
+    }
+    on(g,'stream20:checking-access',e=>{checkingAccess=e.detail;syncView()});
+    on(g,'stream20:scene-ready',syncView);
     function update(next){
       const needsLevels=!scene||next.season!==scene.season||next.volume!==scene.volume||
         Object.keys(next.gains).some(k=>scene.gains[k]!==next.gains[k]);
@@ -111,7 +128,7 @@
       panel.classList.toggle('river-dim',dim);
       g.StreamFace.paint($('digits'),$('date'),scene);
       $('clock').dateTime=fmt(scene.realDate)+'T'+scene.realTime;
-      view.update(scene.visual,{motion:prefs.environment.motion,scene});
+      syncView();
       audio?.setScene(scene.scene.soundBank,scene.minute/60,scene.phase,scene.activity);
       if(needsLevels)levels();
       if(panel.open)controls();
@@ -201,7 +218,7 @@
       if(shell.classList.contains('river-quiet'))quiet(false);
       if(mode!=='nature'&&shell.contains(document.activeElement))document.activeElement.blur();
       shell.dataset.mode=mode;
-      view.visible(mode!=='other'&&!worldActive);
+      syncView();
       shell.inert=mode!=='nature';
       shell.setAttribute('aria-hidden',String(shell.inert));
       notify('mode',mode);
@@ -214,7 +231,7 @@
     }
     function setWorldActive(value){
       worldActive=!!value;
-      view.visible(!worldActive&&shell.dataset.mode!=='other');
+      syncView();
       audio?.setHidden(background||worldActive);
     }
     function destroy(){
