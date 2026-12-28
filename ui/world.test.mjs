@@ -37,6 +37,27 @@ test('08:00, 12:00, 22:00 grants, journal rollover and no charge until arrival',
  assert.equal(M.balance(free,point('08:01')).left,0);
  assert.notEqual(free.visits[0].line,next.visits[0].line);
 });
+test('Home requires one daily draw, then replays the latest daily visit across grants',()=>{
+ const empty=M.empty(),yesterday='2026-12-20',today='2026-12-21';
+ const launch=(s,time)=>M.landing(s,point(time),yesterday);
+ const old=M.arrive(scenes[0],empty,point('22:00',yesterday),'v100');
+ for(const time of ['04:00','06:13','07:59']){
+  assert.deepEqual(launch(empty,time),{kind:'journal'});
+  assert.deepEqual(launch(old,time),{kind:'view',visit:old.visits[0]});
+ }
+ const free=M.arrive(scenes[1],old,point('08:00'),'v101',true);
+ const first=M.arrive(scenes[2],free,point('08:30'),'v102');
+ for(const time of ['08:00','11:59','12:00','21:59','22:00','23:59','00:00','03:59']){
+  assert.deepEqual(launch(free,time),{kind:'draw'});
+  assert.deepEqual(launch(first,time),{kind:'view',visit:first.visits[0]});
+ }
+ const next=M.arrive(scenes[3],M.pin(first,first.visits[0]),point('12:15'),'v103');
+ const later=M.arrive(scenes[4],next,point('23:15'),'v104',true);
+ assert.equal(launch(later,'23:30').visit.id,'v103');
+ assert.equal(M.landing(later,point('06:00','2026-12-22'),today).visit.id,'v103');
+ assert.deepEqual(M.landing(later,point('08:00','2026-12-22'),today),{kind:'draw'});
+ assert.equal(M.balance(later,point('23:30')).left,1);
+});
 test('Eighteen films over six days before repeating, even with a fixed RNG',()=>{
  let state=M.empty();
  for(let i=0;i<36;i++){

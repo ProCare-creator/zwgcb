@@ -233,8 +233,8 @@ async function run(){
      const cache=await caches.open((await caches.keys()).find(name=>name.startsWith('zwgcb-shell-')));
      return (await cache.keys()).map(req=>new URL(req.url).pathname);
     });
-    assert.equal(shell.length,12);
-    for(const asset of ['/journal.js','/today.css'])assert(shell.includes(asset));
+    assert.equal(shell.length,13);
+    for(const asset of ['/journal.js','/today.css','/icons/galaxy-welcome.png'])assert(shell.includes(asset));
     await context.setOffline(true);
     const response=await p.reload();
     assert(response.fromServiceWorker());

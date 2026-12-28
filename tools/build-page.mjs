@@ -22,7 +22,7 @@ insert('/* JOURNAL_COMPONENTS */',await join(['decision.js','timeline-core.js','
 insert('/* AI_UI_START */',(await ui('claude-protocol.mjs')).split('export {')[0]+await join(['claude-history.js','claude-client.js','claude-center.js','ai-clock.js','ai.js','chat.js','memory.js','claude-access.js']));
 insert('/* PLANNER */',(await ui('reschedule.js'))+'\n'+await ui('plans.js'));
 insert('/* FLOW */',await ui('flow.js'));
-insert('/* STREAM_WORLD */',await join(['world-model.js','world-draw.js','world.js']));
+insert('/* STREAM_WORLD */',await join(['world-model.js','world-draw.js','world-welcome.js','world.js']));
 insert('/* RESTART */',await ui('restart.js'));
 insert('/* DESIGN_MODULE */',await join(['design.js','trip-history.js','review.js']));
 insert('/* AI_CSS_START */',await join(['timeline.css','schedule-picker.css','ai.css','chat.css','memory.css']));
@@ -34,7 +34,7 @@ if(streams.length!==11)throw Error('River scripts missing');
 insert('<!-- STREAM_MOUNT -->',mount.slice(0,streams[0].index));
 const styles=[...html.slice(0,html.indexOf("</head>")).matchAll(/<style>([\s\S]*?)<\/style>/g)];
 if(styles.length!==2)throw Error('Expected two stylesheet sections');
-const css=[styles[0][1],await join(['today.css','outing.css']),await read('river/stream.css'),await read('river/settings.css'),await read('surface.css'),styles[1][1],await join(['world.css','world-draw.css'])].join('\n');
+const css=[styles[0][1],await join(['today.css','outing.css']),await read('river/stream.css'),await read('river/settings.css'),await read('surface.css'),styles[1][1],await join(['world.css','world-draw.css','world-welcome.css'])].join('\n');
 html=html.replace(/<link rel="stylesheet"[^>]+>/g,'');
 insert(styles[0][0],'<link rel="stylesheet" href="today.css">');
 insert(styles[1][0],'');
@@ -69,7 +69,7 @@ for(const [name,text] of Object.entries({...files,'surface.js':await read('surfa
 if(Buffer.byteLength(html)>380000)throw Error('Page exceeds 380 KB');
 await fs.writeFile(new URL('index.html',root),html);
 shell['']=checksum(html);
-for(const f of ['manifest.webmanifest','fonts/title.woff','icons/galaxy-192.png','icons/galaxy-512.png','icons/galaxy-maskable-512.png','icons/galaxy-apple.png'])
+for(const f of ['manifest.webmanifest','fonts/title.woff','icons/galaxy-192.png','icons/galaxy-512.png','icons/galaxy-maskable-512.png','icons/galaxy-apple.png','icons/galaxy-welcome.png'])
  shell[f]=checksum(await fs.readFile(new URL(f,root)));
 const version=html.match(/name="application-version" content="(v[\d.]+)"/)[1];
 await fs.writeFile(new URL('worker/release.mjs',root),

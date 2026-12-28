@@ -17,6 +17,13 @@ function cachedAccount(){
 }
 let accountStoreLocked=false,accountVerified=false;
 const identityLife=new AbortController();
+// Cover the river while the device's account or guest history is still unknown.
+const worldCurtain=document.getElementById('world-curtain');
+const finishWorldBoot=()=>worldCurtain?.remove();
+if(worldCurtain&&accountHost&&['','#home'].includes(location.hash)){
+ worldCurtain.hidden=false;
+ identityLife.signal.addEventListener('abort',finishWorldBoot,{once:true});
+}
 const accountUser=await (async()=>{
  if(!accountHost)return null;
  const cached=cachedAccount();

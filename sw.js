@@ -1,17 +1,18 @@
 'use strict';
-const VERSION="v7.9.3",SHELL={
+const VERSION="v7.10.0",SHELL={
  "today.js?v=74390a2265043e9e": "74390a2265043e9e6344542518141a833f14484a46e1f187bb188d92a923a07e",
- "today.css?v=eda9a3ce36167a3c": "eda9a3ce36167a3cc4016e375cc12737c23df44853b81ca56f1dc1146905422e",
- "journal.js?v=a7a4c6fc0fab2454": "a7a4c6fc0fab2454a848329ff28b6716bb8e178c0c7d90eb87bde03706dd6d6c",
+ "today.css?v=8839b50f110cf90e": "8839b50f110cf90ef91305abd13714bc8ff08bf35897417df1e2f7d040b0360e",
+ "journal.js?v=9b9f730be13eb0dc": "9b9f730be13eb0dc621cc454b3e4093fa58d007abe9ba884597976d0b717e2ef",
  "environment.js?v=436a81ee9d8c4fd0": "436a81ee9d8c4fd0df2aacbcda72a4ad91699b95ebcd56e827ceafa4689173ed",
  "surface.js?v=e330e778e2fd6939": "e330e778e2fd693926be34ba26d65e45a1addf130bbf3a46773f27a942e39be6",
- "": "374855886d10083d594e2c7daa39d65b7e2c24c08a4d7d6fabb3b0bf2cd9d6b7",
+ "": "998c611bfea9191a36f7667c67681d240aa6a03b06c5a46baabbdc9b224ccf0e",
  "manifest.webmanifest": "db17dbc93235788a171dc4b33234456c0bbebdfae686365ce45447e118929427",
  "fonts/title.woff": "b4a36d8725e026a5d2420b817d4b8ebfc065a3c5813457b9fc8199a4bad287b3",
  "icons/galaxy-192.png": "808f8e7173c308bbfb27c2d9324183b8efa9d2b74574a4b9d8bd4288d13897e1",
  "icons/galaxy-512.png": "a4c57d50dbf876ba937282cf63ab4ca397766a6f406499c7ac276558dd4da244",
  "icons/galaxy-maskable-512.png": "37c3df6f54df2d896e30f556666657df5758ed6fc5d2df15c18009b6637fef4f",
- "icons/galaxy-apple.png": "dde58327540956181d02104d29b56e3dcb9767f255bcd279d8be027a89920796"
+ "icons/galaxy-apple.png": "dde58327540956181d02104d29b56e3dcb9767f255bcd279d8be027a89920796",
+ "icons/galaxy-welcome.png": "4e40eb302b4b4c22ff84285b14cb72e0856e5c78ba8eed8cc3a778cf0b148681"
 };
 const CACHE='zwgcb-shell-'+VERSION+'-'+SHELL[''].slice(0,16);
 const MEDIA='zwgcb-river-media-1';

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.9.3">
+<meta name="application-version" content="v7.10.0">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/galaxy-192.png">
@@ -690,6 +690,7 @@ to{transform:translateY(0);opacity:1}}
 /* DESIGN_STYLE */</style>
 </head>
 <body>
+<div id="world-curtain" role="status" aria-label="正在打开记录本" hidden></div>
 <!-- STREAM_MOUNT -->
 <div id="page-touch" aria-hidden="true"></div>
 <div id="page-window"><div id="page-track">
@@ -936,9 +937,13 @@ function saveFile(filename, data){
 async function init(){
   dlNs = { save:({ filename, data }) => saveFile(filename, data) };
   await startJournal();
-  if(!ready)return;
+  if(!ready){finishWorldBoot();return}
   if(!vault.receive())void startDeviceSync();
-  try{mountWorld()}catch{console.warn('遇见世界暂不可用，现有记录不受影响。')}
+  if(window.stream||document.readyState==='complete')startWorld();
+  else{
+    window.addEventListener('river-ready',startWorld,{once:true});
+    window.addEventListener('load',finishWorldBoot,{once:true});
+  }
   if(initialTarget&&location.hash===initialSource&&!challenge){
     history.pushState(null,'',initialTarget);
     openClaude(initialTarget,initialSource);
@@ -1387,7 +1392,7 @@ function capCardHTML(c, k, opts){
   if (c.fact) kv.push(['发生', c.fact]);
   if (c.body && c.body.length) kv.push(['身体', c.body.join(' · ')]);
   if (c.did) kv.push(['我做了', c.did]);
-  const visit=accountUser&&typeof c.id==='string'&&c.id.startsWith('world-')&&
+  const visit=accountHost&&typeof c.id==='string'&&c.id.startsWith('world-')&&
     S.meta['world:v1']?.visits.find(v=>v.id===c.id.slice(6)&&v.day===k);
   if (c.wanted) kv.push(['想做没做', c.wanted]);
   return '<article class="cap' + (ui.fresh === c.id ? ' fresh' : '') + '">'
@@ -3636,7 +3641,7 @@ if(route==='ai'){const k=new URLSearchParams(location.hash.split('?')[1]||'').ge
 const initialMore = moreLocation();
 if (initialMore.day){ ui.moreDay = initialMore.day; ui.moreMonth = initialMore.day.slice(0, 7); }
 /* BOOT_APP */
-init().catch(err=>{console.error('journal startup',err.name);const v=$('#view');v.textContent='暂时无法打开记录。原有数据已保留，请关闭其他页面后重试。';});
+init().catch(err=>{finishWorldBoot();console.error('journal startup',err.name);const v=$('#view');v.textContent='暂时无法打开记录。原有数据已保留，请关闭其他页面后重试。';});
 })();
 </script>
 <script src="surface.js"></script>

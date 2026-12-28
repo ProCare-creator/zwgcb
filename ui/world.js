@@ -1,10 +1,12 @@
+function startWorld(){
+ try{if(window.stream)mountWorld()}
+ catch{console.warn('遇见世界暂不可用，现有记录不受影响。')}
+ finally{finishWorldBoot()}
+}
 // Mounted inside the journal's account scope, after storage has opened.
 // The original river remains the gesture target, with its own return button.
 function mountWorld(){
- if(!accountHost||!ready||!accountUser||identityLife.signal.aborted)return;
- if(!window.stream){
-  window.addEventListener('river-ready',mountWorld,{once:true,signal:identityLife.signal});return;
- }
+ if(!accountHost||!ready||identityLife.signal.aborted)return;
  const river=window.stream,engine=$('#river-engine'),shell=$('#river-shell'),hud=$('#river-hud');
  if(!hud||$('#world-home'))return;
  const KEY='world:v1',M=worldModel,signal=identityLife.signal;
@@ -54,6 +56,7 @@ function mountWorld(){
  W('again').insertAdjacentHTML('beforeend',ico('arrow'));
  const invite=worldInvite();
  $('#todaySky').append(invite.button);
+ const welcome=worldWelcome(engine,hud,W('loading'),signal);
  let catalog=null,pending=null,current=null,loadJob=null,post=null,pinnedUrl='',mutating=false,deck=null;
  let noteTimer,hideTimer,revealTimer,rotateTimer,filter='today',free=false,fit=false,words=true,enabled=false;
  let pausedByDialog=false,pausedByPage=false,panel='',stopped=false;
@@ -81,7 +84,7 @@ function mountWorld(){
   signal.addEventListener('abort',end,{once:true});
   pending=(async()=>{
    const r=await fetch('/api/world/catalog',{credentials:'same-origin',cache:'no-store',redirect:'error',
-    headers:{'x-journal-owner':accountUser.id},signal:ctrl.signal});
+    headers:{'x-journal-owner':accountUser?.id||'guest'},signal:ctrl.signal});
    if(r.status===401||r.status===403)throw Error('login');
    if(!r.ok)throw Error('network');
    const list=M.catalog(await r.json());checkAccount();
@@ -196,15 +199,20 @@ function mountWorld(){
   }catch{} // A private background must never prevent access to the journal.
  }
  function busy(job){
-  if(!job&&(loadJob?.deck||loadJob?.opening)){
+  const previous=loadJob;
+  if(!job&&previous&&(previous.deck||previous.opening||previous.landing)){
    shell.classList.remove('ww-drawing');
    W('loading').querySelector('[role=status]').textContent='正在打开风景…';
-   if(!loadJob.deck)loadJob.opening.remove();
-   else if(!loadJob.revealed){loadJob.deck.remove();deck=null}
+   if(!previous.deck)previous.opening?.remove();
+   else if(previous.landing||!previous.revealed){previous.deck.remove();deck=null}
   }
   loadJob=job;
   for(const id of ['meet','again','back','toggle','footprints','trail','options','pin','memo','like','sound','fit','seek'])W(id).disabled=!!job;
   clearTimeout(noteTimer);W('loading').hidden=true;
+  if(!job&&previous?.landing){
+   if(previous.revealed||!active())welcome.close();
+   else if(welcome.el.open){welcome.end();restoreLanding(previous)}
+  }
   if(job&&job.type!=='rotate'){
    W('cancel').disabled=false;
    noteTimer=setTimeout(()=>{if(loadJob===job)W('loading').hidden=false},420);
@@ -231,7 +239,9 @@ function mountWorld(){
   video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
   video.disablePictureInPicture=true;video.disableRemotePlayback=true;
   video.preload='auto';video.setAttribute('aria-hidden','true');
-  video.poster=landscape?scene.media.widePoster:scene.media.poster;
+  const posterUrl=landscape?scene.media.widePoster:scene.media.poster;
+  if(job.landing&&job.type==='view')welcome.preview(posterUrl);
+  else video.poster=posterUrl;
   stage.append(video);
   return new Promise((resolve,reject)=>{
    const controller=new AbortController(),opts={signal:controller.signal};
@@ -276,15 +286,19 @@ function mountWorld(){
   if(!b.left&&!free){historyPanel(b.seen.length?'today':'all');return}
   openScene('draw');
  }
- async function openScene(type,v=null,fromInvite=false){
+ async function openScene(type,v=null,fromInvite=false,landing=false){
   if(!active()||loadJob||mutating||!inRiver()||document.hidden)return;
   pausedByDialog=false;closeSheet();
   if(river.isQuiet)river.quiet(false);
-  const job={ctrl:new AbortController(),type};
+  const job={ctrl:new AbortController(),type,landing,day:now().day};
   busy(job);W('notice').hidden=true;
   const rotation=type==='rotate',draw=type==='draw',old=current;
   const valid=()=>loadJob===job&&active()&&inRiver()&&!document.hidden;
   try{
+   if(landing){
+    welcome.begin();
+    W('loading').querySelector('[role=status]').textContent=draw?'正在抽取风景':'正在打开风景…';
+   }
    if(fromInvite){
     job.opening=worldOpening(shell,invite.button);
     shell.classList.add('ww-drawing');
@@ -295,6 +309,7 @@ function mountWorld(){
    if(!valid())return;
    const scene=draw?M.choose(list,state(),now(),free):list.find(c=>c.id===v?.scene);
    if(!scene){
+    if(landing)throw Error('unavailable');
     if(draw)historyPanel('today');
     else notice('这段风景暂时下架，足迹和手记仍保留');
     return;
@@ -303,8 +318,8 @@ function mountWorld(){
    const line=draw?M.pickLine(scene,state()):null;
    if(draw&&!delayMotion.matches&&typeof Element.prototype.animate==='function'){
     deck?.remove();
-    deck=job.deck=worldDraw(shell,list,scene,landscape,words?line:'',job.opening);
-    shell.classList.add('ww-drawing');
+    deck=job.deck=worldDraw(landing?welcome.el:shell,list,scene,landscape,words?line:'',job.opening);
+    if(!landing)shell.classList.add('ww-drawing');
     clearTimeout(noteTimer);W('loading').hidden=false;
     const status=W('loading').querySelector('[role=status]');
     status.textContent='正在抽取风景';
@@ -343,7 +358,9 @@ function mountWorld(){
     if(Math.abs(video.currentTime-target)>.12)video.currentTime=target;
    }
    if(draw){
-    const before=S.meta[KEY],next=M.arrive(scene,state(),now(),newId(),free,line);
+    const moment=now();
+    if(job.day!==moment.day)throw Error('rollover');
+    const before=S.meta[KEY],next=M.arrive(scene,state(),moment,newId(),free,line);
     if(!next)throw Error('changed');
     W('cancel').disabled=true;mutating=true;
     try{await journalWrite([['meta',KEY,next]],[['meta',KEY,before]])}
@@ -357,6 +374,7 @@ function mountWorld(){
    mix.pause();
    river.setWorldActive(true);
    discardPoster();shell.classList.remove('world-poster');
+   if(landing){video.classList.add('ww-arrived');job.revealed=true}
    mediaEvents(video);video.classList.add('ww-shown');
    if(old){
     old.video.pause();old.video.classList.remove('ww-shown');
@@ -364,14 +382,19 @@ function mountWorld(){
    }
    if(enabled)playMix();
    statusSound();refreshWorld();
-   if(job.deck){job.revealed=true;job.deck.open()}
-   if(draw)introduce();
+   if(job.deck&&!landing){job.revealed=true;job.deck.open()}
+   if(draw||landing)introduce();
    if(!rotation&&!draw&&W('back').isConnected)W('back').focus({preventScroll:true});
    if(landscape!==wide())resize();
   }catch(e){
    if(!valid())return;
    if(river.isQuiet)river.quiet(false);
-   if(e.message==='login'){catalog=null;notice('请重新登录个人账号后再试')}
+   if(landing){
+    if(e.message!=='rollover')job.error=e.message==='login'?'当前身份已变化，请刷新后重试':e.message==='changed'?'记录有变动，请刷新后重试':
+     !navigator.onLine?'网络已断开，联网后再试':draw?'风景未载入，抽卡次数已保留':'暂时无法播放这张风景';
+    return;
+   }
+   if(e.message==='login'){catalog=null;notice('当前身份已变化，请刷新后重试')}
    else if(e.message==='changed')notice('记录已变化或未能保存，刷新后再试');
    else if(rotation)notice('另一种画幅暂不可用，继续播放当前版本');
    else if(!navigator.onLine)notice('连接网络后再看风景，次数已保留');
@@ -499,7 +522,10 @@ function mountWorld(){
  }
  const connect=(id,fn)=>on(W(id),'click',fn);
  connect('meet',historyButton);connect('again',historyButton);
- connect('cancel',()=>{cancel();notice('已取消，次数已保留')});
+ connect('cancel',()=>{
+  if(loadJob?.landing){loadJob.dismiss=loadJob.type==='view';cancel();return}
+  cancel();notice('已取消，次数已保留');
+ });
  connect('footprints',()=>historyPanel(state().visits.some(v=>v.day===now().day)?'today':'all'));
  connect('trail',()=>historyPanel('today'));connect('options',()=>optionsPanel(false));
  connect('back',()=>{exit();W('meet').focus({preventScroll:true})});
@@ -534,8 +560,12 @@ function mountWorld(){
   refreshWorld();
  });
  on(window,'river-quiet',e=>{if(!e.detail)clearTimeout(revealTimer)});
- on(window,'stream:minute',refreshWorld);
- on(window,'stream:zone',refreshWorld);
+ function clockChange(){
+  refreshWorld();
+  if(welcome.el.open&&!loadJob&&!document.hidden)updateLanding();
+ }
+ on(window,'stream:minute',clockChange);
+ on(window,'stream:zone',clockChange);
  on(window,'pageshow',refreshWorld);
  on(window,'resize',resize);
  on(window,'online',()=>{if(!inRiver())poster()});
@@ -546,16 +576,57 @@ function mountWorld(){
   }else{
    if(pausedByPage&&!sheet.open&&current)play();
    pausedByPage=false;refreshWorld();resize();
+   const moment=now();
+   if(welcome.el.open||deferred||checkedGrant!==moment.day&&entryAt(moment).kind==='draw')updateLanding();
   }
  });
  on(window,'pagehide',()=>{cancel();mix.pause();current?.video.pause()});
  let linking=false;
- on(invite.button,'click',()=>{
-  if(!active()||loadJob||mutating||inRiver())return;
-  if(!M.balance(state(),now()).left){refreshWorld();return}
+ function enterWorld(){
   linking=true;
   try{document.dispatchEvent(new CustomEvent('stream20:river',{detail:'nature'}))}
   finally{linking=false}
+ }
+ // Only a home launch is an invitation. Internal navigation, an editor and
+ // links to a particular record retain their destination.
+ const homeEntry=()=>route==='home'&&['','#home'].includes(location.hash);
+ const entryAt=moment=>M.landing(state(),moment,addDays(moment.day,-1));
+ let checkedGrant='',deferred=false,landingError='';
+ function leaveLanding(){
+  welcome.close();landingError='';deferred=false;
+  if(inRiver())document.dispatchEvent(new CustomEvent('stream20:river',{detail:'return'}));
+ }
+ function restoreLanding(job){
+  if(job.dismiss||!homeEntry()){leaveLanding();return}
+  landingError=job.error||'';
+  updateLanding();
+ }
+ function updateLanding(drawRequested=false){
+  if(!active()||loadJob||mutating)return;
+  if(!homeEntry()){if(welcome.el.open)leaveLanding();return}
+  if(!welcome.el.open&&(inRiver()||form||$('dialog[open]')||document.activeElement?.matches('input,textarea,select,[contenteditable]')))return;
+  if(document.hidden){deferred=true;return}
+  deferred=false;
+  const moment=now(),entry=entryAt(moment);
+  if(checkedGrant&&checkedGrant!==moment.day)landingError='';
+  checkedGrant=entry.kind==='draw'||entry.visit?.day===moment.day?moment.day:'';
+  if(entry.kind==='journal'){if(welcome.el.open)leaveLanding();return}
+  if(drawRequested)landingError='';
+  welcome.show(moment,entry.visit,landingError);
+  if(landingError||entry.kind==='draw'&&!drawRequested)return;
+  if(!inRiver())enterWorld();
+  if(inRiver())openScene(entry.kind,entry.visit,false,true);
+  else leaveLanding();
+ }
+ on(welcome.button,'click',()=>updateLanding(true));
+ on(welcome.leave,'click',leaveLanding);
+ on(window,'hashchange',()=>{
+  if(welcome.el.open&&!homeEntry()){leaveLanding();cancel()}
+ });
+ on(invite.button,'click',()=>{
+  if(!active()||loadJob||mutating||inRiver())return;
+  if(!M.balance(state(),now()).left){refreshWorld();return}
+  enterWorld();
   if(inRiver())openScene('draw',null,true);
  });
  on(document,'click',e=>{
@@ -564,7 +635,7 @@ function mountWorld(){
   const v=known(link.dataset.worldLink);
   if(!v)return;
   if(link.closest('#day-summary')&&$('#day-summary').open)closeSummary();
-  linking=true;document.dispatchEvent(new CustomEvent('stream20:river',{detail:'nature'}));linking=false;
+  enterWorld();
   if(inRiver())openScene('view',v);
  });
  signal.addEventListener('abort',()=>{
@@ -572,6 +643,8 @@ function mountWorld(){
   for(const id of ['view','home','loading','notice'])W(id)?.remove();
  },{once:true});
  refreshWorld();
+ updateLanding();
+ if(welcome.el.open||deferred)return;
  if(inRiver()&&state().background)openScene('view',known(state().background));
  else if(!inRiver())poster();
 }

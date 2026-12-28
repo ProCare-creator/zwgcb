@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>自我观察本 · 溪流之上</title>
-<meta name="application-version" content="v7.9.3">
+<meta name="application-version" content="v7.10.0">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="记录停下的位置，回到手边的一步。计划和计时可离线使用。">
 <link rel="icon" href="icons/galaxy-192.png">
@@ -16,13 +16,14 @@
 <meta name="theme-color" content="#f4f1e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17221e" media="(prefers-color-scheme: dark)">
 
-<link rel="stylesheet" href="today.css?v=eda9a3ce36167a3c" integrity="sha256-7amjzjYWejzEAW43XMEnN8I99EhTuBylbx3BFGkFQi4=">
+<link rel="stylesheet" href="today.css?v=8839b50f110cf90e" integrity="sha256-iDm1DxEM+Q75EwWr0TcUvI/wi/NYl0F98eL30ECwNg4=">
 
 
 
 
 </head>
 <body>
+<div id="world-curtain" role="status" aria-label="正在打开记录本" hidden></div>
 <div id="river-engine">
 <div id="river-shell" data-mode="today" inert aria-hidden="true">
   <button type="button" id="river-land" aria-label="隐藏界面"><span id="river-photo" aria-hidden="true"></span></button>
@@ -195,7 +196,7 @@ if(navigator.serviceWorker?.controller && 'caches' in window)window.waitForOldSh
 });
 </script>
 <script src="today.js?v=74390a2265043e9e" integrity="sha256-dDkKImUEPp5jRFQlGBQagz8USEpG4fGHuxiNkqkjoH4="></script>
-<script src="journal.js?v=a7a4c6fc0fab2454" integrity="sha256-p6TG/A+rJFSoSDKf8otnFruOF4wMfZDrh73gNwbdbWw="></script>
+<script src="journal.js?v=9b9f730be13eb0dc" integrity="sha256-m59zC+E+sNxiHMRUs+QJP6WNAHq+m6iEWXl20LcX4u8="></script>
 <script src="surface.js?v=e330e778e2fd6939" integrity="sha256-4zDneOL9aTkmvjS6JtZeRaGt3xMLvzpGdz8nqULjm+Y="></script>
 <script defer src="environment.js?v=436a81ee9d8c4fd0" integrity="sha256-Q2qB7p2MT9DfKqy82nKkrZFpm5XrzVboJ86vpGiRc+0="></script>
 </body>

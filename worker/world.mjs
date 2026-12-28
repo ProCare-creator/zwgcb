@@ -1,7 +1,7 @@
-import {accountSession,withRenewal} from './accounts.mjs';
+import {accountSession,hasAccountCookie,withRenewal} from './accounts.mjs';
 
 // The catalog exists only in the private binding. An immutable filename alone
-// never grants access. Recheck the account and current catalog on every range.
+// never grants access. Guests read only the publisher's active selection.
 const CHUNK=2*1024*1024;
 const types={portrait:'video/mp4',landscape:'video/mp4',poster:'image/jpeg',widePoster:'image/jpeg',audio:'audio/mp4'};
 const fileRoute=/^\/api\/world\/media\/([A-Z0-9-]{3,42})\/(portrait|landscape|poster|widePoster|audio)\/([a-f0-9]{64})$/;
@@ -72,14 +72,15 @@ export async function world(request,env){
   const catalog=url.pathname==='/api/world/catalog',match=fileRoute.exec(url.pathname);
   if(url.search||!catalog&&!match)return deny(404);
   const session=await accountSession(request,env);
-  if(!session)return deny(401);
-  const {user}=session;
-  if(!['admin','user'].includes(user.role)||!user.id||catalog&&request.headers.get('x-journal-owner')!==user.id)return deny(403);
+  if(!session&&hasAccountCookie(request))return deny(401);
+  const user=session?.user;
+  if(user&&(!['admin','user'].includes(user.role)||!user.id))return deny(403);
+  if(catalog&&request.headers.get('x-journal-owner')!==(user?.id||'guest'))return deny(403);
   if(!env.WORLD)return deny(503);
   const doc=await env.WORLD.get('catalog-v1','json');
   if(doc?.schema!==1||!Array.isArray(doc.scenes)||!doc.scenes.length||doc.scenes.length>150)return deny(503);
   // The owner identifies the publisher. Readers use their own journal identity.
-  const publisher=user.role==='admin'?user:await env.VAULT.prepare(
+  const publisher=user?.role==='admin'?user:await env.VAULT.prepare(
    "SELECT id FROM users WHERE role='admin' AND disabled=0"
   ).first();
   if(!publisher?.id||doc.owner!==publisher.id)return deny(403);

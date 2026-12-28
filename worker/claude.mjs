@@ -39,7 +39,12 @@ export async function claudeAccess(req,env,mode,readBody,serve){
  let token,guest;
  if(!user){
    token=/(?:^|;\s*)__Host-claude=([\w-]{43})(?:;|$)/.exec(req.headers.get('cookie')||'')?.[1];
-   if(token)guest=await db.prepare('SELECT id FROM claude_guests WHERE token_hash=?').bind(await hash(token)).first();
+   if(env.CLAUDE_GUEST_ACCESS==='open'){
+     // A stable per-browser rate-limit bucket, never an account credential.
+     // Do not create a permanent grant or a database row for every visitor.
+     token ||= random();
+     guest={id:btoa(String.fromCharCode(...new Uint8Array(await hash(env.AUTH_PEPPER+'|visitor|'+token))))};
+   }else if(token)guest=await db.prepare('SELECT id FROM claude_guests WHERE token_hash=?').bind(await hash(token)).first();
  }
  let allowed=user?user.role==='admin'||!!await db.prepare('SELECT 1 FROM claude_accounts WHERE user_id=?').bind(user.id).first():!!guest;
  const finish=r=>{

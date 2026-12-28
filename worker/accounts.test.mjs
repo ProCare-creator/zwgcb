@@ -187,6 +187,34 @@ test('AI endpoints enforce the same access matrix before model requests and use 
  await api('claude/redeem',{code},uc);await matrix(uc,200);assert.equal(keys.at(-1),id);
  limited=true;await matrix(guest,429);await matrix(uc,429);
 });
+test('Open guest Claude keeps browser and network limits without permanent grants or account access',async t=>{
+ const {api,env,db,uc,id}=await users(t),keys=[];
+ env.CLAUDE_GUEST_ACCESS='open';
+ const guest={'x-journal-owner':'guest'};
+ const access=await api('claude/access',undefined,'',guest);
+ assert.deepEqual(access.body,{allowed:true,accountId:null});
+ assert.match(access.cookie,/^__Host-claude=[\w-]{43}$/);
+ assert.equal((await api('claude/access',undefined,access.cookie,guest)).cookie,access.cookie);
+ assert.equal(db.prepare('SELECT count(*) n FROM claude_guests').get().n,0);
+ assert.equal((await api('admin/overview',undefined,access.cookie)).status,401);
+ assert.equal((await api('journal',undefined,access.cookie,{'x-journal-owner':id})).status,401);
+ assert.equal((await api('claude/access',undefined,uc,guest)).status,409);
+ assert.equal((await api('claude/access',undefined,uc+'; '+access.cookie)).body.allowed,false);
+ assert.equal((await api('claude/access',undefined,'__Host-zw=expired; '+access.cookie)).status,401);
+ env.AI_RATE_LIMITER.limit=async({key})=>{keys.push(key);return {success:!key.startsWith('guest-net:')}};
+ for(const path of ['health','chat','explore','summary','hyps','memory']){
+  const r=await api(path,path==='health'?undefined:{},access.cookie,guest);
+  assert.equal(r.status,429,path);assert.equal(r.retry,'60');
+  assert.match(keys.at(-2),/^guest:/);assert.match(keys.at(-1),/^guest-net:/);
+  assert.deepEqual(keys.slice(-2),keys.slice(0,2));
+ }
+ assert.equal((await api('health',undefined,'',guest)).status,429);
+ assert.notEqual(keys.at(-2),keys[0]);assert.equal(keys.at(-1),keys[1]);
+ env.AI_RATE_LIMITER.limit=async()=>({success:true});
+ assert.equal((await api('health',undefined,access.cookie,guest)).status,200);
+ delete env.CLAUDE_GUEST_ACCESS;
+ assert.equal((await api('claude/access',undefined,access.cookie,guest)).body.allowed,false);
+});
 test('failed redemption throttling covers concurrent attempts and expires without affecting AI grants',async t=>{
  const {env,api,db,uc,ac}=await users(t),code=env.CLAUDE_INVITE_CODE=enc(20);
  const results=await Promise.all(Array.from({length:10},()=>api('claude/redeem',{code:enc(8)},uc)));

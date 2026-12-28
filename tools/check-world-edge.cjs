@@ -25,6 +25,9 @@ const path=require('node:path');
   await kv.put('catalog-v1',JSON.stringify({owner,...library}));
   const get=(url,headers={},method='GET')=>mf.dispatchFetch(origin+url,{method,headers:{cookie:'__Host-zw='+token,'x-journal-owner':reader,...headers}});
   assert.equal((await get('/api/world/catalog',{'x-journal-owner':owner})).status,403);
+  const guestList=await get('/api/world/catalog',{cookie:'','x-journal-owner':'guest'});
+  assert.equal(guestList.status,200);
+  assert.equal((await guestList.json()).scenes.length,library.scenes.length);
   const list=await get('/api/world/catalog');
   assert.equal(list.status,200);
   const {scenes}=await list.json();assert.equal(scenes.length,library.scenes.length);
@@ -35,7 +38,7 @@ const path=require('node:path');
     await kv.put(k,Uint8Array.from(data).buffer);chunks.push(data);
    }
    const bytes=Buffer.concat(chunks);
-   const bad=await get(url,{cookie:''});assert.equal(bad.status,401);
+   const guest=await get(url,{cookie:'',range:'bytes=0-1'});assert.equal(guest.status,206);
    const head=await get(url,{},'HEAD');assert.equal(head.status,200);assert.equal(+head.headers.get('content-length'),asset.size);
    for(const [start,end] of [[0,1],[asset.size-125,asset.size-1],...(chunks.length>1?[[2097100,4200000]]:[])]){
     const part=await get(url,{range:'bytes='+start+'-'+end});

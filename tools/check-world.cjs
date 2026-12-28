@@ -52,7 +52,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   if(process.env.PREVIOUS_SITE)app.dir=path.resolve(process.env.PREVIOUS_SITE);
   p=await page();
   await show('[data-account=register]');
-  assert.equal(await p.locator('#world-home').count(),0);
+  if(!sw)await p.waitForSelector('#world-home',{state:'attached'});
   assert(!app.api.some(([url])=>url.startsWith('/api/world/')));
   await login(true,'observer');app.promote();app.installWorld(pkg);
   await p.context().close();
@@ -61,7 +61,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   assert.equal(await p.evaluate(async()=> (await (await fetch('/api/claude/access')).json()).allowed),false);
   await route('capture');await p.fill('#f-fact','旧日的测试记录');await tap('[data-act=saveCap]');
   await p.waitForFunction(()=>document.querySelector('#view').textContent.includes('旧日的测试记录'));
-  console.log('PASS guest has no library, ordinary account has no admin or automatic Claude access');
+  console.log('PASS no media requested on settings, ordinary account has no admin or automatic Claude access');
   await route('settings');app.dir=dist;
   if(sw){
    await p.waitForFunction(()=>navigator.serviceWorker?.controller);
@@ -235,9 +235,10 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   console.log('PASS original swipe up to return to the journal');
   await route('settings');await p.waitForTimeout(350);await account('logout');
   await account('keep');await show('[data-account=login]');
-  assert.equal(await p.locator('#world-home,#world-invite').count(),0);
-  assert.equal((await p.request.get(app.origin+'/api/world/catalog')).status(),401);
-  console.log('PASS logout removes the private controls and denies future requests');
+  await p.waitForSelector('#world-home',{state:'attached'});
+  assert.equal((await p.request.get(app.origin+'/api/world/catalog',{headers:{'x-journal-owner':'guest'}})).status(),200);
+  await route('capture');assert(!(await p.innerText('#view')).includes(msg));await route('settings');
+  console.log('PASS logout restores guest access without revealing account notes');
   await login(false,'observer');await show('[data-account=manage]');
   await route('capture');assert(!(await p.innerText('#view')).includes(msg));
   await route('home');await show('#world-invite');await enter();

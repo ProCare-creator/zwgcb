@@ -16,6 +16,7 @@
   "routes": [{"pattern":"zwgcb.cn","custom_domain":true}],
   "assets": {"directory":"./dist","binding":"ASSETS","run_worker_first":["/api","/api/*","/river/assets/video/*"]},
   "vars": {
+    "CLAUDE_GUEST_ACCESS": "open",
     "AI_BASE_URL": "https://node-cf.sssaicodeapi.com/api",
     "AI_BASE_URL_BACKUP": "https://node-hk.sssaiapi.com/api",
     "AI_AUTH_MODE": "x-api-key",

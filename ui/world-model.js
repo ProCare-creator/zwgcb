@@ -26,6 +26,17 @@ const worldModel=(()=>{
   const next=refreshTimes.find(t=>time<t)||'明天 '+refreshTimes[0];
   return {left:Math.max(0,grant-seen.length),seen,next};
  }
+ // The first daily visit unlocks this journal day. Later grants only affect
+ // the optional hand. A manual pin and free previews never change the entry.
+ function landing(state,now,yesterday){
+  const latest=day=>state.visits.find(v=>v.kind==='daily'&&v.day===day);
+  const visit=latest(now.day);
+  if(visit)return {kind:'view',visit};
+  if(balance(state,now).left)return {kind:'draw'};
+  // Journal days roll over before the first grant. Don't block an early start.
+  const prior=latest(yesterday);
+  return prior?{kind:'view',visit:prior}:{kind:'journal'};
+ }
  function choose(list,state,now,free=false,random=Math.random){
   const {left,seen}=balance(state,now);
   if(!free&&!left)return null;
@@ -68,5 +79,5 @@ const worldModel=(()=>{
   if(filter==='stars')return state.stars.map(id=>state.visits.find(v=>v.scene===id)).filter(Boolean);
   return state.visits;
  }
- return {empty,catalog,balance,choose,pickLine,arrive,toggleStar,pin,history,refreshTimes};
+ return {empty,catalog,balance,landing,choose,pickLine,arrive,toggleStar,pin,history,refreshTimes};
 })();

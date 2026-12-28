@@ -24,11 +24,11 @@ function fixture(){
   cookie:adminCookie,'x-journal-owner':admin,...headers}}),env);
  return {doc,reads,env,req};
 }
-test('Reject anonymous, stale, cross-origin and mismatched catalog requests',async()=>{
+test('Reject stale, cross-origin and mismatched catalog requests',async()=>{
  const {req,env,reads,doc}=fixture();
  for(const path of [catalog,media,media.replace('portrait','audio'),media.replace('portrait','poster')]){
   for(const method of ['GET','HEAD']){
-   for(const [headers,status] of [[{cookie:''},401],[{cookie:'__Host-zw='+'e'.repeat(43)},401],[{origin:'https://elsewhere.test'},403],[{'sec-fetch-site':'cross-site'},403]]){
+   for(const [headers,status] of [[{cookie:'__Host-zw='+'e'.repeat(43)},401],[{origin:'https://elsewhere.test'},403],[{'sec-fetch-site':'cross-site'},403]]){
     const r=await req(path,headers,method);
     assert.equal(r.status,status);assert.match(r.headers.get('cache-control'),/no-store/);
     assert.equal(await r.text(),'');
@@ -42,6 +42,22 @@ test('Reject anonymous, stale, cross-origin and mismatched catalog requests',asy
  assert.equal((await req(media)).status,403);
  assert.equal((await req(catalog)).status,403);
  assert.deepEqual(reads,['catalog-v1','catalog-v1']);
+});
+test('Guests see the same selected scenes without an account or publisher details',async()=>{
+ const {req,env,doc}=fixture();
+ env.VAULT={prepare:sql=>{assert.match(sql,/role='admin' AND disabled=0/);return {first:async()=>({id:admin})}}};
+ const guest={cookie:'','x-journal-owner':'guest'};
+ assert.equal((await req(catalog,{cookie:''})).status,403);
+ const response=await req(catalog,guest),list=await response.json();
+ assert.equal(response.status,200);assert.equal(response.headers.get('set-cookie'),null);
+ assert.equal(list.owner,undefined);assert.equal(list.scenes[0].files,undefined);
+ for(const path of Object.values(list.scenes[0].media)){
+  const r=await req(path,{cookie:'',range:'bytes=0-1'});assert.equal(r.status,206);
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()),data.subarray(0,2));
+ }
+ doc.owner='disabled';
+ assert.equal((await req(catalog,guest)).status,403);
+ assert.equal((await req(media,guest)).status,403);
 });
 test('Ordinary accounts read the published library under their own identity',async()=>{
  const {req,env,reads,doc}=fixture();
