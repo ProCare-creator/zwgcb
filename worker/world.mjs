@@ -3,6 +3,11 @@ import {accountSession,hasAccountCookie,withRenewal} from './accounts.mjs';
 // The catalog exists only in the private binding. An immutable filename alone
 // never grants access. Guests read only the publisher's active selection.
 const CHUNK=2*1024*1024;
+// Keep open-ended mobile playback requests short on Chromium. In high-latency
+// connections a cancelled large response can still delay the next small GET.
+// Full downloads, explicit byte ranges, Safari probes and the source files
+// keep their original semantics. The player resumes from Content-Range.
+const PLAYBACK_WINDOW=256*1024;
 const types={portrait:'video/mp4',landscape:'video/mp4',poster:'image/jpeg',widePoster:'image/jpeg',audio:'audio/mp4'};
 const mobileKinds={mobile:'portrait',mobileWide:'landscape'};
 const fileRoute=/^\/api\/world\/media\/([A-Z0-9-]{3,42})\/(portrait|landscape|poster|widePoster|audio|mobile|mobileWide)\/([a-f0-9]{64})$/;
@@ -53,7 +58,11 @@ async function deliver(store,request,asset,kind){
   headers.set('Content-Range','bytes */'+size);
   return new Response(null,{status:416,headers});
  }
- const {start,end,status}=r,length=end-start+1;
+ const {start,status}=r;
+ const bounded=status===206&&mobileKinds[kind]&&request.headers.get('sec-fetch-dest')==='video'&&
+   /^bytes=\d+-$/i.test(request.headers.get('range')||'')&&
+   /\b(?:Chrome|HeadlessChrome|Chromium)\/\d+/.test(request.headers.get('user-agent')||'');
+ const end=bounded?Math.min(r.end,start+PLAYBACK_WINDOW-1):r.end,length=end-start+1;
  headers.set('Content-Length',String(length));
  if(status===206)headers.set('Content-Range','bytes '+start+'-'+end+'/'+size);
  if(request.method==='HEAD')return new Response(null,{headers});

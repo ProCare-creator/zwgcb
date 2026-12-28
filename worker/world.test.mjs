@@ -108,6 +108,51 @@ test('Only listed immutable media and fields are published',async()=>{
  delete env.WORLD;
  assert.equal((await req(media)).status,503);
 });
+test('Chromium mobile playback yields between pieces, supports seeks and preserves all explicit byte requests',async()=>{
+ const {req,env,doc}=fixture(),revision='c'.repeat(64),small='d'.repeat(64);
+ doc.revision=revision;doc.scenes[0].rev=3;
+ const size=729023,bytes=data.subarray(0,size);
+ const file={size,h:small,source:hash};
+ const row={id:'TEST-01',rev:3,files:{mobile:file,mobileWide:file}};
+ const get=env.WORLD.get;
+ env.WORLD.get=async key=>key==='delivery-v1-'+revision?{schema:1,revision,scenes:[row]}:
+  key==='m1-'+small+'-0'?Uint8Array.from(bytes).buffer:get(key);
+ const {media:urls}=(await (await req(catalog,{'x-world-delivery':'1'})).json()).scenes[0];
+ const movie={'user-agent':'Mozilla/5.0 Chrome/144.0.0.0 Mobile Safari/537.36','sec-fetch-dest':'video'};
+ for(const path of [urls.mobile,urls.mobileWide]){
+  let start=0;
+  const chunks=[];
+  while(start<size){
+   const r=await req(path,{...movie,range:'bytes='+start+'-'});
+   assert.equal(r.status,206);
+   const n=Math.min(256*1024,size-start);
+   assert.equal(r.headers.get('content-range'),'bytes '+start+'-'+(start+n-1)+'/'+size);
+   assert.equal(r.headers.get('content-length'),String(n));
+   assert.equal(r.headers.get('etag'),'"'+small+'"');
+   assert.match(r.headers.get('cache-control'),/no-store/);
+   chunks.push(Buffer.from(await r.arrayBuffer()));start+=n;
+  }
+  assert.deepEqual(Buffer.concat(chunks),bytes);
+  for(const [extra,a,b,status] of [
+   [{range:'bytes=19751-'},19751,19751+262144,206],
+   [{range:'bytes=0-','user-agent':'Mozilla/5.0 HeadlessChrome/144.0.0.0'},0,262144,206],
+   [{range:'bytes=0-1'},0,2,206],
+   [{range:'bytes=15-552000'},15,552001,206],
+   [{range:'bytes=-380000'},size-380000,size,206],
+   [{range:'bytes=5-','user-agent':'Safari/605.1'},5,size,206],
+   [{range:'bytes=0-','sec-fetch-dest':'empty'},0,size,206],
+   [{range:'bytes=12-','if-range':'"previous"'},0,size,200],
+   [{},0,size,200]]){
+   const r=await req(path,{...movie,...extra});
+   assert.equal(r.status,status);assert.deepEqual(Buffer.from(await r.arrayBuffer()),bytes.subarray(a,b));
+  }
+  assert.equal((await req(path,{...movie,range:'bytes='+size+'-'})).status,416);
+  assert.equal((await req(path,{...movie,cookie:'__Host-zw='+'e'.repeat(43),range:'bytes=262144-'})).status,401);
+ }
+ const original=await req(urls.portrait,{...movie,range:'bytes=0-'});
+ assert.equal(original.headers.get('content-length'),String(data.length));
+ await original.arrayBuffer();
+});
 test('Mobile overlays are opt-in, bound to the active edition and originals, range accessible and fail back safely',async()=>{
  const {req,env,doc}=fixture(),revision='a'.repeat(64),small='b'.repeat(64);
  doc.revision=revision;doc.scenes[0].rev=3;
