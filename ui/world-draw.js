@@ -56,7 +56,7 @@ function worldDraw(host,list,scene,landscape,line='',deck=document.createElement
   // keep the illustrated card backs instead of fetching ten full photos.
   const small=worldModel.preview(item);
   if(small)img.src=small;
-  else if(item===scene||!worldCompact())img.src=landscape?item.media.widePoster:item.media.poster;
+  else if(item===scene||(!worldCompact()&&!matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)>600))img.src=landscape?item.media.widePoster:item.media.poster;
   else{
    const art=document.createElement('canvas');
    paintWorldPrint(art,['sand','snow','lake'][pool.length%3]);

@@ -1,11 +1,11 @@
 'use strict';
-const VERSION="v7.10.3",SHELL={
+const VERSION="v7.10.4",SHELL={
  "today.js?v=74390a2265043e9e": "74390a2265043e9e6344542518141a833f14484a46e1f187bb188d92a923a07e",
  "today.css?v=8bec6a560d1e32fc": "8bec6a560d1e32fcba3c63671adab6690b6dcf628ed3cf6e97dc99ca07f43c88",
- "journal.js?v=5e2f383cc3d2f164": "5e2f383cc3d2f164591a5203ef4dacf880e5090e3d6315b1260787df46ebc905",
+ "journal.js?v=e916f76dfa5ac796": "e916f76dfa5ac79696a51576cdf51b4a78ce7db6a23d6cbfa4b208b681ccf4f7",
  "environment.js?v=e8c4a43f20947dfc": "e8c4a43f20947dfc326814dd0cea04e3741d0bce9b163b4516c20ac97a99afc2",
  "surface.js?v=57706123ace483d8": "57706123ace483d8375f042dc3eb0f37d1bf7771dea2fa44b5ac7b27876e6466",
- "": "7af59391191bcbd77aaf1e5e93f99a965774cdd7db6fbca776e82f2ad394fd01",
+ "": "b57e7cc71480d90ef7b64a91e2dc476821dc635ef595fb87ddb90d407bdfafaa",
  "manifest.webmanifest": "db17dbc93235788a171dc4b33234456c0bbebdfae686365ce45447e118929427",
  "fonts/title.woff": "b4a36d8725e026a5d2420b817d4b8ebfc065a3c5813457b9fc8199a4bad287b3",
  "icons/galaxy-192.png": "808f8e7173c308bbfb27c2d9324183b8efa9d2b74574a4b9d8bd4288d13897e1",

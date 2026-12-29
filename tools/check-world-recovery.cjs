@@ -8,6 +8,7 @@ const {server,browser,viewport,assert}=require('./release-fixture.cjs');
  const app=await server(),b=await browser(),errors=[];
  app.installWorld(pkg);
  const ctx=await b.newContext({...viewport(),serviceWorkers:'block',reducedMotion:'reduce'});
+ await ctx.addInitScript(()=>Object.defineProperty(navigator.connection,'saveData',{value:true}));
  const p=await ctx.newPage();p.setDefaultTimeout(18000);p.on('pageerror',e=>errors.push(e.message));
  await p.clock.install({time:new Date('2026-12-28T14:10:00+08:00')});
  const show=s=>p.locator(s).first().waitFor();

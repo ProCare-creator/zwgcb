@@ -12,6 +12,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
   // Keep the live clock outside the 04:00–08:00 interval on every run.
   const hour=(new Date().getUTCHours()+8)%24;
   const context=await b.newContext({...viewport(375,559),timezoneId:hour>=3&&hour<8?'UTC':'Asia/Shanghai',serviceWorkers:process.env.WORLD_SW?'allow':'block'});
+  await context.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:undefined}));
   const out=await context.newPage();watch(out,errors);
   out.setDefaultTimeout(18000);
   await context.route('**/*',r=>new URL(r.request().url()).origin===app.origin?r.continue():r.abort());
@@ -212,7 +213,7 @@ const {server,browser,dist,random,viewport,watch,assert,fs,path}=require('./rele
    await tap('#world-again');await tap('.ww-skip');
    await p.waitForFunction(()=>document.querySelector('#world-time').textContent.includes('自由体验')&&document.querySelector('#river-shell').classList.contains('river-quiet'));
    await ready();await waitFormat(false);
-   assert(app.api.slice(seen).some(([k,s])=>k.includes(pkg.mobile?'/mobile/':'/portrait/')&&[200,206].includes(s)));
+   assert(app.api.slice(seen).some(([k,s])=>k.includes('/portrait/')&&[200,206].includes(s)));
    names.add(await title());
   }
   assert.equal(names.size,count);

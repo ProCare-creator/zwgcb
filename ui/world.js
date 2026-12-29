@@ -1,8 +1,7 @@
 function worldCompact(){
  const connection=navigator.connection;
- return matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<=600||
-    !!connection?.saveData||/^(slow-2g|2g|3g)$/.test(connection?.effectiveType)||
-    connection?.downlink>0&&connection.downlink<3;
+ return !!connection?.saveData||/^(slow-2g|2g|3g)$/.test(connection?.effectiveType)||
+    connection?.downlink>0&&connection.downlink<2;
 }
 function startWorld(){
  try{if(window.stream)mountWorld()}
@@ -176,6 +175,37 @@ function mountWorld(){
  }
  function mediaEvents(video){
   const when=fn=>()=>{if(current?.video===video)fn()};
+  const entry=current,{scene,landscape}=entry;
+  const light=landscape?scene.media.mobileWide:scene.media.mobile;
+  // Keep the HD frame visible and controls usable while a stalled video recovers.
+  if(light&&!entry.light){
+   let timer,pending;
+   const cancelSwitch=entry.cancelSwitch=()=>{
+    clearTimeout(timer);
+    if(pending){pending.ctrl.abort();release(pending.video);pending=null}
+   };
+   const stalled=()=>active()&&current===entry&&!loadJob&&inRiver()&&!document.hidden&&!sheet.open&&
+    !video.paused&&!video.ended&&!video.seeking&&video.readyState<3&&navigator.onLine!==false;
+   const wait=entry.checkWait=()=>{
+    if(!stalled()||pending)return;
+    clearTimeout(timer);
+    timer=setTimeout(async()=>{
+     if(!stalled()||pending)return;
+     const job=pending={ctrl:new AbortController()};
+     try{
+      const next=await makeVideo(scene,landscape,job,video.currentTime,false,true);
+      if(pending!==job||!stalled())return;
+      pending=null;
+      current={scene,v:entry.v,landscape,video:next,light:true};
+      mediaEvents(next);next.classList.add('ww-shown');
+      release(video);syncMix(true);play();
+     }catch{} // The original remains playable if the smaller copy fails.
+     finally{if(pending===job)cancelSwitch()}
+    },4000);
+   };
+   for(const type of ['waiting','seeked'])video.addEventListener(type,when(wait));
+   for(const type of ['playing','pause','ended','seeking','error'])video.addEventListener(type,cancelSwitch);
+  }
   video.addEventListener('timeupdate',when(()=>{progress();if(!video.paused&&!video.seeking)syncMix()}));
   video.addEventListener('playing',when(()=>{progress();playMix()}));
   video.addEventListener('waiting',when(()=>mix.pause()));
@@ -206,6 +236,7 @@ function mountWorld(){
   }catch{} // A private background must never prevent access to the journal.
  }
  function busy(job){
+  if(job)current?.cancelSwitch?.();
   const previous=loadJob;
   if(!job&&previous&&(previous.deck||previous.opening||previous.landing)){
    shell.classList.remove('ww-drawing');
@@ -235,7 +266,7 @@ function mountWorld(){
   cancel();clearTimeout(revealTimer);
   deck?.remove();deck=null;
   closeSheet();pausedByDialog=pausedByPage=false;
-  const was=current;current=null;release(was?.video);
+  const was=current;was?.cancelSwitch?.();current=null;release(was?.video);
   stopMix();discardPoster();
   shell.classList.remove('world-poster','world-viewing');document.body.classList.remove('world-viewing');
   river.setWorldActive(welcome.el.open);
@@ -261,14 +292,15 @@ function mountWorld(){
     if(!auto||!video.paused)finish();
    };
    const abort=()=>fail('stop');
-   // Time out a stalled transfer, not a healthy but slow connection. Keep
-   // an absolute ceiling for browsers that report progress without frames.
+   // Give HD a short start window when a lighter rendition is available.
+   // Otherwise allow slow transfers to continue while making progress.
    let timer;
    const watch=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('timeout'),25000)};
    const hint=setTimeout(()=>{
     if(loadJob===job&&job.video===video)W('loading').querySelector('[role=status]').textContent='网络较慢，正在缓冲…';
    },11000);
-   const ceiling=setTimeout(()=>fail('timeout'),90000);
+   const canSwitch=!small&&(landscape?scene.media.mobileWide:scene.media.mobile);
+   const ceiling=setTimeout(()=>fail('timeout'),canSwitch?10000:90000);
    watch();
    for(const type of ['progress','loadedmetadata','loadeddata','canplay'])video.addEventListener(type,watch,opts);
    function finish(e){
@@ -345,10 +377,10 @@ function mountWorld(){
     status.textContent='正在抽取风景';
     job.deck.ready.then(()=>{if(loadJob===job)status.textContent='正在打开风景…'});
    }
-   let video;
+   let video,light=!!(landscape?scene.media.mobileWide:scene.media.mobile)&&
+    (worldCompact()||(rotation&&old.light));
    const loadVideo=small=>makeVideo(scene,landscape,job,rotation?old.video.currentTime:0,playing,small);
    try{
-    const light=worldCompact();
     try{video=await loadVideo(light)}
     catch(e){
      // A newly published copy can be unavailable on one edge. Try the other
@@ -356,7 +388,8 @@ function mountWorld(){
      if(!valid()||navigator.onLine===false||!(landscape?scene.media.mobileWide:scene.media.mobile)||
        !(e.message==='video'||e.message==='duration'||(!light&&e.message==='timeout')))throw e;
      release(job.video);job.video=null;
-     video=await loadVideo(!light);
+     light=!light;
+     video=await loadVideo(light);
     }
    }
    catch(err){
@@ -401,7 +434,7 @@ function mountWorld(){
     v=next.visits[0];
    }
    if(!valid())return;
-   current={scene,v,video,landscape};
+   current={scene,v,video,landscape,light};
    job.video=null;
    mix.pause();
    river.setWorldActive(true);
@@ -435,6 +468,7 @@ function mountWorld(){
   }finally{
    if(job.video)release(job.video);
    if(loadJob===job)busy(null);
+   current?.checkWait?.();
   }
  }
  function resize(){
