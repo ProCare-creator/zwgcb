@@ -76,6 +76,12 @@ const {createHash}=require('node:crypto');
     await p.goto(app.origin+'/#settings',{waitUntil:'domcontentloaded'});await show(p,'#check-update');
     await p.waitForFunction(()=>navigator.serviceWorker.controller);
     const old=await meta(p);assert.notEqual(old,current.version);
+    // v7.10.2 onward installs these on demand. Seed one as an installed
+    // shortcut and verify it is reused without downloading it on upgrade.
+    await p.evaluate(async()=>{
+     const img=new Image();img.src='/icons/galaxy-maskable-512.png';await img.decode();
+    });
+    assert(await p.evaluate(async()=>!!(await caches.match('/icons/galaxy-maskable-512.png'))));
     app.dir=dist;app.beforeAsset=k=>{requested.push(k)};
     await check(p,'ready');assert.equal(await meta(p),old);
     assert(!requested.some(k=>k.endsWith('512.png')));

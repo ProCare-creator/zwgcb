@@ -13,6 +13,17 @@ body nav.tabs #navList a[hidden],.tabs a[hidden]{display:none!important}
 #chat-dialog{padding:24px;border-radius:16px;max-width:460px;width:calc(100% - 32px)}#chat-dialog input:not([type=checkbox]){width:100%;margin:12px 0}#chat-dialog>.btn{margin:8px 12px 8px 0}.chat-toggle{display:flex;align-items:center;gap:10px;margin-top:20px;font-size:14px}.chat-toggle input{appearance:auto;width:18px;min-height:18px;margin:0;accent-color:var(--accent)}.chat-page button:active,.chat-card button:active{transform:scale(.98)}
 @keyframes chat-message-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes chat-card-in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}@keyframes chat-added{from{opacity:.6;transform:scale(.98)}to{opacity:1;transform:scale(1)}}@keyframes chat-breathe{from{opacity:.65}to{opacity:1}}@keyframes chat-panel-in{from{transform:translateX(-100%);opacity:.5}to{transform:translateX(0);opacity:1}}@keyframes chat-panel-out{to{transform:translateX(-100%);opacity:0}}
 @media(min-width:768px){.chat-page{bottom:80px;border-inline:1px solid var(--line)}#chat-feed{padding-inline:36px}}
+/* The fixed conversation already reserves this space. Keep the desktop
+   navigation and its menu outside the message and composer hit areas. */
+@media(min-width:1024px){
+ body.chat-mode:not(.by-river) nav.tabs{
+  position:fixed;inset:auto 0 0;margin-inline:auto;transform:none;width:760px;
+  height:80px;background:var(--paper);border:1px solid var(--line);border-bottom:0;z-index:21
+ }
+ body.chat-mode:not(.by-river) nav.tabs .in{height:100%;gap:0}
+ body.chat-mode:not(.by-river) nav.tabs .in a{padding:0}
+ body.chat-mode:not(.by-river) nav.tabs #navList{top:auto;bottom:calc(100% + 6px);right:12px}
+}
 @media(prefers-reduced-motion:reduce){.chat-message,.chat-card,.chat-card.is-added,.chat-thinking.is-thinking,#chat-list,#chat-list.closing{animation:none}.chat-page button:active,.chat-card button:active{transform:none}}
 
 #chat-feed .chat-cited{outline:2px solid var(--accent);outline-offset:6px;border-radius:8px}
